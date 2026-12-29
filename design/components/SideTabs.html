@@ -1,0 +1,48 @@
+<!-- Chooses the one list the Sidebar shows. at is the chosen one. A dot on Threads says one of them needs you. -->
+<style>
+  .side-tabs {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    padding: 2px;
+    border-radius: var(--radius-control);
+    background: var(--fill);
+  }
+  .side-tabs > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    height: 25px;
+    padding: 0 4px;
+    border-radius: max(0px, calc(var(--radius-control) - 2px));
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .side-tabs > button:hover {
+    color: var(--ink);
+  }
+  .side-tabs[data-at="threads"] > [data-list="threads"],
+  .side-tabs[data-at="design"] > [data-list="design"],
+  .side-tabs[data-at="files"] > [data-list="files"],
+  .side-tabs[data-at="notes"] > [data-list="notes"] {
+    background: var(--lifted);
+    box-shadow: var(--raised), 0 0 0 1px var(--line);
+    color: var(--ink);
+  }
+  .side-tabs i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+</style>
+
+<div class="side-tabs" data-at="{at|threads}" role="group" aria-label="Lists"><button data-list="threads">Threads<i title="One needs you"></i></button><button data-list="design">Design</button><button data-list="files">Files</button><button data-list="notes">Notes</button></div>
+
+<examples>
+  <example name="Threads" width="248"><SideTabs /></example>
+  <example name="Design" width="248"><SideTabs at="design" /></example>
+</examples>

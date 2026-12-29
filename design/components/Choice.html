@@ -1,0 +1,61 @@
+<!-- An answer to pick, with its number. What it means goes inside. best says why it stands out. -->
+<style>
+  .choice {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0 10px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: var(--radius-control);
+  }
+  .choice:hover,
+  .choice[aria-pressed="true"] {
+    background: var(--fill);
+  }
+  .choice .key {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-small);
+    color: var(--ink-2);
+    font-size: 0.9em;
+  }
+  .choice .key .icon {
+    --size: 12px;
+    display: none;
+  }
+  .choice[aria-pressed="true"] .key {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0;
+  }
+  .choice[aria-pressed="true"] .key .icon {
+    display: block;
+  }
+  .choice strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 550;
+    line-height: 20px;
+  }
+  .choice strong .badge:empty {
+    display: none;
+  }
+  .choice p {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+</style>
+
+<button class="choice" aria-pressed="{on|false}"><span class="key">{key}<Icon name="check" /></span><strong>{name}<span class="badge">{best}</span></strong><p><slot></slot></p></button>
+
+<examples>
+  <example name="Default" width="400"><Choice key="1" name="A folder you pick">Works with iCloud Drive or Dropbox.</Choice></example>
+  <example name="Picked" width="400"><Choice key="1" on="true" name="Notes">Every note and its history.</Choice></example>
+</examples>

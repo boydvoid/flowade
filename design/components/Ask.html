@@ -1,0 +1,69 @@
+<!-- An agent asking before it does something. says is what, and the command or Diff goes inside. why is its reason. -->
+<style>
+  .ask {
+    margin-top: 16px;
+    padding: 13px;
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-card);
+    background: var(--warn-soft);
+  }
+  .ask h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .ask > p {
+    margin: 6px 0 0;
+    line-height: 1.5;
+  }
+  .ask > p:empty {
+    display: none;
+  }
+  .ask pre {
+    margin: 11px 0;
+    padding: 9px 11px;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    font: 0.94em/1.4 var(--mono);
+    white-space: pre-wrap;
+  }
+  .ask .diff {
+    margin: 11px 0;
+  }
+  .ask .choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .ask .where {
+    flex: 1;
+    color: color-mix(in srgb, var(--ink) 80%, transparent);
+    white-space: nowrap;
+  }
+
+  /* How the themes draw it. */
+  [data-theme="riso"] .ask {
+    border-color: var(--line-strong);
+  }
+  [data-theme="clear"] .ask {
+    border-width: 2px;
+  }
+</style>
+
+<section class="ask">
+  <h3><Status is="needs-you" />{says|Claude wants to run a command}</h3>
+  <p>{why}</p>
+  <slot name="what"><pre><slot></slot></pre></slot>
+  <div class="choices"><span class="where">{where}</span><Button kind="quiet">Deny</Button><Button>Always allow</Button><Button kind="primary"><Icon name="enter" />Allow once</Button></div>
+</section>
+
+<examples>
+  <example name="A command" width="520"><Ask where="In ~/Github/flowade">bun run ship --dry-run</Ask></example>
+  <example name="With a reason" width="520"><Ask where="In ~/Github/flowade" why="Signing needs the keychain, which is outside this folder.">security find-identity -v -p codesigning</Ask></example>
+  <example name="An edit" width="520"><Ask says="Claude wants to edit a file"><Diff slot="what" file="scripts/ship.ts" added="+1" removed="−1"><Line n="8" is="removed">const sign = false;</Line><Line n="8" is="added">const sign = true;</Line></Diff></Ask></example>
+</examples>

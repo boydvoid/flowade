@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-theme="pure">
+<title>2. Design</title>
+<!-- The screen it made, and a chat about one part of it. That starts a thread of its own, beside the one that made the screen. -->
+<style>
+  body { background: var(--chrome); }
+  .in-design-page { grid-template-columns: minmax(0, 1fr) 372px; }
+  .board { display: flex; align-items: flex-start; gap: 40px; position: relative; height: 100%; padding: 26px 0 0 36px; background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px var(--sunken); }
+  /* What it designs has its own colors. */
+  .phone { display: flex; flex-direction: column; align-items: center; position: relative; width: 250px; height: 490px; padding: 80px 18px 22px; border-radius: 30px; background: #fff; box-shadow: 0 2px 10px #0000001f; color: #14181f; font: 14px/1.45 var(--font); text-align: center; }
+  .phone > div { margin-top: 40px; }
+  .phone h3 { margin: 0 0 6px; font-size: 18px; }
+  .phone p { margin: 0; color: #5a6270; }
+  .phone .go { width: 100%; margin-top: auto; padding: 12px; border-radius: 12px; background: #14181f; color: #fff; font-weight: 600; }
+  .phone .code { display: flex; gap: 4px; padding: 6px 8px; }
+  .phone .code b { width: 28px; padding: 9px 0; border-radius: 7px; background: #eef1f5; font-size: 18px; }
+  .phone .code b:nth-child(4) { margin-left: 18px; }
+  .phone .finder { width: 176px; height: 176px; margin-top: -26px; border-radius: 24px; background: linear-gradient(#fff 0 0) 50% 50% / 60% 2px no-repeat, #14181f; }
+  .phone .picked-box > .code { margin: 0; }
+  .on-code { position: absolute; top: 196px; left: 470px; z-index: 3; width: 270px; }
+  .say { position: relative; }
+  .chat-body { position: relative; }
+  .talk { position: absolute; inset: 0; padding: 14px 16px; }
+  .names { display: grid; flex: 1; }
+  .names > * { grid-area: 1 / 1; display: flex; align-items: center; gap: 8px; }
+  .made-page .first { visibility: hidden; }
+</style>
+<main class="film"><Stage class="in-design-page made-page" name="Design" says="Chat right on the canvas">
+  <Panel class="canvas-panel">
+    <Icon slot="head" name="design" /><strong slot="head" style="flex: 1">Pairing</strong><Select slot="head" kind="quiet">100%</Select>
+    <div class="board">
+      <AtWork is="rest" name="Scan" round="30px"><div class="phone"><span class="finder"></span><div><h3>Point at your Mac</h3><p>The code is in Settings, under Devices.</p></div><span class="go">Sign in instead</span></div></AtWork>
+      <AtWork class="story" is="done" says="Done" name="Compare" round="30px"><div class="phone"><Picked name="Code"><span class="code" data-part="Code"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></span></Picked><div data-part="Heading"><h3>Same on your Mac?</h3><p>Check all six characters before you go on.</p></div><span class="go" data-part="Button">They match</span></div></AtWork>
+      <div class="on-code"><Bubble about="On Code"><TextArea value="Split these in two groups" label="Ask about Code" /><Button slot="actions" kind="quiet">Comment</Button><Button slot="actions" kind="primary"><Icon name="agent" />Send to agent</Button></Bubble></div>
+    </div>
+  </Panel>
+  <Panel class="chat-side">
+    <span slot="head" class="names"><span class="first"><Status is="working" /><strong>Pairing screen</strong></span><span class="second"><Status is="working" /><strong>Split the code</strong><Origin from="design" title="Started from the Pairing design" /></span></span><IconButton slot="head" icon="more" title="More" />
+    <div class="chat-body">
+      <div class="talk first"><Said by="you">Let's design a new screen for pairing</Said><Said>I'll add Compare after Scan, with the code large and one button.</Said><Doing is="draw" says="Writing the heading" target="pages/Compare.html" /></div>
+      <div class="talk second"><Said by="you">Split these in two groups</Said><Did icon="design" what="Edited" added="+1">components/Code.html</Did><Doing is="done" says="Done" target="Changed Code" /></div>
+    </div>
+    <footer slot="foot" style="padding: 0 8px 8px"><Write hint="Ask for a change, or anything" /></footer>
+  </Panel>
+</Stage></main>
+</html>

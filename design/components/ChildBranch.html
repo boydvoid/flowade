@@ -1,0 +1,148 @@
+<!-- Where a child thread works: in the same files as its parent, or on a branch of its own, which is a separate copy that is merged when it's done. It goes beside ProjectPick on the box, in place of the branch there.
+     own="true" is a branch of its own. branch is its name, given once the thread has started. open="true" shows the menu. el.branch has set, fix and own. -->
+<style>
+  .child-branch {
+    position: relative;
+    min-width: 0;
+  }
+  .child-branch-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .child-branch-button:not(:disabled):hover,
+  .child-branch-button[aria-expanded="true"] {
+    background: var(--fill);
+  }
+  .child-branch-button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .child-branch-button .icon {
+    --size: 13px;
+    color: var(--ink-3);
+  }
+  .child-branch-button .icon-down {
+    --size: 11px;
+  }
+  .child-branch-button:disabled .icon-down {
+    display: none;
+  }
+  .child-branch-menu {
+    position: absolute;
+    z-index: 8;
+    bottom: calc(100% + 6px);
+    left: -60px;
+    width: 292px;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+  }
+  .alive .child-branch-menu {
+    bottom: calc(100% + 54px);
+  }
+  .child-branch-menu[hidden] {
+    display: none;
+  }
+  .child-branch-menu > button {
+    display: grid;
+    grid-template-columns: 16px 1fr 14px;
+    gap: 1px 9px;
+    width: 100%;
+    padding: 8px;
+    border-radius: max(0px, calc(var(--radius-card) - 4px));
+    color: var(--ink);
+    line-height: 1.4;
+    text-align: left;
+  }
+  .child-branch-menu > button:is(:hover, :focus-visible) {
+    background: var(--fill);
+  }
+  .child-branch-menu .icon {
+    margin-top: 2px;
+    color: var(--ink-3);
+  }
+  .child-branch-menu b {
+    font-weight: 600;
+  }
+  .child-branch-menu small {
+    grid-column: 2;
+    color: var(--ink-2);
+    font-size: 0.94em;
+  }
+  .child-branch-menu .icon-check {
+    color: var(--ink);
+  }
+  .child-branch-menu [aria-checked="false"] .icon-check {
+    visibility: hidden;
+  }
+</style>
+
+<div class="child-branch" data-own="{own}" data-branch="{branch}" data-starts="{open}">
+  <button class="child-branch-button" aria-haspopup="menu" aria-expanded="false"><Icon name="branch" /><span>Shares main</span><Icon name="down" /></button>
+  <div class="child-branch-menu" role="menu" aria-label="Where it works" hidden>
+    <button role="menuitemradio" data-own="" aria-checked="true"><Icon name="folder" /><b>Same files as its parent</b><Icon name="check" /><small>On main. For reading, or when only one of them edits.</small></button>
+    <button role="menuitemradio" data-own="true" aria-checked="false"><Icon name="branch" /><b>Own branch</b><Icon name="check" /><small>A separate copy, merged when it's done. For when several edit at once.</small></button>
+  </div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".child-branch")) {
+  const button = el.querySelector(".child-branch-button");
+  const menu = el.querySelector(".child-branch-menu");
+  let own = false;
+  const open = (to) => {
+    menu.hidden = !to;
+    button.setAttribute("aria-expanded", !!to);
+  };
+  const set = (to) => {
+    own = !!to;
+    button.querySelector("span").textContent = own ? "Own branch" : "Shares main";
+    menu.querySelectorAll("button").forEach((one) => one.setAttribute("aria-checked", !!one.dataset.own === own));
+    button.title = "Choose where it works";
+    button.disabled = false;
+  };
+  /** It has started, on this branch, or in its parent's files without one. */
+  const fix = (branch) => {
+    set(branch);
+    open(false);
+    if (branch) button.querySelector("span").textContent = branch;
+    button.title = branch ? `On its own branch, ${branch}` : "Works in the same files as its parent";
+    button.disabled = true;
+  };
+  el.branch = { set, fix, open, own: () => own };
+  button.addEventListener("click", () => open(menu.hidden));
+  menu.addEventListener("click", ({ target }) => {
+    const chosen = target.closest("button");
+    if (!chosen) return;
+    set(chosen.dataset.own);
+    open(false);
+    button.focus({ preventScroll: true });
+  });
+  el.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || menu.hidden) return;
+    event.stopPropagation();
+    open(false);
+    button.focus({ preventScroll: true });
+  });
+  addEventListener("pointerdown", ({ target }) => el.contains(target) || open(false));
+  if (el.dataset.branch) fix(el.dataset.branch);
+  else set(el.dataset.own);
+  if (el.dataset.starts) open(true);
+}
+</script>
+
+<examples>
+  <example name="Shares its parent's files" width="300"><ChildBranch /></example>
+  <example name="Own branch" width="300"><ChildBranch own="true" /></example>
+  <example name="It has started" width="300"><ChildBranch branch="pairing/scan-the-code" /></example>
+  <example name="Open" width="300"><div style="padding: 150px 0 0 60px"><ChildBranch own="true" open="true" /></div></example>
+</examples>

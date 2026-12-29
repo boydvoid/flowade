@@ -1,0 +1,37 @@
+<!-- A comment or chat on a canvas. Its corner points at what it is about. is: comment, working, done. -->
+<style>
+  .pin {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line-strong);
+    border-radius: 15px 15px 15px 2px;
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink-2);
+  }
+  .pin .status {
+    display: none;
+  }
+  .pin:is(.working, .done) .status {
+    display: grid;
+  }
+  .pin:is(.working, .done) .icon {
+    display: none;
+  }
+  .pin.open {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+</style>
+
+<button class="pin {is|comment}" title="{title}"><Icon name="comment" /><Status is="{is}" /></button>
+
+<examples>
+  <example name="A comment" width="60"><Pin title="Split these in two" /></example>
+  <example name="Open" width="60"><Pin is="open" title="Split these in two" /></example>
+  <example name="An agent on it" width="60"><Pin is="working" title="Splitting the code" /></example>
+  <example name="Done" width="60"><Pin is="done" title="Split the code" /></example>
+</examples>

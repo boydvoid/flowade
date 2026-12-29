@@ -1,0 +1,17 @@
+<!-- The thread that needs you, in the chat. A thread has no tab: its name is the panel's header, and the sidebar
+     changes which thread it is. float and closed are the ChatPanel's. -->
+<ChatPanel class="here" float="{float}" closed="{closed}">
+  <Status slot="head" is="needs-you" /><strong slot="head">Rename release script</strong><span slot="head" class="quiet"></span><IconButton slot="head" icon="check" title="Finish the thread" /><IconButton slot="head" icon="more" title="More" />
+      <Said by="you">Rename the release script to ship, and fix anything that calls it.</Said>
+    <Said><code>release</code> is called from the install script and the README. I renamed it in all three files and kept the old name as an alias, so open branches still work.</Said>
+    <Did what="Read">package.json</Did>
+    <Did what="Edited" added="+2" removed="−1">package.json</Did>
+    <Did what="Edited" added="+3" removed="−3">scripts/install.ts</Did>
+    <Did what="Edited" added="+1" removed="−1">README.md</Did>
+    <Ask where="In ~/Github/flowade">bun run ship --dry-run</Ask>
+  <footer slot="foot"><Write hint="Reply, or press Return to allow" /></footer>
+</ChatPanel>
+
+<examples>
+  <example name="Default" width="400"><ReleaseThread /></example>
+</examples>

@@ -1,0 +1,29 @@
+<!-- A shell in the Terminal: the program in it, or its folder. busy="true" while something runs. -->
+<style>
+  .term-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--term-dim);
+    font-size: 0.94em;
+  }
+  .term-tab[aria-selected] {
+    background: var(--term-raised);
+    color: var(--term-ink);
+  }
+  .term-tab i[data-on] {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--term-green);
+  }
+</style>
+
+<button class="term-tab" role="tab" aria-selected="{on}"><Icon name="terminal" /><slot></slot><i data-on="{busy}"></i></button>
+
+<examples>
+  <example name="Default" width="120"><div style="padding: 6px; background: var(--term)"><TermTab on="true" busy="true">bun</TermTab></div></example>
+</examples>

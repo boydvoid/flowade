@@ -1,0 +1,221 @@
+import "resources/assets/icons/plus.svg" as plusSvg
+import "tokens/colors.elyx" as color
+import "components/shell.elyx" as shell
+import "tokens/lengths.elyx" as len
+import "components/controls.elyx" as controls
+import "components/type.elyx" as style
+import "components/settings.elyx" as settings
+import "./projects.elyx" as base
+
+export projectNew = frame : base.projects {
+  doc: "New project. Every thread belongs to a project, so this is also where an unmapped folder ends up during import.",
+  left: 0px,
+  top: 0px,
+  overrides: [insert(veil, after = shell.window.stage)]
+}
+
+veil = frame : settings.scrim {
+  overrides: [insert(newSheet, after = .nil)]
+}
+
+newSheet = frame : settings.sheet {
+  head {
+    headline {
+      contents: "New project"
+    }
+
+    summary {
+      contents: "A project groups threads, notes and designs around one or more repo folders."
+    }
+  }
+
+  body {
+    overrides: [
+      insert(nameRow, after = .nil),
+      insert(colorRow, after = nameRow),
+      insert(foldersRow, after = colorRow),
+      insert(importRow, after = foldersRow)
+    ]
+  }
+
+  foot {
+    overrides: [insert(cancel, after = .nil), insert(create, after = cancel)]
+  }
+}
+
+nameRow = frame : settings.formRow {
+  overrides: [insert(nameField, after = settings.formRow.label)],
+
+  nameField = frame : controls.field {
+    width: 100%,
+    border[0].color: color.palette.accent,
+
+    value {
+      fill[0].color: color.palette.ink,
+      contents: "relay-lab"
+    }
+  }
+}
+
+colorRow = frame : settings.formRow {
+  overrides: [insert(swatches, after = settings.formRow.label)],
+
+  label {
+    contents: "Color"
+  }
+
+  swatches = frame {
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    children: [iris, moss, amber, rose, slate],
+
+    // The chosen color carries a ring.
+    iris = frame {
+      width: 22px,
+      height: 22px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: {color: color.palette.tag-rose, visible: .false, width: 1.5px},
+      corner-radius: len.radius.pill,
+      children: irisDot,
+
+      irisDot = frame {
+        width: 14px,
+        height: 14px,
+        fill: color.palette.tag-iris,
+        corner-radius: len.radius.pill
+      }
+    }
+
+    moss = frame {
+      width: 14px,
+      height: 14px,
+      fill: color.palette.tag-moss,
+      corner-radius: len.radius.pill
+    }
+
+    amber = frame {
+      width: 14px,
+      height: 14px,
+      fill: color.palette.tag-amber,
+      corner-radius: len.radius.pill
+    }
+
+    rose = frame {
+      width: 22px,
+      height: 22px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      border: {color: color.palette.tag-rose, width: 1.5px},
+      corner-radius: len.radius.pill,
+      children: roseDot,
+
+      roseDot = frame {
+        width: 14px,
+        height: 14px,
+        fill: color.palette.tag-rose,
+        corner-radius: len.radius.pill
+      }
+    }
+
+    slate = frame {
+      width: 14px,
+      height: 14px,
+      fill: color.palette.tag-slate,
+      corner-radius: len.radius.pill
+    }
+  }
+}
+
+foldersRow = frame : settings.formRow {
+  overrides: [insert(folderList, after = settings.formRow.label)],
+
+  label {
+    contents: "Folders"
+  }
+
+  folderList = frame : settings.card {
+    overrides: [
+      insert(repoFolder, after = .nil),
+      insert(addFolder, after = repoFolder)
+    ],
+
+    repoFolder = frame : settings.settingRow {
+      min-height: 40px,
+      overrides: [insert(branchName, after = settings.settingRow.words)],
+
+      words {
+        note {
+          display: .none
+        }
+
+        name {
+          contents: "~/Code/relay-lab",
+          font-size: 12,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      lead {
+        display: .visible
+      }
+
+      branchName = text : style.codeSmall {
+        contents: "main"
+      }
+    }
+
+    addFolder = frame : settings.settingRow {
+      min-height: 40px,
+      border[0].visible: .false,
+
+      words {
+        name {
+          fill[0].color: color.palette.ink-2,
+          contents: "Add folder"
+        }
+
+        note {
+          display: .none
+        }
+      }
+
+      lead {
+        contents: plusSvg,
+        display: .visible
+      }
+    }
+  }
+}
+
+importRow = frame {
+  width: 100%,
+  layout: {stack: {item-gap: len.space.s4}},
+  children: [importCheck, importWords],
+
+  importCheck = frame : controls.checkboxOn {}
+
+  importWords = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 3px}},
+    children: [importLabel, importNote],
+
+    importLabel = text : style.bodyMedium {
+      contents: "Import this folder's sessions"
+    }
+
+    importNote = text : style.small {
+      contents: "6 Claude Code and 2 Codex sessions were found here. You pick which ones next."
+    }
+  }
+}
+
+cancel = frame : controls.button {
+  label {
+    contents: "Cancel"
+  }
+}
+
+create = frame : controls.buttonPrimary {
+  label {
+    contents: "Create project"
+  }
+}

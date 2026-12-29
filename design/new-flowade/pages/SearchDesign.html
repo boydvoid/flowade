@@ -1,0 +1,23 @@
+<!doctype html>
+<html data-theme="pure">
+<title>Search, a design</title>
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+</style>
+<!-- A design is found by its name, by the name of one of its pages, or by what a page says. The page itself shows at the right. -->
+
+<Window>
+  <TopBar agents="true" list="true" chat="true" />
+  <FlowBand />
+  <main><ThreadList /><Changes /><ReleaseThread /></main>
+  <div class="over"><div style="width: min(900px, 100%); height: 560px"><Search text="finishing a thread"><Tab slot="kinds" on="true" count="6">All</Tab><Tab slot="kinds" count="2">Threads</Tab><Tab slot="kinds" count="3">Designs</Tab><Tab slot="kinds" count="1">Files</Tab><Tab slot="kinds" count="0">Notes</Tab><Button slot="kinds" kind="quiet" size="small" style="margin-left: auto"><Icon name="plus" />Filter</Button>
+    <MenuLabel>Designs</MenuLabel><Result icon="design" name="Finishing a thread" time="Design" state="active">4 pages</Result><Result icon="frame" name="Cross off" time="Page"><mark>Finishing a thread</mark> crosses it off the list</Result><Result icon="component" name="Finished" time="Component">What <mark>finishing a thread</mark> leaves behind</Result>
+    <MenuLabel>Files</MenuLabel><Result icon="file" name="src/lib/finished.ts" time="main">// <mark>Finishing a thread</mark> puts it at the bottom</Result>
+    <MenuLabel>In threads</MenuLabel><Result name="Put threads away" time="2d"><mark>Finishing a thread</mark> should move it to a section of its own</Result><Result name="Tidy the sidebar" time="4d">Is there a key for <mark>finishing a thread</mark>?</Result>
+    <strong slot="peek">Finishing a thread</strong><p slot="peek" style="margin: 2px 0 0; color: var(--ink-2)">Design with 4 pages. This is Glide.</p>
+    <div slot="peek" class="shot"><Panel><strong slot="head">Threads</strong><Group>Working</Group><Row time="now"><Status slot="mark" is="working" />Network pairing</Row><Group>Done</Group><Row time="1m"><Status slot="mark" is="done" />Pairing on iPhone</Row><Row time="2h"><Status slot="mark" is="done" />Splits and tabs</Row></Panel></div>
+  </Search></div></div>
+</Window>
+</html>

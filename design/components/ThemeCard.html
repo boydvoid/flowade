@@ -1,0 +1,88 @@
+<!-- A theme to choose, drawn small in its own colors. id is its name in styles.css. -->
+<style>
+  .theme {
+    display: block;
+    width: 100%;
+    font-weight: 500;
+    text-align: center;
+  }
+  .theme .small {
+    display: block;
+    height: 82px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border-radius: 8px;
+    outline: 1px solid var(--line-strong);
+    background: var(--chrome);
+  }
+  .theme[aria-pressed="true"] .small {
+    outline: 3px solid var(--picked);
+    outline-offset: 2px;
+  }
+  .theme .top {
+    display: block;
+    height: 10px;
+    background: var(--bar);
+  }
+  .theme .middle {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    height: 29px;
+    padding: 0 8px;
+    background: var(--band);
+  }
+  .theme .middle i {
+    width: var(--w);
+    height: 4px;
+    margin-left: var(--x);
+    border-radius: min(2px, var(--run-radius));
+    background: var(--c);
+  }
+  .theme .bottom {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 4px;
+    height: 43px;
+    padding: 4px 4px 0;
+  }
+  .theme .bottom > span {
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: min(5px, var(--radius-panel)) min(5px, var(--radius-panel)) 0 0;
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 14px/1.2 var(--font);
+    text-align: left;
+  }
+  .theme .bottom b {
+    display: block;
+    margin-top: 2px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: min(4px, var(--radius-card));
+    background: var(--lifted);
+  }
+  .theme .bottom i {
+    display: block;
+    width: 28px;
+    height: 9px;
+    margin-left: auto;
+    border-radius: min(3px, var(--radius-control));
+    background: var(--accent);
+  }
+</style>
+
+<button class="theme" data-id="{id}" aria-pressed="false">
+  <span class="small" data-theme="{id}">
+    <span class="top"></span>
+    <span class="middle"><i style="--x: 42%; --w: 58%; --c: var(--hue-1)"></i><i style="--x: 12%; --w: 70%; --c: var(--hue-2)"></i><i style="--x: 0%; --w: 46%; --c: var(--hue-4)"></i></span>
+    <span class="bottom"><span>Aa</span><span><b><i></i></b></span></span>
+  </span>
+  <slot></slot>
+</button>
+
+<examples>
+  <example name="Default" width="130"><ThemeCard id="tide">Tide</ThemeCard></example>
+</examples>

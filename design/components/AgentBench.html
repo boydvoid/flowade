@@ -1,0 +1,263 @@
+<!-- The window with an agent on each panel: asleep, at work, done, or waiting for you. Each is a Perch, and a click makes it a chat over the panel. The panels are on a Reel, which goes on past the sides of the window. An agent is in one place at a time: where it works now.
+     at names the panel the strip starts on, and wide the share of the first one. open names the panel whose chat is open, on view. look="plain" has no character. chat="side" has the chat at the side. busy="none" when nobody works. story="true" lets the first agent go from the design to the code and back. -->
+<style>
+  .agent-bench .bench-window[data-chat="hidden"] .thread-name > :not(.chat-button) {
+    display: none;
+  }
+  .agent-bench .phones {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    overflow: hidden;
+    background: var(--sunken);
+  }
+  @container piece (max-width: 480px) {
+    .agent-bench .phones > :last-child {
+      display: none;
+    }
+  }
+  .agent-bench .phones .at-work > figcaption {
+    padding: 0;
+  }
+  /* The agent is on the panel, so on the page there is only its light. */
+  .agent-bench .phones .agent,
+  .agent-bench .phones figcaption span {
+    display: none;
+  }
+  .agent-bench .phone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 186px;
+    height: 330px;
+    padding: 84px 16px 16px;
+    border-radius: 22px;
+    background: #ffffff;
+    color: #17171b;
+    text-align: center;
+  }
+  .agent-bench .phone h3 {
+    margin: 26px 0 6px;
+    font-size: 15px;
+  }
+  .agent-bench .phone p {
+    margin: 0;
+    color: #60606b;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .agent-bench .phone .go {
+    width: 100%;
+    margin-top: auto;
+    padding: 9px;
+    border-radius: 10px;
+    background: #17171b;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .agent-bench .phone .letters {
+    display: flex;
+    gap: 4px;
+    font: 600 14px var(--mono);
+  }
+  .agent-bench .phone .letters b {
+    padding: 6px 5px;
+    border-radius: 5px;
+    background: #ececf0;
+  }
+  .agent-bench .phone .letters b:nth-child(4) {
+    margin-left: 7px;
+  }
+  .agent-bench .phone .tick {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #e4f4eb;
+    color: #2b9a5d;
+  }
+  .agent-bench .lines {
+    flex: 1;
+    overflow: hidden;
+    padding: 14px 0;
+  }
+  .agent-bench .written {
+    flex: 1;
+    overflow: hidden;
+    padding: 4px 20px;
+  }
+  .agent-bench .shell {
+    flex: 1;
+  }
+  .agent-bench .side-box > .alive {
+    margin-top: 44px;
+  }
+  .agent-bench:not([data-look="plain"]) .side-box > .write,
+  .agent-bench[data-look="plain"] .side-box > .alive {
+    display: none;
+  }
+</style>
+
+<div class="agent-bench" data-look="{look}" data-story="{story}" data-busy="{busy}" data-starts="{open}" data-view="{view}" data-side="{chat}">
+<BenchWindow chat="hidden" thread="Pairing on iPhone" is="working">
+  <Group slot="lists">Threads</Group>
+  <Row slot="lists" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row>
+  <Row slot="lists" time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row>
+  <Row slot="lists" time="4m"><Face slot="mark" is="done" />Write up pairing</Row>
+  <Row slot="lists" time="2h"><Face slot="mark" />Splits and tabs</Row>
+  <hr slot="lists" />
+  <Group slot="lists">Designs</Group>
+  <Row slot="lists" icon="design">Mobile pairing</Row>
+  <Group slot="lists">Files</Group>
+  <Row slot="lists" icon="file">Compare.tsx</Row>
+  <Row slot="lists" icon="file">package.json</Row>
+  <Group slot="lists">Notes</Group>
+  <Row slot="lists" icon="note">Remote pairing</Row>
+  <BenchTool slot="rack" at="design" name="Design" icon="design" key="⌘1"><Face slot="live" is="working" /></BenchTool>
+  <BenchTool slot="rack" at="code" name="Code" icon="code" key="⌘2"><Face slot="live" is="idle" /></BenchTool>
+  <BenchTool slot="rack" at="note" name="Note" icon="note" key="⌘3"><Face slot="live" is="done" /></BenchTool>
+  <BenchTool slot="rack" at="terminal" name="Terminal" icon="terminal" key="⌘4"><Face slot="live" is="needs-you" /></BenchTool>
+
+  <Reel at="{at}">
+  <Piece at="design" name="Mobile pairing" icon="design" grow="{wide|0.62}">
+    <div class="phones">
+      <AtWork name="Compare" round="22px" is="paint"><div class="phone"><span class="letters" data-part="Code"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></span><h3>Do they match?</h3><p>Your Mac shows the same code.</p><span class="go">They match</span></div></AtWork>
+      <AtWork name="Paired" round="22px" is="rest"><div class="phone"><span class="tick"><Icon name="check" /></span><h3>Paired</h3><p>This iPhone can follow your threads.</p><span class="go">Done</span></div></AtWork>
+    </div>
+    <Perch slot="agent" is="work" says="Coloring the code" thread="Pairing on iPhone" about="Mobile pairing">
+      <Said by="you">These are hard to compare at a glance. Split them in two groups of three.</Said>
+      <Steps says="Edited a file, read 2 files"><Did what="Read">Scan.html</Did><Did what="Read">Code.html</Did><Did icon="pencil" what="Edited" added="+4" removed="−1">Compare.html</Did></Steps>
+      <Said>The code has a gap after the third character now. I'm giving both groups a little more contrast.</Said>
+      <Row slot="threads" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+    </Perch>
+  </Piece>
+  <Piece at="code" name="Compare.tsx" icon="code" grow="0.56">
+    <div class="lines">
+              <Line n="1"><em>import</em> &#123; Row, Screen, Text &#125; <em>from</em> <u>"../ui"</u>;</Line>
+              <Line n="2"></Line>
+              <Line n="3"><em>export const</em> Compare = (&#123; code, next &#125;) => (</Line>
+              <Line n="4">  &lt;Screen></Line>
+              <div data-part="Code" class="space-line"><Line n="5">    &lt;Code value=&#123;code&#125; space=&#123;<b>6</b>&#125; /></Line></div>
+              <div data-part="Title"><Line n="6">    &lt;Title>Do they match?&lt;/Title></Line></div>
+              <div data-part="Text"><Line n="7">    &lt;Text>Your Mac shows the same code.&lt;/Text></Line></div>
+              <div data-part="Button"><Line n="8">    &lt;Button onTap=&#123;next&#125;>They match&lt;/Button></Line></div>
+              <Line n="9">  &lt;/Screen></Line>
+              <Line n="10">);</Line>
+              <Line n="11"></Line>
+              <div data-part="Code"><Line n="12"><em>const</em> Code = (&#123; value, space &#125;) => (</Line>
+              <Line n="13">  &lt;Row></Line>
+              <Line n="14">    &#123;[...value].map((letter, i) => (</Line>
+              <Line n="15">      &lt;Letter before=&#123;i === 3 ? space : 0&#125;></Line>
+              <Line n="16">        &#123;letter&#125;</Line>
+              <Line n="17">      &lt;/Letter></Line>
+              <Line n="18">    ))&#125;</Line>
+              <Line n="19">  &lt;/Row></Line>
+              <Line n="20">);</Line></div>
+    </div>
+    <Perch slot="agent" about="Compare.tsx">
+      <Row slot="threads" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+    </Perch>
+  </Piece>
+  <Piece at="note" name="Remote pairing" icon="note" grow="0.5">
+    <div class="written"><Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul><h2>Still to do</h2><ul class="todo"><li class="done"><Checkbox on="true" />Split the code in two groups</li><li><Checkbox />Say what to do when they don't match</li></ul></Page></div>
+    <Perch slot="agent" is="done" thread="Write up pairing" about="Remote pairing">
+      <Said by="you">Write down how pairing goes, and what is left.</Said>
+      <Steps says="Edited a note, read 3 files"><Did icon="note" what="Edited">Remote pairing</Did></Steps>
+      <Said>It's in the note: three steps, and one thing still to do for when the codes don't match.</Said>
+      <Row slot="threads" time="4m"><Face slot="mark" is="done" />Write up pairing</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+    </Perch>
+  </Piece>
+  <Piece at="terminal" name="Terminal" icon="terminal" grow="0.5">
+    <Shell><span><span class="green">flowade</span> <b>bun run dev</b></span><span class="dim">Ready on port 1460</span><span>Compare.tsx reloaded</span><span class="caret"></span></Shell>
+    <Perch slot="agent" is="ask" thread="Rename release script" about="the terminal">
+      <Said by="you">Rename the release script to ship.</Said>
+      <Did icon="pencil" what="Edited" added="+1" removed="−1">package.json</Did>
+      <Said>It's renamed. I'd like to try it once without publishing anything.</Said>
+      <Ask>bun run ship --dry-run</Ask>
+      <Row slot="threads" time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+    </Perch>
+  </Piece>
+  </Reel>
+
+  <Said slot="talk" by="you">These are hard to compare at a glance. Split them in two groups of three.</Said>
+  <Steps slot="talk" says="Edited a file, read 2 files"><Did what="Read">Scan.html</Did></Steps>
+  <Said slot="talk">The code has a gap after the third character now. I'm giving both groups a little more contrast.</Said>
+  <div slot="foot" class="side-box"><Alive is="work" hint="Write the next message" /><Write state="busy" hint="Write the next message" /></div>
+</BenchWindow>
+</div>
+
+<script>
+for (const root of document.querySelectorAll(".agent-bench")) {
+  const on = (name) => root.querySelector(`.piece[data-at="${name}"] .perch`);
+  const frame = root.querySelector(".bench-window");
+  const page = root.querySelector(".phones .at-work");
+  const [design, code] = [on("design"), on("code")];
+  const all = [...root.querySelectorAll(".perch")];
+  const settle = () => requestAnimationFrame(() => all.forEach((one) => one.perch.place()));
+  // It still shows on the panel where it works, and a click there goes to the chat at the side.
+  const aside = (from) => {
+    const { thread } = from.dataset;
+    if (thread) root.querySelector(".bench-window .title").textContent = thread;
+    delete frame.dataset.chat;
+    settle();
+  };
+  root.addEventListener("perch-aside", ({ target }) => aside(target));
+  root.addEventListener("perch-open", (event) => {
+    const beside = !frame.dataset.chat && event.target.dataset.thread === root.querySelector(".bench-window .title").textContent;
+    if (!beside) return;
+    event.preventDefault();
+    root.querySelector(".side-box .alive-text").focus();
+  });
+  new MutationObserver(settle).observe(frame, { attributes: true });
+
+  // Its light is on the page only while it is on the panel.
+  new MutationObserver(() => {
+    const works = design.dataset.is === "work";
+    if ((page.dataset.is !== "rest") !== works) page.dataset.is = works ? "paint" : "rest";
+  }).observe(design, { attributes: true, attributeFilter: ["data-is"] });
+
+  if (root.dataset.busy === "none") all.forEach((one) => one.perch.set({ is: "sleep" }));
+  const { starts, view, side } = root.dataset;
+  if (side) aside(design);
+  if (starts) {
+    root.querySelector(".reel").reel.go(on(starts).closest(".piece"), true);
+    on(starts).style.transition = "none";
+    on(starts).perch.open(view || undefined);
+  }
+
+  if (root.dataset.story)
+    (async () => {
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      const quiet = () => !root.querySelector(".perch[data-open]");
+      const steps = [
+        [design, "Coloring the code"],
+        [design, "Checking the page"],
+        [code, "Reading Compare.tsx"],
+        [code, "Splitting the code"],
+      ];
+      let at = design;
+      for (let i = 1; ; i++) {
+        await wait(3000);
+        // It stays where it is while you talk to one, and goes on once you gave it something else.
+        if (!quiet() || at.dataset.is !== "work") continue;
+        const [to, says] = steps[i % steps.length];
+        if (to !== at) {
+          at.perch.set({ is: "sleep", says: "" });
+          to.perch.talk.replaceChildren(...at.perch.talk.childNodes);
+          delete at.dataset.thread;
+          await wait(260);
+        }
+        to.perch.set({ is: "work", says, thread: "Pairing on iPhone" });
+        at = to;
+      }
+    })();
+}
+</script>
+
+<examples>
+  <example name="With the character" width="1440"><AgentBench /></example>
+</examples>

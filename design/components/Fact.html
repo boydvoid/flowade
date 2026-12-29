@@ -1,0 +1,33 @@
+<!-- Something known about what is selected or open: its name, then its value. -->
+<style>
+  .fact {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    color: var(--ink);
+  }
+  .fact > span:first-child {
+    color: var(--ink-2);
+  }
+  .fact > span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .fact code {
+    font: 0.92em var(--mono);
+  }
+  .fact .input {
+    height: 26px;
+  }
+</style>
+
+<div class="fact"><span>{name}</span><span><slot></slot></span></div>
+
+<examples>
+  <example name="In a thread" width="260"><Fact name="Status"><Status is="needs-you" />Needs you</Fact><Fact name="Provider">Claude Opus 5.6</Fact><Fact name="Branch"><Icon name="branch" /><code>main</code></Fact></example>
+  <example name="In a design" width="260"><Fact name="Component"><code>Row</code></Fact><Fact name="Source"><code>components/Row.html:97</code></Fact><Fact name="Width"><Input value="1440" label="Width" /></Fact></example>
+</examples>

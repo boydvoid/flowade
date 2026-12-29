@@ -1,0 +1,421 @@
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./type.elyx" as style
+import "./icons.elyx" as glyphs
+
+// The default button. Set glyph's display to .visible and its contents to add a leading icon.
+@variants(buttonPrimary, buttonGhost, buttonDanger)
+export button = frame {
+  left: 0px,
+  top: 0px,
+  height: len.size.control,
+  layout: {
+    stack: {
+      justify-content: .center,
+      align-items: .center,
+      item-gap: len.space.s3
+    }
+  },
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s5],
+  children: [glyph, label],
+
+  glyph = asset : glyphs.plus {
+    width: 14px,
+    height: 14px,
+    display: .none,
+    fill[0].color: color.palette.ink-2
+  }
+
+  label = text : style.smallMedium {
+    contents: "Button",
+    fill[0].color: color.palette.ink
+  }
+}
+
+// One per view at most: the action the screen is waiting for.
+export buttonPrimary = frame : button {
+  left: 0px,
+  top: 100px,
+  border[0].color: color.palette.accent,
+  fill[0].color: color.palette.accent,
+
+  glyph {
+    fill[0].color: color.palette.on-accent
+  }
+
+  label {
+    fill[0].color: color.palette.on-accent
+  }
+}
+
+export buttonGhost = frame : button {
+  left: 0px,
+  top: 200px,
+  border[0].visible: .false,
+  fill[0].visible: .false,
+
+  label {
+    fill[0].color: color.palette.ink-2
+  }
+}
+
+export buttonDanger = frame : button {
+  left: 0px,
+  top: 300px,
+
+  label {
+    fill[0].color: color.palette.bad
+  }
+}
+
+// A square button that holds one icon. Override glyph's contents.
+export iconButton = frame {
+  left: 0px,
+  top: 400px,
+  width: len.size.control,
+  height: len.size.control,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: len.radius.control,
+  children: glyph,
+
+  glyph = asset : glyphs.more {
+    fill[0].color: color.palette.ink-2
+  }
+}
+
+// A quiet picker in the composer and in toolbars: a value and a chevron.
+export chip = frame {
+  left: 0px,
+  top: 500px,
+  height: len.size.control-small,
+  layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s3, 0px, len.space.s4],
+  children: [glyph, label, detail, chevron],
+
+  glyph = asset : glyphs.branch {
+    width: 14px,
+    height: 14px,
+    display: .none
+  }
+
+  label = text : style.smallMedium {
+    contents: "Claude",
+    fill[0].color: color.palette.ink
+  }
+
+  detail = text : style.small {
+    display: .none,
+    contents: "Opus"
+  }
+
+  chevron = asset : glyphs.chevronDown {
+    width: 12px,
+    height: 12px
+  }
+}
+
+// A keyboard hint.
+export kbd = frame {
+  left: 0px,
+  top: 596px,
+  height: 18px,
+  min-width: 18px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: color.palette.fill,
+  corner-radius: len.radius.xs,
+  padding: [0px, len.space.s2],
+  children: key,
+
+  key = text : style.caption {
+    contents: "⌘K",
+    fill[0].color: color.palette.ink-2
+  }
+}
+
+@variants(switchOn)
+export switch = frame {
+  left: 0px,
+  top: 686px,
+  width: 30px,
+  height: 18px,
+  layout: {stack: {align-items: .center}},
+  fill: color.palette.line-strong,
+  corner-radius: len.radius.pill,
+  padding: 2px,
+  children: knob,
+
+  knob = frame {
+    width: 14px,
+    height: 14px,
+    fill: .white,
+    shadow: {
+      drop-shadow: {
+        color: color.palette.shadow,
+        offset: point(0px, 1px),
+        blur-radius: 2px
+      }
+    },
+    corner-radius: len.radius.pill
+  }
+}
+
+export switchOn = frame : switch {
+  left: 0px,
+  top: 776px,
+  fill[0].color: color.palette.accent,
+  layout.stack.justify-content: .end
+}
+
+@variants(checkboxOn)
+export checkbox = frame {
+  left: 0px,
+  top: 866px,
+  width: 16px,
+  height: 16px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: color.palette.surface,
+  border: {color: color.palette.line-strong, width: 1.5px},
+  corner-radius: len.radius.xs,
+  children: tick,
+
+  tick = asset : glyphs.check {
+    width: 12px,
+    height: 12px,
+    display: .none,
+    fill[0].color: color.palette.on-accent
+  }
+}
+
+export checkboxOn = frame : checkbox {
+  left: 0px,
+  top: 954px,
+  border[0].color: color.palette.accent,
+  fill[0].color: color.palette.accent,
+
+  tick {
+    display: .visible
+  }
+}
+
+// A small label for a state. The neutral one is the base.
+@variants(badgeAccent, badgeOk, badgeWarn, badgeBad)
+export badge = frame {
+  left: 0px,
+  top: 1042px,
+  height: 20px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+  fill: color.palette.fill,
+  corner-radius: len.radius.xs,
+  padding: [0px, len.space.s3],
+  children: label,
+
+  label = text : style.caption {
+    contents: "Imported",
+    font-style: "Medium",
+    fill[0].color: color.palette.ink-2
+  }
+}
+
+export badgeAccent = frame : badge {
+  left: 231px,
+  top: 0px,
+  fill[0].color: color.palette.accent-soft,
+
+  label {
+    fill[0].color: color.palette.accent,
+    contents: "Running"
+  }
+}
+
+export badgeOk = frame : badge {
+  left: 231px,
+  top: 92px,
+  fill[0].color: color.palette.ok-soft,
+
+  label {
+    fill[0].color: color.palette.ok,
+    contents: "Connected"
+  }
+}
+
+export badgeWarn = frame : badge {
+  left: 231px,
+  top: 184px,
+  fill[0].color: color.palette.warn-soft,
+
+  label {
+    fill[0].color: color.palette.warn,
+    contents: "Needs you"
+  }
+}
+
+export badgeBad = frame : badge {
+  left: 231px,
+  top: 276px,
+  fill[0].color: color.palette.bad-soft,
+
+  label {
+    fill[0].color: color.palette.bad,
+    contents: "Signed out"
+  }
+}
+
+// A text field. Set value's fill to ink once it holds something.
+export field = frame {
+  left: 231px,
+  top: 368px,
+  width: 280px,
+  height: 32px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s5],
+  children: value,
+
+  value = text : style.body {
+    contents: "Placeholder",
+    fill[0].color: color.palette.ink-3
+  }
+}
+
+// One tab in a row of tabs. The active one carries the underline.
+@variants(tabActive)
+export tab = frame {
+  left: 231px,
+  top: 472px,
+  height: len.size.toolbar,
+  layout: {stack: {align-items: .center}},
+  border: {
+    color: color.palette.ink,
+    visible: .false,
+    width: 1.5px,
+    sides: .bottom
+  },
+  children: label,
+
+  label = text : style.bodyMedium {
+    contents: "Tab",
+    fill[0].color: color.palette.ink-2
+  }
+}
+
+export tabActive = frame : tab {
+  left: 231px,
+  top: 588px,
+  border[0].visible: .true,
+
+  label {
+    fill[0].color: color.palette.ink
+  }
+}
+
+// A floating menu. Insert menuItem, menuLabel and menuDivider instances into it.
+export menu = frame {
+  left: 231px,
+  top: 704px,
+  width: 240px,
+  layout: {stack: {direction: .column, item-gap: 1px}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  shadow: [
+    {
+      drop-shadow: {
+        color: color.palette.shadow,
+        offset: point(0px, 8px),
+        blur-radius: 24px
+      }
+    },
+    {
+      drop-shadow: {
+        color: color.palette.shadow-soft,
+        offset: point(0px, 1px),
+        blur-radius: 2px
+      }
+    }
+  ],
+  corner-radius: len.radius.card,
+  padding: len.space.s2
+}
+
+@variants(menuItemSelected)
+export menuItem = frame {
+  left: 231px,
+  top: 784px,
+  width: 100%,
+  height: len.size.control,
+  min-width: 200px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  fill: {color: color.palette.fill, visible: .false},
+  corner-radius: len.radius.xs,
+  padding: [0px, len.space.s4],
+  children: [glyph, label, hint, tick],
+
+  glyph = asset : glyphs.branch {
+    display: .none
+  }
+
+  label = text : style.body {
+    width: 100%,
+    contents: "Menu item"
+  }
+
+  hint = text : style.caption {
+    display: .none,
+    contents: ""
+  }
+
+  tick = asset : glyphs.check {
+    width: 14px,
+    height: 14px,
+    display: .none,
+    fill[0].color: color.palette.ink
+  }
+}
+
+export menuItemSelected = frame : menuItem {
+  left: 231px,
+  top: 884px,
+  fill[0].visible: .true,
+
+  tick {
+    display: .visible
+  }
+}
+
+export menuLabel = frame {
+  left: 231px,
+  top: 984px,
+  width: 100%,
+  height: 24px,
+  min-width: 200px,
+  layout: {stack: {align-items: .center}},
+  padding: [0px, len.space.s4],
+  children: label,
+
+  label = text : style.caption {
+    contents: "Section",
+    font-style: "Medium"
+  }
+}
+
+export menuDivider = frame {
+  left: 231px,
+  top: 1080px,
+  width: 100%,
+  height: 9px,
+  min-width: 200px,
+  layout: {stack: {direction: .column}},
+  padding: [4px, 0px],
+  children: rule,
+
+  rule = frame {
+    width: 100%,
+    height: 1px,
+    fill: color.palette.line
+  }
+}

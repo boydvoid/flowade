@@ -1,0 +1,34 @@
+// Where the agents are in a project's designs, in the header of every design screen (design/components/AgentChip.html).
+import { StatusMark } from "@/components/agents/parts";
+import { toneOf } from "@/components/blob";
+import { useBringIn, useCanvases } from "@/lib/designs";
+import { placeOf, useOnDesigns } from "@/lib/design-work";
+import { usePanels } from "@/lib/panels";
+
+/** `room` is for a header with much in it: words for one agent, or only faces. */
+export function AgentChips({ projectId, room = "all" }: { projectId: string | null; room?: "all" | "one" | "none" }) {
+  const agents = useOnDesigns(projectId);
+  const short = room === "none" || (room === "one" && agents.length > 1);
+  const canvases = useCanvases().data ?? [];
+  return agents.map((one) => {
+    const go = () => {
+      const place = placeOf(one, canvases);
+      if (!place) return;
+      // Only brought into view: picking it would offer to send it to a chat.
+      if (one.canvas?.kind === "pages") useBringIn.setState({ canvasId: one.canvas.id, frameId: one.frame!.id });
+      usePanels.getState().open(place.content, { mode: "here" });
+    };
+    const name = `${one.says} · ${one.where}`;
+    return (
+      <button key={one.id} type="button" data-agent-tone title={`${name}. Go there`} aria-label={`${name}. Go there`} onClick={go} style={{ "--agent": toneOf(one.is, one.hue) } as React.CSSProperties} className="agent-chip">
+        <StatusMark status={one.status} />
+        {!short && (
+          <>
+            <strong>{one.says}</strong>
+            <span>{one.where}</span>
+          </>
+        )}
+      </button>
+    );
+  });
+}

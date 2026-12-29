@@ -1,0 +1,19 @@
+<!-- Stands for a provider: its first letters, never its logo. -->
+<style>
+  .letters {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: min(7px, var(--radius-tile));
+    background: var(--fill-strong);
+    font-weight: 650;
+  }
+</style>
+
+<span class="letters"><slot></slot></span>
+
+<examples>
+  <example name="Default" width="60"><Letters>Cl</Letters></example>
+</examples>

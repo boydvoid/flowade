@@ -1,0 +1,21 @@
+<!doctype html>
+<html data-theme="pure">
+<title>8. Review someone else's</title>
+<!-- What Claude finds is only for you, until you add it to your review. Your comments are sent together. -->
+
+<BenchWindow theirs="true" thread="Review: Faster note search">
+  <Piece at="changes" name="Changes" icon="pull">
+    <PullHead name="Faster note search" number="39"><span>Jonas wants your review</span><Segment slot="views">About</Segment><Segment slot="views" on="true">Files <small>3</small></Segment></PullHead>
+    <Review mode="read" says="1 of 3 files looked at">
+      <Group slot="files">In this pull request</Group>
+      <ChangedRow slot="files" name="search.ts" in="host/src/" added="+2" removed="−2" comments="2" state="current" /><ChangedRow slot="files" name="search.test.ts" in="host/src/" added="+22" /><ChangedRow slot="files" name="protocol.ts" in="shared/" added="+1" removed="−1" />
+      <DiffFile in="host/src/" name="search.ts" added="+2" removed="−2"><Pair n="46" m="46">export function find(words: string, notes: Note[]) {</Pair><Change><Pair is="removed" n="47">  const all = notes.map((note) => read(note.path));</Pair><Pair is="added" m="47">  const all = notes.map((note) => <mark>cache.get(note.path) ??</mark> read(note.path));</Pair></Change><LineTalk reply="no" from="From Claude. Only you can see it."><Remark by="Claude">The cache is never emptied when a note is saved, so search finds the old words until FlowADE restarts. I tried it: change a note, search for the new word, no result.</Remark><Button slot="actions" kind="quiet" size="small">Dismiss</Button><Button slot="actions" kind="primary" size="small">Add to your review</Button></LineTalk><Pair n="48" m="48">  const terms = words.toLowerCase().split(" ");</Pair><Pair n="49" m="49"> </Pair><Change><Pair is="changed" n="50" m="50"><span slot="was">  return all.filter((text) => terms.<mark>some</mark>((t) => text.includes(t)));</span>  return all.filter((text) => terms.<mark>every</mark>((t) => text.includes(t)));</Pair></Change><LineTalk reply="no" from="In your review, not sent yet"><Remark by="You">Good, this is what people expect.</Remark><Button slot="actions" kind="quiet" size="small">Edit</Button></LineTalk></DiffFile>
+      <DiffFile in="host/src/" name="search.test.ts" added="+22" closed="true" />
+      <DiffFile in="shared/" name="protocol.ts" added="+1" removed="−1" seen="true" closed="true" />
+      <LineAsk mode="review" hint="Comment on this line" hidden="hidden" />
+    </Review>
+    <NextStep><Input slot="above" hint="Say something about all of it, if you like" label="Your review" /><span>1 comment to send</span><Button slot="actions" kind="quiet">Only comment</Button><Button slot="actions">Ask for changes</Button><Button slot="actions" kind="primary">Approve</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Event icon="pull" name="Looking at pull request 39">in its own worktree. Your files stay as they are.</Event><Said by="you">Look this through before I do. Try it, don't only read it.</Said><Steps says="Read 3 files, ran 4 commands" /><Said>It's about six times faster, and the tests pass. One thing is wrong: a note you change keeps its old words in search. I put that on line 47, for you to send or not.</Said></template>
+</BenchWindow>
+</html>

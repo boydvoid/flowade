@@ -1,0 +1,58 @@
+<!doctype html>
+<html data-theme="pure">
+<title>5. In the chat box</title>
+<!-- The box you write in is the agent too, so its head turns into what it does. One goes through a whole turn, and the rest each hold one state. All of them move. -->
+<style>
+  body { margin: 0; background: var(--chrome); color: var(--ink); font-size: var(--text-size); }
+  .all { display: grid; gap: 8px; grid-template-rows: auto 1fr; box-sizing: border-box; height: 100vh; padding: 8px; }
+  .turn, .each { border-radius: 10px; background: var(--surface); }
+  .turn { padding: 34px calc(50% - 300px) 34px; }
+  /* The box makes room above itself, and here that room is always there. */
+  .in-box { display: flex; flex-direction: column; justify-content: flex-end; min-height: 160px; }
+  .each { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: space-evenly; gap: 8px 40px; padding: 8px 36px 20px; }
+</style>
+
+<main class="all">
+  <section class="turn"><div class="in-box"><Alive class="story" is="think" doing="Thinking" hint="Write the next message" /></div></section>
+  <section class="each">
+    <div class="in-box"><Alive is="think" doing="Thinking" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="read" doing="Reading" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="search" doing="Searching" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="layout" doing="Laying out" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="draw" doing="Drawing or writing" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="paint" doing="Changing styles" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="run" doing="Running a command" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="web" doing="On the web" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="team" doing="Working with others" hint="Write the next message" /></div>
+    <div class="in-box"><Alive is="ask" doing="Needs you" hint="Reply, or press Return to allow" /></div>
+    <div class="in-box"><Alive is="done" doing="Done" hint="Ask for a change, or anything" /></div>
+    <div class="in-box"><Alive is="failed" doing="Failed" hint="Ask it to try again, or anything" /></div>
+  </section>
+</main>
+
+<script>
+  // is, what it says, and for how long.
+  const steps = [
+    ["think", "Thinking", 2600],
+    ["read", "Reading Scan", 2800],
+    ["search", "Looking for components", 2800],
+    ["layout", "Laying out the page", 2800],
+    ["draw", "Writing the heading", 2600],
+    ["paint", "Coloring the button", 2800],
+    ["web", "Looking up a page", 2600],
+    ["team", "Working with two others", 2600],
+    ["ask", "Needs you", 2600],
+    ["run", "Checking the design", 2800],
+    ["done", "Done", 3000],
+    ["rest", "", 2200],
+  ];
+  const box = document.querySelector(".turn .alive");
+  let at = 0;
+  const next = () => {
+    const [is, doing, ms] = steps[at++ % steps.length];
+    Object.assign(box.dataset, { is, doing });
+    setTimeout(next, ms);
+  };
+  next();
+</script>
+</html>

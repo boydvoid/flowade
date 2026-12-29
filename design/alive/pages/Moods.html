@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<title>3. Every mood</title>
+<!-- What the box is like in each state. All of them move. -->
+<style>
+  body { background: var(--surface); color: var(--ink); font: var(--text-size) / 1.5 var(--font); }
+  .moods { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 48px; padding: 40px; }
+  .moods section { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .moods p.about { margin: 0; color: var(--ink-2); }
+  .moods p.about b { display: block; color: var(--ink); font-weight: 600; }
+</style>
+
+<main class="moods">
+  <section><p class="about"><b>Resting</b>It breathes, blinks and watches the pointer. Left alone, it falls asleep.</p><Alive hint="Ask for a change, or anything" /></section>
+  <section><p class="about"><b>While you type</b>Each key is a ripple. Its head goes along, and deleting pulls it in.</p><Alive types="Make the gap between the two groups a little wider.|Now check it in dark." hint="Ask for a change, or anything" /></section>
+  <section><p class="about"><b>Listening</b>Headphones on. Your voice runs along its edge.</p><Alive is="listen" time="0:07">Make the gap between the two groups a little wider, then <i>check it</i></Alive></section>
+  <section><p class="about"><b>Writing the last words</b>It reads over what you said.</p><Alive is="finish" time="0:09">Make the gap between the two groups a little wider, then check <i>it in dark.</i></Alive></section>
+  <section><p class="about"><b>Working</b>It looks up at the chat, and work runs along its edge. You can still write.</p><Alive is="work" hint="Write the next message" /></section>
+  <section><p class="about"><b>Needs you</b>It hops until you answer.</p><Alive is="ask" hint="Reply, or press Return to allow" /></section>
+  <section><p class="about"><b>Done</b>For a moment, then it rests.</p><Alive is="done" hint="Ask for a change, or anything" /></section>
+  <section><p class="about"><b>Failed</b>It sinks into the box.</p><Alive is="failed" hint="Ask it to try again, or anything" /></section>
+</main>
+</html>

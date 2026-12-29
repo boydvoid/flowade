@@ -1,0 +1,32 @@
+<!-- The top of Changes: this thread's own changes, or every open pull request. waiting counts those that need you. at: thread or open. -->
+<style>
+  .pull-places {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    min-height: 46px;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pull-places > .input {
+    flex: 0 1 230px;
+    min-width: 0;
+    margin-left: auto;
+  }
+  .pull-places .segment small {
+    margin-left: 5px;
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .pull-places .segment small:empty {
+    display: none;
+  }
+</style>
+
+<div class="pull-places"><Segments label="What to show"><Segment on="{thread|false}">This thread</Segment><Segment on="{open|false}">Open pull requests<small>{waiting}</small></Segment></Segments><slot></slot></div>
+
+<examples>
+  <example name="Every open one" width="760"><PullPlaces open="true" waiting="2"><Input icon="search" hint="Find by name, person or project" label="Find a pull request" /></PullPlaces></example>
+  <example name="This thread, none waiting" width="760"><PullPlaces thread="true" /></example>
+</examples>

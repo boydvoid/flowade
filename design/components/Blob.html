@@ -1,0 +1,60 @@
+<!-- The agent. Its shape says what it is doing, and it melts from one to the next when data-is changes.
+     is: rest, think, read, search, draw, layout, paint, run, web, team, ask, done, failed or listen. data-loud, 0 to 1, is how loud what it listens to is. size is how big, as in 28px. hue, 1 to 6, tells agents apart when there are several.
+     It is drawn with Three.js, in three/blob.js. -->
+<style>
+  .blob {
+    display: inline-block;
+    flex: none;
+    position: relative;
+    width: var(--size, 64px);
+    height: var(--size, 64px);
+    /* The body, and the eyes. */
+    color: var(--accent);
+    caret-color: var(--on-accent);
+    transition: color 0.45s;
+  }
+  .blob[data-hue="1"] { color: var(--hue-1); caret-color: var(--surface); }
+  .blob[data-hue="2"] { color: var(--hue-2); caret-color: var(--surface); }
+  .blob[data-hue="3"] { color: var(--hue-3); caret-color: var(--surface); }
+  .blob[data-hue="4"] { color: var(--hue-4); caret-color: var(--surface); }
+  .blob[data-hue="5"] { color: var(--hue-5); caret-color: var(--surface); }
+  .blob[data-hue="6"] { color: var(--hue-6); caret-color: var(--surface); }
+  .blob[data-is="ask"] { color: var(--warn); caret-color: var(--surface); }
+  .blob[data-is="done"] { color: var(--ok); caret-color: var(--surface); }
+  .blob[data-is="failed"] { color: var(--bad); caret-color: var(--surface); }
+  .blob canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .no-blobs .blob::before {
+    content: "";
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>
+
+<span class="blob {class}" data-is="{is|rest}" data-hue="{hue}" style="--size: {size|64px}" role="img" aria-label="{label|Agent}"><canvas></canvas></span>
+
+<script type="module" src="../three/blob.js"></script>
+
+<examples>
+  <example name="Resting" width="110"><Blob size="96px" /></example>
+  <example name="Thinking" width="110"><Blob is="think" size="96px" /></example>
+  <example name="Reading" width="110"><Blob is="read" size="96px" /></example>
+  <example name="Searching" width="110"><Blob is="search" size="96px" /></example>
+  <example name="Drawing or editing" width="110"><Blob is="draw" size="96px" /></example>
+  <example name="Laying out a page" width="110"><Blob is="layout" size="96px" /></example>
+  <example name="Changing styles" width="110"><Blob is="paint" size="96px" /></example>
+  <example name="Running a command" width="110"><Blob is="run" size="96px" /></example>
+  <example name="On the web" width="110"><Blob is="web" size="96px" /></example>
+  <example name="With other agents" width="110"><Blob is="team" size="96px" /></example>
+  <example name="Needs you" width="110"><Blob is="ask" size="96px" /></example>
+  <example name="Done" width="110"><Blob is="done" size="96px" /></example>
+  <example name="Failed" width="110"><Blob is="failed" size="96px" /></example>
+  <example name="Listening to you" width="110"><Blob is="listen" size="96px" /></example>
+  <example name="Small" width="110"><Blob is="read" size="28px" /> <Blob is="draw" size="28px" /> <Blob is="run" size="28px" /></example>
+</examples>

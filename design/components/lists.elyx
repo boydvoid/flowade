@@ -1,0 +1,237 @@
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./controls.elyx" as controls
+import "./type.elyx" as style
+import "./icons.elyx" as glyphs
+import "./status.elyx" as state
+
+// A thread that is waiting on the person, with the answer one click away. Insert the buttons into actions.
+export inboxItem = frame {
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 64px,
+  min-width: 720px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, len.space.s6],
+  children: [status, words, project, provider, time, actions],
+
+  status = frame : state.statusNeedsYou {}
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 4px}},
+    children: [title, ask],
+
+    title = text : style.bodyMedium {
+      contents: "Scaffold the agent host"
+    }
+
+    ask = text : style.codeSmall {
+      contents: "bun build host/src/main.ts --compile"
+    }
+  }
+
+  project = frame {
+    width: 120px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    children: [dot, projectName],
+
+    dot = frame : state.projectDot {}
+
+    projectName = text : style.small {
+      contents: "flowade"
+    }
+  }
+
+  provider = text : style.caption {
+    width: 48px,
+    contents: "Claude"
+  }
+
+  time = text : style.caption {
+    width: 32px,
+    contents: "now",
+    align: .right
+  }
+
+  actions = frame {
+    width: 168px,
+    layout: {
+      stack: {
+        justify-content: .end,
+        align-items: .center,
+        item-gap: len.space.s3
+      }
+    }
+  }
+}
+
+// A folder of sessions found on disk, and the project its threads will join.
+export folderHead = frame {
+  left: 0px,
+  top: 136px,
+  width: 100%,
+  height: 44px,
+  min-width: 720px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  fill: color.palette.sunken,
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, 14px],
+  children: [check, glyph, path, found, arrow, target],
+
+  check = frame : controls.checkboxOn {}
+
+  glyph = asset : glyphs.folder {}
+
+  path = text : style.code {
+    contents: "~/Documents/Github/flowade"
+  }
+
+  found = text : style.caption {
+    width: 100%,
+    contents: "14 sessions"
+  }
+
+  arrow = text : style.caption {
+    contents: "joins"
+  }
+
+  target = frame {
+    height: len.size.control-small,
+    layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+    fill: color.palette.surface,
+    border: color.palette.line-strong,
+    corner-radius: len.radius.control,
+    padding: [0px, len.space.s4, 0px, len.space.s3],
+    children: [dot, name, chevron],
+
+    dot = frame : state.projectDot {}
+
+    name = text : style.smallMedium {
+      contents: "flowade",
+      fill[0].color: color.palette.ink
+    }
+
+    chevron = asset : glyphs.chevronDown {
+      width: 12px,
+      height: 12px
+    }
+  }
+}
+
+// One session that can be imported. It stays where it is: the thread points at it and resumes it.
+export sessionRow = frame {
+  left: 0px,
+  top: 252px,
+  width: 100%,
+  height: 38px,
+  min-width: 720px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, 14px],
+  children: [check, title, provider, size, date],
+
+  check = frame : controls.checkboxOn {}
+
+  title = text : style.body {
+    width: 100%,
+    contents: "Session title"
+  }
+
+  provider = text : style.caption {
+    width: 56px,
+    contents: "Claude"
+  }
+
+  size = text : style.caption {
+    width: 84px,
+    contents: "42 messages"
+  }
+
+  date = text : style.caption {
+    width: 64px,
+    contents: "Today",
+    align: .right
+  }
+}
+
+// The column labels above a table.
+export tableHead = frame {
+  left: 0px,
+  top: 362px,
+  width: 100%,
+  height: 32px,
+  min-width: 720px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, len.space.s6],
+  children: [nameLabel, foldersLabel, threadsLabel, activityLabel],
+
+  nameLabel = text : style.caption {
+    width: 220px,
+    contents: "Name",
+    font-style: "Medium"
+  }
+
+  foldersLabel = text : style.caption {
+    width: 100%,
+    contents: "Folders",
+    font-style: "Medium"
+  }
+
+  threadsLabel = text : style.caption {
+    width: 160px,
+    contents: "Threads",
+    font-style: "Medium"
+  }
+
+  activityLabel = text : style.caption {
+    width: 96px,
+    contents: "Last activity",
+    font-style: "Medium",
+    align: .right
+  }
+}
+
+// A project in the Projects table.
+export projectItem = frame {
+  left: 0px,
+  top: 466px,
+  width: 100%,
+  height: 44px,
+  min-width: 720px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, len.space.s6],
+  children: [identity, folders, threads, activity],
+
+  identity = frame {
+    width: 220px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    children: [dot, name],
+
+    dot = frame : state.projectDot {}
+
+    name = text : style.bodyMedium {
+      contents: "flowade"
+    }
+  }
+
+  folders = text : style.codeSmall {
+    width: 100%,
+    contents: "~/Documents/Github/flowade"
+  }
+
+  threads = text : style.small {
+    width: 160px,
+    contents: "4 threads · 1 needs you"
+  }
+
+  activity = text : style.small {
+    width: 96px,
+    contents: "now",
+    align: .right
+  }
+}

@@ -1,0 +1,118 @@
+<!-- A line of a changed file, as it was and as it is. n is its old number and m its new one. The line goes inside, and if it was different before, that goes in the was slot.
+     is: changed, added, removed, or nothing when it is the same. Put <mark> around the words that changed. Two columns or one comes from the Review around it. -->
+<style>
+  .pair {
+    display: contents;
+    font: 0.92em/21px var(--mono);
+  }
+  .pair > span {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: start;
+    min-height: 21px;
+    font: 0.92em/21px var(--mono);
+  }
+  .pair b {
+    align-self: stretch;
+    padding-right: 10px;
+    color: var(--ink-3);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    cursor: pointer;
+  }
+  .pair b:hover {
+    color: var(--ink);
+  }
+  .pair code {
+    padding: 0 14px 0 24px;
+    font: inherit;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    tab-size: 2;
+    user-select: text;
+    cursor: text;
+  }
+  .pair code:focus {
+    outline: none;
+  }
+  .pair mark {
+    border-radius: 2px;
+    color: inherit;
+  }
+  /* The sign says it too, for whoever can't tell the colors apart. */
+  .pair:is(.changed, .removed) .was code::before,
+  .pair:is(.changed, .added) .now code::before {
+    float: left;
+    width: 16px;
+    margin-left: -16px;
+    user-select: none;
+  }
+  .pair:is(.changed, .removed) .was {
+    background: var(--bad-soft);
+  }
+  .pair:is(.changed, .removed) .was code::before {
+    content: "−";
+    color: var(--bad);
+  }
+  .pair .was mark {
+    background: color-mix(in srgb, var(--bad) 32%, transparent);
+  }
+  .pair:is(.changed, .added) .now {
+    background: var(--ok-soft);
+  }
+  .pair:is(.changed, .added) .now code::before {
+    content: "+";
+    color: var(--ok);
+  }
+  .pair .now mark {
+    background: color-mix(in srgb, var(--ok) 32%, transparent);
+  }
+  .pair .now:has(code:focus),
+  .pair.typing .now {
+    box-shadow: inset 2px 0 var(--accent);
+  }
+  .pair.picked > span {
+    box-shadow: inset 3px 0 var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* One column: what was, then what is. A line that is the same shows once. */
+  .pair:not(.changed, .removed) > .was,
+  .pair.removed > .now {
+    display: none;
+  }
+  .pair > .now {
+    order: 1;
+  }
+
+  /* Two columns. */
+  .sides .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  }
+  .sides .pair > span,
+  .sides .pair:not(.changed, .removed) > .was,
+  .sides .pair.removed > .now {
+    display: grid;
+  }
+  .sides .pair > .now {
+    order: 0;
+    grid-column: 3;
+  }
+  .sides .pair.added > .was > *,
+  .sides .pair.removed > .now > * {
+    visibility: hidden;
+  }
+  .sides .pair.added > .was,
+  .sides .pair.removed > .now {
+    background: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 6px);
+  }
+</style>
+
+<div class="pair {is}"><span class="was"><b>{n}</b><code><slot name="was"><slot></slot></slot></code></span><span class="now"><b>{m}</b><code><slot></slot></code></span></div>
+
+<examples>
+  <example name="Changed, in one column" width="560"><div style="display: grid"><Pair is="changed" n="12" m="12"><span slot="was">  "<mark>release</mark>": "bun scripts/<mark>release</mark>.ts",</span>  "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</Pair></div></example>
+  <example name="Side by side" width="860"><div class="sides"><Pair n="11" m="11">  "app:build": "bun scripts/build.ts",</Pair><Pair is="changed" n="12" m="12"><span slot="was">  "<mark>release</mark>": "bun scripts/<mark>release</mark>.ts",</span>  "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</Pair><Pair is="added" m="13">  "release": "bun run ship",</Pair><Pair is="removed" n="13">  "old": "bun scripts/old.ts",</Pair></div></example>
+</examples>

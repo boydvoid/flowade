@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "id": "c8b1f6de-52a7-4e0b-9d43-7a0e5f1b2c96",
+  "name": "New FlowADE",
+  "frames": [
+    {
+      "id": "pages/Themes.html",
+      "name": "Choose a theme",
+      "file": "pages/Themes.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Inbox.html",
+      "name": "Inbox",
+      "file": "pages/Inbox.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Notes.html",
+      "name": "Notes",
+      "file": "pages/Notes.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Design.html",
+      "name": "Design",
+      "file": "pages/Design.html",
+      "x": 4680,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Browser.html",
+      "name": "Browser and terminal",
+      "file": "pages/Browser.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Search.html",
+      "name": "Search",
+      "file": "pages/Search.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Settings.html",
+      "name": "Settings",
+      "file": "pages/Settings.html",
+      "x": 3120,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/NewTab.html",
+      "name": "A new tab",
+      "file": "pages/NewTab.html",
+      "x": 4680,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Narrow.html",
+      "name": "Narrow",
+      "file": "pages/Narrow.html",
+      "x": 6240,
+      "y": 0,
+      "width": 620,
+      "height": 900
+    },
+    {
+      "id": "pages/Threads.html",
+      "name": "Threads",
+      "file": "pages/Threads.html",
+      "x": 6240,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Agents.html",
+      "name": "Agents, with the list",
+      "file": "pages/Agents.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Code.html",
+      "name": "Code",
+      "file": "pages/Code.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Appearance.html",
+      "name": "Appearance",
+      "file": "pages/Appearance.html",
+      "x": 3120,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/ThreadsFinished.html",
+      "name": "Threads, with the finished ones",
+      "file": "pages/ThreadsFinished.html",
+      "x": 4680,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Lists.html",
+      "name": "Lists",
+      "file": "pages/Lists.html",
+      "x": 6240,
+      "y": 2040,
+      "width": 1500,
+      "height": 640
+    },
+    {
+      "id": "pages/ThreadOverTabs.html",
+      "name": "A thread, with other things open",
+      "file": "pages/ThreadOverTabs.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/ChatFloating.html",
+      "name": "Chat, floating",
+      "file": "pages/ChatFloating.html",
+      "x": 1560,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/ChatCollapsed.html",
+      "name": "Chat, collapsed",
+      "file": "pages/ChatCollapsed.html",
+      "x": 3120,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/ChatFloatingCollapsed.html",
+      "name": "Chat, floating and collapsed",
+      "file": "pages/ChatFloatingCollapsed.html",
+      "x": 4680,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/SearchDesign.html",
+      "name": "Search, a design",
+      "file": "pages/SearchDesign.html",
+      "x": 6240,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

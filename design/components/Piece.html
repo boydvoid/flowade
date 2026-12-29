@@ -1,0 +1,94 @@
+<!-- Something on the Workbench: a design, a file, a note or the terminal. Drag its header to put it somewhere else, and its edge to size it.
+     at names it, and grow is its share of the room. A piece shows one thing: choosing another file puts it here in place of this one. The agent on it is a Perch in the agent slot.
+     When things from several projects are open, the Tile of its project goes in the of slot. -->
+<style>
+  .piece {
+    container: piece / size;
+    flex: var(--grow, 1) 1 0;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  .piece[hidden] {
+    display: none;
+  }
+  .piece > .panel {
+    height: 100%;
+  }
+  .piece > .panel > .inside {
+    overflow: hidden;
+  }
+  .piece > .panel > header {
+    gap: 7px;
+    height: 38px;
+    padding: 0 7px 0 13px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .piece > .panel > header > .icon {
+    color: var(--ink-3);
+  }
+  .piece > .panel > header > .of:empty {
+    display: none;
+  }
+  .piece > .panel > header > .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .piece:not(.only) .fills > :last-child,
+  .piece.only .fills > :first-child {
+    display: none;
+  }
+  /* The edge it shares with the piece before it. */
+  .piece > .edge {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    inset: 0 auto 0 calc(var(--panel-gap) * -1 - 2px);
+    width: calc(var(--panel-gap) + 4px);
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .piece > .edge::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 1px);
+    border-radius: 1px;
+  }
+  .piece > .edge:hover::after {
+    background: var(--accent);
+  }
+  .piece.after > .edge {
+    display: block;
+  }
+  .stacked > .piece > .edge,
+  .piece.below > .edge {
+    inset: calc(var(--panel-gap) * -1 - 2px) 0 auto 0;
+    width: auto;
+    height: calc(var(--panel-gap) + 4px);
+    cursor: row-resize;
+  }
+  .stacked > .piece > .edge::after,
+  .piece.below > .edge::after {
+    inset: calc(50% - 1px) 0;
+  }
+  .piece.lifted {
+    opacity: 0.45;
+  }
+</style>
+
+<section class="piece {class}" data-at="{at}" aria-label="{name}" style="--grow: {grow|1}">
+  <Panel>
+    <Icon slot="head" name="{icon}" /><span slot="head" class="of"><slot name="of"></slot></span><strong slot="head" class="name">{name}</strong><span slot="head" class="fills"><IconButton icon="full" does="only" title="Just this one" /><IconButton icon="columns" does="only" title="Bring the others back (Esc)" /></span><IconButton slot="head" icon="close" does="off" title="Take it off the bench" />
+    <slot></slot>
+  </Panel>
+  <i class="edge"></i>
+  <slot name="agent"></slot>
+</section>
+
+<examples>
+  <example name="On the bench" width="420"><div style="display: flex; height: 220px"><Piece at="note" name="Remote pairing" icon="note"><p style="padding: 0 16px">What is in it.</p></Piece></div></example>
+  <example name="The only one" width="420"><div style="display: flex; height: 220px"><Piece at="note" name="Remote pairing" icon="note" class="only"><p style="padding: 0 16px">What is in it.</p></Piece></div></example>
+</examples>

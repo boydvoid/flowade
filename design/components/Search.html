@@ -1,0 +1,104 @@
+<!-- Finds anything in the project. The tabs are its lists: threads with what was said in them, designs, files and notes. Tabs go in kinds, Results inside, and a look at the chosen one in peek. For a design, that is the page itself, in a div with the class shot. -->
+<style>
+  .search-sheet {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: calc(var(--radius-panel) * 1.3);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+  }
+  .search-sheet .typed {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px 8px 18px;
+    font-size: 1.15em;
+  }
+  .search-sheet .typed > .icon {
+    --size: 16px;
+    color: var(--ink-2);
+  }
+  .search-sheet .typed input {
+    flex: 1;
+    min-width: 0;
+    outline: none;
+  }
+  .search-sheet .typed :is(.select, .kbd) {
+    font-size: 0.86em;
+  }
+  .search-sheet .kinds {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .search-sheet .kinds .chip {
+    margin-left: auto;
+  }
+  .search-sheet .found {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+  .search-sheet .found > div {
+    padding: 6px;
+    overflow: hidden;
+  }
+  .search-sheet .found > div + div {
+    padding: 16px;
+    border-left: 1px solid var(--line);
+    background: var(--sunken);
+  }
+  .search-sheet .found mark {
+    background: none;
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+  .search-sheet .shot {
+    margin-top: 14px;
+    padding: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--chrome);
+    pointer-events: none;
+  }
+  .search-sheet .shot > * {
+    zoom: 0.8;
+  }
+  .search-sheet footer {
+    display: flex;
+    gap: 16px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.92em;
+  }
+  .search-sheet footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  @media (max-width: 760px) {
+    .search-sheet .found {
+      grid-template-columns: 1fr;
+    }
+    .search-sheet .found > div + div,
+    .search-sheet footer {
+      display: none;
+    }
+  }
+</style>
+
+<section class="search-sheet" role="dialog" aria-label="Search"><div class="typed"><Icon name="search" /><input value="{text}" placeholder="Search threads, designs, files and notes" aria-label="Search" /><Select kind="quiet">FlowADE</Select><Kbd>esc</Kbd></div><div class="kinds"><slot name="kinds"></slot></div><div class="found"><div><slot></slot></div><div><slot name="peek"></slot></div></div><footer><span><Kbd>↑↓</Kbd>Move</span><span><Kbd>↵</Kbd>Open at the match</span><span><Kbd>⌘↵</Kbd>Open in a new split</span></footer></section>
+
+<examples>
+  <example name="Results" width="860"><Search text="qr expiry"><Tab slot="kinds" on="true" count="22">All</Tab><Tab slot="kinds" count="14">Threads</Tab><Tab slot="kinds" count="1">Designs</Tab><Tab slot="kinds" count="5">Files</Tab><Tab slot="kinds" count="2">Notes</Tab><Chip slot="kinds">Last 7 days</Chip><Button slot="kinds" kind="quiet" size="small"><Icon name="plus" />Filter</Button><MenuLabel>Threads</MenuLabel><Result icon="chat" name="Pair code expiry" time="2d" /><MenuLabel>Designs</MenuLabel><Result icon="design" name="Mobile pairing" time="Page">The <mark>QR</mark> code and its <mark>expiry</mark> count down here</Result><MenuLabel>Files</MenuLabel><Result icon="file" name="host/src/remote/pair.ts" time="main"><mark>QR_EXPIRY</mark>_MS = 5 * 60_000</Result><MenuLabel>In threads</MenuLabel><Result icon="chat" name="Network pairing" time="3h" state="active">The <mark>QR</mark> stays valid for 5 minutes, then <mark>expiry</mark> swaps it for a fresh code</Result><Said slot="peek" by="you">Should the code on the phone match the one on the Mac?</Said><Said slot="peek">Yes. The <mark>QR</mark> stays valid for 5 minutes, then <mark>expiry</mark> swaps it for a fresh code.</Said></Search></example>
+  <example name="Nothing matches" width="860"><Search text="zebra"><Tab slot="kinds" on="true" count="0">All</Tab><p style="padding: 6px 10px; margin: 0">Nothing matches.</p></Search></example>
+</examples>

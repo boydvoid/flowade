@@ -1,0 +1,24 @@
+<!-- A setting in a form: what it is, the control, and what to know about it. -->
+<style>
+  .labeled {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .labeled > strong {
+    font-weight: 600;
+  }
+  .labeled > p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .labeled > p:empty {
+    display: none;
+  }
+</style>
+
+<div class="labeled"><strong>{name}</strong><slot></slot><p>{about}</p></div>
+
+<examples>
+  <example name="With a note" width="320"><Labeled name="Folders" about="New threads start in the first folder."><Input value="~/Github/flowade" label="Folder" /></Labeled></example>
+</examples>

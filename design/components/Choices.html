@@ -1,0 +1,55 @@
+<!-- An agent's question, with Choices to pick from. step is where it is when there are several. hint says how to answer. -->
+<style>
+  .choices-card {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 13px;
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .choices-card.bare {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .choices-card.bare h3 {
+    display: none;
+  }
+  .choices-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .choices-card h3 small {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  .choices-card .options {
+    display: grid;
+    gap: 2px;
+    margin: 0 -4px;
+  }
+  .choices-card footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .choices-card footer span {
+    flex: 1;
+    color: var(--ink-3);
+  }
+</style>
+
+<section class="choices-card {state}"><h3><Status is="needs-you" />{asks}<small>{step}</small></h3><div class="options"><slot></slot></div><footer><span>{hint}</span><slot name="actions"><Button kind="quiet">Skip</Button></slot></footer></section>
+
+<examples>
+  <example name="One question" width="520"><Choices asks="Where should free Personal sync keep its files?" hint="Press a number, or write a reply below"><Choice key="1" name="A folder you pick" best="Recommended">Works with iCloud Drive, Dropbox, OneDrive or Syncthing. Needs no server.</Choice><Choice key="2" name="Your own S3 bucket">More reliable, and harder to set up.</Choice><Choice key="3" name="iCloud only">No setup on a Mac, and nothing for Windows or Linux.</Choice><Choice key="4" name="Something else" /></Choices></example>
+  <example name="One of several, any that apply" width="520"><Choices asks="Which of these should sync?" step="2 of 3" hint="Pick any that apply"><Choice key="1" on="true" name="Notes">Every note and its history.</Choice><Choice key="2" name="Projects">Names, colors and folders.</Choice><Choice key="3" on="true" name="Thread list">Titles and status. Transcripts stay on their device.</Choice><Button slot="actions" kind="quiet">Back</Button><Button slot="actions" kind="quiet">Skip</Button><Button slot="actions" kind="primary"><Icon name="enter" />Next</Button></Choices></example>
+</examples>

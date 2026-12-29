@@ -1,0 +1,92 @@
+<!-- A changed file in a Review: its Changes, the Pairs around them and Gaps. in is its folder and name its name. note says where it is from, or that it is new, renamed or deleted.
+     on: true, mixed or false, for how much of it goes in the commit. seen: true once you have looked at it, while reviewing. closed="true" shows only its header. -->
+<style>
+  .diff-file {
+    border-bottom: 1px solid var(--line);
+    background: var(--lifted);
+  }
+  .diff-file > h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    height: 36px;
+    margin: 0;
+    padding: 0 8px 0 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    font: inherit;
+    white-space: nowrap;
+  }
+  .diff-file > h3 > .path {
+    overflow: hidden;
+    color: var(--ink-2);
+    font: 0.94em var(--mono);
+    text-overflow: ellipsis;
+  }
+  .diff-file > h3 > .path b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .diff-file > h3 > small {
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.94em;
+    text-overflow: ellipsis;
+  }
+  .diff-file > h3 > .counts {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 0.94em;
+    font-variant-numeric: tabular-nums;
+  }
+  .diff-file .counts .plus {
+    color: var(--ok);
+  }
+  .diff-file .counts .minus {
+    color: var(--bad);
+  }
+  .diff-file > h3 > [data-does="fold"] .icon {
+    transition: rotate 0.15s;
+    rotate: 90deg;
+  }
+  .diff-file[data-closed] > h3 > [data-does="fold"] .icon {
+    rotate: 0deg;
+  }
+  .diff-file > .body {
+    padding: 6px 0;
+  }
+  .diff-file[data-closed] > .body {
+    display: none;
+  }
+  .diff-file .seen {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    height: 24px;
+    padding: 0 6px;
+    color: var(--ink-2);
+  }
+  .review:not([data-mode="edit"]) .diff-file > h3 > .checkbox {
+    display: none;
+  }
+  .review[data-mode="read"] .diff-file .seen {
+    display: flex;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .diff-file > h3 > [data-does="fold"] .icon {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="diff-file" data-file="{name}" data-closed="{closed}"><h3><IconButton does="fold" icon="chevron" title="Fold or open" /><Checkbox on="{on|true}" label="Commit {name}" /><span class="path">{in}<b>{name}</b></span><small>{note}</small><span class="counts"><span class="plus">{added}</span><span class="minus">{removed}</span></span><label class="seen"><Checkbox on="{seen|false}" label="Looked at {name}" />Looked at</label><IconButton icon="agent" title="Ask Claude about this file" /><IconButton icon="more" title="More" /></h3><div class="body"><slot></slot></div></section>
+
+<examples>
+  <example name="Default" width="640"><DiffFile name="package.json" added="+2" removed="−1"><Pair n="11" m="11">  "app:build": "bun scripts/build.ts",</Pair><Change><Pair is="changed" n="12" m="12"><span slot="was">  "<mark>release</mark>": "bun scripts/<mark>release</mark>.ts",</span>  "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</Pair><Pair is="added" m="13">  "release": "bun run ship",</Pair></Change></DiffFile></example>
+  <example name="Folded, with some of it left out" width="640"><DiffFile in="scripts/" name="install.ts" added="+3" removed="−3" on="mixed" closed="true" /></example>
+  <example name="While reviewing" width="640"><Review mode="read"><DiffFile in="host/src/" name="search.ts" added="+31" removed="−12" closed="true" seen="true" /></Review></example>
+</examples>

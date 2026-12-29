@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-theme="pure">
+<title>9. When something is in the way</title>
+<!-- Each says what is missing and has the one button that gets past it. -->
+<style>
+  body {
+    padding: 32px;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: 1em;
+    font-weight: 500;
+  }
+  .none {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 4px;
+    height: 190px;
+    background: var(--lifted);
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .none strong {
+    color: var(--ink);
+  }
+  .none .button {
+    margin-top: 10px;
+  }
+  .pad {
+    padding: 14px;
+    background: var(--lifted);
+  }
+</style>
+
+<main>
+  <section><h2>Nothing has changed</h2><Panel><strong slot="head">Changes</strong><div class="none"><strong>Nothing has changed</strong><span>What you or an agent changes shows here.</span></div></Panel></section>
+  <section><h2>The project has no Git</h2><Panel><strong slot="head">Changes</strong><div class="none"><strong>FlowADE can't tell what changed</strong><span>This folder isn't kept in Git yet.</span><Button>Start keeping changes</Button></div></Panel></section>
+  <section><h2>On main</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner icon="branch" title="These changes are on main" detail="A pull request needs a branch of its own. Your changes move with you."><Button>Move to a new branch</Button></Banner></div></Panel></section>
+  <section><h2>GitHub isn't connected</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner icon="pull" title="Sign in to GitHub to open a pull request" detail="FlowADE uses GitHub's own command, gh. You sign in once, in the browser."><Button>Sign in</Button></Banner></div></Panel></section>
+  <section><h2>The branch moved</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner icon="download" title="Someone else pushed to feat/ship" detail="Maya added 1 commit. Get it before you push yours."><Button>Get it</Button></Banner></div></Panel></section>
+  <section><h2>Pushing failed</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner tone="bad" title="Your commits weren't pushed" detail="GitHub couldn't be reached. They are safe on this computer."><Button>Try again</Button></Banner></div></Panel></section>
+</main>
+</html>

@@ -1,0 +1,107 @@
+import "blocks/ledger-app.elyx" as app
+import "components/canvas.elyx" as canvas
+import "tokens/colors.elyx" as color
+import "components/controls.elyx" as controls
+
+// A design's canvas: each frame is a route or component of the project's own app, running from the design's branch with seed data. Edits from agents hot-reload in place.
+export accountsBoard = frame {
+  left: 0px,
+  top: 0px,
+  width: 928px,
+  height: 840px,
+  fill: color.palette.sunken,
+  overflow: .clip,
+  children: [
+    accountsLabel,
+    accountsFrame,
+    checkingLabel,
+    checkingFrame,
+    importLabel,
+    importFrame,
+    donePin,
+    workingPin,
+    openPin,
+    modes
+  ],
+
+  accountsLabel = frame : canvas.frameLabel {
+    left: 40px,
+    top: 130px,
+    width: 240px
+  }
+
+  accountsFrame = frame : app.ledgerAccounts {
+    left: 40px,
+    top: 158px
+  }
+
+  checkingLabel = frame : canvas.frameLabel {
+    left: 344px,
+    top: 130px,
+    width: 240px,
+    overrides: [insert(updating, after = canvas.frameLabel.source)],
+
+    name {
+      contents: "Checking"
+    }
+
+    source {
+      contents: "/accounts/:id"
+    }
+
+    // Shown while an agent's edit is reloading this frame.
+    updating = frame : controls.badgeAccent {
+      label {
+        contents: "Updating"
+      }
+    }
+  }
+
+  checkingFrame = frame : app.ledgerChecking {
+    left: 344px,
+    top: 158px
+  }
+
+  importLabel = frame : canvas.frameLabel {
+    left: 648px,
+    top: 130px,
+    width: 240px,
+
+    name {
+      contents: "Import"
+    }
+
+    source {
+      contents: "/import"
+    }
+  }
+
+  importFrame = frame : app.ledgerImport {
+    left: 648px,
+    top: 158px
+  }
+
+  donePin = frame : canvas.pinDone {
+    left: 262px,
+    top: 238px
+  }
+
+  workingPin = frame : canvas.pinWorking {
+    left: 566px,
+    top: 306px,
+
+    number {
+      contents: "2"
+    }
+  }
+
+  openPin = frame : canvas.pin {
+    left: 868px,
+    top: 536px
+  }
+
+  modes = frame : canvas.modeSwitch {
+    left: 319px,
+    top: 776px
+  }
+}

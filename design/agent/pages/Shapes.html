@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-theme="pure">
+<title>1. What it can be</title>
+<!-- Every shape, and what the agent does when it has it. It goes through them until you pick one. -->
+<style>
+  body { margin: 0; background: var(--chrome); color: var(--ink); font-size: var(--text-size); }
+  .all { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 8px; box-sizing: border-box; height: 100vh; padding: 8px; }
+  .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-panel, 12px); background: var(--surface); text-align: center; }
+  .stage h1 { margin: 6px 0 4px; font-size: 26px; font-weight: 650; letter-spacing: -0.01em; }
+  .stage p { max-width: 38ch; min-height: 3em; margin: 0; color: var(--ink-2); line-height: 1.5; }
+  .shapes { display: grid; align-content: space-between; margin: 0; padding: 8px; border-radius: var(--radius-panel, 12px); background: var(--surface); }
+  .shapes button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 1px 10px 1px 6px; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink-2); font: inherit; text-align: left; }
+  .shapes button:hover { background: var(--fill); }
+  .shapes button[aria-pressed="true"] { background: var(--fill); color: var(--ink); font-weight: 600; }
+</style>
+
+<div class="all">
+  <section class="stage"><Blob is="rest" size="380px" /><h1></h1><p></p></section>
+  <nav class="shapes" aria-label="Shapes">
+    <button data-shape="think" data-why="Working out what to do, before or between steps."><Blob is="think" size="48px" />Thinking</button>
+    <button data-shape="read" data-why="Opening a file, a note or a page of a design."><Blob is="read" size="48px" />Reading</button>
+    <button data-shape="search" data-why="Looking for something in the project."><Blob is="search" size="48px" />Searching</button>
+    <button data-shape="layout" data-why="Making a new page or component, or moving things around in one."><Blob is="layout" size="48px" />Laying out</button>
+    <button data-shape="draw" data-why="Writing in a file: a design, code or a note."><Blob is="draw" size="48px" />Drawing or writing</button>
+    <button data-shape="paint" data-why="Changing styles or a theme."><Blob is="paint" size="48px" />Changing styles</button>
+    <button data-shape="run" data-why="Running a command, such as a build or the tests."><Blob is="run" size="48px" />Running a command</button>
+    <button data-shape="web" data-why="Reading a page on the web, or using the browser."><Blob is="web" size="48px" />On the web</button>
+    <button data-shape="team" data-why="It gave parts of the work to other agents."><Blob is="team" size="48px" />Working with others</button>
+    <button data-shape="ask" data-why="It has a question, or wants to be allowed something. It hops until you answer."><Blob is="ask" size="48px" />Needs you</button>
+    <button data-shape="listen" data-why="You are speaking a message. It bobs with your voice, and looks up when you pause."><Blob is="listen" size="48px" />Listening to you</button>
+    <button data-shape="done" data-why="Finished. It shows this for a moment, then leaves the canvas."><Blob is="done" size="48px" />Done</button>
+    <button data-shape="failed" data-why="It stopped on an error it couldn't get past."><Blob is="failed" size="48px" />Failed</button>
+    <button data-shape="rest" data-why="Nothing to do. It breathes, blinks and looks around."><Blob is="rest" size="48px" />Resting</button>
+  </nav>
+</div>
+
+<script>
+  const all = [...document.querySelectorAll("[data-shape]")];
+  const show = (one) => {
+    for (const other of all) other.setAttribute("aria-pressed", other === one);
+    document.querySelector(".stage .blob").dataset.is = one.dataset.shape;
+    document.querySelector(".stage h1").textContent = one.textContent.trim();
+    document.querySelector(".stage p").textContent = one.dataset.why;
+  };
+  let at = 0;
+  show(all[0]);
+  const on = setInterval(() => show(all[++at % all.length]), 2600);
+  for (const one of all) one.addEventListener("click", () => (clearInterval(on), show(one)));
+</script>
+</html>

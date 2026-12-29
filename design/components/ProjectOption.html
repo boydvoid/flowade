@@ -1,0 +1,68 @@
+<!-- A project in the project menu. waiting says how many threads need you. -->
+<style>
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .option:hover {
+    background: var(--fill);
+  }
+  .option.is-project {
+    height: 44px;
+    color: var(--ink);
+  }
+  .option strong {
+    font-weight: 500;
+  }
+  .option > .icon {
+    color: var(--ink-3);
+  }
+  .option > .icon-check {
+    color: var(--accent);
+    visibility: hidden;
+  }
+  .option[aria-current] > .icon-check {
+    visibility: visible;
+  }
+  .waiting {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px 0 5px;
+    border-radius: 10px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .waiting::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .waiting:empty {
+    display: none;
+  }
+</style>
+
+<button class="option is-project" aria-current="{current}">
+  <slot name="tile"><Tile size="small" color="{color|purple}">{letter}</Tile></slot>
+  <TwoLines detail="{detail}">{name}</TwoLines>
+  <span class="waiting">{waiting}</span>
+  <Icon name="check" />
+</button>
+
+<examples>
+  <example name="Default" width="340"><ProjectOption name="Shop" letter="s" color="green" detail="~/Github/shop" /></example>
+  <example name="Needs you" width="340"><ProjectOption name="Shop" letter="s" color="green" detail="~/Github/shop" waiting="2 need you" /></example>
+  <example name="The one you're in" width="340"><ProjectOption name="FlowADE" letter="f" detail="~/Github/flowade" current="true" /></example>
+</examples>

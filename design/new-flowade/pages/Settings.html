@@ -1,0 +1,39 @@
+<!doctype html>
+<html data-theme="pure">
+<title>Settings</title>
+<!-- Providers and what agents may do. Themes is where a theme is chosen for good. -->
+<style>
+  .window > main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 34px 24px;
+  }
+</style>
+
+<Window>
+  <TopBar />
+  <FlowBand />
+  <main>
+    <Panel class="here">
+      <Tab slot="head" on="true">Providers</Tab><Tab slot="head">Themes</Tab><Tab slot="head">Artifacts</Tab><Tab slot="head">External access</Tab><i slot="head" class="space"></i><IconButton slot="head" icon="close" title="Close settings" />
+      <div class="settings">
+        <Heading title="Providers">FlowADE drives the agent CLIs you already have, signed in to your own subscriptions. It never handles your credentials.</Heading>
+        <Card>
+          <Setting name="Claude Code" detail="Max plan, claude 2.1.340"><Letters slot="mark">Cl</Letters><Badge tone="ok">Connected</Badge><Button>Manage</Button></Setting>
+          <Setting name="Codex" detail="ChatGPT Free, codex 0.154.0. The default model isn't on your plan."><Letters slot="mark">Cx</Letters><Badge tone="warn">Model not on plan</Badge><Button>Choose model</Button></Setting>
+          <Setting name="Gemini CLI" detail="gemini 0.1.7 is too old to connect"><Letters slot="mark">Ge</Letters><Badge tone="warn">Update needed</Badge><Button>Update</Button></Setting>
+          <Setting name="OpenCode" detail="opencode 1.19.5, not signed in"><Letters slot="mark">Op</Letters><Badge tone="bad">Signed out</Badge><Button kind="primary">Sign in</Button></Setting>
+          <Setting name="GitHub Copilot CLI" detail="Not found on your PATH"><Letters slot="mark">Co</Letters><Badge>Not installed</Badge><Button>Install</Button></Setting>
+        </Card>
+        <Card title="What agents may do">
+          <Setting name="Read notes and projects" detail="Threads can look things up while they work."><Switch on="true" label="Read notes and projects" /></Setting>
+          <Setting name="Use the browser" detail="They ask before each new site, except with Full access."><Switch on="true" label="Use the browser" /></Setting>
+        </Card>
+      </div>
+    </Panel>
+  </main>
+</Window>
+</html>

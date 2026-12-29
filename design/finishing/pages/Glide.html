@@ -1,0 +1,235 @@
+<title>Glide</title>
+<!-- The whole row lifts off, glides down over the others and lands in the section. -->
+<style>
+    body {
+      display: flex;
+      gap: 32px;
+      padding: 20px 24px;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      margin-bottom: 8px;
+      color: var(--ink-3);
+      font-size: 11px;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      width: 240px;
+      height: 336px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--chrome);
+    }
+    .threads {
+      flex: 1;
+      min-height: 0;
+      padding: 2px 8px;
+      overflow: hidden;
+    }
+
+    /* Time zero is the click on the tick. */
+    .side {
+      --click: 500ms;
+    }
+    .quick {
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-small);
+      color: var(--ink-2);
+      animation: press 160ms var(--ease) calc(var(--click) - 80ms) both;
+    }
+    @keyframes press {
+      50% {
+        background: var(--fill-strong);
+        scale: 0.85;
+      }
+    }
+
+    /* The gap it leaves closes, and the open section makes room for it. */
+    .leaving,
+    .arriving {
+      overflow: hidden;
+    }
+    .leaving {
+      animation: close var(--spring-time) var(--spring) calc(var(--click) + var(--gap)) both;
+    }
+    .arriving {
+      animation: open var(--spring-time) var(--spring) calc(var(--click) + var(--gap)) both;
+    }
+    @keyframes close {
+      from {
+        height: 28px;
+      }
+      to {
+        height: 0;
+      }
+    }
+    @keyframes open {
+      from {
+        height: 0;
+      }
+      to {
+        height: 28px;
+      }
+    }
+
+    /* The count changes as it gets there. */
+    .count {
+      display: inline-grid;
+      overflow: hidden;
+    }
+    .count > * {
+      grid-area: 1 / 1;
+    }
+    .count .was {
+      animation: count-out var(--ease-time) var(--ease) calc(var(--click) + var(--lands)) both;
+    }
+    .count .now {
+      animation: count-in var(--ease-time) var(--ease) calc(var(--click) + var(--lands)) both;
+    }
+    @keyframes count-out {
+      to {
+        translate: 0 -100%;
+        opacity: 0;
+      }
+    }
+    @keyframes count-in {
+      from {
+        translate: 0 100%;
+        opacity: 0;
+      }
+    }
+
+    .side {
+      /* When the gap starts to close, and when it has arrived, after the click. */
+      --gap: 120ms;
+      --lands: 340ms;
+    }
+
+    .leaving > * {
+      animation: gone 1ms linear var(--click) both;
+    }
+    .arriving > * {
+      animation: gone 1ms linear calc(var(--click) + 480ms) reverse both;
+    }
+    @keyframes gone {
+      to {
+        visibility: hidden;
+      }
+    }
+    .fly {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      animation:
+        there 1ms linear var(--click) backwards,
+        lift 480ms var(--ease) var(--click) both,
+        glide var(--spring-time) var(--spring) calc(var(--click) + 90ms) both,
+        land 120ms var(--ease) calc(var(--click) + 330ms) both;
+    }
+    .is-open .fly {
+      animation-name: there, lift, glide, set-down;
+      animation-delay: var(--click), var(--click), calc(var(--click) + 90ms), calc(var(--click) + 480ms);
+      animation-duration: 1ms, 480ms, var(--spring-time), 1ms;
+    }
+    @keyframes there {
+      from {
+        visibility: hidden;
+      }
+    }
+    @keyframes lift {
+      25%,
+      60% {
+        box-shadow: var(--floating);
+        scale: 1.02;
+      }
+    }
+    @keyframes glide {
+      to {
+        translate: 0 var(--down);
+      }
+    }
+    @keyframes land {
+      to {
+        scale: 0.94 0.5;
+        opacity: 0;
+      }
+    }
+    @keyframes set-down {
+      to {
+        visibility: hidden;
+      }
+    }
+    /* The closed section lights up as it takes it in. */
+    .side:not(.is-open) .finished-head {
+      animation: take-in 420ms var(--ease) calc(var(--click) + var(--lands) - 60ms) both;
+    }
+    @keyframes take-in {
+      30% {
+        background: var(--fill-strong);
+        color: var(--ink);
+      }
+    }
+</style>
+
+  <figure>
+    <figcaption>Section closed</figcaption>
+    <div class="side">
+      <div class="threads">
+        <Group>Working</Group>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing</Row>
+        <Group>Done</Group>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs</Row>
+        <div class="leaving"><Row state="hovered"><Status slot="mark" is="done" />Thread picker<span slot="end" class="quick"><Icon name="check" /></span></Row></div>
+        <Row time="5h"><Status slot="mark" is="done" />Notes in folders</Row>
+      </div>
+      <Finished>
+        <span slot="count" class="count"><span class="was">2</span><span class="now">3</span></span>
+      </Finished>
+      <div class="fly"><Row time="3h"><Status slot="mark" is="done" />Thread picker</Row></div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>Section open</figcaption>
+    <div class="side is-open">
+      <div class="threads">
+        <Group>Working</Group>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing</Row>
+        <Group>Done</Group>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs</Row>
+        <div class="leaving"><Row state="hovered"><Status slot="mark" is="done" />Thread picker<span slot="end" class="quick"><Icon name="check" /></span></Row></div>
+        <Row time="5h"><Status slot="mark" is="done" />Notes in folders</Row>
+      </div>
+      <Finished state="open">
+        <span slot="count" class="count"><span class="was">2</span><span class="now">3</span></span>
+        <div class="arriving"><Row time="3h"><Status slot="mark" is="done" />Thread picker</Row></div>
+        <Row time="1d"><Status slot="mark" is="done" />Usage page</Row>
+        <Row time="2d"><Status slot="mark" is="done" />Import from other apps</Row>
+      </Finished>
+      <div class="fly"><Row time="3h"><Status slot="mark" is="done" />Thread picker</Row></div>
+    </div>
+  </figure>
+
+<script>
+// How far it is from the row to where it ends up, which the styles above use.
+for (const side of document.querySelectorAll(".side")) {
+  const at = side.getBoundingClientRect();
+  const row = side.querySelector(".leaving").getBoundingClientRect();
+  const open = side.querySelector(".finished.open .arriving");
+  // The section grows upward by the row it gets.
+  const to = open ? open.getBoundingClientRect().bottom - 28 : side.querySelector(".finished-head").getBoundingClientRect().top;
+  const fly = side.querySelector(".fly");
+  fly.style.top = `${row.top - at.top - side.clientTop}px`;
+  fly.style.setProperty("--down", `${to - row.top}px`);
+}
+</script>

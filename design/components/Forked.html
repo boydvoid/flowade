@@ -1,0 +1,39 @@
+<!-- This thread is on a copy of a session whose original kept going. -->
+<style>
+  .forked {
+    display: grid;
+    gap: 9px;
+    padding: 13px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--raised);
+  }
+  .forked h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .forked h3 .icon {
+    color: var(--accent-ink);
+  }
+  .forked p {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .forked div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+</style>
+
+<section class="forked"><h3><Icon name="branch" />{title}</h3><p><slot></slot></p><div><Button kind="quiet">Dismiss</Button><Button kind="primary">Import the original as a new thread</Button></div></section>
+
+<examples>
+  <example name="Default" width="520"><Forked title="The original continued in Claude Code">This thread works on a copy of the session, made when it joined FlowADE. 6 messages were added to the original since, and they stay there.</Forked></example>
+</examples>

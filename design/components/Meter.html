@@ -1,0 +1,31 @@
+<!-- How full a thread's context is, in percent. Opens Context. -->
+<style>
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: var(--radius-small);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .meter:hover {
+    background: var(--fill);
+  }
+  .meter::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: conic-gradient(currentColor var(--at), var(--line-strong) var(--at));
+    mask: radial-gradient(circle, transparent 4px, black 4.6px);
+  }
+</style>
+
+<button class="meter" title="Context" style="--at: {at}%">{at}%</button>
+
+<examples>
+  <example name="Default" width="80"><Meter at="38" /></example>
+  <example name="Nearly full" width="80"><Meter at="91" /></example>
+</examples>

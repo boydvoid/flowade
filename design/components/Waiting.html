@@ -1,0 +1,56 @@
+<!-- Something in the Inbox. What it needs goes in ask, buttons in actions, and choices under it go inside. project is where it is from. -->
+<style>
+  .waiting {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .waiting > .status {
+    margin-top: 3px;
+  }
+  .waiting strong {
+    font-weight: 600;
+  }
+  .waiting p {
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: var(--ink-2);
+    text-overflow: ellipsis;
+  }
+  .waiting p code {
+    color: var(--ink);
+    font: 0.92em var(--mono);
+  }
+  .waiting .from {
+    margin-left: 8px;
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+  .waiting .acts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .waiting .under-it {
+    grid-column: 2 / -1;
+  }
+  .waiting .under-it:not(:empty) {
+    margin-top: 8px;
+  }
+  @media (max-width: 760px) {
+    .waiting .acts {
+      grid-column: 2;
+      margin-top: 8px;
+    }
+  }
+</style>
+
+<article class="waiting"><Status is="{is|needs-you}" /><div><strong>{name}</strong><span class="from">{from}</span><p><slot name="ask"></slot></p></div><div class="acts"><slot name="actions"></slot></div><div class="under-it"><slot></slot></div></article>
+
+<examples>
+  <example name="A command" width="720"><Waiting name="Rename release script" from="FlowADE, 8m"><code slot="ask">bun run ship --dry-run</code><Button slot="actions" kind="quiet">Deny</Button><Button slot="actions" kind="primary">Allow once</Button></Waiting></example>
+  <example name="A question" width="720"><Waiting name="Plan Personal sync" from="FlowADE, 12m"><span slot="ask">Where should free Personal sync keep its files?</span><Choices state="bare"><Choice key="1" name="A folder you pick">Works with iCloud Drive or Dropbox.</Choice><Choice key="2" name="Your own S3 bucket">More reliable, and harder to set up.</Choice></Choices></Waiting></example>
+  <example name="A reply" width="720"><Waiting name="Port the Connect screen" from="flowiki, 1h"><span slot="ask">Should the list refresh when the window gets focus?</span><Button slot="actions">Reply</Button></Waiting></example>
+</examples>

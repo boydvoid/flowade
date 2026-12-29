@@ -1,0 +1,43 @@
+<!-- What a view shows when it has nothing to show yet, with a way to start. -->
+<style>
+  .blank {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 28px;
+    text-align: center;
+  }
+  .blank > .badge-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+    border-radius: var(--radius-card);
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+  .blank .badge-icon .icon {
+    --size: 18px;
+  }
+  .blank h2 {
+    margin: 0;
+    font-size: 1.15em;
+    font-weight: 650;
+  }
+  .blank p {
+    max-width: 360px;
+    margin: 0 0 6px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+</style>
+
+<div class="blank"><span class="badge-icon"><Icon name="{icon|chat}" /></span><h2>{title}</h2><p>{detail}</p><slot></slot></div>
+
+<examples>
+  <example name="No provider" width="420"><Blank icon="link" title="Connect a provider" detail="FlowADE works through the agent CLIs on this Mac, signed in to your own subscriptions. None are connected yet."><Button kind="primary">Open Providers</Button></Blank></example>
+  <example name="A new chat" width="420"><Blank title="Ask about what's open" detail="The agent works on the focused tab." /></example>
+  <example name="No designs" width="420"><Blank icon="design" title="No designs yet" detail="Set the styles, build components from them, and make pages from those."><Button kind="primary">New design</Button></Blank></example>
+  <example name="A page didn't open" width="420"><Blank icon="globe" title="This page didn't open" detail="Nothing answered there. If it's a development server, it may not be running."><Button>Try again</Button></Blank></example>
+</examples>

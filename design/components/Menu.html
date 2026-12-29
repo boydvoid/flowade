@@ -1,0 +1,42 @@
+<!-- Opens from a button or a right-click. Put MenuItems in it, MenuLabels over groups, and an hr between them. -->
+<style>
+  .menu {
+    display: grid;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+  }
+  .menu hr {
+    width: calc(100% + 8px);
+    height: 1px;
+    margin: 4px -4px;
+    border: 0;
+    background: var(--line);
+  }
+  .menu > .input {
+    height: 32px;
+    border-color: transparent;
+    outline: none;
+  }
+</style>
+
+<div class="menu" role="menu"><slot></slot></div>
+
+<examples>
+  <example name="A thread" width="240"><Menu><MenuItem icon="plus">Open in new tab</MenuItem><MenuItem icon="columns" hint="⌘ click">Open in split</MenuItem><hr /><MenuItem icon="branch">New child thread</MenuItem><MenuItem icon="enter" more="true">Make it a child of</MenuItem><hr /><MenuItem icon="pencil">Rename</MenuItem><MenuItem icon="stop">Stop</MenuItem><MenuItem icon="check">Finish</MenuItem><MenuItem icon="terminal">Copy resume command</MenuItem><MenuItem icon="folder">Reveal folder in Finder</MenuItem><hr /><MenuItem icon="trash" kind="danger" hint="⌘⌫">Delete thread</MenuItem></Menu></example>
+  <example name="A child thread" width="240"><Menu><MenuItem icon="plus">Open in new tab</MenuItem><MenuItem icon="columns" hint="⌘ click">Open in split</MenuItem><hr /><MenuItem icon="back">Go to the parent thread</MenuItem><MenuItem icon="lift">Take it out of its parent</MenuItem><hr /><MenuItem icon="pencil">Rename</MenuItem><MenuItem icon="stop">Stop</MenuItem><MenuItem icon="check">Finish</MenuItem><hr /><MenuItem icon="trash" kind="danger" hint="⌘⌫">Delete thread</MenuItem></Menu></example>
+  <example name="A note" width="240"><Menu><MenuItem icon="plus">Open in new tab</MenuItem><MenuItem icon="columns" hint="⌘ click">Open in split</MenuItem><hr /><MenuItem icon="pencil">Rename</MenuItem><MenuItem icon="pin">Pin</MenuItem><MenuItem icon="copy">Copy as Markdown</MenuItem><MenuItem icon="history">Version history</MenuItem><hr /><MenuItem icon="trash" kind="danger" hint="⌘⌫">Delete note</MenuItem></Menu></example>
+  <example name="A tab" width="240"><Menu><MenuItem icon="close" hint="⌘W">Close tab</MenuItem><MenuItem icon="close">Close other tabs</MenuItem><MenuItem icon="close">Close tabs to the right</MenuItem><hr /><MenuItem icon="columns" hint="⇧⌥⌘→">Move to new split</MenuItem></Menu></example>
+  <example name="An Inbox item" width="240"><Menu><MenuItem icon="external">Open thread</MenuItem><MenuItem icon="columns" hint="⌘ click">Open in split</MenuItem><hr /><MenuItem icon="check">Mark as read</MenuItem><MenuItem icon="check">Mark all as read</MenuItem></Menu></example>
+  <example name="A project" width="240"><Menu><MenuItem icon="pencil">Edit project</MenuItem><MenuItem icon="folder">Reveal in Finder</MenuItem><MenuItem icon="terminal">Open in Terminal</MenuItem><MenuItem icon="copy">Copy path</MenuItem><hr /><MenuItem icon="trash" kind="danger">Remove project</MenuItem></Menu></example>
+  <example name="The model" width="300"><Menu><Input icon="search" hint="Search models" label="Search models" /><hr /><MenuLabel>Claude Code, Max plan</MenuLabel><MenuItem on="true" hint="Default">Opus 5.6</MenuItem><MenuItem hint="Toughest challenges">Fable 5.2</MenuItem><MenuItem hint="Simpler tasks">Sonnet 5.6</MenuItem><MenuItem hint="Fastest">Haiku 5.5</MenuItem><MenuItem more="true">Older models</MenuItem><hr /><MenuLabel>Codex, ChatGPT</MenuLabel><MenuItem hint="Default">GPT-5.6-Luna</MenuItem></Menu></example>
+  <example name="Effort" width="300"><Menu><MenuLabel>Effort for Opus 5.6</MenuLabel><MenuItem hint="Fastest, lighter reasoning">Low</MenuItem><MenuItem hint="Everyday tasks">Medium</MenuItem><MenuItem on="true" hint="Complex problems">High</MenuItem><MenuItem hint="Deeper reasoning">Extra</MenuItem><MenuItem hint="Hardest problems, slowest">Max</MenuItem></Menu></example>
+  <example name="What the agent may do" width="300"><Menu><MenuItem icon="eye" hint="Reads, never writes">Read only</MenuItem><MenuItem icon="pencil" on="true" hint="Asks before commands">Can edit</MenuItem><MenuItem icon="alert" hint="Never asks">Full access</MenuItem></Menu></example>
+  <example name="Search filters" width="240"><Menu><MenuLabel>Thread status</MenuLabel><MenuItem hint="is:waiting">Needs you</MenuItem><MenuItem hint="is:working">Working</MenuItem><MenuItem hint="is:done">Done</MenuItem><hr /><MenuLabel>Written by</MenuLabel><MenuItem hint="by:me">You</MenuItem><MenuItem hint="by:agent">The agent</MenuItem></Menu></example>
+  <example name="Insert in a note" width="260"><Menu><MenuItem icon="heading" hint="#">Heading</MenuItem><MenuItem icon="bullets" hint="-">List</MenuItem><MenuItem icon="todo" hint="[ ]">To-do</MenuItem><MenuItem icon="table">Table</MenuItem><MenuItem icon="code" hint="```">Code</MenuItem><MenuItem icon="quote" hint=">">Quote</MenuItem><hr /><MenuItem icon="artifact" state="active">Artifact</MenuItem></Menu></example>
+  <example name="A web page" width="280"><Menu><MenuItem icon="copy">Copy address</MenuItem><MenuItem icon="external">Open in your default browser</MenuItem><MenuItem icon="code" hint="⌥⌘I">Developer tools</MenuItem><hr /><MenuItem icon="link" on="true">Open links in FlowADE</MenuItem><MenuItem icon="eraser">Clear browsing data</MenuItem></Menu></example>
+  <example name="Export a design" width="240"><Menu><MenuLabel>Export the whole design to</MenuLabel><MenuItem>SwiftUI</MenuItem><MenuItem>Jetpack Compose</MenuItem><MenuItem>Flutter</MenuItem><MenuItem>React</MenuItem><MenuItem>HTML and CSS</MenuItem><MenuItem>Something else</MenuItem></Menu></example>
+</examples>

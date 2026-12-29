@@ -1,0 +1,128 @@
+<!-- A thread in a list, with its child threads under it. The thread goes in the thread slot as a Row, and its children inside, as Rows too. Without children it is only the Row.
+     A child has no children of its own. One on its own branch has an Origin from="branch". Folded, it says how many there are, or how many of them need you. open="true" shows them. el.family has add and open. -->
+<style>
+  .thread-family {
+    --start: 26px;
+    position: relative;
+  }
+  .thread-family .row {
+    padding-left: calc(var(--start) + var(--depth, 0) * 14px);
+  }
+  .family-children {
+    --depth: 1;
+    position: relative;
+  }
+  .thread-family:not([data-open]) > .family-children {
+    display: none;
+  }
+  /* From the parent's mark down to the last child. */
+  .family-children::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 6px;
+    left: calc(var(--start) + 5px);
+    border-left: 1px solid var(--line-strong);
+    pointer-events: none;
+  }
+  .family-fold {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    z-index: 1;
+    top: 4px;
+    left: calc(var(--start) - 22px);
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-small);
+    color: var(--ink-3);
+  }
+  .family-fold:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .family-fold .icon {
+    --size: 11px;
+    transition: rotate 0.15s;
+  }
+  .thread-family[data-open] > .family-fold .icon {
+    rotate: 90deg;
+  }
+  .thread-family:not(:has(> .family-children > .row)) > :is(.family-fold, .family-children) {
+    display: none;
+  }
+  /* On its own branch. */
+  .family-children .origin {
+    width: 12px;
+    margin: 0 -4px 0 -2px;
+  }
+  .family-count {
+    flex: none;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--fill);
+    color: var(--ink-2);
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+  }
+  .family-count.asks {
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .thread-family[data-open] .family-count {
+    display: none;
+  }
+</style>
+
+<div class="thread-family" data-open="{open}"><button class="family-fold" aria-label="Child threads" aria-expanded="false"><Icon name="chevron" /></button><slot name="thread"></slot><div class="family-children" role="group" aria-label="Child threads"><slot></slot></div></div>
+
+<script>
+{
+  const ready = (el) => {
+    const parent = el.querySelector(":scope > .row");
+    const children = el.querySelector(".family-children");
+    const fold = el.querySelector(".family-fold");
+    const tell = () => {
+      const rows = [...children.children];
+      const asks = rows.filter((row) => row.querySelector(".needs-you")).length;
+      parent.querySelector(".family-count")?.remove();
+      fold.setAttribute("aria-expanded", "open" in el.dataset);
+      if (!rows.length) return;
+      const count = document.createElement("span");
+      count.className = `family-count${asks ? " asks" : ""}`;
+      count.textContent = asks || rows.length;
+      count.title = asks ? `${asks} of its child threads need${asks === 1 ? "s" : ""} you` : `${rows.length} child thread${rows.length === 1 ? "" : "s"}`;
+      parent.querySelector(".name").after(count);
+    };
+    const open = (to) => {
+      if (to) el.dataset.open = "true";
+      else delete el.dataset.open;
+      tell();
+    };
+    el.family = {
+      open,
+      add: (row) => {
+        children.prepend(row);
+        open(true);
+      },
+    };
+    fold.addEventListener("click", () => open(!("open" in el.dataset)));
+    tell();
+  };
+  document.querySelectorAll(".thread-family").forEach(ready);
+  // For one that is made later.
+  document.addEventListener("family-made", ({ target }) => ready(target));
+}
+</script>
+
+<examples>
+  <example name="Open" width="248"><ThreadFamily open="true"><Row slot="thread" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes<Origin slot="end" from="branch" title="On its own branch, pairing/compare-the-codes" /></Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ThreadFamily></example>
+  <example name="Folded, and one needs you" width="248"><ThreadFamily><Row slot="thread" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row></ThreadFamily></example>
+  <example name="Folded" width="248"><ThreadFamily><Row slot="thread" time="2h"><Face slot="mark" is="done" />Splits and tabs</Row><Row time="2h"><Face slot="mark" is="done" />Drag a tab out</Row><Row time="3h"><Face slot="mark" is="done" />Remember the sizes</Row></ThreadFamily></example>
+  <example name="Under the pointer" width="248"><ThreadFamily><Row slot="thread" time="4m" state="hovered" quick="New child thread" quickicon="plus"><Face slot="mark" is="done" />Write up pairing</Row></ThreadFamily></example>
+  <example name="No children" width="248"><ThreadFamily><Row slot="thread" time="4m"><Face slot="mark" is="done" />Write up pairing</Row></ThreadFamily></example>
+</examples>

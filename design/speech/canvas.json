@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "59800f81-b748-4e3a-81b5-231842b1756d",
+  "name": "Speech to text",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Speaking.html",
+      "name": "2. While you speak",
+      "file": "pages/Speaking.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/States.html",
+      "name": "3. Every state",
+      "file": "pages/States.html",
+      "x": 0,
+      "y": 1040,
+      "width": 1240,
+      "height": 900
+    },
+    {
+      "id": "pages/Listening.html",
+      "name": "4. The agent listens",
+      "file": "pages/Listening.html",
+      "x": 1560,
+      "y": 1040,
+      "width": 1240,
+      "height": 460
+    }
+  ]
+}

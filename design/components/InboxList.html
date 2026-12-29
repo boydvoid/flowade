@@ -1,0 +1,19 @@
+<!-- What reached the Inbox, for the list at the left of the window. Choosing one goes to it. state goes on its panel: here shows it in a narrow window. -->
+<style>
+  .inbox-list {
+    padding: 4px 8px 8px;
+  }
+</style>
+
+<Panel class="{state}">
+  <strong slot="head" style="flex: 1">Inbox</strong><IconButton slot="head" icon="search" title="Filter" />
+  <div class="inbox-list">
+    <Row state="current strong" time="8m"><Status slot="mark" is="needs-you" />Rename release script</Row><Row state="strong" time="12m"><Status slot="mark" is="needs-you" />Plan Personal sync</Row><Row state="strong" time="1h"><Status slot="mark" is="needs-you" />Port the Connect screen</Row>
+    <Row state="strong" time="31m"><Status slot="mark" is="done" />Pairing on iPhone</Row><Row state="strong" time="2h"><Status slot="mark" is="done" />Splits and tabs</Row><Row state="strong" time="3h"><Status slot="mark" is="failed" />Fix tag rename</Row>
+    <Row time="1d"><Status slot="mark" is="done" />Thread picker</Row><Row time="2d"><Dot slot="mark" />Import from other apps</Row>
+  </div>
+</Panel>
+
+<examples>
+  <example name="Default" width="240"><InboxList /></example>
+</examples>

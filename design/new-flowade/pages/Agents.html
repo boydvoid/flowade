@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<title>Agents</title>
+<!-- The list open beside a thread. ⌘B or the button by the project's name shows and hides it, in every Area. -->
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+</style>
+
+<Window>
+  <TopBar agents="true" list="true" chat="true" elsewhere="2" />
+  <FlowBand />
+  <div class="places"><Segments label="In sight"><Segment>List</Segment><Segment>Changes</Segment><Segment on="true">Thread</Segment></Segments></div>
+  <main><ThreadList /><Changes /><ReleaseThread /></main>
+</Window>
+</html>

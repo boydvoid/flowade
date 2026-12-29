@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<title>1. Try it</title>
+<!-- The bench shows what you choose in the sidebar as plain frames. The sidebar is what this page is for. -->
+<style>
+  .board {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 24px;
+    overflow: hidden;
+    background: var(--sunken);
+  }
+  .board figure {
+    width: 200px;
+    margin: 0;
+  }
+  .board figcaption {
+    margin-bottom: 7px;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .board i {
+    display: block;
+    height: 126px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+  }
+  .board .chosen i {
+    outline: 2px solid var(--accent);
+  }
+  .board .chosen figcaption {
+    color: var(--accent-ink);
+  }
+</style>
+
+<BenchWindow thread="Sort the design list" is="done">
+  <Sidebar slot="side" />
+  <BenchTool slot="rack" at="design" name="Design" icon="design" key="⌘1" on="true" /><BenchTool slot="rack" at="code" name="Code" icon="code" key="⌘2" /><BenchTool slot="rack" at="note" name="Note" icon="note" key="⌘3" /><BenchTool slot="rack" at="terminal" name="Terminal" icon="terminal" key="⌘4" />
+  <Piece at="design" name="Character on every panel" icon="design"><div class="board"><figure class="chosen"><figcaption>The panels</figcaption><i></i></figure><figure><figcaption>The chat</figcaption><i></i></figure><figure><figcaption>Start something</figcaption><i></i></figure></div></Piece>
+  <Said slot="talk" by="you">Sort the components into folders by what they are for.</Said>
+  <Said slot="talk">All but one of the 146 are in folders now. Stage is only for the launch film, so I left it out. No component files moved.</Said>
+</BenchWindow>
+
+<script>
+  const board = document.querySelector(".board");
+  const figure = (name, chosen) => {
+    const one = document.createElement("figure");
+    one.className = chosen ? "chosen" : "";
+    one.append(Object.assign(document.createElement("figcaption"), { textContent: name }), document.createElement("i"));
+    return one;
+  };
+  document.addEventListener("tree-open", ({ detail }) => {
+    const design = detail.in.startsWith("design:") ? detail.in.slice(7) : "";
+    document.querySelector(".piece .name").textContent = design || detail.name;
+    board.replaceChildren(figure(detail.name, true));
+  });
+</script>
+</html>

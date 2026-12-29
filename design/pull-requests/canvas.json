@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "5fec7d8e-70c8-4d3f-bdcb-a61e7d322288",
+  "name": "Every pull request, on any host",
+  "frames": [
+    {
+      "id": "pages/All.html",
+      "name": "1. Every open pull request",
+      "file": "pages/All.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/One.html",
+      "name": "2. One of them",
+      "file": "pages/One.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Control.html",
+      "name": "3. What you can do with it",
+      "file": "pages/Control.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Approved.html",
+      "name": "4. Approved, and merging it",
+      "file": "pages/Approved.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/GitLab.html",
+      "name": "5. The same on another host",
+      "file": "pages/GitLab.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Hosts.html",
+      "name": "6. Where your code is",
+      "file": "pages/Hosts.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 900,
+      "height": 900
+    },
+    {
+      "id": "pages/Connect.html",
+      "name": "7. Connect one",
+      "file": "pages/Connect.html",
+      "x": 2580,
+      "y": 2040,
+      "width": 900,
+      "height": 900
+    },
+    {
+      "id": "pages/Missing.html",
+      "name": "8. When something is in the way",
+      "file": "pages/Missing.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1100,
+      "height": 840
+    },
+    {
+      "id": "pages/Small.html",
+      "name": "9. A small window",
+      "file": "pages/Small.html",
+      "x": 1560,
+      "y": 3060,
+      "width": 900,
+      "height": 900
+    }
+  ]
+}

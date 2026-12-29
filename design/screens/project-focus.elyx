@@ -1,0 +1,850 @@
+import "resources/assets/icons/note.svg" as noteSvg
+import "resources/assets/icons/message.svg" as messageSvg
+import "resources/assets/icons/plus.svg" as plusSvg
+import "resources/assets/icons/chevron-down.svg" as chevronSvg
+import "resources/assets/icons/external.svg" as popSvg
+import "resources/assets/icons/pin.svg" as pinSvg
+import "resources/assets/icons/arrow-up.svg" as arrowSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/shell.elyx" as shell
+import "components/controls.elyx" as controls
+import "components/type.elyx" as style
+import "components/status.elyx" as state
+import "components/thread.elyx" as thread
+import "components/notes.elyx" as notes
+import "components/project.elyx" as project
+
+export projectAgents = frame : project.projectWindow {
+  doc: "The window is in one project. Its sidebar, splits, tabs, lists and chat all belong to flowade.",
+  left: 0px,
+  top: 0px,
+
+  main {
+    stage {
+      overrides: [
+        insert(listSplit, after = .nil),
+        insert(threadSplit, after = listSplit),
+        insert(chat, after = threadSplit)
+      ]
+    }
+  }
+
+  side {
+    areas {
+      @with-variant(shell.navRowActive)
+      agentsRow {}
+    }
+  }
+}
+
+// Only flowade's threads. There is no project filter: switch project to see another's.
+listSplit = frame : project.split {
+  width: 340px,
+
+  body {
+    overrides: [
+      insert(waitingHead, after = .nil),
+      insert(waitingRow, after = waitingHead),
+      insert(runningHead, after = waitingRow),
+      insert(runningRow, after = runningHead),
+      insert(doneHead, after = runningRow),
+      insert(doneRowOne, after = doneHead),
+      insert(doneRowTwo, after = doneRowOne),
+      insert(doneRowThree, after = doneRowTwo)
+    ],
+    padding-top: len.space.s3,
+    padding-left: len.space.s3,
+    padding-bottom: len.space.s3,
+    padding-right: len.space.s3
+  }
+
+  tabBar {
+    tabs {
+      overrides: [
+        insert(agentsTab, after = .nil),
+        insert(notesTab, after = agentsTab)
+      ]
+    }
+  }
+}
+
+agentsTab = frame : project.tabActive {}
+
+notesTab = frame : project.tab {
+  glyph {
+    contents: noteSvg
+  }
+
+  label {
+    contents: "Notes"
+  }
+}
+
+waitingHead = frame : thread.groupHeader {
+  min-width: 0px,
+
+  label {
+    contents: "Needs you"
+  }
+
+  count {
+    contents: "1"
+  }
+}
+
+waitingRow = frame : thread.threadRow {
+  min-width: 0px,
+
+  time {
+    contents: "2m"
+  }
+
+  title {
+    contents: "Rename the release script"
+  }
+
+  @with-variant(state.statusNeedsYou)
+  status {}
+}
+
+runningHead = frame : thread.groupHeader {
+  min-width: 0px,
+
+  label {
+    contents: "Running"
+  }
+
+  count {
+    contents: "1"
+  }
+}
+
+runningRow = frame : thread.threadRow {
+  min-width: 0px,
+
+  time {
+    contents: "now"
+  }
+
+  title {
+    contents: "Project switcher"
+  }
+
+  @with-variant(state.statusRunning)
+  status {}
+}
+
+doneHead = frame : thread.groupHeader {
+  min-width: 0px,
+
+  label {
+    contents: "Done"
+  }
+
+  count {
+    contents: "3"
+  }
+}
+
+doneRowOne = frame : thread.threadRow {
+  min-width: 0px,
+
+  time {
+    contents: "1h"
+  }
+
+  title {
+    contents: "Splits and tabs"
+  }
+
+  @with-variant(state.statusDone)
+  status {}
+}
+
+doneRowTwo = frame : thread.threadRow {
+  min-width: 0px,
+
+  time {
+    contents: "3h"
+  }
+
+  provider {
+    contents: "Codex"
+  }
+
+  title {
+    contents: "Thread picker"
+  }
+
+  @with-variant(state.statusDone)
+  status {}
+}
+
+doneRowThree = frame : thread.threadRow {
+  min-width: 0px,
+
+  time {
+    contents: "1d"
+  }
+
+  title {
+    contents: "Notes on Yjs"
+  }
+
+  @with-variant(state.statusDone)
+  status {}
+}
+
+threadSplit = frame : project.splitFocused {
+  tabBar {
+    tabs {
+      overrides: [
+        insert(threadTab, after = .nil),
+        insert(planTab, after = threadTab)
+      ]
+    }
+  }
+
+  body {
+    overrides: [insert(threadPage, after = .nil)]
+  }
+}
+
+threadTab = frame : project.tabActive {
+  label {
+    contents: "Project switcher"
+  }
+}
+
+planTab = frame : project.tab {
+  glyph {
+    contents: noteSvg
+  }
+
+  label {
+    contents: "Project focus"
+  }
+}
+
+threadPage = frame {
+  width: 100%,
+  height: 100%,
+  layout: {stack: {direction: .column, align-items: .center}},
+  padding: [len.space.s8, len.space.s8, len.space.s6],
+  children: [threadColumn, threadRoom, threadCompose],
+
+  threadColumn = frame {
+    width: 100%,
+    max-width: 640px,
+    layout: {stack: {direction: .column, item-gap: len.space.s6}},
+    children: [askOne, replyOne, readOne, wroteOne, replyTwo]
+  }
+
+  threadRoom = frame {
+    width: 100%,
+    height: 100%
+  }
+
+  threadCompose = frame {
+    width: 100%,
+    max-width: 640px,
+    layout: {stack: {direction: .column}},
+    children: threadComposer
+  }
+}
+
+askOne = frame : thread.userMessage {
+  min-width: 0px,
+
+  bubble {
+    words {
+      contents: "Add a project switcher at the top of the sidebar."
+    }
+  }
+}
+
+replyOne = text : style.prose {
+  width: 100%,
+  contents: "It sits under the workspace, and switching swaps the whole window to that project's splits, tabs and chat."
+}
+
+readOne = frame : thread.toolRow {
+  action {
+    contents: "Read"
+  }
+
+  target {
+    contents: "src/components/sidebar.tsx"
+  }
+}
+
+wroteOne = frame : thread.toolRow {
+  action {
+    contents: "Wrote"
+  }
+
+  target {
+    contents: "src/components/project-switch.tsx"
+  }
+
+  meta {
+    contents: "+142"
+  }
+}
+
+replyTwo = text : style.prose {
+  width: 100%,
+  contents: "Now saving each project's layout under its own key.",
+  fill[0].color: color.palette.ink-2
+}
+
+threadComposer = frame : thread.composer {
+  min-width: 0px,
+
+  entry {
+    draft {
+      contents: "Reply, or ask for something else"
+    }
+  }
+}
+
+// Each project keeps its own chat. New chats start in the project's folder.
+chat = frame {
+  width: 360px,
+  height: 100%,
+  layout: {stack: {direction: .column}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow-soft,
+      offset: point(0px, 1px),
+      blur-radius: 3px
+    }
+  },
+  corner-radius: len.radius.panel,
+  overflow: .clip,
+  children: [chatHead, chatEmpty, chatCompose],
+
+  chatHead = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+    border: {color: color.palette.line, sides: .bottom},
+    padding: [0px, len.space.s4, 0px, len.space.s3],
+    children: [chatPicker, chatRoom, newChat, popOut],
+
+    chatPicker = frame {
+      height: 28px,
+      layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+      corner-radius: len.radius.control,
+      padding: [0px, len.space.s3],
+      children: [pickerTitle, pickerChevron],
+
+      pickerTitle = text : style.bodyMedium {
+        contents: "New chat"
+      }
+
+      pickerChevron = asset {
+        width: 12px,
+        height: 12px,
+        fill: color.palette.ink-3,
+        contents: chevronSvg
+      }
+    }
+
+    chatRoom = frame {
+      width: 100%,
+      height: 1px
+    }
+
+    newChat = frame : controls.iconButton {
+      width: 26px,
+      height: 26px,
+
+      glyph {
+        contents: plusSvg
+      }
+    }
+
+    popOut = frame : controls.iconButton {
+      width: 26px,
+      height: 26px,
+
+      glyph {
+        contents: popSvg
+      }
+    }
+  }
+
+  chatEmpty = frame {
+    width: 100%,
+    height: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        justify-content: .center,
+        align-items: .center,
+        item-gap: len.space.s3
+      }
+    },
+    padding: [0px, len.space.s8],
+    children: [emptyGlyph, emptyTitle, emptyWords],
+
+    emptyGlyph = asset {
+      width: 20px,
+      height: 20px,
+      fill: color.palette.ink-3,
+      contents: messageSvg
+    }
+
+    emptyTitle = text : style.bodyMedium {
+      contents: "Ask about what's open"
+    }
+
+    emptyWords = text : style.small {
+      width: 100%,
+      contents: "The chat works on the focused tab, in flowade.",
+      align: .center,
+      fill[0].color: color.palette.ink-3
+    }
+  }
+
+  chatCompose = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    padding: [0px, len.space.s4, len.space.s4],
+    children: chatBox
+  }
+}
+
+chatBox = frame {
+  width: 100%,
+  layout: {stack: {direction: .column, item-gap: len.space.s3}},
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  corner-radius: 12px,
+  padding: [len.space.s4, len.space.s4, len.space.s3],
+  children: [chatChip, chatDraft, chatBar],
+
+  chatChip = frame {
+    height: 24px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+    fill: color.palette.accent-soft,
+    corner-radius: len.radius.control,
+    padding: [0px, len.space.s3],
+    children: [chipGlyph, chipName, chipNote, chipPin],
+
+    chipGlyph = asset {
+      width: 12px,
+      height: 12px,
+      fill: color.palette.accent,
+      contents: messageSvg
+    }
+
+    chipName = text : style.smallMedium {
+      contents: "Project switcher",
+      fill[0].color: color.palette.accent
+    }
+
+    chipNote = text : style.caption {
+      contents: "· focused",
+      fill[0].color: color.palette.accent
+    }
+
+    chipPin = asset {
+      width: 11px,
+      height: 11px,
+      fill: color.palette.accent,
+      contents: pinSvg
+    }
+  }
+
+  chatDraft = text : style.body {
+    width: 100%,
+    contents: "Ask about this, or anything",
+    fill[0].color: color.palette.ink-3
+  }
+
+  chatBar = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s1}},
+    children: [chatModel, chatMode, chatSpace, chatSend],
+
+    chatModel = frame : controls.chip {
+      detail {
+        display: .visible
+      }
+    }
+
+    chatMode = frame : controls.chip {
+      label {
+        fill[0].color: color.palette.ink-2,
+        contents: "Can edit"
+      }
+    }
+
+    chatSpace = frame {
+      width: 100%,
+      height: 1px
+    }
+
+    chatSend = frame {
+      width: 26px,
+      height: 26px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: color.palette.fill-strong,
+      corner-radius: len.radius.pill,
+      children: chatArrow,
+
+      chatArrow = asset {
+        width: 14px,
+        height: 14px,
+        fill: color.palette.ink-3,
+        contents: arrowSvg
+      }
+    }
+  }
+}
+
+export projectSwitching = frame : projectAgents {
+  doc: "The switcher open. aledger has two threads waiting, so its row says so, and so does the badge on the current project.",
+  left: 1800px,
+  top: 0px,
+  overrides: [insert(switcher, after = project.projectWindow.main)]
+}
+
+// Picking a project swaps the whole window: its splits, tabs and chat come back as they were left.
+switcher = frame : project.projectMenu {
+  left: 12px,
+  top: 136px,
+  ignore-stack: .true,
+
+  list {
+    overrides: [
+      insert(personalOption, after = .nil),
+      insert(flowadeOption, after = personalOption),
+      insert(aledgerOption, after = flowadeOption),
+      insert(plotscribeOption, after = aledgerOption),
+      insert(flowikiOption, after = plotscribeOption)
+    ]
+  }
+}
+
+personalOption = frame : project.projectOption {
+  min-width: 0px,
+
+  tile {
+    fill[0].color: color.palette.ink,
+
+    initial {
+      display: .none
+    }
+
+    personGlyph {
+      display: .visible
+    }
+  }
+
+  words {
+    name {
+      contents: "Personal"
+    }
+
+    place {
+      contents: "Notes and threads with no repo"
+    }
+  }
+}
+
+flowadeOption = frame : project.projectOptionCurrent {
+  min-width: 0px
+}
+
+aledgerOption = frame : project.projectOption {
+  min-width: 0px,
+
+  tile {
+    fill[0].color: color.palette.tag-amber,
+
+    initial {
+      contents: "a"
+    }
+  }
+
+  words {
+    name {
+      contents: "aledger"
+    }
+
+    place {
+      contents: "~/Github/aledger"
+    }
+  }
+
+  waiting {
+    display: .visible
+  }
+}
+
+plotscribeOption = frame : project.projectOption {
+  min-width: 0px,
+
+  tile {
+    fill[0].color: color.palette.tag-moss,
+
+    initial {
+      contents: "p"
+    }
+  }
+
+  words {
+    name {
+      contents: "plotscribe"
+    }
+
+    place {
+      contents: "~/Github/plotscribe"
+    }
+  }
+}
+
+flowikiOption = frame : project.projectOption {
+  min-width: 0px,
+
+  tile {
+    fill[0].color: color.palette.tag-slate,
+
+    initial {
+      contents: "f"
+    }
+  }
+
+  words {
+    name {
+      contents: "flowiki-v2"
+    }
+
+    place {
+      contents: "~/Github/flowiki-v2"
+    }
+  }
+}
+
+export personalNotes = frame : project.projectWindow {
+  doc: "The built-in Personal project: notes with no other home, and threads that work in ~/FlowADE/Personal.",
+  left: 3600px,
+  top: 0px,
+
+  main {
+    stage {
+      overrides: [
+        insert(noteListSplit, after = .nil),
+        insert(noteSplit, after = noteListSplit),
+        insert(personalChat, after = noteSplit)
+      ]
+    }
+  }
+
+  side {
+    areas {
+      @with-variant(shell.navRowActive)
+      notesRow {}
+
+      inboxRow {
+        count {
+          display: .none
+        }
+      }
+    }
+
+    project {
+      @with-variant(project.projectSwitchPersonal)
+      projectRow {}
+    }
+  }
+}
+
+noteListSplit = frame : project.split {
+  width: 340px,
+
+  tabBar {
+    tabs {
+      overrides: [insert(noteListTab, after = .nil)]
+    }
+  }
+
+  body {
+    padding-top: len.space.s3,
+    padding-left: len.space.s3,
+    padding-bottom: len.space.s3,
+    padding-right: len.space.s3,
+    overrides: [
+      insert(groceriesRow, after = .nil),
+      insert(readingRow, after = groceriesRow),
+      insert(ideasRow, after = readingRow)
+    ]
+  }
+}
+
+noteListTab = frame : project.tabActive {
+  glyph {
+    contents: noteSvg
+  }
+
+  label {
+    contents: "Notes"
+  }
+}
+
+groceriesRow = frame : notes.noteRow {
+  min-width: 0px,
+
+  excerpt {
+    dot {
+      display: .none
+    }
+
+    words {
+      contents: "A tiny CLI that tails every agent's log at once."
+    }
+  }
+
+  head {
+    title {
+      contents: "Side project ideas"
+    }
+
+    time {
+      contents: "5m"
+    }
+  }
+}
+
+readingRow = frame : notes.noteRow {
+  min-width: 0px,
+
+  excerpt {
+    dot {
+      display: .none
+    }
+
+    words {
+      contents: "Hybrid logical clocks, CRDTs for text."
+    }
+  }
+
+  head {
+    title {
+      contents: "Reading list"
+    }
+
+    time {
+      contents: "2d"
+    }
+  }
+}
+
+ideasRow = frame : notes.noteRow {
+  min-width: 0px,
+
+  excerpt {
+    dot {
+      display: .none
+    }
+
+    words {
+      contents: "Agents as coworkers, not autocomplete."
+    }
+  }
+
+  head {
+    title {
+      contents: "Talk outline"
+    }
+
+    time {
+      contents: "1w"
+    }
+  }
+}
+
+noteSplit = frame : project.splitFocused {
+  tabBar {
+    tabs {
+      overrides: [insert(noteTab, after = .nil)]
+    }
+  }
+
+  body {
+    layout.stack.item-gap: len.space.s5,
+    padding-top: len.space.s9,
+    padding-left: 56px,
+    padding-bottom: len.space.s9,
+    padding-right: 56px,
+    overrides: [
+      insert(ideaTitle, after = .nil),
+      insert(ideaText, after = ideaTitle),
+      insert(ideaOne, after = ideaText),
+      insert(ideaTwo, after = ideaOne)
+    ]
+  }
+}
+
+noteTab = frame : project.tabActive {
+  glyph {
+    contents: noteSvg
+  }
+
+  label {
+    contents: "Side project ideas"
+  }
+}
+
+ideaTitle = text : notes.noteTitle {
+  contents: "Side project ideas"
+}
+
+ideaText = text : notes.noteText {
+  width: 100%,
+  contents: "Things to try when there's a free weekend. None of these have a repo yet, so they live in Personal."
+}
+
+ideaOne = frame : notes.bullet {
+  min-width: 0px,
+
+  words {
+    contents: "A tiny CLI that tails every agent's log at once."
+  }
+}
+
+ideaTwo = frame : notes.bullet {
+  min-width: 0px,
+
+  words {
+    contents: "Turn the reading list into a weekly digest."
+  }
+}
+
+personalChat = frame : chat {
+  chatCompose {
+    chatBox {
+      chatChip {
+        chipGlyph {
+          contents: noteSvg
+        }
+
+        chipName {
+          contents: "Side project ideas"
+        }
+      }
+    }
+  }
+
+  chatEmpty {
+    emptyWords {
+      contents: "The chat works on the focused tab, in Personal."
+    }
+  }
+}

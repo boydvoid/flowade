@@ -1,0 +1,279 @@
+import "resources/assets/icons/device.svg" as deviceSvg
+import "blocks/design-canvas.elyx" as boards
+import "components/canvas.elyx" as canvas
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/type.elyx" as style
+import "components/icons.elyx" as glyphs
+import "components/status.elyx" as state
+import "components/controls.elyx" as controls
+import "components/shell.elyx" as shell
+
+export designCanvas = frame : shell.window {
+  doc: "A design open on its canvas. The frames are the app itself, so what you see is what ships.",
+  left: 0px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [
+        insert(workspace, after = .nil),
+        insert(comments, after = workspace)
+      ]
+    }
+  }
+
+  side {
+    workspaceNav {
+      @with-variant(shell.navRowActive)
+      designRow {}
+    }
+  }
+}
+
+workspace = frame {
+  width: 100%,
+  height: 100%,
+  layout: {stack: {direction: .column}},
+  children: [canvasBar, surface],
+
+  canvasBar = frame : shell.toolbar {
+    padding-left: len.space.s7,
+    overrides: [
+      insert(dot, after = .nil),
+      insert(project, after = dot),
+      insert(crumb, after = project),
+      insert(branch, after = shell.toolbar.heading),
+      insert(device, after = branch),
+      insert(zoom, after = device),
+      insert(toggle, after = zoom)
+    ],
+
+    heading {
+      contents: "Accounts redesign"
+    }
+
+    dot = frame : state.projectDot {
+      dot {
+        fill[0].color: color.palette.tag-amber
+      }
+    }
+
+    project = text : style.bodyMuted {
+      contents: "aledger"
+    }
+
+    crumb = asset : glyphs.chevronRight {
+      width: 12px,
+      height: 12px
+    }
+
+    // Every design works on its own branch, so its frames can change without touching main.
+    branch = frame : controls.chip {
+      label {
+        fill[0].color: color.palette.ink-2,
+        contents: "design/accounts",
+        font-size: 11,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      glyph {
+        display: .visible
+      }
+    }
+
+    device = frame : controls.chip {
+      label {
+        fill[0].color: color.palette.ink-2,
+        contents: "iPhone 15"
+      }
+
+      glyph {
+        contents: deviceSvg,
+        display: .visible
+      }
+    }
+
+    zoom = frame : controls.chip {
+      label {
+        fill[0].color: color.palette.ink-2,
+        contents: "100%"
+      }
+    }
+
+    toggle = asset : glyphs.panelRight {
+      fill[0].color: color.palette.ink-2
+    }
+  }
+
+  surface = frame : boards.accountsBoard {
+    width: 100%,
+    height: 100%
+  }
+}
+
+// Every comment on the design. Sending one starts a thread on the design's branch; its edits reload the frames.
+comments = frame {
+  width: len.size.details,
+  height: 100%,
+  layout: {stack: {direction: .column}},
+  border: {color: color.palette.line, sides: .left},
+  children: [commentsBar, cards, gap, runFoot],
+
+  commentsBar = frame : shell.toolbar {
+    overrides: [
+      insert(scope, after = shell.toolbar.heading),
+      insert(filter, after = scope)
+    ],
+
+    heading {
+      contents: "Comments"
+    }
+
+    scope = text : style.small {
+      contents: "Open and done"
+    }
+
+    filter = asset : glyphs.filter {}
+  }
+
+  cards = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [importCard, pendingCard, worthCard],
+
+    importCard = frame : canvas.commentCard {
+      head {
+        @with-variant(canvas.pin)
+        badge {
+          number {
+            contents: "3"
+          }
+        }
+
+        author {
+          contents: "You"
+        }
+
+        time {
+          contents: "5m"
+        }
+      }
+
+      body {
+        contents: "Keep the import button pinned above the tabs while the list scrolls."
+      }
+
+      target {
+        part {
+          contents: "ImportButton"
+        }
+
+        place {
+          contents: "on Import"
+        }
+      }
+
+      progress {
+        @with-variant(state.status)
+        mark {}
+
+        words {
+          contents: "Not sent yet"
+        }
+      }
+    }
+
+    pendingCard = frame : canvas.commentCard {
+      progress {
+        words {
+          contents: "Claude is editing TransactionRow.tsx"
+        }
+
+        @with-variant(state.statusRunning)
+        mark {}
+      }
+
+      target {
+        place {
+          contents: "on Checking"
+        }
+
+        part {
+          contents: "TransactionRow"
+        }
+      }
+
+      body {
+        contents: "Grey out pending rows and say what they will settle at."
+      }
+
+      head {
+        time {
+          contents: "12m"
+        }
+
+        @with-variant(canvas.pinWorking)
+        badge {
+          number {
+            contents: "2"
+          }
+        }
+      }
+    }
+
+    worthCard = frame : canvas.commentCard {
+      progress {
+        words {
+          contents: "Codex changed 2 files · reloaded"
+        }
+
+        @with-variant(state.statusDone)
+        mark {}
+      }
+
+      target {
+        part {
+          contents: "NetWorth"
+        }
+      }
+
+      body {
+        contents: "Net worth should count the card balance as a debt."
+      }
+
+      head {
+        time {
+          contents: "1h"
+        }
+
+        @with-variant(canvas.pinDone)
+        badge {}
+      }
+    }
+  }
+
+  gap = frame {
+    width: 100%,
+    height: 100%
+  }
+
+  runFoot = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    border: {color: color.palette.line, sides: .top},
+    padding: [0px, len.space.s6],
+    children: [runIcon, runWords],
+
+    runIcon = asset : glyphs.terminal {
+      width: 14px,
+      height: 14px
+    }
+
+    runWords = text : style.smallFaint {
+      contents: "Running aledger's dev server on this Mac"
+    }
+  }
+}

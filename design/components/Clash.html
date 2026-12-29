@@ -1,0 +1,85 @@
+<!-- Lines changed both on your branch and on main. The two versions are above, and under them what the file will say, which can be typed in. main and yours are slots, and the result goes inside.
+     by says who put the result together. picked: main, yours or both. -->
+<style>
+  .clash {
+    margin: 6px 14px 10px;
+    overflow: hidden;
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .clash > .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--sunken);
+  }
+  .clash > .two > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .clash h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    margin: 0;
+    padding: 0 6px 0 12px;
+    font: inherit;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .clash h4 > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .clash h4 b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .clash pre {
+    min-height: 34px;
+    margin: 0;
+    padding: 0 12px 10px;
+    font: 0.92em/21px var(--mono);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+  .clash pre mark {
+    border-radius: 2px;
+    background: var(--warn-soft);
+    box-shadow: 0 0 0 1px var(--warn);
+    color: inherit;
+  }
+  .clash > .result {
+    border-top: 1px solid var(--line-strong);
+  }
+  .clash > .result pre {
+    cursor: text;
+  }
+  .clash > .result pre:focus {
+    outline: none;
+    box-shadow: inset 2px 0 var(--accent);
+  }
+  @container piece (max-width: 560px) {
+    .clash > .two {
+      grid-template-columns: 1fr;
+    }
+    .clash > .two > div + div {
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>
+
+<section class="clash">
+  <div class="two">
+    <div><h4><span><b>main</b> {theirs}</span><Button kind="quiet" size="small">Use this</Button></h4><pre><slot name="main"></slot></pre></div>
+    <div><h4><span><b>Yours</b> {ours}</span><Button kind="quiet" size="small">Use this</Button></h4><pre><slot name="yours"></slot></pre></div>
+  </div>
+  <div class="result"><h4><span><b>Together</b> {by}</span><Button size="small"><Icon name="check" />Looks right</Button></h4><pre contenteditable="plaintext-only"><slot></slot></pre></div>
+</section>
+
+<examples>
+  <example name="Put together by the agent" width="640"><Clash theirs="Maya, yesterday" ours="this thread" by="put together by Claude"><span slot="main">  "release": "bun scripts/release.ts <mark>--notarize</mark>",</span><span slot="yours">  "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</span>  "ship": "bun scripts/ship.ts --notarize",</Clash></example>
+</examples>

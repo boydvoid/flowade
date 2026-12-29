@@ -1,0 +1,35 @@
+<!-- Stands for a project: its color and first letter. -->
+<style>
+  .tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--color);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tile.small {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .tile.personal {
+    background: var(--ink);
+    color: var(--surface);
+  }
+</style>
+
+<span class="tile {size}" style="--color: var(--project-{color|purple})"><slot></slot></span>
+
+<examples>
+  <example name="Purple" width="80"><Tile>f</Tile></example>
+  <example name="Green" width="80"><Tile color="green">s</Tile></example>
+  <example name="Blue" width="80"><Tile color="blue">f</Tile></example>
+  <example name="Personal" width="80"><Tile size="personal"><Icon name="user" /></Tile></example>
+  <example name="Small" width="80"><Tile size="small">f</Tile></example>
+</examples>

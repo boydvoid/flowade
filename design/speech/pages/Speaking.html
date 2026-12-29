@@ -1,0 +1,13 @@
+<!doctype html>
+<html data-theme="pure">
+<title>2. While you speak</title>
+<!-- The words go in the message as you say them. The check keeps them to edit, the arrow sends them, and the cross puts the message back as it was. -->
+
+<BenchWindow list="hidden">
+  <Piece at="note" name="Remote pairing" icon="note">
+    <Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul></Page>
+  </Piece>
+  <template slot="talk"><Said by="you">Rename the release script to ship.</Said><Did icon="pencil" what="Edited" added="+1" removed="−1">package.json</Did><Said>It's <code>bun run ship</code> now.</Said></template>
+  <Write slot="foot" voice="listening" time="0:07">Now add a step to the note for when the two codes <i>don't match</i></Write>
+</BenchWindow>
+</html>

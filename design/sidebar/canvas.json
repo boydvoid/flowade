@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "bca8ab79-07d0-4651-bb7b-a98a0613e2c0",
+  "name": "Sidebar",
+  "frames": [
+    {
+      "id": "pages/Sidebar.html",
+      "name": "Sidebar",
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 1080,
+      "file": "pages/Sidebar.html"
+    }
+  ]
+}

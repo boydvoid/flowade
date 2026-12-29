@@ -1,0 +1,35 @@
+<!-- Says what just happened, for a few seconds. action is a way back. -->
+<style>
+  .toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 36px;
+    padding: 0 6px 0 14px;
+    border-radius: var(--radius-control);
+    background: var(--ink);
+    box-shadow: var(--floating);
+    color: var(--surface);
+    white-space: nowrap;
+  }
+  .toast button {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--radius-small);
+    font-weight: 650;
+  }
+  .toast button:empty {
+    width: 0;
+    padding: 0 2px;
+  }
+  .toast button:hover {
+    background: color-mix(in srgb, var(--surface) 18%, transparent);
+  }
+</style>
+
+<div class="toast" role="status"><slot></slot><button>{action}</button></div>
+
+<examples>
+  <example name="With a way back" width="260"><Toast action="Undo">Deleted “Sync pricing”</Toast></example>
+  <example name="Plain" width="140"><Toast>Copied</Toast></example>
+</examples>

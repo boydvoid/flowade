@@ -1,0 +1,58 @@
+<!-- A file open to edit, under its tab. Lines go inside, and what goes over them, such as a Banner, in the notice slot. at says where the cursor is. -->
+<style>
+  .code-file {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .code-file > header,
+  .code-file > footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    color: var(--ink-2);
+    font-size: 0.92em;
+  }
+  .code-file > header {
+    height: 38px;
+    padding: 0 10px 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .code-file > header > span,
+  .code-file > footer > :first-child {
+    flex: 1;
+  }
+  .code-file > .text {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 0;
+    overflow: auto;
+    background: var(--lifted);
+  }
+  .code-file > footer {
+    gap: 16px;
+    height: 26px;
+    padding: 0 16px;
+    border-top: 1px solid var(--line);
+  }
+  .code-file em {
+    color: var(--ink-2);
+    font-style: normal;
+  }
+  .code-file .notice:not(:empty) {
+    padding: 8px;
+  }
+</style>
+
+<section class="code-file">
+  <header><span>{path}</span><Button kind="quiet" size="small">Save</Button><Button kind="quiet" size="small">Changes</Button><IconButton icon="more" title="More" /></header>
+  <div class="notice"><slot name="notice"></slot></div>
+  <div class="text"><slot></slot></div>
+  <footer><span>{at}</span><span>LF</span><span>{language|TypeScript}</span></footer>
+</section>
+
+<examples>
+  <example name="Default" width="560"><CodeFile path="host / src / remote / pair.ts" at="Line 42, column 7"><Line n="41"><em>/** How long a code can be used. */</em></Line><Line n="42">const QR_EXPIRY_MS = 5 * 60_000;</Line></CodeFile></example>
+  <example name="Changed on disk" width="560"><CodeFile path="host / src / remote / pair.ts" at="Line 42, column 7"><Banner slot="notice" title="This file changed on disk" detail="You have changes here that aren't saved."><Button>Compare</Button><Button>Use the one on disk</Button><Button>Keep mine</Button></Banner><Line n="42">const QR_EXPIRY_MS = 5 * 60_000;</Line></CodeFile></example>
+</examples>

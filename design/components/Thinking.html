@@ -1,0 +1,52 @@
+<!-- A stretch of thinking. Live, it shows the latest thought. After, it folds to how long it took. -->
+<style>
+  .thinking > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 25px;
+    color: var(--ink-2);
+    list-style: none;
+  }
+  .thinking > summary::-webkit-details-marker {
+    display: none;
+  }
+  .thinking > summary .icon-chevron {
+    --size: 12px;
+    transition: rotate 0.15s;
+  }
+  .thinking[open] > summary .icon-chevron {
+    rotate: 90deg;
+  }
+  .thinking > p {
+    margin: 2px 0 8px 6px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line-strong);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .thinking.live > summary {
+    color: var(--accent-ink);
+  }
+  .thinking.live > summary .icon-chevron {
+    display: none;
+  }
+  .thinking.live > p {
+    overflow: hidden;
+    border: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .thinking small {
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+</style>
+
+<details class="thinking {live}" open="{open}"><summary><Icon name="brain" />{says}<small>{time}</small><Icon name="chevron" /></summary><p><slot></slot></p></details>
+
+<examples>
+  <example name="Folded" width="440"><Thinking says="Thought for 14s">The alias keeps old branches working.</Thinking></example>
+  <example name="Open" width="440"><Thinking says="Thought for 14s" open="true">The name is used in the install script and in the README. If I only rename it, every open branch breaks, so the old name should stay as an alias.</Thinking></example>
+  <example name="Live" width="440"><Thinking live="live" says="Thinking" time="8s" open="true">Checking whether CI calls the script by its old name before I remove it</Thinking></example>
+</examples>

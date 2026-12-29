@@ -1,0 +1,25 @@
+<!doctype html>
+<html data-theme="pure">
+<title>Search</title>
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+</style>
+<!-- Search over the window. Everything else waits behind it. -->
+
+<Window>
+  <TopBar agents="true" list="true" chat="true" />
+  <FlowBand />
+  <main><ThreadList /><Changes /><ReleaseThread /></main>
+  <div class="over"><div style="width: min(900px, 100%); height: 560px"><Search text="qr expiry"><Tab slot="kinds" on="true" count="22">All</Tab><Tab slot="kinds" count="14">Threads</Tab><Tab slot="kinds" count="1">Designs</Tab><Tab slot="kinds" count="5">Files</Tab><Tab slot="kinds" count="2">Notes</Tab><Chip slot="kinds">Last 7 days</Chip><Button slot="kinds" kind="quiet" size="small"><Icon name="plus" />Filter</Button>
+    <MenuLabel>Threads</MenuLabel><Result name="Pair code expiry and QR refresh" time="2d" />
+    <MenuLabel>Designs</MenuLabel><Result icon="frame" name="Mobile pairing" time="Page">The <mark>QR</mark> code and its <mark>expiry</mark> count down here</Result>
+    <MenuLabel>Files</MenuLabel><Result icon="file" name="host/src/remote/pair.ts" time="main">const <mark>QR_EXPIRY</mark>_MS = 5 * 60_000</Result>
+    <MenuLabel>Notes</MenuLabel><Result icon="note" name="Remote pairing" time="1d">The <mark>QR</mark> code works once, and its <mark>expiry</mark> is 5 minutes</Result>
+    <MenuLabel>In threads</MenuLabel><Result name="Network pairing" time="3h" state="active">The <mark>QR</mark> stays valid for 5 minutes, then <mark>expiry</mark> swaps it for a fresh code so a photo of the screen can't be reused</Result><Result name="Pair code expiry and QR refresh" time="2d">Make the <mark>QR expiry</mark> 5 minutes and show a countdown under it</Result>
+    <Fact slot="peek" name="Thread"><Status is="working" />Network pairing</Fact><Fact slot="peek" name="Branch"><Icon name="branch" /><code>feat/pairing</code></Fact><hr slot="peek" style="margin: 12px 0; border: 0; border-top: 1px solid var(--line)" />
+    <Said slot="peek" by="you">Should the code on the phone match the one on the Mac?</Said><Said slot="peek">Yes. Both screens show the same six characters. The <mark>QR</mark> stays valid for 5 minutes, then <mark>expiry</mark> swaps it for a fresh code.</Said>
+  </Search></div></div>
+</Window>
+</html>

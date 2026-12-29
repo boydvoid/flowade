@@ -1,0 +1,98 @@
+<!-- Something open in the window. Its header goes in the head slot, and what stays at the bottom in foot. -->
+<style>
+  .panel {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--raised);
+  }
+  .panel > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 42px;
+    padding: 0 10px 0 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .panel > header strong {
+    font-weight: 650;
+  }
+  /* Filtering, in the place of the title. */
+  .panel > header > .input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    margin-left: -8px;
+  }
+  .panel > header > .input input {
+    min-width: 0;
+  }
+  .panel > header span.quiet {
+    flex: 1;
+    overflow: hidden;
+    color: var(--ink-2);
+    text-overflow: ellipsis;
+  }
+  .panel > .inside {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .panel > footer {
+    flex: none;
+    padding: 0 12px 12px;
+  }
+  .panel > header > .tab:first-child {
+    margin-left: -8px;
+  }
+  .panel > header > .space {
+    flex: 1;
+  }
+  /* The one the keyboard and the chat work on, when there are several. */
+  .panel.focused {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  /* How the themes draw it. */
+  [data-theme="greenbar"] .panel {
+    border-color: var(--line-strong);
+    border-top: 0;
+  }
+  [data-theme="greenbar"] .panel + .panel {
+    border-left: 0;
+  }
+  [data-theme="cyanotype"] .panel {
+    border-color: var(--line-strong);
+  }
+  [data-theme="riso"] .panel {
+    border-color: light-dark(#1b2a78, #30357c);
+    box-shadow: none;
+  }
+  [data-theme="pond"] .panel {
+    border-color: transparent;
+  }
+  [data-theme="clear"] .panel {
+    border-width: 2px;
+  }
+</style>
+
+<section class="panel {class}">
+  <header><slot name="head"></slot></header>
+  <div class="inside"><slot></slot></div>
+  <slot name="foot"></slot>
+</section>
+
+<examples>
+  <example name="Default" width="420"><Panel><strong slot="head">Changes</strong><p style="padding: 0 16px">Nothing changed yet.</p></Panel></example>
+  <example name="With tabs, and focused" width="520"><Panel class="focused"><Tab slot="head" icon="note" on="true" close="true">Build plan</Tab><Tab slot="head" icon="design">Sidebar</Tab><IconButton slot="head" icon="plus" title="New tab (⌘T)" /><p style="padding: 0 16px">What is open.</p></Panel></example>
+</examples>

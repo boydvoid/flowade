@@ -1,0 +1,47 @@
+<!-- The project the window is in. Opens the project menu. -->
+<style>
+  .project-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px 7px 7px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-tile);
+    background: var(--lifted);
+    box-shadow: var(--raised);
+  }
+  .project-card:hover,
+  .project-card[aria-expanded="true"] {
+    background: var(--sunken);
+  }
+  .project-card > .icon {
+    color: var(--ink-3);
+  }
+  /* Threads waiting in other projects. */
+  .count {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--warn);
+    color: var(--surface);
+    font-size: 11px;
+    font-weight: 600;
+  }
+</style>
+
+<button class="project-card" title="Switch project (⌘O)" aria-expanded="false">
+  <slot name="tile"><Tile>f</Tile></slot>
+  <TwoLines detail="{detail}">{name}</TwoLines>
+  <slot></slot>
+  <Icon name="updown" />
+</button>
+
+<examples>
+  <example name="Project" width="240"><ProjectCard name="FlowADE" detail="~/Github/flowade" /></example>
+  <example name="Waiting in other projects" width="240"><ProjectCard name="FlowADE" detail="~/Github/flowade"><span class="count" title="2 waiting in other projects">2</span></ProjectCard></example>
+  <example name="Personal" width="240"><ProjectCard name="Personal" detail="No repo folder"><Tile slot="tile" size="personal"><Icon name="user" /></Tile></ProjectCard></example>
+</examples>

@@ -1,0 +1,30 @@
+<!-- Where a thread started from the one in the Lane above it. at is the same as its first Run's. from is the other's hue. -->
+<style>
+  .fork {
+    position: absolute;
+    bottom: calc(50% - var(--fork-width) / 2);
+    left: calc(var(--at) - 12px);
+    width: 18px;
+    height: var(--lane-height);
+    border: solid var(--from);
+    border-width: 0 0 var(--fork-width) var(--fork-width);
+    border-bottom-left-radius: 11px;
+  }
+
+  /* How the themes draw it. */
+  [data-theme="transit"] .fork {
+    border-bottom-left-radius: 16px;
+  }
+  [data-theme="greenbar"] .fork {
+    border-radius: 0;
+  }
+  [data-theme="cyanotype"] .fork {
+    border-radius: 0;
+  }
+</style>
+
+<i class="fork" style="--at: {at}%; --from: var(--hue-{from|2})"></i>
+
+<examples>
+  <example name="A thread and one it started" width="700"><Lane name="Network pairing" now="Editing pair.ts"><Run at="8" for="92" /></Lane><Lane name="Pairing on iPhone" hue="3" now="Running tests"><Fork at="48" from="2" /><Run at="48" for="52" /></Lane></example>
+</examples>

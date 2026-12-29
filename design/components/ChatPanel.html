@@ -1,0 +1,224 @@
+<!-- The chat, always right of what is open. It goes in main of a Window as the last thing, in a column of var(--chat).
+     float="true" lifts it over the window, to drag by its header and size from its top left corner. closed="true" collapses it:
+     to a strip at the right edge, or to its header when it floats. ⌘J collapses it and ⇧⌘J lets it float.
+     The thread's status, name and buttons go in the head slot, and Write in foot. In a narrow window it is one of the places instead. -->
+<style>
+  .chat-panel {
+    display: flex;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  .chat-panel > .panel {
+    flex: 1;
+  }
+  .chat-panel > .grip,
+  .chat-panel .chat-does {
+    display: none;
+  }
+  .chat-panel .chat-talk {
+    padding: 18px 18px 14px;
+  }
+
+  @media (min-width: 761px) {
+    .chat-panel:not([data-float], [data-closed]) :is(.lift, .collapse),
+    .chat-panel[data-closed]:not([data-float]) .expand,
+    .chat-panel[data-float]:not([data-closed]) :is(.dock, .lower),
+    .chat-panel[data-float][data-closed] :is(.dock, .raise) {
+      display: grid;
+    }
+
+    /* Beside the content, its left edge gives it more room or less. */
+    .chat-panel:not([data-closed]) > .grip {
+      display: block;
+      position: absolute;
+      inset: 0 auto 0 calc(-1 * max(var(--panel-gap), 6px));
+      z-index: 1;
+      width: max(var(--panel-gap), 6px);
+      cursor: col-resize;
+    }
+    .chat-panel > .grip::after {
+      content: "";
+      position: absolute;
+      inset: 12px calc(50% - 1px);
+      border-radius: 1px;
+    }
+    .chat-panel > .grip:hover::after {
+      background: var(--accent);
+    }
+
+    /* Collapsed at the right edge. The whole strip opens it again. */
+    .chat-panel[data-closed]:not([data-float]) > .panel > :not(header),
+    .chat-panel[data-closed]:not([data-float]) > .panel > header > :is(.quiet, .icon-button:not(.expand)) {
+      display: none;
+    }
+    .chat-panel[data-closed]:not([data-float]) > .panel > header {
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      padding: 8px 0;
+      border: 0;
+    }
+    .chat-panel[data-closed]:not([data-float]) > .panel > header:hover {
+      background: var(--fill);
+    }
+    .chat-panel[data-closed]:not([data-float]) .expand {
+      order: -1;
+    }
+    .chat-panel[data-closed]:not([data-float]) > .panel > header strong {
+      min-height: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      writing-mode: vertical-rl;
+    }
+
+    /* Floating. It is held by its bottom right corner, so it collapses down to there. */
+    .chat-panel[data-float] {
+      position: absolute;
+      right: var(--float-right, calc(var(--panel-gap) + 16px));
+      bottom: var(--float-bottom, calc(var(--panel-gap) + 16px));
+      z-index: 3;
+      width: var(--float-width, 400px);
+      height: var(--float-height, 640px);
+      max-height: calc(100% - 78px);
+    }
+    .chat-panel[data-float] > .panel {
+      border-color: var(--line-strong);
+      box-shadow: var(--floating);
+    }
+    .chat-panel[data-float] > .panel > header {
+      cursor: grab;
+    }
+    .chat-panel[data-float].moving > .panel > header {
+      cursor: grabbing;
+    }
+    .chat-panel[data-float]:not([data-closed]) > .grip {
+      inset: -4px auto auto -4px;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+    }
+    .chat-panel[data-float] > .grip::after {
+      display: none;
+    }
+    .chat-panel[data-float][data-closed] {
+      width: 300px;
+      height: auto;
+      max-height: none;
+    }
+    .chat-panel[data-float][data-closed] > .panel > :not(header),
+    .chat-panel[data-float][data-closed] > .panel > header > .icon-button:not(.chat-does) {
+      display: none;
+    }
+    .chat-panel[data-float][data-closed] > .panel > header {
+      border: 0;
+    }
+    .chat-panel[data-float][data-closed] > .panel > header strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="greenbar"] .panel + .chat-panel:not([data-float]) > .panel {
+    border-left: 0;
+  }
+</style>
+
+<aside class="chat-panel {class}" aria-label="Chat" data-float="{float}" data-closed="{closed}">
+  <Panel>
+    <template slot="head"><slot name="head"></slot><IconButton class="chat-does lift" does="chat-float" icon="lift" title="Let the chat float (⇧⌘J)" /><IconButton class="chat-does dock" does="chat-float" icon="dock" title="Put the chat back at the right (⇧⌘J)" /><IconButton class="chat-does collapse" does="chat-close" icon="collapse" title="Collapse the chat (⌘J)" /><IconButton class="chat-does expand" does="chat-close" icon="expand" title="Show the chat (⌘J)" /><IconButton class="chat-does lower" does="chat-close" icon="down" title="Collapse the chat (⌘J)" /><IconButton class="chat-does raise" does="chat-close" icon="up" title="Show the chat (⌘J)" /></template>
+    <div class="chat-talk"><slot></slot></div>
+    <template slot="foot"><slot name="foot"></slot></template>
+  </Panel>
+  <i class="grip" title="Drag to resize the chat"></i>
+</aside>
+
+<script>
+for (const chat of document.querySelectorAll(".chat-panel")) {
+  const root = chat.closest(".window");
+  const header = chat.querySelector(".panel > header");
+  const inBar = root?.querySelector('.bar [data-does="chat"]');
+  const floats = () => "float" in chat.dataset;
+  const closed = () => "closed" in chat.dataset;
+  const draw = () => (closed() ? inBar?.removeAttribute("aria-pressed") : inBar?.setAttribute("aria-pressed", "true"));
+  // What was said last is what is in sight.
+  const inside = chat.querySelector(".panel > .inside");
+  const latest = () => (inside.scrollTop = inside.scrollHeight);
+  const turn = (what) => {
+    chat.toggleAttribute(`data-${what}`);
+    // Lifting it, or putting it back, is to look at it.
+    if (what === "float") chat.removeAttribute("data-closed");
+    draw();
+    latest();
+    // Opened from near the top or left edge, it moves so all of it is in sight.
+    if (!floats() || closed() || !chat.offsetParent) return;
+    const room = chat.offsetParent;
+    if (chat.offsetTop < 54) chat.style.setProperty("--float-bottom", `${Math.max(8, room.clientHeight - chat.offsetHeight - 54)}px`);
+    if (chat.offsetLeft < 8) chat.style.setProperty("--float-right", `${Math.max(8, room.clientWidth - chat.offsetWidth - 8)}px`);
+  };
+
+  chat.addEventListener("click", ({ target }) => {
+    const does = target.closest("[data-does]")?.dataset.does;
+    if (does === "chat-float") turn("float");
+    else if (does === "chat-close" || (closed() && !floats())) turn("closed");
+  });
+  inBar?.addEventListener("click", () => turn("closed"));
+  if (root)
+    addEventListener("keydown", (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "j") return;
+      event.preventDefault();
+      turn(event.shiftKey ? "float" : "closed");
+    });
+
+  // Follows the pointer until it is let go.
+  const drag = (move) => {
+    const all = root ?? chat;
+    all.classList.add("moving");
+    chat.classList.add("moving");
+    const end = () => {
+      all.classList.remove("moving");
+      chat.classList.remove("moving");
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", end);
+      removeEventListener("pointercancel", end);
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+  };
+  const between = (least, value, most) => Math.max(least, Math.min(value, most));
+
+  header.addEventListener("pointerdown", (down) => {
+    if (!floats() || down.button || down.target.closest("button")) return;
+    down.preventDefault();
+    const room = chat.offsetParent;
+    const right = room.clientWidth - chat.offsetLeft - chat.offsetWidth;
+    const bottom = room.clientHeight - chat.offsetTop - chat.offsetHeight;
+    drag((event) => {
+      chat.style.setProperty("--float-right", `${between(8, right + down.clientX - event.clientX, room.clientWidth - chat.offsetWidth - 8)}px`);
+      chat.style.setProperty("--float-bottom", `${between(8, bottom + down.clientY - event.clientY, room.clientHeight - chat.offsetHeight - 54)}px`);
+    });
+  });
+  chat.querySelector(".grip").addEventListener("pointerdown", (down) => {
+    down.preventDefault();
+    const { offsetWidth: wide, offsetHeight: tall, offsetLeft: left, offsetTop: top } = chat;
+    drag((event) => {
+      const width = wide + down.clientX - event.clientX;
+      if (!floats()) return root?.style.setProperty("--chat-width", `${between(320, width, root.clientWidth / 2)}px`);
+      chat.style.setProperty("--float-width", `${between(320, width, wide + left - 8)}px`);
+      chat.style.setProperty("--float-height", `${between(260, tall + down.clientY - event.clientY, tall + top - 54)}px`);
+    });
+  });
+  draw();
+  latest();
+}
+</script>
+
+<examples>
+  <example name="Beside the content" width="400"><div style="display: grid; height: 460px"><ChatPanel><Status slot="head" is="working" /><strong slot="head">Network pairing</strong><span slot="head" class="quiet"></span><IconButton slot="head" icon="more" title="More" /><Said by="you">Check that pairing works from the web page too.</Said><Thinking live="live" says="Thinking" time="8s" /><footer slot="foot"><Write state="busy" full="64" hint="Write the next message" /></footer></ChatPanel></div></example>
+  <example name="Collapsed" width="80"><div style="display: grid; width: 40px; height: 460px"><ChatPanel closed="true"><Status slot="head" is="working" /><strong slot="head">Network pairing</strong><span slot="head" class="quiet"></span></ChatPanel></div></example>
+  <example name="Floating" width="440"><div style="position: relative; height: 560px"><ChatPanel float="true"><Status slot="head" is="working" /><strong slot="head">Network pairing</strong><span slot="head" class="quiet"></span><IconButton slot="head" icon="more" title="More" /><Said by="you">Check that pairing works from the web page too.</Said><Thinking live="live" says="Thinking" time="8s" /><footer slot="foot"><Write state="busy" full="64" hint="Write the next message" /></footer></ChatPanel></div></example>
+  <example name="Floating, collapsed" width="340"><div style="position: relative; height: 90px"><ChatPanel float="true" closed="true"><Status slot="head" is="needs-you" /><strong slot="head">Rename release script</strong><span slot="head" class="quiet"></span></ChatPanel></div></example>
+</examples>

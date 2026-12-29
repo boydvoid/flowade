@@ -1,0 +1,473 @@
+import "resources/assets/icons/enter.svg" as enterSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./controls.elyx" as controls
+import "./type.elyx" as style
+import "./icons.elyx" as glyphs
+import "./status.elyx" as state
+
+// One thread in a list. Pick the status with @with-variant on status.
+@variants(threadRowSelected)
+export threadRow = frame {
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 34px,
+  min-width: 300px,
+  layout: {stack: {align-items: .center, item-gap: 10px}},
+  fill: {color: color.palette.fill, visible: .false},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s4, 0px, 10px],
+  children: [status, title, provider, time],
+
+  status = frame : state.status {}
+
+  title = text : style.body {
+    width: 100%,
+    contents: "Thread title"
+  }
+
+  provider = text : style.caption {
+    contents: "Claude"
+  }
+
+  time = text : style.caption {
+    width: 24px,
+    contents: "4m",
+    align: .right
+  }
+}
+
+export threadRowSelected = frame : threadRow {
+  left: 0px,
+  top: 106px,
+  fill[0].visible: .true,
+
+  title {
+    font-style: "Medium"
+  }
+}
+
+// The heading above a group of rows.
+export groupHeader = frame {
+  left: 0px,
+  top: 212px,
+  width: 100%,
+  height: 30px,
+  min-width: 300px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  padding: [len.space.s4, 10px, 0px],
+  children: [label, count],
+
+  label = text : style.captionStrong {
+    contents: "Running"
+  }
+
+  count = text : style.caption {
+    contents: "2"
+  }
+}
+
+// What the person wrote. It sits on the right, in a soft bubble.
+export userMessage = frame {
+  left: 0px,
+  top: 314px,
+  width: 100%,
+  min-width: 560px,
+  layout: {stack: {justify-content: .end}},
+  children: bubble,
+
+  bubble = frame {
+    max-width: 440px,
+    layout: {stack: {direction: .column}},
+    fill: color.palette.fill,
+    corner-radius: 12px,
+    padding: [len.space.s4, len.space.s5],
+    children: words,
+
+    words = text : style.prose {
+      max-width: 416px,
+      contents: "Set up the host as a Bun sidecar."
+    }
+  }
+}
+
+// One thing the agent did: read, wrote, ran.
+export toolRow = frame {
+  left: 0px,
+  top: 422px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  children: [glyph, action, target, meta],
+
+  glyph = asset : glyphs.file {
+    width: 14px,
+    height: 14px
+  }
+
+  action = text : style.small {
+    contents: "Read"
+  }
+
+  target = text : style.codeSmall {
+    contents: "src-tauri/tauri.conf.json",
+    fill[0].color: color.palette.ink
+  }
+
+  meta = text : style.caption {
+    contents: ""
+  }
+}
+
+// One line of a diff. The base is an unchanged line.
+@variants(diffLineAdded, diffLineRemoved)
+export diffLine = frame {
+  left: 0px,
+  top: 518px,
+  width: 100%,
+  height: 22px,
+  min-width: 560px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  fill: {color: color.palette.ok-soft, visible: .false},
+  padding: [0px, len.space.s5],
+  children: [number, sign, source],
+
+  number = text : style.codeSmall {
+    width: 20px,
+    contents: "4",
+    align: .right,
+    fill[0].color: color.palette.ink-3
+  }
+
+  sign = text : style.codeSmall {
+    width: 8px,
+    contents: " ",
+    fill[0].color: color.palette.ink-3
+  }
+
+  source = text : style.codeSmall {
+    contents: "tauri::Builder::default()",
+    fill[0].color: color.palette.ink
+  }
+}
+
+export diffLineAdded = frame : diffLine {
+  left: 0px,
+  top: 612px,
+  fill[0].visible: .true,
+
+  sign {
+    fill[0].color: color.palette.ok,
+    contents: "+"
+  }
+}
+
+export diffLineRemoved = frame : diffLine {
+  left: 0px,
+  top: 706px,
+  fill[0].color: color.palette.bad-soft,
+  fill[0].visible: .true,
+
+  sign {
+    fill[0].color: color.palette.bad,
+    contents: "−"
+  }
+}
+
+// A file's diff. Insert diffLine instances into lines.
+export diffBlock = frame {
+  left: 0px,
+  top: 800px,
+  width: 100%,
+  min-width: 560px,
+  layout: {stack: {direction: .column}},
+  border: color.palette.line,
+  corner-radius: len.radius.card,
+  overflow: .clip,
+  children: [head, lines],
+
+  head = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    fill: color.palette.sunken,
+    border: {color: color.palette.line, sides: .bottom},
+    padding: [0px, len.space.s5],
+    children: [path, added, removed],
+
+    path = text : style.codeSmall {
+      width: 100%,
+      contents: "src-tauri/src/lib.rs",
+      fill[0].color: color.palette.ink
+    }
+
+    added = text : style.caption {
+      contents: "+12",
+      fill[0].color: color.palette.ok
+    }
+
+    removed = text : style.caption {
+      contents: "−2",
+      fill[0].color: color.palette.bad
+    }
+  }
+
+  lines = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    padding: [len.space.s2, 0px]
+  }
+}
+
+// The agent has stopped and needs a yes or no. The primary action takes Return.
+export approval = frame {
+  left: 0px,
+  top: 912px,
+  width: 100%,
+  min-width: 560px,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow-soft,
+      offset: point(0px, 2px),
+      blur-radius: 6px
+    }
+  },
+  corner-radius: len.radius.card,
+  padding: [len.space.s5, 14px],
+  children: [ask, command, actions],
+
+  ask = frame {
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    children: [flag, question],
+
+    flag = frame : state.statusNeedsYou {}
+
+    question = text : style.bodyStrong {
+      contents: "Claude wants to run a command"
+    }
+  }
+
+  command = frame {
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    fill: color.palette.sunken,
+    corner-radius: len.radius.control,
+    padding: [0px, 10px],
+    children: [prompt, line],
+
+    prompt = asset : glyphs.terminal {
+      width: 14px,
+      height: 14px
+    }
+
+    line = text : style.code {
+      contents: "bun build host/src/main.ts --compile"
+    }
+  }
+
+  actions = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    children: [cwd, deny, always, allow],
+
+    cwd = text : style.smallFaint {
+      width: 100%,
+      contents: "in ~/Documents/Github/flowade"
+    }
+
+    deny = frame : controls.buttonGhost {
+      label {
+        contents: "Deny"
+      }
+    }
+
+    always = frame : controls.button {
+      label {
+        contents: "Always allow"
+      }
+    }
+
+    allow = frame : controls.buttonPrimary {
+      glyph {
+        contents: enterSvg,
+        display: .visible
+      }
+
+      label {
+        contents: "Allow once"
+      }
+    }
+  }
+}
+
+// Where the person writes. The three pickers set provider and model, what the agent may do, and the branch it works on.
+export composer = frame {
+  left: 1008px,
+  top: 0px,
+  width: 100%,
+  min-width: 560px,
+  layout: {stack: {direction: .column}},
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow,
+      offset: point(0px, 4px),
+      blur-radius: 16px
+    }
+  },
+  corner-radius: 12px,
+  children: [entry, bar],
+
+  entry = frame {
+    width: 100%,
+    min-height: 44px,
+    layout: {stack: {direction: .column}},
+    padding: [len.space.s5, 14px, len.space.s3],
+    children: draft,
+
+    draft = text : style.body {
+      width: 100%,
+      contents: "Ask for a change, or describe a task",
+      fill[0].color: color.palette.ink-3
+    }
+  }
+
+  bar = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s1}},
+    padding: [len.space.s2, len.space.s3, len.space.s3],
+    children: [provider, mode, branch, room, send],
+
+    provider = frame : controls.chip {
+      detail {
+        display: .visible
+      }
+    }
+
+    mode = frame : controls.chip {
+      label {
+        fill[0].color: color.palette.ink-2,
+        contents: "Can edit"
+      }
+    }
+
+    // Names the branch the thread works on, not "current checkout". The menu lists branches and ends with New worktree.
+    branch = frame : controls.chip {
+      label {
+        fill[0].color: color.palette.ink-2,
+        contents: "main",
+        font-size: 11,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      glyph {
+        display: .visible
+      }
+    }
+
+    room = frame {
+      width: 100%,
+      height: 1px
+    }
+
+    send = frame {
+      width: 26px,
+      height: 26px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: color.palette.fill-strong,
+      corner-radius: len.radius.pill,
+      children: arrow,
+
+      arrow = asset : glyphs.arrowUp {
+        width: 14px,
+        height: 14px
+      }
+    }
+  }
+}
+
+// A key and its value in the details column. Override value, or insert a richer one after it.
+export property = frame {
+  left: 1008px,
+  top: 152px,
+  width: 100%,
+  height: 30px,
+  min-width: 240px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  children: [key, value],
+
+  key = text : style.smallFaint {
+    width: 76px,
+    contents: "Project"
+  }
+
+  value = text : style.body {
+    contents: "flowade"
+  }
+}
+
+// A changed file with its line counts.
+export fileRow = frame {
+  left: 1008px,
+  top: 254px,
+  width: 100%,
+  height: 26px,
+  min-width: 240px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  children: [glyph, path, added, removed],
+
+  glyph = asset : glyphs.file {
+    width: 14px,
+    height: 14px
+  }
+
+  path = text : style.codeSmall {
+    width: 100%,
+    contents: "src/main.ts",
+    fill[0].color: color.palette.ink
+  }
+
+  added = text : style.caption {
+    contents: "+31",
+    fill[0].color: color.palette.ok
+  }
+
+  removed = text : style.caption {
+    contents: "",
+    fill[0].color: color.palette.bad
+  }
+}
+
+// Marks the point where the thread moved to another provider. Everything below it is a new session that was handed the transcript above.
+export handoff = frame {
+  left: 1008px,
+  top: 352px,
+  width: 100%,
+  height: 24px,
+  min-width: 560px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  children: [before, label, after],
+
+  before = frame {
+    width: 100%,
+    height: 1px,
+    fill: color.palette.line
+  }
+
+  label = text : style.caption {
+    contents: "Switched to Codex · earlier messages were handed over",
+    font-style: "Medium"
+  }
+
+  after = frame {
+    width: 100%,
+    height: 1px,
+    fill: color.palette.line
+  }
+}

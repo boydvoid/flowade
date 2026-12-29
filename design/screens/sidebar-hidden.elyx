@@ -1,0 +1,85 @@
+import "resources/assets/icons/selector.svg" as selectorSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/shell.elyx" as shell
+import "components/icons.elyx" as glyphs
+import "components/type.elyx" as style
+import "./project-focus.elyx" as base
+
+export sidebarHidden = frame : base.projectAgents {
+  doc: "The sidebar hidden with its toggle or ⌘B. The splits take its width. The toolbar keeps the toggle beside the traffic lights, and names the project, which opens the switcher (⌘O). Showing it again slides it back in from the left.",
+  left: 0px,
+  top: 0px,
+
+  side {
+    display: .none
+  }
+
+  main {
+    padding-left: len.space.s4,
+
+    toolbar {
+      overrides: [insert(lead, after = .nil)]
+    }
+  }
+}
+
+// Left of the toolbar while the sidebar is hidden: room for the traffic lights, the toggle, and the project.
+lead = frame {
+  width: 100%,
+  height: 100%,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  padding: [0px, 0px, 0px, len.space.s4],
+  children: [lights, toggle, project],
+
+  lights = frame : shell.trafficLights {}
+
+  // The same toggle as on the sidebar, here so it can be brought back.
+  toggle = frame {
+    width: 28px,
+    height: 28px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: len.radius.control,
+    children: glyph,
+
+    glyph = asset : glyphs.panelRight {
+      transform: [-1, 0, 16, 0, 1, 0]
+    }
+  }
+
+  // The project the window is in. Opens the switcher, as the sidebar's project card does.
+  project = frame {
+    height: 28px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    corner-radius: len.radius.control,
+    padding: [0px, len.space.s3],
+    children: [tile, name, selector],
+
+    tile = frame {
+      width: 16px,
+      height: 16px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: #6550e0,
+      corner-radius: 4px,
+      children: initial,
+
+      initial = text : style.captionStrong {
+        contents: "f",
+        font-size: 10,
+        fill[0].color: color.palette.surface
+      }
+    }
+
+    name = text : style.smallMedium {
+      contents: "flowade",
+      fill[0].color: color.palette.ink
+    }
+
+    selector = asset {
+      width: 13px,
+      height: 13px,
+      fill: color.palette.ink-3,
+      contents: selectorSvg
+    }
+  }
+}

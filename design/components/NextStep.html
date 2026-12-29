@@ -1,0 +1,46 @@
+<!-- What to do next, always at the bottom of the changes: commit, open the pull request, or merge. What it is about goes inside, what to fill in goes in the above slot, and buttons in actions, the main one last. -->
+<style>
+  .next-step {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .panel > footer.next-step {
+    padding: 10px 12px;
+  }
+  .next-step > .above {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .next-step > .above:not(:has(*)) {
+    display: none;
+  }
+  .next-step > .do {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .next-step > .do > .about {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .next-step code {
+    font: 0.94em var(--mono);
+  }
+</style>
+
+<footer class="next-step"><div class="above"><slot name="above"></slot></div><div class="do"><span class="about"><slot></slot></span><slot name="actions"></slot></div></footer>
+
+<examples>
+  <example name="Commit" width="760"><NextStep><Input slot="above" value="Rename the release script to ship" label="Commit message" /><Icon name="branch" /><span data-count="true">4 of 5 files</span> to <code>feat/ship</code><Button slot="actions">Commit and open a pull request</Button><Button slot="actions" kind="primary">Commit</Button></NextStep></example>
+  <example name="Merge, once it can" width="760"><NextStep><span>1 check and 1 review to go</span><Select slot="actions">Squash into one commit</Select><Button slot="actions" kind="primary" disabled="true">Merge into main</Button></NextStep></example>
+</examples>

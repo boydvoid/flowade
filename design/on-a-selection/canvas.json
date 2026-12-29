@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "1339021c-3a26-4097-beee-99df21ce3454",
+  "name": "On a selection",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Sent.html",
+      "name": "2. Sent to the open chat",
+      "file": "pages/Sent.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/NewChat.html",
+      "name": "3. Starting a new chat",
+      "file": "pages/NewChat.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Comment.html",
+      "name": "4. Writing a comment",
+      "file": "pages/Comment.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/NoChat.html",
+      "name": "5. No chat is open",
+      "file": "pages/NoChat.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

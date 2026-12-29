@@ -1,0 +1,115 @@
+import "resources/assets/icons/chevron-down.svg" as chevronDownSvg
+import "resources/assets/icons/terminal.svg" as terminalSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/type.elyx" as style
+import "components/thread.elyx" as thread
+import "components/steps.elyx" as steps
+
+export stepsFolded = frame {
+  doc: "After a turn: each run of tool calls and thinking is one line.",
+  left: 0px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askOne, foldedOne, answerOne],
+
+  askOne = frame : ask {}
+
+  foldedOne = frame : steps.steps {
+    failed {
+      display: .visible
+    }
+  }
+
+  answerOne = text : style.prose {
+    width: 100%,
+    contents: "The parser now reads quoted fields whole, and the bank's export imports cleanly."
+  }
+}
+
+export stepsRunning = frame {
+  doc: "During a turn: the line names the step under way and how many came before it.",
+  left: 0px,
+  top: 300px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askTwo, liveTwo],
+
+  askTwo = frame : ask {}
+
+  liveTwo = frame : steps.stepsLive {}
+}
+
+export stepsOpen = frame {
+  doc: "Opened: every step as its own row. Click a row for its diff or output.",
+  left: 0px,
+  top: 560px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askThree, openThree],
+
+  askThree = frame : ask {}
+
+  openThree = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: len.space.s2}},
+    children: [head, indent],
+
+    head = frame : steps.steps {
+      chevron {
+        contents: chevronDownSvg
+      }
+
+      words {
+        contents: "Ran a command, read a file"
+      }
+    }
+
+    indent = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      padding: [0px, 0px, 0px, 6px],
+      children: list,
+
+      list = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        border: {color: color.palette.line-strong, sides: .left},
+        padding: [0px, 0px, 0px, 14px],
+        children: [read, ran]
+      }
+    }
+  }
+}
+
+read = frame : thread.toolRow {
+  target {
+    contents: "src/import/importer.ts"
+  }
+}
+
+ran = frame : thread.toolRow {
+  glyph {
+    contents: terminalSvg
+  }
+
+  action {
+    contents: "Ran"
+  }
+
+  target {
+    contents: "bun test importer"
+  }
+}
+
+ask = frame : thread.userMessage {
+  left: 0px,
+  top: 900px,
+
+  bubble {
+    words {
+      contents: "The bank import fails on the March export. Can you fix it?"
+    }
+  }
+}

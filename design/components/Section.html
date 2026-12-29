@@ -1,0 +1,31 @@
+<!-- A titled part of a narrow column, such as details. Its buttons go in actions. -->
+<style>
+  .section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section > header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    margin-bottom: 4px;
+  }
+  .section > header h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .section > header small {
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+</style>
+
+<section class="section"><header><h3>{title}</h3><small>{count}</small><slot name="actions"></slot></header><slot></slot></section>
+
+<examples>
+  <example name="Versions of a note" width="280"><Section title="History"><Version by="Claude" time="now">Added By account</Version><Version by="You" time="2h">Edited By code</Version></Section></example>
+  <example name="Links" width="280"><Section title="Linked"><IconButton slot="actions" icon="plus" title="Link something" /><Mention icon="chat">Network pairing</Mention></Section></example>
+</examples>

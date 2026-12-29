@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<title>Lists</title>
+<!-- What the list at the left holds in each Area. -->
+<style>
+  .lists {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 24px;
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 24px;
+    background: var(--chrome);
+    font-size: var(--text-size);
+  }
+  .lists .rows {
+    padding: 4px 8px 8px;
+  }
+</style>
+
+<main class="lists">
+  <InboxList />
+  <Panel>
+    <Input slot="head" icon="search" value="theme" label="Filter threads" /><IconButton slot="head" icon="close" title="Stop filtering" /><IconButton slot="head" icon="plus" title="New thread (⌘N)" />
+    <div class="rows">
+      <Group>Working</Group>
+      <Row time="now"><Status slot="mark" is="working" />Design the new themes</Row><Row time="now"><Status slot="mark" is="working" />Check theme contrast</Row>
+    </div>
+    <Finished slot="foot" state="open" count="1"><Row time="4d" state="hovered" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Artifact themes</Row></Finished>
+  </Panel>
+  <NotesList />
+  <DesignList />
+  <FileList />
+</main>
+</html>

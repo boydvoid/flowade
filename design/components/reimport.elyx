@@ -1,0 +1,133 @@
+import "resources/assets/icons/download.svg" as downloadSvg
+import "resources/assets/icons/branch.svg" as branchSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./controls.elyx" as controls
+import "./type.elyx" as style
+
+// On a thread row: the session was used in its own app since FlowADE last read it. Opening the thread brings the new messages in, and the mark goes.
+export elsewhereTag = frame {
+  left: 0px,
+  top: 0px,
+  height: 18px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+  fill: color.palette.accent-soft,
+  corner-radius: len.radius.pill,
+  padding: [0px, 7px, 0px, 6px],
+  children: [dot, words],
+
+  dot = frame {
+    width: 6px,
+    height: 6px,
+    fill: color.palette.accent,
+    corner-radius: len.radius.pill
+  }
+
+  words = text : style.captionStrong {
+    contents: "Claude Code",
+    fill[0].color: color.palette.accent
+  }
+}
+
+// Where messages brought in from the session's own app start. Everything below it happened there; it was read in automatically when the thread opened.
+export continuedDivider = frame {
+  left: 0px,
+  top: 80px,
+  width: 100%,
+  height: 24px,
+  min-width: 560px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s5}},
+  children: [before, glyph, label, after],
+
+  before = frame {
+    width: 100%,
+    height: 1px,
+    fill: color.palette.accent-soft
+  }
+
+  glyph = asset {
+    width: 13px,
+    height: 13px,
+    fill: color.palette.accent,
+    contents: downloadSvg
+  }
+
+  label = text : style.caption {
+    contents: "Continued in Claude Code · 4 messages · 2h ago",
+    font-style: "Medium",
+    fill[0].color: color.palette.accent
+  }
+
+  after = frame {
+    width: 100%,
+    height: 1px,
+    fill: color.palette.accent-soft
+  }
+}
+
+// A thread that runs on a copy of a session, made when it joined a project in another folder. The original kept going in its own app, and the two can't be merged.
+export forkNotice = frame {
+  left: 0px,
+  top: 160px,
+  width: 100%,
+  min-width: 560px,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow-soft,
+      offset: point(0px, 2px),
+      blur-radius: 6px
+    }
+  },
+  corner-radius: len.radius.card,
+  padding: [len.space.s5, 14px],
+  children: [head, detail, actions],
+
+  head = frame {
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    children: [glyph, title],
+
+    glyph = asset {
+      width: 14px,
+      height: 14px,
+      fill: color.palette.accent,
+      contents: branchSvg
+    }
+
+    title = text : style.bodyStrong {
+      contents: "The original continued in Claude Code"
+    }
+  }
+
+  detail = text : style.small {
+    width: 100%,
+    contents: "This thread works on a copy of the session, made when it joined flowade. 4 messages were added to the original since, in ~/Github/scratch. They stay there.",
+    line-height: 1.5
+  }
+
+  actions = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        justify-content: .end,
+        align-items: .center,
+        item-gap: len.space.s3
+      }
+    },
+    children: [dismiss, importOriginal],
+
+    dismiss = frame : controls.buttonGhost {
+      label {
+        contents: "Dismiss"
+      }
+    }
+
+    importOriginal = frame : controls.buttonPrimary {
+      label {
+        contents: "Import the original as a new thread"
+      }
+    }
+  }
+}

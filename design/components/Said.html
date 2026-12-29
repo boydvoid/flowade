@@ -1,0 +1,47 @@
+<!-- A message in a thread. by: agent, or you. Images you sent go in it too. -->
+<style>
+  .said-by {
+    margin: 0 0 14px;
+    line-height: 1.55;
+  }
+  .said-by.you {
+    width: fit-content;
+    max-width: 84%;
+    margin-left: auto;
+    padding: 8px 12px;
+    border-radius: var(--radius-card);
+    background: var(--fill);
+  }
+  .said-by .image {
+    margin: 2px 0 8px;
+  }
+  .said-by code {
+    padding: 1px 4px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    font: 0.9em var(--mono);
+  }
+
+  /* How the themes draw it. */
+  [data-theme="cyanotype"] .said-by.you {
+    border: 1px solid var(--line-strong);
+    background: none;
+  }
+  [data-theme="folio"] .said-by.you {
+    max-width: none;
+    margin-left: 0;
+    padding: 0 0 0 14px;
+    border-left: 2px solid var(--accent);
+    border-radius: 0;
+    background: none;
+    font-weight: 600;
+  }
+</style>
+
+<div class="said-by {by|agent}"><slot></slot></div>
+
+<examples>
+  <example name="You" width="420"><Said by="you">Rename the release script to ship.</Said></example>
+  <example name="Agent" width="420"><Said><code>release</code> is called from two places.</Said></example>
+  <example name="You, with an image" width="420"><Said by="you"><Picture />The badge overlaps the name here.</Said></example>
+</examples>

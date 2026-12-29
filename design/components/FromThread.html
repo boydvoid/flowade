@@ -1,0 +1,55 @@
+<!-- Another thread needs you. It asks above the message box, in the chat you are in, so you can answer and carry on. The command goes inside. -->
+<style>
+  .from-thread {
+    margin-bottom: 8px;
+    padding: 9px 9px 9px 12px;
+    border: 1px solid var(--warn);
+    border-radius: var(--radius-card);
+    background: var(--warn-soft);
+  }
+  .from-thread > p {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .from-thread > p > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .from-thread b {
+    font-weight: 650;
+  }
+  .from-thread > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 6px;
+    margin-top: 7px;
+  }
+  .from-thread > div > code {
+    flex: 1 0 100%;
+    font: 0.92em var(--mono);
+  }
+  .from-thread.answered {
+    border-color: var(--line);
+    background: var(--fill);
+  }
+  .from-thread.answered > div {
+    display: none;
+  }
+  .from-thread[hidden] {
+    display: none;
+  }
+</style>
+
+<section class="from-thread" aria-live="polite">
+  <p><Status is="needs-you" /><span><b>{thread}</b> {asks|asks to run}</span></p>
+  <div><code><slot></slot></code><span data-does="visit"><Button kind="quiet" size="small">Go to it</Button></span><span data-does="deny"><Button size="small">Deny</Button></span><span data-does="allow"><Button kind="primary" size="small">Allow once</Button></span></div>
+</section>
+
+<examples>
+  <example name="Needs you" width="360"><FromThread thread="Rename release script">bun run ship --dry-run</FromThread></example>
+</examples>

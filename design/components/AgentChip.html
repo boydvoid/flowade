@@ -1,0 +1,35 @@
+<!-- Where an agent is in the designs, in the header of every design screen. A click goes to it and brings the page into view. is is how it stands, as in Face, name the page or component, and in the design that is of. -->
+<style>
+  .agent-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 10px 0 6px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--ink);
+    font-size: 0.94em;
+    white-space: nowrap;
+  }
+  .agent-chip:hover {
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+  .agent-chip > strong {
+    font-weight: 600;
+  }
+  .agent-chip > small {
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 1em;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<button class="agent-chip" title="Go to where the agent is"><Face is="{is|working}" /><strong>{name}</strong><small>{in}</small></button>
+
+<examples>
+  <example name="Working" width="300"><AgentChip name="Editing Map" in="in Launch film" /></example>
+  <example name="Needs you" width="300"><AgentChip is="needs-you" name="Needs you" in="Map in Launch film" /></example>
+</examples>

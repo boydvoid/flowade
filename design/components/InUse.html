@@ -1,0 +1,30 @@
+<!-- An agent has the browser tab, or you took it over. action is how to change that. -->
+<style>
+  .in-use {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    margin: 0 8px 8px;
+    padding: 0 5px 0 11px;
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .in-use > .icon {
+    color: var(--accent-ink);
+  }
+  .in-use span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+
+<div class="in-use"><Icon name="agent" /><span><slot></slot></span><Button size="small">{action}</Button></div>
+
+<examples>
+  <example name="The agent has it" width="560"><InUse action="Take over">Claude is using this page</InUse></example>
+  <example name="You took over" width="560"><InUse action="Hand back">You took over. Claude can't use the browser until you hand it back.</InUse></example>
+</examples>

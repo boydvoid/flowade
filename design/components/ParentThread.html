@@ -1,0 +1,43 @@
+<!-- The way back from a child thread, at the top of its chat. The parent's name goes inside. -->
+<style>
+  .parent-thread {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    flex: none;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .parent-thread > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .parent-thread > button:hover {
+    background: var(--fill);
+  }
+  .parent-thread .icon {
+    --size: 13px;
+    color: var(--ink-3);
+  }
+  .parent-thread b {
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<div class="parent-thread"><button title="Go to the parent thread"><Icon name="back" />Child of <b><slot></slot></b></button></div>
+
+<examples>
+  <example name="Default" width="372"><ParentThread>Pairing on iPhone</ParentThread></example>
+  <example name="Long name" width="372"><ParentThread>Import from other apps, and keep both copies in step with each other</ParentThread></example>
+</examples>

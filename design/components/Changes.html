@@ -1,0 +1,43 @@
+<!-- What a thread changed, beside the thread. The other tabs are what else is open. -->
+<style>
+  .changed {
+    border-bottom: 1px solid var(--line);
+  }
+  .changed h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin: 0;
+    padding: 0 16px;
+    background: var(--sunken);
+    font: 600 0.92em var(--mono);
+  }
+  .changed h3 .plus {
+    margin-left: auto;
+  }
+  .changed > div {
+    padding: 6px 0;
+  }
+</style>
+
+<Panel class="changes">
+  <Tab slot="head" icon="branch" on="true">Changes</Tab><Tab slot="head" icon="design">Sidebar</Tab><Tab slot="head" icon="note">Build plan</Tab><i slot="head" class="space"></i>
+  <section class="changed">
+    <h3>package.json<span class="plus">+2</span><span class="minus">−1</span></h3>
+    <div><Line n="11">  "app:build": "bun scripts/build.ts",</Line><Line n="12" is="removed">  "release": "bun scripts/release.ts",</Line><Line n="12" is="added">  "ship": "bun scripts/ship.ts",</Line><Line n="13" is="added">  "release": "bun run ship",</Line><Line n="14">  "icons": "bun scripts/icons.ts",</Line></div>
+  </section>
+  <section class="changed">
+    <h3>scripts/install.ts<span class="plus">+3</span><span class="minus">−3</span></h3>
+    <div><Line n="3" is="removed">import { release } from "./release";</Line><Line n="3" is="added">import { ship } from "./ship";</Line><Line n="4"> </Line><Line n="21">const app = join(out, "FlowADE.app");</Line><Line n="22" is="removed">await release({ sign: true, out });</Line><Line n="22" is="added">await ship({ sign: true, out });</Line><Line n="23">await replaceApp(app, "/Applications");</Line><Line n="24" is="removed">console.log("Released to", app);</Line><Line n="24" is="added">console.log("Shipped to", app);</Line></div>
+  </section>
+  <section class="changed">
+    <h3>README.md<span class="plus">+1</span><span class="minus">−1</span></h3>
+    <div><Line n="31" is="removed">`bun run release` builds and signs it.</Line><Line n="31" is="added">`bun run ship` builds and signs it.</Line></div>
+  </section>
+  <CommitBox slot="foot" message="Rename the release script to ship" count="3 files" />
+</Panel>
+
+<examples>
+  <example name="Default" width="760"><Changes /></example>
+</examples>

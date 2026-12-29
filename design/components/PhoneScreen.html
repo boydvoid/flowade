@@ -1,0 +1,123 @@
+<!-- A phone screen someone is designing, as sample content for the Design mode. of: scan, compare, cart or pay. -->
+<style>
+  .phone-screen {
+    margin: 0;
+  }
+  .phone-screen > figcaption {
+    margin-bottom: 8px;
+    color: var(--ink-2);
+  }
+  .phone-screen > div {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 236px;
+    height: 456px;
+    padding: 50px 20px 20px;
+    border-radius: 32px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px #0000000f, 0 6px 22px #0000001f;
+    color: #14181f;
+    font: 13px/1.45 system-ui, sans-serif;
+    text-align: center;
+  }
+  .phone-screen[data-of="scan"] > .scan,
+  .phone-screen[data-of="compare"] > .compare,
+  .phone-screen[data-of="cart"] > .cart,
+  .phone-screen[data-of="pay"] > .pay {
+    display: flex;
+  }
+  .phone-screen h3 {
+    margin: 32px 0 4px;
+    font-size: 17px;
+  }
+  .phone-screen p {
+    margin: 0;
+    color: #5a6270;
+  }
+  .phone-screen .go {
+    width: 100%;
+    margin-top: auto;
+    padding: 11px;
+    border-radius: 12px;
+    background: #14181f;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .phone-screen .finder {
+    width: 164px;
+    height: 164px;
+    border-radius: 24px;
+    background: linear-gradient(#ffffff 0 0) 50% 50% / 60% 2px no-repeat, #14181f;
+  }
+  .phone-screen .code {
+    display: flex;
+    gap: 5px;
+    position: relative;
+    margin-top: 40px;
+    padding: 6px;
+  }
+  .phone-screen .code > b {
+    width: 25px;
+    padding: 8px 0;
+    border-radius: 7px;
+    background: #eef1f5;
+    font-size: 17px;
+  }
+  .phone-screen .code > b:nth-of-type(4) {
+    margin-left: 7px;
+  }
+  .phone-screen .picked-box {
+    position: absolute;
+    inset: 0;
+  }
+  .phone-screen .thing {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 0;
+    border-bottom: 1px solid #0000001a;
+    text-align: left;
+  }
+  .phone-screen .thing i {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #dcebe0;
+  }
+  .phone-screen .thing:nth-of-type(2) i {
+    background: #f3e3d0;
+  }
+  .phone-screen .thing b {
+    flex: 1;
+  }
+  .phone-screen .green {
+    background: #1f7a49;
+  }
+  .phone-screen :is(.cart, .pay) h3 {
+    align-self: flex-start;
+    margin: 0 0 10px;
+  }
+  .phone-screen .field {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 11px 12px;
+    border-radius: 11px;
+    background: #f0f2f4;
+    color: #5a6270;
+    text-align: left;
+  }
+</style>
+
+<figure class="phone-screen" data-of="{of|scan}"><figcaption>{name}</figcaption>
+  <div class="scan"><span class="finder"></span><h3>Point at your Mac</h3><p>The code is in Settings, under Devices.</p><span class="go">Sign in instead</span></div>
+  <div class="compare"><span class="code"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b><slot></slot></span><h3>Same on your Mac?</h3><p>Check all six characters before you go on.</p><span class="go">They match</span></div>
+  <div class="cart"><h3>Your cart</h3><div class="thing"><i></i><b>Linen shirt</b>$48</div><div class="thing"><i></i><b>Canvas bag</b>$26</div><div class="thing" style="border: 0"><b>Total</b><b style="flex: none">$74</b></div><span class="go green">Check out</span></div>
+  <div class="pay"><h3>Pay</h3><span class="field">Card number</span><span class="field">Name on the card</span><p style="align-self: flex-start">Ships in 2 days</p><span class="go green">Pay $74</span></div>
+</figure>
+
+<examples>
+  <example name="Compare" width="260"><PhoneScreen name="Compare" of="compare" /></example>
+  <example name="Cart" width="260"><PhoneScreen name="Cart" of="cart" /></example>
+</examples>

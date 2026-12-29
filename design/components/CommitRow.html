@@ -1,0 +1,40 @@
+<!-- A commit, in a list of them: its message, who made it, its short id and when. -->
+<style>
+  .commit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 12px;
+    border-top: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .commit-row:first-child {
+    border-top: 0;
+  }
+  .commit-row:hover {
+    background: var(--fill);
+  }
+  .commit-row > .icon {
+    color: var(--ink-3);
+  }
+  .commit-row > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .commit-row > :is(small, time, code) {
+    color: var(--ink-2);
+    font-size: 0.94em;
+  }
+  .commit-row > code {
+    font-family: var(--mono);
+  }
+</style>
+
+<button class="commit-row"><Icon name="commit" /><span><slot></slot></span><small>{by}</small><code>{id}</code><time>{time}</time></button>
+
+<examples>
+  <example name="Default" width="620"><CommitRow by="Claude" id="a23ed39" time="1h">Rename the release script to ship</CommitRow></example>
+</examples>

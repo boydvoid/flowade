@@ -1,0 +1,70 @@
+<!-- The way work goes from your files to main, as a branch drawn on its side. Put a Stop in it for each place, first to last.
+     to is the branch it ends in, behind says how far that has moved on, and merged="true" joins the line to it. -->
+<style>
+  .trail {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 44px;
+    padding: 0 14px 0 6px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .trail > .end {
+    margin-left: 4px;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    color: var(--ink-2);
+  }
+  .trail > .end::before {
+    content: "";
+    flex: 1;
+    min-width: 14px;
+    border-top: 2px dotted var(--ink-3);
+  }
+  .trail > .end::after {
+    content: "";
+    order: 1;
+    width: 10px;
+    height: 10px;
+    margin: 0 8px 0 4px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .trail > .end b {
+    order: 2;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .trail > .end small {
+    order: 3;
+    margin-left: 8px;
+    color: var(--warn);
+    font-size: 0.94em;
+  }
+  .trail > .end small:empty {
+    display: none;
+  }
+  .trail[data-merged] > .end::before {
+    border-top: 2px solid var(--ok);
+  }
+  .trail[data-merged] > .end::after {
+    background: var(--ok);
+  }
+  @container piece (max-width: 620px) {
+    .trail > .end small {
+      display: none;
+    }
+  }
+</style>
+
+<nav class="trail" aria-label="From your files to {to|main}" data-merged="{merged}"><slot></slot><span class="end"><b>{to|main}</b><small>{behind}</small></span></nav>
+
+<examples>
+  <example name="Nothing committed yet" width="720"><Trail><Stop on="true" is="here" count="5">Not committed</Stop><Stop>Commits</Stop><Stop>Pull request</Stop></Trail></example>
+  <example name="A pull request that needs something" width="720"><Trail behind="3 behind"><Stop>Not committed</Stop><Stop is="here" count="2">Commits</Stop><Stop on="true" is="bad" count="42">Pull request</Stop></Trail></example>
+  <example name="Ready to merge" width="720"><Trail><Stop>Not committed</Stop><Stop is="here" count="4">Commits</Stop><Stop on="true" is="ok" count="42">Pull request</Stop></Trail></example>
+  <example name="Merged" width="720"><Trail merged="true"><Stop>Not committed</Stop><Stop is="ok" count="4">Commits</Stop><Stop on="true" is="ok" count="42">Pull request</Stop></Trail></example>
+</examples>

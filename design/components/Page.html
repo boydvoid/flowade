@@ -1,0 +1,87 @@
+<!-- A note's text. Plain HTML goes inside: headings, lists, to-dos, tables, quotes and code. -->
+<style>
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 32px;
+    color: var(--ink);
+    font-size: 1.12em;
+    line-height: 1.65;
+  }
+  .page h1 {
+    margin: 0 0 12px;
+    font-size: 2em;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .page h2 {
+    margin: 26px 0 6px;
+    font-size: 1.2em;
+    font-weight: 650;
+  }
+  .page :is(p, ul, table, blockquote, pre) {
+    margin: 0 0 12px;
+  }
+  .page ul {
+    padding-left: 20px;
+  }
+  .page li::marker {
+    color: var(--ink-3);
+  }
+  .page .todo {
+    padding: 0;
+    list-style: none;
+  }
+  .page .todo li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .page .todo .done {
+    color: var(--ink-3);
+    text-decoration: line-through;
+  }
+  .page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+  .page :is(th, td) {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+  .page th {
+    background: var(--sunken);
+    font-weight: 600;
+  }
+  .page blockquote {
+    padding-left: 14px;
+    border-left: 2px solid var(--line-strong);
+    color: var(--ink-2);
+  }
+  .page pre {
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--sunken);
+    font: 0.86em/1.6 var(--mono);
+  }
+  /* What an agent just wrote. */
+  .page .new {
+    margin-inline: -12px;
+    padding: 1px 12px;
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+  }
+  .page .new h2 {
+    margin-top: 10px;
+  }
+</style>
+
+<article class="page"><slot></slot></article>
+
+<examples>
+  <example name="Everything a note can hold" width="640"><Page><h1>Remote pairing</h1><p>A phone pairs with a Mac by its QR code. <Mention icon="chat">Network pairing</Mention> has the details.</p><h2>By code</h2><ul><li>It works once and lasts 5 minutes.</li><li>Both screens show the same six characters.</li></ul><ul class="todo"><li class="done"><Checkbox on="true" label="Done" />Show the code</li><li><Checkbox label="Done" />Wake the Mac</li></ul><table><tr><th>Shown on</th><th>What</th></tr><tr><td>Mac</td><td>The code, then six characters</td></tr></table><blockquote>The Mac asks once.</blockquote><pre>const EXPIRY_MS = 5 * 60_000;</pre><div class="new"><h2>By account</h2><p>Sign in on both.</p></div></Page></example>
+</examples>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html data-theme="pure">
+<title>4. What a pull request still needs</title>
+<!-- Checks, reviews and main are in one list, and each says what to do about it. Claude fixes a check in the thread that made it, where you can follow it. -->
+<style>
+  .about-it {
+    flex: 1;
+    min-height: 0;
+    padding: 18px;
+    overflow: auto;
+    background: var(--surface);
+    scrollbar-width: none;
+  }
+  .about-it > div {
+    display: grid;
+    gap: 22px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .about-it .text {
+    padding: 12px 14px;
+    line-height: 1.55;
+  }
+</style>
+
+<BenchWindow is="working" mine="true">
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail behind="3 behind"><Stop>Not committed</Stop><Stop is="here" count="2">Commits</Stop><Stop on="true" is="bad" count="42">Pull request</Stop></Trail>
+    <PullHead name="Rename the release script to ship" number="42"><code>feat/ship</code><span>opened 1h ago</span><Segment slot="views" on="true">About</Segment><Segment slot="views">Files <small>4</small></Segment></PullHead>
+    <div class="about-it"><div>
+      <Boxed name="Before it can merge">
+        <label slot="actions" title="Fixes checks that fail and answers comments as they come. It never merges.">Let Claude keep at it<Switch label="Let Claude keep at it" /></label>
+        <Need is="bad" name="Tests" says="1 of 214 failed"><pre>install.test.ts: expected "Released to", got "Shipped to"</pre><Badge slot="actions" tone="accent">Claude is fixing it</Badge></Need>
+        <Need is="you" name="Maya" says="asked for 1 change"><Button slot="actions" size="small">Show it</Button></Need>
+        <Need is="bad" name="Not up to date" says="main has 3 new commits"><Button slot="actions" size="small">Update from main</Button></Need>
+        <Need name="Build for Mac" says="running for 2m" />
+        <Need is="ok" name="Typecheck and lint" says="passed in 41s" />
+        <Need is="ok" name="Jonas" says="approved it" />
+      </Boxed>
+      <Boxed name="What it does"><IconButton slot="actions" icon="pencil" title="Edit" /><div class="text"><code>bun run ship</code> builds, signs and installs FlowADE. It was <code>bun run release</code>, which read as if it published something.</div></Boxed>
+      <Boxed name="2 commits"><CommitRow by="Claude" id="a23ed39" time="2h">Rename the release script to ship</CommitRow><CommitRow by="You" id="7be01c4" time="1h">Say to reopen the app after installing</CommitRow></Boxed>
+    </div></div>
+    <NextStep><span>4 things to go</span><Select slot="actions">Squash into one commit</Select><Button slot="actions" kind="primary" disabled="true">Merge into main</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Event icon="commit" tone="ok" name="Committed"><code>7be01c4</code> Say to reopen the app after installing</Event><Event icon="pull" tone="ok" name="Opened pull request 42"><code>feat/ship</code></Event><Said by="you">Fix the test that failed on the pull request.</Said><Steps says="Read the failed check, read 2 files" /><Said>The test still expects the old words. I'll change what it expects, not what the installer says.</Said><Doing is="run" says="Running a command" target="bun test install" /></template>
+  <Write slot="foot" state="busy" hint="Write the next message" />
+</BenchWindow>
+</html>

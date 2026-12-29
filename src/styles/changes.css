@@ -1,0 +1,116 @@
+/* The diff editor (design/components/Review.html, DiffFile.html, Change.html and Pair.html). */
+.review {
+  container: review / inline-size;
+}
+.diff-line {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: start;
+  min-height: 21px;
+  font: 12px/21px var(--mono);
+}
+.diff-line > button {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  align-self: stretch;
+  padding-right: 10px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.diff-line > button:hover {
+  color: var(--ink);
+}
+.diff-line > code {
+  position: relative;
+  min-height: 21px;
+  padding: 0 14px 0 24px;
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  tab-size: 2;
+  user-select: text;
+  outline: none;
+}
+.diff-line > code[contenteditable] {
+  cursor: text;
+}
+.diff-line mark {
+  border-radius: 2px;
+  color: inherit;
+}
+/* The sign says it too, for whoever can't tell the colors apart. */
+.diff-line[data-is="was"] > code::before,
+.diff-line[data-is="now"] > code::before {
+  position: absolute;
+  left: 8px;
+}
+.diff-line[data-is="was"] {
+  background: var(--bad-soft);
+}
+.diff-line[data-is="was"] > code::before {
+  content: "−";
+  color: var(--bad);
+}
+.diff-line[data-is="was"] mark {
+  background: color-mix(in srgb, var(--bad) 32%, transparent);
+}
+.diff-line[data-is="now"] {
+  background: var(--ok-soft);
+}
+.diff-line[data-is="now"] > code::before {
+  content: "+";
+  color: var(--ok);
+}
+.diff-line[data-is="now"] mark {
+  background: color-mix(in srgb, var(--ok) 32%, transparent);
+}
+.diff-line[data-is="none"] {
+  background: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 6px);
+}
+.diff-line:has(> code:focus) {
+  box-shadow: inset 2px 0 var(--accent);
+}
+.diff-line[data-picked] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.diff-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+}
+.diff-change {
+  position: relative;
+}
+/* It stays behind when the rest is committed, so it is quieter. */
+.diff-change[data-on="false"] .diff-line:not([data-picked], [data-is="none"]) {
+  background: var(--fill);
+}
+.diff-change[data-on="false"] mark {
+  background: var(--fill-strong);
+}
+.diff-take {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 21px;
+}
+.diff-take[data-sides] {
+  right: auto;
+  left: calc(50% - 22px);
+  justify-content: flex-end;
+  width: 44px;
+  padding-right: 4px;
+}
+.diff-undo {
+  opacity: 0;
+}
+.diff-change:is(:hover, :focus-within) .diff-undo {
+  opacity: 1;
+}

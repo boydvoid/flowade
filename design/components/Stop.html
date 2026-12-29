@@ -1,0 +1,72 @@
+<!-- A place on the Trail. on="true" is the one in sight. is: here (it holds something), ok, bad, or nothing while it is empty. count is how much is there, or a pull request's number. -->
+<style>
+  .stop {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .stop + .stop::before {
+    content: "";
+    width: 14px;
+    border-top: 2px solid var(--line-strong);
+  }
+  .stop > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .stop > button:hover {
+    background: var(--fill);
+  }
+  .stop > button[aria-current] {
+    background: var(--fill-strong);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .stop i {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ink-3);
+    border-radius: 50%;
+  }
+  .stop .here {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .stop .ok {
+    border-color: var(--ok);
+    background: var(--ok);
+  }
+  .stop .bad {
+    border-color: var(--bad);
+    background: var(--bad);
+  }
+  .stop small {
+    color: var(--ink-2);
+    font-size: 0.94em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+  }
+  .stop small:empty {
+    display: none;
+  }
+
+  /* How the themes draw it. */
+  [data-theme="clear"] .stop > button[aria-current] {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+</style>
+
+<span class="stop"><button aria-current="{on}"><i class="{is}"></i><slot></slot><small>{count}</small></button></span>
+
+<examples>
+  <example name="In sight" width="180"><Stop on="true" is="here" count="5">Not committed</Stop></example>
+  <example name="Empty" width="140"><Stop>Commits</Stop></example>
+  <example name="Fine" width="160"><Stop is="ok" count="42">Pull request</Stop></example>
+  <example name="Needs something" width="160"><Stop is="bad" count="42">Pull request</Stop></example>
+</examples>

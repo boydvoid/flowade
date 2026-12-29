@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<title>2. Close up</title>
+<!-- Twice its size, over and over: you type, change your mind, speak, and send it. Click the box to take over. -->
+<style>
+  body { background: var(--surface); color: var(--ink); font: var(--text-size) / 1.5 var(--font); }
+  .close-up { display: flex; align-items: flex-end; height: 100vh; padding: 0 60px 60px; overflow: hidden; }
+  .close-up > .alive { flex: none; width: 560px; transform: scale(2); transform-origin: 0 100%; }
+</style>
+
+<main class="close-up"><Alive hint="Ask for a change, or anything" /></main>
+
+<script type="module">
+  const box = document.querySelector(".alive");
+  const { is, type, erase, speak, finish, send } = box.alive;
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let mine = true;
+  box.addEventListener("pointerdown", () => (mine = false), { once: true });
+  const steps = [
+    () => wait(1600),
+    () => type("Make the gap a little smaller", () => mine),
+    () => wait(700),
+    () => erase(7, () => mine),
+    () => wait(250),
+    () => type("wider,", () => mine),
+    () => wait(700),
+    () => speak("then check it in dark."),
+    () => wait(3000),
+    () => finish(),
+    () => wait(900),
+    () => send(),
+    () => wait(1000),
+    () => is("work"),
+    () => wait(4000),
+    () => is("done"),
+    () => wait(2400),
+    () => is("rest"),
+  ];
+  while (mine) for (const step of steps) if (mine) await step();
+</script>
+</html>

@@ -1,0 +1,56 @@
+<!-- A row that opens. What it holds is pushed in. -->
+<style>
+  .folder > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px 0 calc(8px + var(--depth, 0) * 14px);
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    list-style: none;
+  }
+  .folder > summary::-webkit-details-marker {
+    display: none;
+  }
+  .folder > summary .icon-chevron {
+    --size: 12px;
+    margin-left: -2px;
+    transition: rotate 0.15s;
+  }
+  .folder[open] > summary .icon-chevron {
+    rotate: 90deg;
+  }
+  .folder .row {
+    padding-left: calc(8px + var(--depth, 0) * 14px);
+  }
+  .folder > .inside {
+    --depth: 1;
+  }
+  .folder .folder > .inside {
+    --depth: 2;
+  }
+  .folder > summary:hover {
+    background: var(--fill);
+  }
+  .folder > summary .icon {
+    color: var(--ink-3);
+  }
+  /* A note is being dragged onto it. */
+  .folder.dropping > summary {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--ink);
+  }
+</style>
+
+<details class="folder {state}" open="{open}">
+  <summary><Icon name="chevron" /><Icon name="folder" />{name}</summary>
+  <div class="inside"><slot></slot></div>
+</details>
+
+<examples>
+  <example name="Open" width="240"><Folder name="Specs" open><Row time="2d">Remote pairing</Row></Folder></example>
+  <example name="Closed" width="240"><Folder name="Archive" /></example>
+  <example name="Dropping a note on it" width="240"><Folder name="Archive" state="dropping" /></example>
+</examples>

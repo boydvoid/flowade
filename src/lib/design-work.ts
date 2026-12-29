@@ -1,0 +1,65 @@
+// Which design, page or component each agent is on right now, for the screens that list designs
+// (design/components/DesignCard.html, AgentChip.html). On a canvas itself it is src/components/design/agents-here.tsx.
+import { useMemo } from "react";
+import type { Canvas, CanvasFrame, Thread, ThreadStatus } from "@shared/protocol";
+import { useAtWork, type Work } from "./at-work";
+import { designPlace, useCanvases } from "./designs";
+import { HUES } from "./standing";
+import { useThreads } from "./threads";
+
+export type OnDesign = {
+  /** Its thread. */
+  id: string;
+  title: string;
+  is: Work["is"];
+  status: ThreadStatus | "failed";
+  hue: number | null;
+  root: string;
+  /** The design it is on and the page or component of it, or neither for the styles. */
+  canvas: Canvas | null;
+  frame: CanvasFrame | null;
+  /** Such as "Editing Map", and which design that is in. */
+  says: string;
+  where: string;
+  /** From the project's folder. */
+  path: string;
+};
+
+const STATUS: Partial<Record<Work["is"], OnDesign["status"]>> = { ask: "needsYou", done: "done", failed: "failed" };
+/** What is done to the file itself, so it can be said in one. */
+const TO_IT = /^(draw|layout|read)$/;
+
+/** The agents on the designs of a project, the one that began first first. */
+export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id" | "title" | "cwd">[], canvases: Canvas[], projectId: string | null): OnDesign[] {
+  const all = Object.entries(works)
+    .toSorted(([, a], [, b]) => a.turn - b.turn)
+    .flatMap(([id, work]): Omit<OnDesign, "hue">[] => {
+      const thread = threads.find((one) => one.id === id);
+      const target = work.target && (work.target.startsWith("/") ? work.target : `${thread?.cwd}/${work.target}`);
+      const file = target?.endsWith("/design/styles.css") ? target : (work.file ?? work.page);
+      if (!file) return [];
+      const cut = file.lastIndexOf("/design/");
+      const [root, path] = [file.slice(0, cut), file.slice(cut + 1)];
+      const mine = canvases.filter((one) => one.root === root && (!projectId || one.projectId === projectId));
+      const one = { id, title: thread?.title ?? "", is: work.is, status: STATUS[work.is] ?? ("running" as const), root, path };
+      if (path === "design/styles.css") return mine.length ? [{ ...one, canvas: null, frame: null, says: work.says, where: "Styles" }] : [];
+      for (const canvas of mine) {
+        const frame = canvas.frames.find((f) => `design/${canvas.slug}/${f.file}` === path);
+        if (!frame) continue;
+        const place = canvas.kind === "components" ? "Components" : canvas.name;
+        return [{ ...one, canvas, frame, ...(TO_IT.test(work.is) ? { says: `${work.says} ${frame.name}`, where: place } : { says: work.says, where: `${frame.name} in ${place}` }) }];
+      }
+      return [];
+    });
+  return all.map((one, i) => ({ ...one, hue: all.length > 1 ? HUES[i % HUES.length]! : null }));
+}
+
+export function useOnDesigns(projectId: string | null): OnDesign[] {
+  const works = useAtWork((s) => s.byThread);
+  const threads = useThreads().data;
+  const canvases = useCanvases().data;
+  return useMemo(() => onDesigns(works, threads ?? [], canvases ?? [], projectId), [works, threads, canvases, projectId]);
+}
+
+/** Where a click on it goes. */
+export const placeOf = (one: OnDesign, canvases: Canvas[]) => designPlace(canvases, one.root, one.path);

@@ -1,0 +1,45 @@
+<!-- A screen of the launch film: the name of a part of FlowADE and what it is for, over that part, which runs off the bottom. What goes inside is a grid of 1200 by 620, shown half as large again. -->
+<style>
+  .stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .stage > h1 {
+    position: absolute;
+    top: 30px;
+    left: 72px;
+    margin: 0;
+    font-size: 72px;
+    font-weight: 600;
+    line-height: 90px;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  .stage > h1 span {
+    color: var(--ink-3);
+  }
+  .stage > .stage-card {
+    position: absolute;
+    inset: 150px 60px 0;
+    overflow: hidden;
+    border-radius: 28px 28px 0 0;
+    background: var(--chrome);
+  }
+  .stage-app {
+    display: grid;
+    gap: var(--panel-gap);
+    width: 1200px;
+    height: 620px;
+    padding: 10px;
+    zoom: 1.5;
+  }
+</style>
+
+<section class="stage"><h1><b style="font-weight: inherit">{name}</b> <span>{says}</span></h1><div class="stage-card"><div class="stage-app {class}"><slot></slot></div></div></section>
+
+<examples>
+  <example name="Default" width="1920"><Stage name="Design" says="Chat right on the canvas" /></example>
+</examples>

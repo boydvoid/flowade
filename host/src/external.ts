@@ -1,0 +1,615 @@
+// External access: FlowADE's own content (projects, notes, links) as MCP tools for
+// agents. The tools run here, in the host, against the same database the app uses.
+// Agents reach them through `flowade-host mcp --stdio` (see mcp-stdio.ts), which
+// relays to a local socket this file listens on: threads started in FlowADE get that
+// command automatically, and a CLI run outside FlowADE can be given it by hand.
+import { chmodSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Socket } from "bun";
+import type { AgentCall, AgentReply } from "../../shared/browser";
+import type { Artifact, Decision, ExternalClient, ExternalSettings, Note, Thread } from "../../shared/protocol";
+import { BROWSER_TOOLS } from "./browser-tools";
+import type { Inbox } from "./inbox";
+import type { Notes } from "./notes";
+import { compileArtifact, KIT_VERSION } from "./kit";
+import { LineReader, LineWriter } from "./lines";
+import type { Store } from "./store";
+
+export const SERVER_NAME = "flowade";
+
+/** How long an outside agent's deletion waits for the person before it is denied. */
+const APPROVAL_MS = 10 * 60 * 1000;
+
+/** Who is calling: the provider (or outside client) and the FlowADE thread, if it is one. */
+export type Caller = { client: string; threadId: string | null };
+
+export type ToolDef = {
+  name: string;
+  description: string;
+  inputSchema: { type: "object"; properties: Record<string, unknown>; required?: string[] };
+  /** "own" is about the calling thread itself, which every thread in FlowADE may do. */
+  right: "read" | "write" | "link" | "delete" | "browser" | "own";
+  /** A browser tool that only looks, which a read only thread may use. */
+  looks?: boolean;
+};
+
+export type ToolResult = { text: string; image?: { data: string; mimeType: string }; isError?: boolean };
+
+/** The command a session runs to reach the server. */
+export type Launch = { command: string; args: string[]; env: Record<string, string> };
+
+export type ExternalDeps = {
+  store: Store;
+  /** Note bodies go through here, so open editors see an agent's edit as it lands. */
+  notes: Notes;
+  /** An artifact was saved. */
+  artifactSaved?: (artifact: Artifact) => void;
+  inbox?: Inbox;
+  /** Asks inside the thread when the caller is a live thread. Null when it isn't. */
+  askInThread: (threadId: string, request: { title: string; detail: string }) => Promise<Decision> | null;
+  /** Threads with a live session, for "Using it now". */
+  liveThreads: () => { thread: Thread; running: boolean }[];
+  /** Compacts a thread once its turn is over, and has the agent go on with `goOn`. Throws when it can't. */
+  compact?: (threadId: string, request: { keep: string | null; goOn: string | null }) => void;
+  /** Has the desktop app do something in its browser. */
+  browse?: (call: AgentCall) => Promise<AgentReply>;
+};
+
+const str = (value: unknown) => (typeof value === "string" ? value : "");
+const opt = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+
+export const TOOLS: ToolDef[] = [
+  {
+    name: "list_projects",
+    description: "List the FlowADE projects: each one's id, name and the repo folders it covers.",
+    inputSchema: { type: "object", properties: {} },
+    right: "read",
+  },
+  {
+    name: "search",
+    description: "Search FlowADE notes by words in their title or body, and projects by name.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Words to look for." },
+        project_id: { type: "string", description: "Only notes tagged with this project." },
+      },
+      required: ["query"],
+    },
+    right: "read",
+  },
+  {
+    name: "list_notes",
+    description: "List FlowADE notes, newest first, optionally only those tagged with a project.",
+    inputSchema: { type: "object", properties: { project_id: { type: "string" } } },
+    right: "read",
+  },
+  {
+    name: "read_note",
+    description:
+      'Read a FlowADE note in full. The body is Markdown. A link to a thread or note reads `[ref kind="thread" id="…" label="…"]`, and an artifact (a small app shown in the note) reads `:::artifact {#<id>} :::`. Keep both as they are when you edit.',
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    right: "read",
+  },
+  {
+    name: "create_note",
+    description:
+      "Create a FlowADE note with a Markdown body. Called from a FlowADE thread, the note is tagged with the thread's project unless project_id says otherwise.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        body: { type: "string", description: "Markdown." },
+        project_id: { type: "string", description: "The project to tag it with. Use an empty string for none." },
+        folder: { type: "string", description: 'The folder to put it in, such as "Specs/Old". Missing folders are made.' },
+      },
+      required: ["title", "body"],
+    },
+    right: "write",
+  },
+  {
+    name: "edit_note",
+    description:
+      "Change a FlowADE note. Either replace the whole body, or replace one exact passage with `find` and `replace`. The previous version is kept so the person can undo it. If the note is open, the change appears in place while the person reads or types.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string", description: "A new title." },
+        body: { type: "string", description: "The whole new body, in Markdown." },
+        find: { type: "string", description: "Exact text that appears once in the body." },
+        replace: { type: "string", description: "What `find` becomes." },
+        folder: {
+          type: "string",
+          description: 'Moves it to a folder, such as "Specs/Old". Missing folders are made. An empty string takes it out of its folder.',
+        },
+      },
+      required: ["id"],
+    },
+    right: "write",
+  },
+  {
+    name: "delete_note",
+    description:
+      "Delete a FlowADE note. Unless the person allowed deleting without asking, this waits for their approval. A deleted note can be restored from its history.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    right: "delete",
+  },
+  {
+    name: "link_thread",
+    description:
+      "Link the current FlowADE thread to a note, so the link shows in the thread's details and on the note. Outside a FlowADE thread, pass thread_id.",
+    inputSchema: {
+      type: "object",
+      properties: { note_id: { type: "string" }, thread_id: { type: "string" } },
+      required: ["note_id"],
+    },
+    right: "link",
+  },
+  {
+    name: "save_artifact",
+    description:
+      "Save an artifact you were asked to build for a FlowADE note: a small app shown inside the note. Give the id from the request, a short title, and the whole app as `code`: one TSX file whose default export is a React component, built from FlowADE's built-in components as the request describes. If it doesn't compile, the errors come back and nothing is saved. Use `html` instead only for something the kit can't do, such as a canvas game: one HTML document with everything inline, which doesn't get the person's theme. Both run in a sandboxed frame with no network access. Saving again replaces it, and the note shows the newest version.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: "The artifact id from the request." },
+        title: { type: "string", description: "A short title, such as “Merge simulator”." },
+        code: { type: "string", description: "The whole TSX file." },
+        html: { type: "string", description: "One self-contained HTML document, when not using the kit." },
+      },
+      required: ["id", "title"],
+    },
+    right: "write",
+  },
+  {
+    name: "context",
+    description:
+      "Say how full this thread's context window is: the tokens in it, the size of the window, where it is compacted automatically, and what takes the room. Check it before a long stretch of work, or when the person asks.",
+    inputSchema: { type: "object", properties: {} },
+    right: "own",
+  },
+  {
+    name: "compact_context",
+    description:
+      "Compact this thread's context: once your turn ends, the conversation so far is replaced by a summary, which frees up room. Use it when the person asks, or at a natural stopping point in long work when the context is getting full. Finish what you are in the middle of, call this, then end your turn. To carry on by yourself afterwards, give `go_on`, which comes back to you as your next message.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        keep: { type: "string", description: "What the summary must not lose, such as decisions, file paths and what is left to do." },
+        go_on: { type: "string", description: "What to do right after, written so that it makes sense with only the summary. Leave it out to stop and wait for the person." },
+      },
+    },
+    right: "own",
+  },
+  ...BROWSER_TOOLS,
+];
+
+/** Below this share of the window, an agent may not compact and go on by itself, or it could do so for ever. */
+const WORTH_COMPACTING = 0.2;
+
+function noteSummary(store: Store, note: Note) {
+  return {
+    id: note.id,
+    title: note.title,
+    project_id: note.projectId,
+    folder: store.folderPath(note.folderId),
+    updated_at: note.updatedAt,
+  };
+}
+
+/** A short excerpt of `body` around the first match of `query`. */
+function snippet(body: string, query: string, room = 60) {
+  const at = body.toLowerCase().indexOf(query.toLowerCase());
+  if (at === -1) return body.slice(0, room * 2).replace(/\s+/g, " ").trim();
+  const start = Math.max(0, at - room);
+  return `${start ? "…" : ""}${body.slice(start, at + query.length + room).replace(/\s+/g, " ").trim()}…`;
+}
+
+const json = (value: unknown): ToolResult => ({ text: JSON.stringify(value, null, 2) });
+const fail = (text: string): ToolResult => ({ text, isError: true });
+
+type Connection = { caller: Caller | null; reader: LineReader; writer: LineWriter };
+
+export class External {
+  private waiting = new Map<string, { resolve: (decision: Decision) => void; key: string }>();
+  /** Sites the person let each thread use, until FlowADE quits. */
+  private allowed = new Map<string, Set<string>>();
+  /** Questions about a site that are on screen, so calls made together ask once. */
+  private asking = new Map<string, Promise<Decision>>();
+  private outside = new Map<Socket<Connection>, Caller>();
+  private server: { stop(): void } | null = null;
+  private endpoint: string | null = null;
+
+  constructor(private deps: ExternalDeps) {}
+
+  // ── Settings ──
+
+  settings(): ExternalSettings {
+    return this.deps.store.settings.get().externalAccess;
+  }
+
+  setSettings(patch: Partial<ExternalSettings>): ExternalSettings {
+    return this.deps.store.settings.set({ externalAccess: patch }).settings.externalAccess;
+  }
+
+  /** The tools the current rights allow. The browser is only for threads in FlowADE. */
+  tools(caller?: Caller): ToolDef[] {
+    const rights = this.settings();
+    if (!rights.enabled) return [];
+    return TOOLS.filter((tool) =>
+      tool.right === "own" ? Boolean(caller?.threadId) : tool.right === "browser" ? rights.browser && caller?.threadId : tool.right === "read" ? rights.read : tool.right === "delete" ? rights.write : rights[tool.right],
+    );
+  }
+
+  // ── Launching ──
+
+  /** How this host binary is started again in MCP mode, in development and once compiled. */
+  static entry(): string[] {
+    const script = process.argv[1];
+    return script && /\.(ts|js)$/.test(script) ? [process.execPath, script] : [process.execPath];
+  }
+
+  /** The command that reaches the server, for a session started in FlowADE. Null when it is off. */
+  launch(caller: Caller): Launch | null {
+    if (!this.settings().enabled) return null;
+    const [command, ...args] = External.entry();
+    return {
+      command: command!,
+      args: [...args, "mcp", "--stdio"],
+      env: {
+        FLOWADE_DATA_DIR: this.deps.store.dir,
+        FLOWADE_CLIENT: caller.client,
+        ...(caller.threadId ? { FLOWADE_THREAD_ID: caller.threadId } : {}),
+      },
+    };
+  }
+
+  /** The command shown in Settings for a CLI run outside FlowADE. */
+  command(): string {
+    const quote = (part: string) => (/[^\w@%+=:,./-]/.test(part) ? `'${part.replace(/'/g, "'\\''")}'` : part);
+    return [...External.entry(), "mcp", "--stdio"].map(quote).join(" ");
+  }
+
+  // ── Clients ──
+
+  clients(): ExternalClient[] {
+    const byName = new Map<string, ExternalClient>();
+    for (const { thread, running } of this.deps.liveThreads()) {
+      const name = thread.providerId === "claude" ? "Claude Code" : thread.providerId === "codex" ? "Codex" : thread.providerId;
+      const entry = byName.get(name) ?? { name, threads: 0, active: false };
+      entry.threads = (entry.threads ?? 0) + 1;
+      entry.active ||= running;
+      byName.set(name, entry);
+    }
+    const outside = [...this.outside.values()].filter((caller) => !caller.threadId);
+    for (const caller of outside) {
+      const name = `${caller.client} (outside FlowADE)`;
+      byName.set(name, { name, threads: null, active: true });
+    }
+    return [...byName.values()];
+  }
+
+  // ── Calling ──
+
+  async call(name: string, args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
+    const tool = this.tools(caller).find((t) => t.name === name);
+    if (!tool) {
+      return fail(
+        TOOLS.some((t) => t.name === name)
+          ? `FlowADE's settings don't allow agents to use ${name}. The person can change this in Settings → External access.`
+          : `FlowADE has no tool named ${name}.`,
+      );
+    }
+    try {
+      if (tool.right === "browser") return await this.browse(tool, args, caller);
+      return await this.run(name, args, caller);
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  private author(caller: Caller) {
+    return `agent:${caller.client}:${caller.threadId ?? "outside"}`;
+  }
+
+  private async run(name: string, args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
+    const { store } = this.deps;
+    const requireNote = (id: unknown) => {
+      const note = store.note(str(id));
+      if (!note) throw new Error(`There is no note with id ${str(id) || "(none)"}. Use list_notes or search to find it.`);
+      return note;
+    };
+    switch (name) {
+      case "context": {
+        const context = caller.threadId ? store.thread(caller.threadId)?.context : null;
+        if (!context) return { text: "It isn't known yet. It is after your first reply in this thread." };
+        const { used, window, compactAt, parts } = context;
+        return json({
+          tokens_used: used,
+          tokens_in_window: window,
+          percent_full: window ? Math.round((used / window) * 100) : null,
+          compacts_automatically_at: compactAt,
+          filled_by: Object.fromEntries(parts.map((part) => [part.name, part.tokens])),
+        });
+      }
+      case "compact_context": {
+        if (!caller.threadId || !this.deps.compact) return fail("Only a thread that is running in FlowADE can be compacted.");
+        const goOn = opt(args.go_on);
+        const context = store.thread(caller.threadId)?.context;
+        if (goOn && context?.window && context.used < context.window * WORTH_COMPACTING)
+          return fail(`Only ${Math.round((context.used / context.window) * 100)}% of the context is used, so there is no need yet. Go on with your work.`);
+        this.deps.compact(caller.threadId, { keep: opt(args.keep), goOn });
+        return { text: `The context is compacted as soon as your turn ends, so end it now.${goOn ? " You are then asked to go on with what you gave as `go_on`." : ""}` };
+      }
+      case "list_projects":
+        return json(store.projects().map((p) => ({ id: p.id, name: p.name, folders: p.folders })));
+      case "search": {
+        const query = str(args.query).trim();
+        if (!query) return fail("Give a query to search for.");
+        const notes = store.notes({ query, projectId: opt(args.project_id) });
+        const projects = store.projects().filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+        return json({
+          notes: notes.slice(0, 25).map((note) => ({ ...noteSummary(store, note), excerpt: snippet(note.body, query) })),
+          projects: projects.map((p) => ({ id: p.id, name: p.name })),
+        });
+      }
+      case "list_notes":
+        return json(store.notes({ projectId: opt(args.project_id) }).map((note) => noteSummary(store, note)));
+      case "read_note": {
+        const note = requireNote(args.id);
+        return json({ ...noteSummary(store, note), body: note.body, updated_by: note.updatedBy });
+      }
+      case "create_note": {
+        const title = str(args.title).trim();
+        if (!title) return fail("A note needs a title.");
+        let projectId: string | null;
+        if (typeof args.project_id === "string") projectId = opt(args.project_id);
+        else projectId = caller.threadId ? (store.thread(caller.threadId)?.projectId ?? null) : null;
+        if (projectId && !store.project(projectId)) return fail(`There is no project with id ${projectId}.`);
+        let note = this.deps.notes.create({ title, markdown: str(args.body), projectId }, this.author(caller));
+        if (opt(args.folder)) note = this.deps.notes.file(note.id, str(args.folder), this.author(caller));
+        this.tell(note, caller, "created");
+        if (caller.threadId && this.settings().link && store.thread(caller.threadId)) {
+          store.addLink(caller.threadId, { kind: "note", id: note.id }, this.author(caller));
+        }
+        return json({ id: note.id, title: note.title, project_id: note.projectId });
+      }
+      case "edit_note": {
+        const note = requireNote(args.id);
+        let body = note.body;
+        if (typeof args.body === "string") body = args.body;
+        else if (typeof args.find === "string") {
+          const find = args.find;
+          const first = note.body.indexOf(find);
+          if (!find || first === -1) return fail("`find` doesn't appear in the note. Read it again with read_note.");
+          if (note.body.indexOf(find, first + 1) !== -1) return fail("`find` appears more than once. Include more of the passage.");
+          body = note.body.slice(0, first) + str(args.replace) + note.body.slice(first + find.length);
+        }
+        const title = opt(args.title) ?? note.title;
+        const folder = typeof args.folder === "string" ? args.folder : null;
+        if (title === note.title && body === note.body && folder === null) return { text: "Nothing changed." };
+        let updated = note;
+        if (title !== note.title) updated = this.deps.notes.set(note.id, { title }, this.author(caller));
+        if (body !== note.body) updated = this.deps.notes.setMarkdown(note.id, body, this.author(caller));
+        if (folder !== null) updated = this.deps.notes.file(note.id, folder, this.author(caller));
+        this.tell(updated, caller, "edited");
+        return json({ id: updated.id, title: updated.title, updated_at: updated.updatedAt });
+      }
+      case "delete_note": {
+        const note = requireNote(args.id);
+        if (!this.settings().deleteFreely) {
+          const decision = await this.approve(note, caller);
+          if (decision === "deny") return fail("The person declined deleting this note. Leave it as it is.");
+        }
+        this.deps.notes.delete(note.id, this.author(caller));
+        this.tell(note, caller, "deleted");
+        return { text: `Deleted “${note.title}”. The person can restore it from its history.` };
+      }
+      case "link_thread": {
+        const note = requireNote(args.note_id);
+        const threadId = caller.threadId ?? opt(args.thread_id);
+        if (!threadId) return fail("This isn't a FlowADE thread. Pass thread_id to say which thread to link.");
+        if (!store.thread(threadId)) return fail(`There is no thread with id ${threadId}.`);
+        store.addLink(threadId, { kind: "note", id: note.id }, this.author(caller));
+        return { text: `Linked the thread to “${note.title}”.` };
+      }
+      case "save_artifact": {
+        const artifact = store.artifact(str(args.id));
+        if (!artifact) return fail(`There is no artifact with id ${str(args.id) || "(none)"}. Use the id from the request.`);
+        const title = opt(args.title) ?? artifact.title;
+        const code = str(args.code);
+        const html = str(args.html);
+        let saved: Artifact;
+        if (code.trim()) {
+          try {
+            const built = await compileArtifact(code);
+            saved = store.saveArtifact(artifact.id, { title, code, ...built, kit: KIT_VERSION }, this.author(caller));
+          } catch (failure) {
+            return fail(`It didn't compile, so nothing was saved:\n${failure instanceof Error ? failure.message : String(failure)}`);
+          }
+        } else if (html.trim()) saved = store.saveArtifact(artifact.id, { title, html }, this.author(caller));
+        else return fail("Give the artifact's code.");
+        this.deps.artifactSaved?.(saved);
+        return { text: `Saved “${saved.title}”. The note shows it now.` };
+      }
+      default:
+        return fail(`FlowADE has no tool named ${name}.`);
+    }
+  }
+
+  /** Has the desktop app take one step in the browser, asking the person first about a site that is new to the thread. */
+  private async browse(tool: ToolDef, args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
+    const id = caller.threadId!;
+    const refused = fail("Only a thread that is running in FlowADE can use its browser.");
+    if (!this.deps.browse) return refused;
+    // Each try follows an approval. A page can keep moving between sites, but not for ever.
+    for (let tries = 0; tries < 4; tries++) {
+      // Looked up each time, since the person can change the mode, or stop the thread, while it waits.
+      const thread = this.deps.store.thread(id);
+      if (!thread || !this.deps.liveThreads().some((live) => live.thread.id === id)) return refused;
+      if (thread.mode === "readOnly" && !tool.looks) return fail("This thread is read only, so it can look at pages but not click or type in them.");
+      const sites = thread.mode === "fullAccess" ? "all" : [...this.settings().sites, ...(this.allowed.get(id) ?? [])];
+      const reply = await this.deps.browse({ thread: id, project: thread.projectId, agent: caller.client, sites, tool: tool.name, args });
+      if (reply.kind === "done") return { text: reply.text, image: reply.image, isError: reply.isError };
+      const { site } = reply;
+      const decision = await this.askSite(id, site, caller);
+      if (decision === "deny") return fail(`The person declined letting you use ${site}. Don't try it again unless they ask you to.`);
+      if (decision === "always") this.setSettings({ sites: [...new Set([...this.settings().sites, site])] });
+      else this.allowed.set(id, (this.allowed.get(id) ?? new Set()).add(site));
+    }
+    return fail("The page keeps moving to other sites. Ask the person how to go on.");
+  }
+
+  private askSite(threadId: string, site: string, caller: Caller): Promise<Decision> {
+    const key = `${threadId} ${site}`;
+    const name = site.replace(/^https:\/\//, "");
+    const asked =
+      this.asking.get(key) ??
+      this.deps.askInThread(threadId, {
+        title: `${caller.client} wants to use ${name}`,
+        detail: `${name} in FlowADE's browser, with your sign-ins there. Allow once covers this thread until FlowADE quits. Always allow covers every thread, and can be undone in Settings → External access.`,
+      });
+    if (!asked) return Promise.resolve("deny");
+    this.asking.set(key, asked);
+    return asked.finally(() => this.asking.delete(key));
+  }
+
+  /** Puts an agent's change to a note in the Inbox, one row per note. */
+  private tell(note: Note, caller: Caller, verb: "created" | "edited" | "deleted") {
+    this.deps.inbox?.post(`note:${note.id}:agent`, {
+      source: { kind: "note", id: note.id, label: note.title },
+      projectId: note.projectId,
+      kind: "update",
+      title: note.title,
+      detail: `${caller.client} ${verb} this note${verb === "edited" ? ". Undo it from the note's history" : ""}`,
+      mono: false,
+      data: caller.threadId ? { threadId: caller.threadId } : {},
+    });
+  }
+
+  /** Asks the person before a deletion: in the thread when a live thread asks, else in the Inbox. */
+  private approve(note: Note, caller: Caller): Promise<Decision> {
+    const request = { title: `${caller.client} wants to delete a note`, detail: `“${note.title}”` };
+    const inThread = caller.threadId ? this.deps.askInThread(caller.threadId, request) : null;
+    if (inThread) return inThread;
+    const approvalId = `external:${Bun.randomUUIDv7()}`;
+    const key = `note:${note.id}:delete:${approvalId}`;
+    this.deps.inbox?.post(key, {
+      source: { kind: "note", id: note.id, label: note.title },
+      projectId: note.projectId,
+      kind: "approval",
+      title: request.title,
+      detail: request.detail,
+      mono: false,
+      data: { approvalId },
+    });
+    return new Promise<Decision>((resolve) => {
+      const timer = setTimeout(() => this.respond(approvalId, "deny"), APPROVAL_MS);
+      this.waiting.set(approvalId, {
+        key,
+        resolve: (decision) => {
+          clearTimeout(timer);
+          resolve(decision);
+        },
+      });
+    });
+  }
+
+  /** Answers an approval an outside agent is waiting on. False when none is. */
+  respond(approvalId: string, decision: Decision): boolean {
+    const waiting = this.waiting.get(approvalId);
+    if (!waiting) return false;
+    this.waiting.delete(approvalId);
+    this.deps.inbox?.resolve(waiting.key);
+    waiting.resolve(decision);
+    return true;
+  }
+
+  // ── The socket the stdio relay talks to ──
+
+  /** Where the relay finds the server. Written beside the database. */
+  static endpointFile(dir: string) {
+    return join(dir, "mcp.json");
+  }
+
+  listen() {
+    const dir = this.deps.store.dir;
+    const handlers = {
+      open: (socket: Socket<Connection>) => {
+        socket.data = { caller: null, reader: new LineReader(), writer: new LineWriter(socket) };
+      },
+      data: (socket: Socket<Connection>, chunk: Buffer) => {
+        for (const line of socket.data.reader.push(chunk)) if (line.trim()) void this.handle(socket, line);
+      },
+      drain: (socket: Socket<Connection>) => socket.data.writer.flush(),
+      close: (socket: Socket<Connection>) => {
+        this.outside.delete(socket);
+      },
+      error: (socket: Socket<Connection>) => {
+        this.outside.delete(socket);
+      },
+    };
+    if (process.platform === "win32") {
+      const server = Bun.listen<Connection>({ hostname: "127.0.0.1", port: 0, socket: handlers });
+      this.server = server;
+      this.endpoint = `tcp:127.0.0.1:${server.port}`;
+    } else {
+      // Unix socket paths are short (about 104 bytes); fall back to the temp folder for long data paths.
+      let path = join(dir, "mcp.sock");
+      if (Buffer.byteLength(path) > 100) path = join(tmpdir(), `flowade-${Bun.hash(dir).toString(36)}.sock`);
+      if (existsSync(path)) rmSync(path, { force: true });
+      this.server = Bun.listen<Connection>({ unix: path, socket: handlers });
+      chmodSync(path, 0o600);
+      this.endpoint = `unix:${path}`;
+    }
+    writeFileSync(External.endpointFile(dir), JSON.stringify({ endpoint: this.endpoint, pid: process.pid }));
+  }
+
+  close() {
+    this.server?.stop();
+    this.server = null;
+    rmSync(External.endpointFile(this.deps.store.dir), { force: true });
+    if (this.endpoint?.startsWith("unix:")) rmSync(this.endpoint.slice(5), { force: true });
+  }
+
+  private async handle(socket: Socket<Connection>, line: string) {
+    let message: { id?: number; method?: string; params?: Record<string, unknown> };
+    try {
+      message = JSON.parse(line);
+    } catch {
+      return;
+    }
+    const reply = (value: object) => socket.data.writer.write({ id: message.id, ...value });
+    const params = message.params ?? {};
+    switch (message.method) {
+      case "hello": {
+        const caller: Caller = { client: str(params.client) || "An agent", threadId: opt(params.threadId) };
+        socket.data.caller = caller;
+        this.outside.set(socket, caller);
+        reply({ result: { enabled: this.settings().enabled } });
+        return;
+      }
+      case "tools/list":
+        reply({
+          result: { tools: this.tools(socket.data.caller ?? undefined).map(({ name, description, inputSchema, right }) => ({
+            name,
+            description,
+            inputSchema,
+            // Or a read only thread takes compacting its own context for a change it must ask about.
+            ...(right === "read" || right === "own" ? { annotations: { readOnlyHint: true } } : {}),
+          })) },
+        });
+        return;
+      case "tools/call": {
+        const caller = socket.data.caller ?? { client: "An agent", threadId: null };
+        const result = await this.call(str(params.name), (params.arguments as Record<string, unknown>) ?? {}, caller);
+        reply({ result });
+        return;
+      }
+      default:
+        reply({ error: `Unknown method ${message.method}` });
+    }
+  }
+}

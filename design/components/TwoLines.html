@@ -1,0 +1,26 @@
+<!-- A name with a quiet line under it. -->
+<style>
+  .two-lines {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .two-lines > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .two-lines strong {
+    font-weight: 600;
+  }
+  .two-lines small {
+    color: var(--ink-3);
+    font-size: 11.5px;
+  }
+</style>
+
+<span class="two-lines"><strong><slot></slot></strong><small>{detail}</small></span>
+
+<examples>
+  <example name="Default" width="200"><TwoLines detail="~/Github/flowade">FlowADE</TwoLines></example>
+</examples>

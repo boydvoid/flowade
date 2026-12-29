@@ -1,0 +1,315 @@
+<title>Sidebar</title>
+<style>
+  /* The sidebar, scoped to one project. */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 256px;
+    height: 100vh;
+    background: var(--chrome);
+  }
+
+  /* macOS draws the three lights. They are here to show the room they take. */
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 44px;
+    padding: 0 8px 0 18px;
+  }
+  .light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .titlebar .icon-button {
+    margin-left: auto;
+  }
+
+  .workspace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 30px;
+    margin: 0 8px;
+    padding: 0 8px;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .workspace .initial {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .workspace .icon {
+    margin-left: auto;
+    color: var(--ink-3);
+  }
+
+  /* ── The project, and the menu that switches it ── */
+  .project {
+    position: relative;
+    margin: 6px 8px 12px;
+  }
+  .project .project-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1;
+  }
+  /* ── Search, and a new thread ── */
+  .actions {
+    display: flex;
+    gap: 6px;
+    margin: 0 8px 12px;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    height: 28px;
+    padding: 0 6px 0 8px;
+    border-radius: var(--radius-control);
+    background: var(--fill);
+    color: var(--ink-3);
+  }
+  .search:hover {
+    background: var(--fill-strong);
+  }
+  .search kbd {
+    margin-left: auto;
+    font: 11px var(--font);
+  }
+  .new-thread {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    box-shadow: var(--raised);
+  }
+  .new-thread:hover {
+    background: var(--sunken);
+  }
+
+  /* ── The project's Areas ── */
+  .areas {
+    display: grid;
+    gap: 1px;
+    margin: 0 8px;
+  }
+  .device {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 40px;
+    padding: 0 16px;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .device::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .device .icon-button {
+    margin-left: auto;
+  }
+
+
+  /* ── How threads are grouped ── */
+  .group-by {
+    display: flex;
+    position: relative;
+  }
+  .group-by .group-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 1;
+  }
+</style>
+
+<aside class="sidebar">
+    <div class="titlebar">
+      <span class="light" style="background: #ff5f57"></span>
+      <span class="light" style="background: #febc2e"></span>
+      <span class="light" style="background: #28c840"></span>
+      <IconButton icon="panel" title="Hide the sidebar (⌘B)" does="hide" />
+    </div>
+
+    <div class="workspace"><span class="initial">P</span>Personal<Icon name="updown" /></div>
+
+    <div class="project">
+      <ProjectCard name="FlowADE" detail="~/Github/flowade"><span class="count" title="2 waiting in other projects">2</span></ProjectCard>
+      <ProjectMenu hidden />
+    </div>
+
+    <div class="actions">
+      <button class="search" title="Search (⌘K)"><Icon name="search" />Search<kbd>⌘K</kbd></button>
+      <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" /></button>
+    </div>
+
+    <nav class="areas">
+      <Area opens="inbox" icon="inbox" count="1">Inbox</Area>
+      <Area opens="agents" icon="chat" current="true">Agents</Area>
+      <Area opens="notes" icon="note">Notes</Area>
+      <Area opens="design" icon="design">Design</Area>
+    </nav>
+
+    <List area="inbox" title="Inbox" hidden>
+      <IconButton slot="actions" icon="search" title="Filter" />
+      <Row state="strong" time="2m"><Status slot="mark" is="needs-you" />Rename release script</Row>
+      <Row state="strong" time="1h"><Dot slot="mark" />The shop folder has moved</Row>
+      <Row time="3h"><Status slot="mark" is="done" />Thread picker</Row>
+      <Row time="1d"><Dot slot="mark" state="read" />4 new sessions to import</Row>
+    </List>
+    <List area="agents" title="Threads">
+      <IconButton slot="actions" icon="search" title="Filter" />
+      <span slot="actions" class="group-by">
+        <IconButton icon="group" title="Group threads" does="group" />
+        <GroupMenu hidden />
+      </span>
+      <IconButton slot="actions" icon="plus" title="New thread (⌘N)" />
+
+      <div class="threads" data-by="status">
+        <Group>Needs you</Group>
+        <Row state="strong" time="2m"><Status slot="mark" is="needs-you" />Rename release script<Origin slot="end" from="terminal" title="Started from a terminal" /></Row>
+        <Group>Working</Group>
+        <Row state="current" time="now"><Status slot="mark" is="working" />Design the sidebar<Origin slot="end" from="design" title="Started from the Sidebar design" /></Row>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing<Origin slot="end" from="chat" title="Started in Agents" /></Row>
+        <Group>Not started</Group>
+        <Row time="1h"><Status slot="mark" />Pinned comments on designs<Origin slot="end" from="design" title="Started from a comment on the Checkout design" /></Row>
+        <Group>Done</Group>
+        <Row time="now"><Status slot="mark" is="done" />This should just be the sidebar<Origin slot="end" from="design" title="Started from the Sidebar design" /></Row>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs<Dot slot="end" title="Continued elsewhere" /><Origin slot="end" from="chat" title="Started in Agents" /></Row>
+        <Row time="3h"><Status slot="mark" is="done" />Thread picker<Origin slot="end" from="note" title="Started from the note Build plan" /></Row>
+        <Row time="2d"><Status slot="mark" is="done" />Import from other apps, and keep both copies in step<Origin slot="end" from="import" title="Imported from Claude Code" /></Row>
+      </div>
+
+      <div class="threads" data-by="origin" hidden>
+        <Group>Design</Group>
+        <Row state="current" time="now"><Status slot="mark" is="working" />Design the sidebar</Row>
+        <Row time="now"><Status slot="mark" is="done" />This should just be the sidebar</Row>
+        <Row time="1h"><Status slot="mark" />Pinned comments on designs</Row>
+        <Group>Notes</Group>
+        <Row time="3h"><Status slot="mark" is="done" />Thread picker</Row>
+        <Group>Terminal</Group>
+        <Row state="strong" time="2m"><Status slot="mark" is="needs-you" />Rename release script</Row>
+        <Group>Agents</Group>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing</Row>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs<Dot slot="end" title="Continued elsewhere" /></Row>
+        <Group>Imported</Group>
+        <Row time="2d"><Status slot="mark" is="done" />Import from other apps, and keep both copies in step</Row>
+      </div>
+
+      <div class="threads" data-by="none" hidden>
+        <Row state="current" time="now"><Status slot="mark" is="working" />Design the sidebar<Origin slot="end" from="design" title="Started from the Sidebar design" /></Row>
+        <Row time="now"><Status slot="mark" is="done" />This should just be the sidebar<Origin slot="end" from="design" title="Started from the Sidebar design" /></Row>
+        <Row state="strong" time="2m"><Status slot="mark" is="needs-you" />Rename release script<Origin slot="end" from="terminal" title="Started from a terminal" /></Row>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing<Origin slot="end" from="chat" title="Started in Agents" /></Row>
+        <Row time="1h"><Status slot="mark" />Pinned comments on designs<Origin slot="end" from="design" title="Started from a comment on the Checkout design" /></Row>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs<Dot slot="end" title="Continued elsewhere" /><Origin slot="end" from="chat" title="Started in Agents" /></Row>
+        <Row time="3h"><Status slot="mark" is="done" />Thread picker<Origin slot="end" from="note" title="Started from the note Build plan" /></Row>
+        <Row time="2d"><Status slot="mark" is="done" />Import from other apps, and keep both copies in step<Origin slot="end" from="import" title="Imported from Claude Code" /></Row>
+      </div>
+    </List>
+    <List area="notes" title="Notes" hidden>
+      <IconButton slot="actions" icon="search" title="Filter" />
+      <IconButton slot="actions" icon="folder-plus" title="New folder" />
+      <IconButton slot="actions" icon="plus" title="New note" />
+      <Group>Pinned</Group>
+      <Row icon="pin" time="1h">Build plan</Row>
+      <Group>Folders</Group>
+      <Folder name="Specs" open>
+        <Folder name="Archive"><Row time="3w">First sync idea</Row></Folder>
+        <Row time="now">Remote pairing</Row>
+        <Row time="2d">Design export</Row>
+      </Folder>
+      <Group>Not in a folder</Group>
+      <Row time="5d">Sync pricing</Row>
+    </List>
+    <List area="design" title="Designs" hidden>
+      <IconButton slot="actions" icon="search" title="Filter" />
+      <IconButton slot="actions" icon="plus" title="New design" />
+      <Row icon="frame" time="now">Sidebar</Row>
+      <Row icon="frame" time="2h">Checkout</Row>
+    </List>
+
+    <footer class="device">This device<IconButton icon="settings" title="Settings" /></footer>
+</aside>
+
+<script>
+const all = (selector) => [...document.querySelectorAll(selector)];
+const one = (selector) => document.querySelector(selector);
+
+// An Area shows its own list.
+for (const area of all(".area"))
+  area.onclick = () => {
+    one(".area[aria-current]").removeAttribute("aria-current");
+    area.setAttribute("aria-current", "true");
+    for (const list of all(".list")) list.hidden = list.dataset.area !== area.dataset.opens;
+  };
+
+// Clicking a row opens it. Folders open and close by themselves.
+for (const row of all("button.row"))
+  row.onclick = () => {
+    one(".row.current")?.classList.remove("current");
+    row.classList.add("current");
+  };
+
+// The project menu.
+const card = one(".project-card");
+const menu = one(".project-menu");
+const find = menu.querySelector("input");
+const projects = all(".option.is-project");
+const show = (open) => {
+  menu.hidden = !open;
+  card.setAttribute("aria-expanded", open);
+  find.value = "";
+  for (const project of projects) project.hidden = false;
+  if (open) find.focus();
+};
+card.onclick = () => show(menu.hidden);
+find.oninput = () => {
+  for (const project of projects) project.hidden = !project.textContent.toLowerCase().includes(find.value.trim().toLowerCase());
+};
+for (const option of all(".option")) option.onclick = () => show(false);
+addEventListener("pointerdown", (event) => event.target.closest(".project") || show(false));
+addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || menu.hidden) return;
+  event.preventDefault();
+  show(false);
+});
+
+
+// Grouping threads: by status, by where they started, or not at all.
+const groupMenu = one(".group-menu");
+one("[data-does=group]").onclick = () => (groupMenu.hidden = !groupMenu.hidden);
+for (const option of all(".group-menu-option"))
+  option.onclick = () => {
+    const by = option.dataset.by;
+    groupMenu.classList.remove("status", "origin", "none");
+    groupMenu.classList.add(by);
+    for (const threads of all(".threads")) threads.hidden = threads.dataset.by !== by;
+    groupMenu.hidden = true;
+  };
+addEventListener("pointerdown", (event) => event.target.closest(".group-by") || (groupMenu.hidden = true));
+</script>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-theme="pure">
+<title>8. When something is in the way</title>
+<!-- One host that can’t be reached never hides the others: its line is over the list. -->
+<style>
+  body {
+    padding: 32px;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: 1em;
+    font-weight: 500;
+  }
+  .none {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 4px;
+    height: 190px;
+    background: var(--lifted);
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .none strong {
+    color: var(--ink);
+  }
+  .none .button {
+    margin-top: 10px;
+  }
+  .pad {
+    padding: 14px;
+    background: var(--lifted);
+  }
+</style>
+
+<main>
+  <section><h2>Nothing is open</h2><Panel><strong slot="head">Changes</strong><div class="none"><strong>No open pull requests</strong><span>Those of all your projects show here.</span></div></Panel></section>
+  <section><h2>No host is connected</h2><Panel><strong slot="head">Changes</strong><div class="none"><strong>Connect where your code is</strong><span>GitHub, GitLab, Bitbucket, Azure DevOps, Forgejo and Gitea.</span><Button kind="primary">Connect</Button></div></Panel></section>
+  <section><h2>One of them signed you out</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner tone="bad" title="Bitbucket signed you out" detail="Its pull requests are missing from this list. The others are up to date."><Button>Sign in</Button></Banner></div></Panel></section>
+  <section><h2>Offline</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner icon="globe" title="GitLab can’t be reached" detail="This is how it was 12 minutes ago. What you write is kept until it is back."><Button>Try again</Button></Banner></div></Panel></section>
+  <section><h2>It changed while you looked</h2><Panel><strong slot="head">Changes</strong><div class="pad"><Banner icon="alert" title="Jonas pushed 1 commit since you started" detail="Look at what is new before you approve it. Your comments stay."><Button>Show what’s new</Button></Banner></div></Panel></section>
+  <section><h2>A Git server without pull requests</h2><Panel><strong slot="head">Changes</strong><div class="none"><strong>This server has no pull requests</strong><span>git.home.lan only keeps the code. You can still commit, push and merge branches.</span></div></Panel></section>
+</main>
+</html>

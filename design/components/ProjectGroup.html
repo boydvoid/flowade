@@ -1,0 +1,102 @@
+<!-- One project in a list that has all of them, with what is in it inside. Click it to fold it. Its buttons show while the pointer is over it: new makes something in this project, and the rest is in its menu.
+     waiting is how many of its threads need you, shown while it is folded. new says what the plus makes. state: hovered, or fresh when it was just added. -->
+<style>
+  .project-group {
+    margin-bottom: 6px;
+  }
+  .project-group[hidden] {
+    display: none;
+  }
+  .project-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    height: 32px;
+    padding: 0 4px 0 8px;
+    border-radius: var(--radius-control);
+    background: var(--chrome);
+    color: var(--ink);
+    list-style: none;
+  }
+  .project-group > summary::-webkit-details-marker {
+    display: none;
+  }
+  .project-group > summary:hover,
+  .project-group.hovered > summary {
+    background: linear-gradient(var(--fill), var(--fill)), var(--chrome);
+  }
+  .project-group > summary .tile {
+    width: 18px;
+    height: 18px;
+    border-radius: min(5px, var(--radius-control));
+    font-size: 10px;
+  }
+  .project-group > summary b {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .project-group > summary > .icon-chevron {
+    --size: 11px;
+    margin-right: auto;
+    color: var(--ink-3);
+    opacity: 0;
+    transition: rotate 0.15s;
+  }
+  .project-group[open] > summary > .icon-chevron {
+    rotate: 90deg;
+  }
+  .project-group:not([open]) > summary > .icon-chevron,
+  .project-group > summary:is(:hover, :focus-visible) > .icon-chevron,
+  .project-group.hovered > summary > .icon-chevron {
+    opacity: 1;
+  }
+  .project-group > summary .icon-button {
+    display: none;
+  }
+  .project-group > summary:is(:hover, :focus-within) .icon-button,
+  .project-group.hovered > summary .icon-button {
+    display: grid;
+  }
+  .project-group > summary .waiting {
+    margin-right: 4px;
+  }
+  .project-group[open] > summary .waiting,
+  .project-group > summary:hover .waiting {
+    display: none;
+  }
+  .project-group .project-none {
+    margin: 0;
+    padding: 5px 8px 6px 34px;
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+  .project-group.fresh > summary {
+    animation: project-fresh 1.8s 0.2s var(--ease) both;
+  }
+  @keyframes project-fresh {
+    0%, 40% { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--chrome); }
+    100% { background: var(--chrome); }
+  }
+</style>
+
+<details class="project-group {state}" data-project="{name}" open="{open}">
+  <summary><Tile size="small" color="{color|purple}">{letter}</Tile><b>{name}</b><Icon name="chevron" /><span class="waiting">{waiting}</span><IconButton icon="more" does="menu" title="More" /><IconButton icon="plus" does="new" title="{new|New thread} in {name}" /></summary>
+  <slot><p class="project-none">Nothing here yet</p></slot>
+</details>
+
+<script>
+// Its buttons don't fold it.
+for (const el of document.querySelectorAll(".project-group > summary")) el.addEventListener("click", (event) => event.target.closest(".icon-button") && event.preventDefault());
+</script>
+
+<examples>
+  <example name="Open" width="248"><ProjectGroup name="Shop" letter="s" color="green" open="true"><Row time="2m" state="strong"><Face slot="mark" is="needs-you" />Checkout on small screens</Row><Row time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup></example>
+  <example name="Under the pointer" width="248"><ProjectGroup name="Shop" letter="s" color="green" open="true" state="hovered"><Row time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup></example>
+  <example name="Folded, and one needs you" width="248"><ProjectGroup name="Shop" letter="s" color="green" waiting="1" /></example>
+  <example name="Nothing in it" width="248"><ProjectGroup name="Ledger" letter="l" color="orange" open="true" /></example>
+</examples>

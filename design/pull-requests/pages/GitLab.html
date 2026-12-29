@@ -1,0 +1,65 @@
+<!doctype html>
+<html data-theme="pure">
+<title>5. The same on another host</title>
+<!-- A GitLab merge request, with its own number and words. The screen and the keys are the same on every host. -->
+<style>
+  .about-it {
+    flex: 1;
+    min-height: 0;
+    padding: 18px;
+    overflow: auto;
+    background: var(--surface);
+    scrollbar-width: none;
+  }
+  .about-it > div {
+    display: grid;
+    gap: 22px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .about-it .text {
+    padding: 12px 14px;
+    line-height: 1.55;
+  }
+  .about-it .remark {
+    padding: 11px 14px;
+  }
+  .about-it .remark + .remark {
+    border-top: 1px solid var(--line);
+  }
+  .about-it .say {
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+  }
+  .way-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 40px;
+    padding: 0 10px 0 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .way-back small {
+    margin-left: auto;
+    font-size: 0.94em;
+  }
+</style>
+
+<BenchWindow list="hidden" thread="Morning round">
+  <Piece at="changes" name="Changes" icon="branch">
+    <div class="way-back"><IconButton icon="back" title="All open pull requests (Esc)" /><Tile size="small" color="green">s</Tile><span>storefront, on GitLab</span><small>2 of 3 waiting for you</small><IconButton icon="up" title="The one before (K)" /><IconButton icon="down" title="Next one (J)" /></div>
+    <PullHead name="Pay with a saved card" number="!128" host="GitLab"><code>saved-cards</code><span>from Ana, 3h ago</span><Segment slot="views">About</Segment><Segment slot="views" on="true">Files <small>2</small></Segment><IconButton slot="controls" icon="more" title="What you can do with it" /></PullHead>
+    <Review mode="read" says="1 of 2 files looked at">
+      <Group slot="files">In this merge request</Group>
+      <ChangedRow slot="files" name="PayButton.tsx" in="src/" added="+3" removed="−1" comments="1" state="current" /><ChangedRow slot="files" name="cards.ts" in="src/" added="+18" />
+      <DiffFile in="src/" name="PayButton.tsx" added="+3" removed="−1"><Pair n="11" m="11">export function PayButton(&#123; total &#125;: Props) &#123;</Pair><Pair is="added" m="12">  const card = useSavedCard();</Pair><Change><Pair is="changed" n="12" m="13"><span slot="was">  return &lt;button onClick=&#123;pay&#125;>Pay &#123;total&#125;&lt;/button>;</span>  return &lt;button onClick=&#123;<mark>() => pay(card)</mark>&#125;>Pay &#123;total&#125;&lt;/button>;</Pair></Change><LineTalk><Remark by="Tom" time="1h">What happens when the card has expired?</Remark><Remark by="Ana" time="40m">It asks for another one. I’ll add a test.</Remark><Button slot="actions" size="small">Settle</Button></LineTalk><Pair n="13" m="14">&#125;</Pair><LineTalk reply="no" from="In your review, not sent yet"><Remark by="You">Say which card it is on the button, such as the last four digits.</Remark><Button slot="actions" kind="quiet" size="small">Take it out</Button><Button slot="actions" kind="quiet" size="small">Edit</Button></LineTalk></DiffFile>
+      <DiffFile in="src/" name="cards.ts" note="New" added="+18" seen="true" closed="true" />
+      <LineAsk mode="review" hint="Comment on this line" hidden="hidden" />
+    </Review>
+    <NextStep><Input slot="above" hint="Say something about all of it, if you like" label="Your review" /><span>1 comment to send</span><Button slot="actions" kind="quiet">Only comment</Button><Button slot="actions">Ask for changes</Button><Button slot="actions" kind="primary">Approve</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said by="you">What is waiting for me?</Said><Said>Three pull requests. Jonas and Ana want your review, and Maya asked for changes on yours.</Said></template>
+</BenchWindow>
+</html>

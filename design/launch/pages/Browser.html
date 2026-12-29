@@ -1,0 +1,25 @@
+<!doctype html>
+<html data-theme="pure">
+<title>7. Browser</title>
+<!-- The app running, in a browser tab the agent can use, over the terminal that runs it. -->
+<style>
+  body { background: var(--chrome); }
+  .in-browser-page { grid-template-rows: minmax(0, 1fr) 156px; }
+  .site { display: grid; justify-items: center; align-content: center; height: 298px; background: #fff; color: #14181f; font: 15px/1.45 var(--font); }
+  .site h3 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+  .site p { margin: 0; color: #5a6270; }
+  .site .tiles { display: flex; gap: 8px; margin: 22px 0; }
+  .site .tiles b { width: 52px; padding: 12px 0; border-radius: 11px; background: #eef1f5; font-size: 32px; line-height: 1.2; text-align: center; }
+  .site .tiles b:nth-child(4) { margin-left: 22px; }
+  .site .go { padding: 12px 54px; border-radius: 12px; background: #14181f; color: #fff; font-weight: 600; }
+  .in-browser-page .shell { font-size: 14px; }
+</style>
+<main class="film"><Stage class="in-browser-page" name="Browser" says="See it running">
+  <Panel class="web">
+    <Tab slot="head" icon="globe" on="true" close="true">Pairing</Tab><IconButton slot="head" icon="plus" title="New tab (⌘T)" />
+    <Address url="localhost:1420/pair" /><InUse action="Take over">Claude is using this page</InUse>
+    <div class="site"><h3>Same on your phone?</h3><p>Check all six characters before you go on.</p><div class="tiles"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></div><span class="go">They match</span></div>
+  </Panel>
+  <Terminal><TermTab slot="tabs" on="true" busy="true">bun</TermTab><Shell><b class="command">flowade main % <span class="typed">bun run dev</span></b><span class="green out">  VITE ready in 78 ms</span><span class="dim out">  Local: http://localhost:1420/</span></Shell></Terminal>
+</Stage></main>
+</html>

@@ -1,0 +1,97 @@
+<!-- A child thread on its own branch is done, and its changes can go to its parent. It is in the chat of both. name is the child, branch its branch, and changes how much there is.
+     is: ready, clash (both changed the same lines, which go inside), or merged. -->
+<style>
+  .merge-child {
+    display: grid;
+    gap: 8px;
+    margin: 6px 0 14px;
+    padding: 11px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .merge-child > p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .merge-child > p > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .merge-child b {
+    font-weight: 600;
+  }
+  .merge-child > p > .icon {
+    color: var(--ink-3);
+  }
+  .merge-child > p > small {
+    color: var(--ink-3);
+    font-size: 0.94em;
+  }
+  .merge-child code {
+    overflow: hidden;
+    color: var(--ink-2);
+    font: 0.92em var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .merge-child .acts {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .merge-child .clash-say {
+    display: none;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .merge-child .merged-say,
+  .merge-child .clash-head,
+  .merge-child .sort-out,
+  .merge-child > p > .icon-check {
+    display: none;
+  }
+  .merge-child.clash {
+    border-color: var(--warn);
+  }
+  .merge-child.clash > .clash-say {
+    display: block;
+  }
+  .merge-child.clash .sort-out {
+    display: contents;
+  }
+  .merge-child.clash .clash-head {
+    display: inline;
+  }
+  .merge-child.clash :is(.merge-it, .ready-say) {
+    display: none;
+  }
+  .merge-child.merged {
+    border-color: var(--line);
+    background: none;
+  }
+  .merge-child.merged > :is(code, .acts),
+  .merge-child.merged .ready-say,
+  .merge-child.merged > p > .icon-branch {
+    display: none;
+  }
+  .merge-child.merged .merged-say {
+    display: inline;
+  }
+  .merge-child.merged > p > .icon-check {
+    display: block;
+    color: var(--ok);
+  }
+</style>
+
+<section class="merge-child {is|ready}"><p><Icon name="branch" /><Icon name="check" /><span><b>{name}</b> <span class="ready-say">can be merged</span><span class="clash-head">can't be merged yet</span><span class="merged-say">is merged</span></span><small>{changes}</small></p><code>{branch}</code><div class="clash-say"><slot></slot></div><div class="acts"><Button kind="quiet" size="small">Review</Button><span class="merge-it" data-does="merge-child"><Button kind="primary" size="small">Merge into parent</Button></span><span class="sort-out"><Button kind="primary" size="small">Ask the agent to fix it</Button></span></div></section>
+
+<examples>
+  <example name="Ready" width="336"><MergeChild name="Scan the code" branch="pairing/scan-the-code" changes="3 files" /></example>
+  <example name="Both changed the same lines" width="336"><MergeChild is="clash" name="Scan the code" branch="pairing/scan-the-code" changes="3 files">Its parent changed the same lines of <code>pair.ts</code>.</MergeChild></example>
+  <example name="Merged" width="336"><MergeChild is="merged" name="Scan the code" branch="pairing/scan-the-code" changes="3 files" /></example>
+</examples>

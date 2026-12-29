@@ -1,0 +1,517 @@
+<!-- The agent on a panel, in the middle of its header. Asleep while nothing goes on, with a few words while it works. Click it and it grows into a chat, where you follow its thread, pick another, or start one.
+     Put it in the agent slot of a Piece. is: sleep, work, ask, done or failed. says is what it does, thread its name, and about what the panel shows. hue, 1 to 6, tells agents apart when a panel has several.
+     open="true" shows the chat, on view: thread, new or list. What was said goes inside, and Rows of other threads in the threads slot.
+     You write in Alive, the agent itself, so its face goes from the top of the chat to the box while that is there.
+     Inside something with data-look="plain", for who chose the plain box in Appearance, it is a small button and a plain chat with Write instead, that do the same. Its body is drawn in three/box.js.
+     el.perch has set, open, close and view. It sends "perch-open" before it opens, and "perch-aside" when the chat should go to the side of the window. -->
+<style>
+  .perch {
+    --k: 0.55;
+    --body: var(--lifted);
+    --face: var(--accent);
+    --edge: var(--line-strong);
+    --tone: var(--accent);
+    position: absolute;
+    z-index: 4;
+    top: var(--top, 20px);
+    left: calc(50% + var(--aside, 0px));
+    width: var(--wide, 46px);
+    height: var(--tall, 15px);
+    translate: -50% 0;
+    color: var(--ink);
+    font-size: var(--text-size);
+    transition:
+      width var(--spring-time) var(--spring),
+      height var(--spring-time) var(--spring),
+      top var(--spring-time) var(--spring),
+      left var(--spring-time) var(--spring);
+  }
+  .perch[data-hue="1"] { --face: var(--hue-1); }
+  .perch[data-hue="2"] { --face: var(--hue-2); }
+  .perch[data-hue="3"] { --face: var(--hue-3); }
+  .perch[data-hue="4"] { --face: var(--hue-4); }
+  .perch[data-hue="5"] { --face: var(--hue-5); }
+  .perch[data-hue="6"] { --face: var(--hue-6); }
+  .perch[data-is="ask"] { --face: var(--warn); --edge: var(--warn); --tone: var(--warn); }
+  .perch[data-is="done"] { --face: var(--ok); --tone: var(--ok); }
+  .perch[data-is="failed"] { --face: var(--bad); --tone: var(--bad); }
+  .perch[data-is="sleep"] { --tone: var(--ink-3); }
+  .perch > canvas {
+    position: absolute;
+    top: calc(-130px * var(--k));
+    left: calc(-28px * var(--k));
+    width: calc(100% + 56px * var(--k));
+    height: calc(100% + 158px * var(--k));
+    color: var(--body);
+    caret-color: var(--face);
+    outline: 0 solid var(--edge);
+    pointer-events: none;
+  }
+
+  /* What there is to click: it, and the words in it. */
+  .perch-button {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 11px;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: opacity 0.14s;
+  }
+  .perch-button::before {
+    content: "";
+    position: absolute;
+    inset: -18px -8px -4px;
+  }
+  .perch-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .perch-button > .status,
+  .perch-button > .icon {
+    display: none;
+  }
+  .perch-says {
+    overflow: hidden;
+    max-width: 100%;
+    padding: 0 11px;
+    color: var(--ink);
+    font-weight: 550;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    transition: opacity 0.14s;
+  }
+  .perch:not([data-words]) .perch-says {
+    opacity: 0;
+  }
+  .perch[data-open] {
+    z-index: 6;
+  }
+  .perch[data-open] > .perch-button {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The chat it turns into. */
+  .perch-chat {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.1s, visibility 0s 0.1s;
+  }
+  .perch[data-open] > .perch-chat {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s 0.12s;
+  }
+  .perch-chat > header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 2px;
+    height: 44px;
+    padding: 4px 8px 0 8px;
+  }
+  .perch-chat > header .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+  .perch-thread {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 28px;
+    margin-right: auto;
+    padding: 0 6px 0 8px;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+  }
+  .perch-thread:hover {
+    background: var(--fill);
+  }
+  .perch-thread b {
+    overflow: hidden;
+    font-weight: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .perch-thread .icon {
+    --size: 12px;
+    color: var(--ink-3);
+  }
+  .perch-talk,
+  .perch-list,
+  .perch-new {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px 16px 14px;
+    scrollbar-width: none;
+  }
+  .perch-list {
+    padding: 0 8px 12px;
+  }
+  :is(.perch-list, .perch-new) .row {
+    color: var(--ink);
+  }
+  .perch-new {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8px 8px 12px;
+  }
+  .perch-new > strong {
+    margin: 0 8px 2px;
+    font-size: 1.2em;
+    font-weight: 650;
+  }
+  .perch-new > p {
+    margin: 0 8px 14px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .perch[data-view="thread"] :is(.perch-list, .perch-new),
+  .perch[data-view="new"] :is(.perch-talk, .perch-list),
+  .perch[data-view="list"] :is(.perch-talk, .perch-new, footer) {
+    display: none;
+  }
+  .perch .perch-chat > footer {
+    flex: none;
+    padding: 0 8px 8px;
+  }
+  /* Where you write is the agent, in the color it has on the panel. */
+  .perch .alive {
+    --face: inherit;
+  }
+  .perch .perch-chat > footer > .write,
+  [data-look="plain"] .perch .perch-chat > footer > .alive {
+    display: none;
+  }
+  [data-look="plain"] .perch .perch-chat > footer > .write {
+    display: block;
+    margin-top: 0;
+  }
+  /* The plain box is part of the chat, so it is a hollow and not another card. */
+  .perch .write {
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .perch .write:focus-within {
+    border-color: var(--accent);
+  }
+  .perch .write p:first-of-type {
+    outline: none;
+  }
+  .perch .write p:first-of-type:empty {
+    display: block;
+    min-height: 1.5em;
+  }
+  .perch .write:not([data-voice="listening"]) p:first-of-type:empty + .hint {
+    margin-top: calc(-1.5em - 12px);
+    pointer-events: none;
+  }
+  /* Without the character nobody comes up from behind the box. */
+  .perch .write .peek {
+    display: none;
+  }
+
+  /* Without the character. */
+  [data-look="plain"] .perch,
+  .no-body .perch {
+    border: 1px solid var(--line-strong);
+    border-radius: min(11px, var(--radius-card));
+    background: var(--body);
+  }
+  [data-look="plain"] .perch:hover {
+    border-color: var(--ink-3);
+  }
+  [data-look="plain"] .perch[data-is="ask"] {
+    border-color: var(--warn);
+  }
+  [data-look="plain"] .perch[data-open] {
+    border-radius: var(--radius-card);
+    box-shadow: var(--floating);
+  }
+  [data-look="plain"] .perch > canvas {
+    display: none;
+  }
+  [data-look="plain"] .perch-button > .status,
+  [data-look="plain"] .perch[data-is="sleep"] .perch-button > .icon {
+    display: grid;
+  }
+  [data-look="plain"] .perch[data-is="sleep"] .perch-button > .status {
+    display: none;
+  }
+  [data-look="plain"] .perch-button > .icon {
+    --size: 13px;
+    color: var(--ink-3);
+  }
+  [data-look="plain"] .perch-says {
+    padding: 0;
+  }
+  [data-look="plain"] .perch:not([data-words]) .perch-says {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .perch,
+    .perch * {
+      transition: none !important;
+    }
+  }
+
+  /* The panel's name gives way to it. */
+  .piece:has(.perch) > .panel > header > .name {
+    flex: 0 1 auto;
+    max-width: calc(50% - 70px);
+  }
+  .piece:has(.perch) > .panel > header > .fills {
+    margin-left: auto;
+  }
+  .piece:has(.perch[data-open]) {
+    z-index: 5;
+  }
+</style>
+
+<div class="perch" data-size="0.55" data-is="{is|sleep}" data-says="{says}" data-about="{about}" data-thread="{thread}" data-hue="{hue}" data-view="{view|thread}" data-starts="{open}">
+  <canvas aria-hidden="true"></canvas>
+  <button class="perch-button"><Status is="working" /><Icon name="chat" /><span class="perch-says"></span></button>
+  <section class="perch-chat" role="dialog" inert>
+    <header><button class="perch-thread" title="Threads on this panel"><Face is="working" /><b></b><Icon name="updown" /></button><IconButton class="perch-start" icon="plus" title="New thread here" /><IconButton class="perch-aside" icon="dock" title="Put the chat at the side (⌘J)" /><IconButton class="perch-close" icon="close" title="Close (esc)" /></header>
+    <div class="perch-talk"><slot></slot></div>
+    <div class="perch-new"><strong>What should I do?</strong><p></p><slot name="threads"></slot></div>
+    <div class="perch-list"></div>
+    <footer><Alive hint="Ask for a change, or anything" /><Write hint="Ask for a change, or anything" /></footer>
+  </section>
+</div>
+
+<script type="module" src="../three/box.js"></script>
+<script>
+for (const el of document.querySelectorAll(".perch")) {
+  const one = (what) => el.querySelector(what);
+  const size = Number(el.dataset.size);
+  const button = one(".perch-button");
+  const words = one(".perch-says");
+  const chat = one(".perch-chat");
+  const talk = one(".perch-talk");
+  const title = one(".perch-thread b");
+  const write = one(".write");
+  const text = one(".write p");
+  const alive = one(".alive");
+  const plain = () => !!el.closest('[data-look="plain"]');
+  /** Where you write, in the box that shows. */
+  const field = () => (plain() ? text : one(".alive-text"));
+  const list = one(".perch-list");
+  const feel = (el.feel = { hits: [], pace: 0 });
+  const now = () => performance.now() / 1000;
+  const NAMES = { sleep: "idle", work: "working", ask: "needs-you", done: "done", failed: "failed" };
+  const WORDS = { ask: "Needs you", done: "Done", failed: "Stopped" };
+  /** How tall it is with words, and the line it stands on in the header. */
+  const [TALL, STANDS, CHAT] = [21, 35, [384, 470]];
+  let over = false;
+  let runs = 0;
+
+  // The threads under a new one are those to switch to as well.
+  list.append(...[...one(".perch-new").children].slice(2).map((row) => row.cloneNode(true)));
+  text.setAttribute("contenteditable", "plaintext-only");
+  text.setAttribute("role", "textbox");
+  text.setAttribute("aria-label", "Message");
+  one(".perch-new p").textContent = el.dataset.about ? `I have ${el.dataset.about} open here. Start something new, or go on with one of these.` : "Start something new, or go on with one of these.";
+
+  /** Where it is and how large. Several on one panel stand side by side. */
+  const place = () => {
+    const place = el.offsetParent;
+    if (!place) return;
+    const room = place.getBoundingClientRect();
+    if (el.dataset.open) {
+      const [wide, high] = [Math.min(CHAT[0], innerWidth - 24), Math.min(CHAT[1], innerHeight - 80)];
+      const from = STANDS - TALL;
+      // On a strip the panel comes into sight first, so it only has to be in the middle of that.
+      if (el.closest(".reel")) {
+        const [across, down] = [Math.min(CHAT[0], room.width - 24), Math.min(560, room.height - 32)];
+        for (const [name, value] of Object.entries({ wide: across, tall: down, top: from, aside: 0 })) el.style.setProperty(`--${name}`, `${value}px`);
+        return;
+      }
+      // It stays in the window: up when there is little room below, and in from the sides.
+      const top = Math.max(26 - room.top, Math.min(from, innerHeight - 12 - high - room.top));
+      const middle = room.left + room.width / 2;
+      const aside = Math.max(12 + wide / 2, Math.min(innerWidth - 12 - wide / 2, middle)) - middle;
+      for (const [name, value] of Object.entries({ wide, tall: high, top, aside })) el.style.setProperty(`--${name}`, `${value}px`);
+      return;
+    }
+    const flat = plain();
+    const { is, says, about } = el.dataset;
+    const wants = over && is === "sleep" ? `Ask about ${about ?? "this"}` : is === "sleep" ? "" : WORDS[is] ?? says ?? "Working";
+    if (wants) words.textContent = wants;
+    const named = place.querySelector(".panel > header > .name");
+    const its = document.createRange();
+    if (named) its.selectNodeContents(named);
+    const left = named ? Math.min(its.getBoundingClientRect().right, named.getBoundingClientRect().right) - room.left : 0;
+    const free = room.width - 2 * Math.max(left + 10, 74);
+    const canvas = (place.ruler ??= document.createElement("canvas").getContext("2d"));
+    canvas.font = `550 12px ${getComputedStyle(words).fontFamily}`;
+    const need = canvas.measureText(wants).width + (flat ? 38 : 26);
+    const shows = wants && free > 84;
+    el.toggleAttribute("data-words", !!shows);
+    const wide = shows ? Math.min(need, free) : flat ? 34 : 46;
+    const tall = shows || flat ? TALL : is === "sleep" ? 14 : 16;
+    el.wide = wide;
+    const others = [...place.querySelectorAll(":scope > .perch")];
+    const all = others.reduce((sum, other) => sum + (other.wide ?? 46) + 10, -10);
+    const before = others.slice(0, others.indexOf(el)).reduce((sum, other) => sum + (other.wide ?? 46) + 10, 0);
+    for (const [name, value] of Object.entries({ wide, tall, top: flat ? (38 - tall) / 2 : STANDS - tall, aside: before + wide / 2 - all / 2 })) el.style.setProperty(`--${name}`, `${value}px`);
+  };
+  const placeAll = () => el.parentElement.querySelectorAll(":scope > .perch").forEach((other) => other.perch?.place());
+
+  const show = () => {
+    // Under the pointer, and while you talk to it, it is awake.
+    feel.awake = over || !!el.dataset.open;
+    const { is, thread, view } = el.dataset;
+    // Its face is on the box you write in, while there is one.
+    feel.away = !!el.dataset.open && view !== "list";
+    // What it hears comes first.
+    const stance = view === "new" || is === "sleep" ? "rest" : is;
+    if (!/listen|finish|blocked/.test(alive.dataset.is) && alive.dataset.is !== stance) alive.dataset.is = stance;
+    const face = one(".perch-thread .face");
+    const stands = view === "new" ? "idle" : NAMES[is === "sleep" && thread ? "done" : is] ?? "working";
+    face.className = `face ${stands}`;
+    face.querySelector(".status").className = `status ${stands}`;
+    button.querySelector(".status").className = `status ${NAMES[is] ?? "working"}`;
+    title.textContent = view === "new" || !thread ? "New thread" : view === "list" ? "Threads" : thread;
+    write.classList.toggle("busy", is === "work" && view === "thread" && !text.textContent);
+    const hint = view === "new" ? `Ask about ${el.dataset.about ?? "this"}, or anything` : is === "ask" ? "Reply, or press Return to allow" : is === "work" ? "Write the next message" : "Reply, or ask for something else";
+    one(".write .hint").textContent = hint;
+    one(".alive-text").dataset.hint = hint;
+    button.title = `${thread && is !== "sleep" ? `${thread}. ` : ""}Open the chat`;
+    chat.setAttribute("aria-label", title.textContent);
+    button.setAttribute("aria-expanded", !!el.dataset.open);
+    chat.inert = !el.dataset.open;
+    talk.scrollTop = talk.scrollHeight;
+    placeAll();
+  };
+  const set = (changes) => {
+    for (const [name, value] of Object.entries(changes)) value === undefined || value === "" ? delete el.dataset[name] : (el.dataset[name] = value);
+    show();
+  };
+  const open = (view) => {
+    document.querySelectorAll(".perch[data-open]").forEach((other) => other !== el && other.perch.close());
+    set({ open: "true", view: view ?? (el.dataset.thread ? "thread" : "new") });
+    field().focus({ preventScroll: true });
+  };
+  const close = () => {
+    set({ open: "" });
+    // What you have seen is over.
+    if (el.dataset.is === "done") setTimeout(() => el.dataset.is === "done" && set({ is: "sleep" }), 700);
+  };
+  el.perch = { set, open, close, place, talk, view: (view) => set({ view }) };
+
+  /** A stand-in for the agent: it works for a moment, then says so. */
+  const works = async (steps, reply) => {
+    const mine = ++runs;
+    for (const says of steps) {
+      set({ is: "work", says });
+      await new Promise((done) => setTimeout(done, 1900));
+      if (mine !== runs) return;
+    }
+    const said = document.createElement("div");
+    said.className = "said-by agent";
+    said.textContent = reply;
+    talk.append(said);
+    set({ is: "done" });
+    if (el.dataset.open) setTimeout(() => mine === runs && el.dataset.is === "done" && set({ is: "sleep" }), 2600);
+  };
+  const halt = () => {
+    runs++;
+    set({ is: "sleep", says: "" });
+  };
+  const send = (says) => {
+    if (!says) return;
+    if (el.dataset.view === "new") {
+      talk.replaceChildren();
+      el.dataset.thread = says.length > 34 ? `${says.slice(0, 32).trim()}…` : says;
+    }
+    const said = document.createElement("div");
+    said.className = "said-by you";
+    said.textContent = says;
+    talk.append(said);
+    talk.querySelector(".ask")?.remove();
+    text.textContent = "";
+    feel.push = [40, -60];
+    set({ view: "thread" });
+    const about = el.dataset.about ?? "the project";
+    works(["Thinking", `Reading ${about}`, `Editing ${about}`], "That's done. Have a look, and tell me if it should be different.");
+  };
+
+  // Whoever has its chat somewhere else already says no to this.
+  button.addEventListener("click", () => el.dispatchEvent(new CustomEvent("perch-open", { bubbles: true, cancelable: true })) && open());
+  el.addEventListener("pointerenter", () => ((over = true), !el.dataset.open && show()));
+  el.addEventListener("pointerleave", () => ((over = false), !el.dataset.open && show()));
+  addEventListener("pointermove", ({ clientX, clientY }) => {
+    const box = el.getBoundingClientRect();
+    feel.pointer = [(clientX - box.left) / size, (clientY - box.top) / size];
+    feel.pointerAt = now();
+  });
+  text.addEventListener("input", () => {
+    if (!text.textContent) text.textContent = "";
+    show();
+  });
+  text.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    send(text.textContent.trim());
+  });
+  alive.addEventListener("say", ({ detail }) => send(detail));
+  alive.addEventListener("halt", halt);
+  // Once it has heard you, it is what it was.
+  new MutationObserver(() => alive.dataset.is === "rest" && show()).observe(alive, { attributes: true, attributeFilter: ["data-is"] });
+  chat.addEventListener("click", ({ target }) => {
+    if (target.closest(".perch-close")) close();
+    else if (target.closest(".perch-start")) set({ view: "new" }), field().focus();
+    else if (target.closest(".perch-thread")) set({ view: el.dataset.view === "list" ? "thread" : "list" });
+    else if (target.closest(".perch-aside")) close(), el.dispatchEvent(new CustomEvent("perch-aside", { bubbles: true }));
+    else if (target.closest(".go")) write.classList.contains("busy") ? halt() : send(text.textContent.trim());
+    else if (target.closest(".row")) {
+      const row = target.closest(".row");
+      set({ thread: (row.querySelector(".name") ?? row).textContent.trim().replace(/\s+\d*(now|m|h|d)$/, ""), view: "thread" });
+    } else if (target.closest(".ask .button")) {
+      target.closest(".ask").remove();
+      works([/deny/i.test(target.textContent) ? "Thinking" : "Running a command"], /deny/i.test(target.textContent) ? "I left it alone." : "The dry run went through. Nothing was published.");
+    } else if (target.closest(".write") && !target.closest("button")) text.focus();
+  });
+  el.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !el.dataset.open) return;
+    event.stopPropagation();
+    close();
+    button.focus();
+  });
+  addEventListener("resize", place);
+  new ResizeObserver(place).observe(el.parentElement);
+  document.fonts?.ready.then(placeAll);
+  if (el.dataset.starts) set({ open: "true" });
+  else show();
+  // Where it starts it doesn't grow from.
+  el.style.transition = "none";
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.style.transition = "")));
+}
+</script>
+
+<examples>
+  <example name="Asleep" width="420"><div style="display: flex; height: 90px"><Piece name="Compare.tsx" icon="code"><Perch slot="agent" about="Compare.tsx" /></Piece></div></example>
+  <example name="Working" width="420"><div style="display: flex; height: 90px"><Piece name="Compare.tsx" icon="code"><Perch slot="agent" is="work" says="Splitting the code" thread="Pairing on iPhone" about="Compare.tsx" /></Piece></div></example>
+  <example name="Needs you" width="420"><div style="display: flex; height: 90px"><Piece name="Terminal" icon="terminal"><Perch slot="agent" is="ask" thread="Rename release script" /></Piece></div></example>
+  <example name="Done" width="420"><div style="display: flex; height: 90px"><Piece name="Remote pairing" icon="note"><Perch slot="agent" is="done" thread="Pairing on iPhone" /></Piece></div></example>
+  <example name="Failed" width="420"><div style="display: flex; height: 90px"><Piece name="Terminal" icon="terminal"><Perch slot="agent" is="failed" thread="Rename release script" /></Piece></div></example>
+  <example name="Two agents" width="420"><div style="display: flex; height: 90px"><Piece name="Pairing" icon="design"><Perch slot="agent" is="work" says="Coloring" hue="1" thread="Pairing on iPhone" /><Perch slot="agent" is="work" says="Reading" hue="4" thread="Network pairing" /></Piece></div></example>
+  <example name="Little room" width="230"><div style="display: flex; height: 90px"><Piece name="Compare.tsx" icon="code"><Perch slot="agent" is="work" says="Splitting the code" thread="Pairing on iPhone" /></Piece></div></example>
+  <example name="Plain: asleep" width="420"><div data-look="plain" style="display: flex; height: 90px"><Piece name="Compare.tsx" icon="code"><Perch slot="agent" about="Compare.tsx" /></Piece></div></example>
+  <example name="Plain: working" width="420"><div data-look="plain" style="display: flex; height: 90px"><Piece name="Compare.tsx" icon="code"><Perch slot="agent" is="work" says="Splitting the code" thread="Pairing on iPhone" about="Compare.tsx" /></Piece></div></example>
+  <example name="Plain: needs you" width="420"><div data-look="plain" style="display: flex; height: 90px"><Piece name="Terminal" icon="terminal"><Perch slot="agent" is="ask" thread="Rename release script" /></Piece></div></example>
+</examples>

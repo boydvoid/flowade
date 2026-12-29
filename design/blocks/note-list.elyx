@@ -1,0 +1,233 @@
+import "components/icons.elyx" as glyphs
+import "tokens/colors.elyx" as color
+import "components/shell.elyx" as shell
+import "tokens/lengths.elyx" as len
+import "components/notes.elyx" as notes
+import "components/thread.elyx" as thread
+
+// Every note, newest first, with pinned ones on top. Notes are personal: a project is an optional tag, shown as the dot.
+export noteList = frame {
+  left: 0px,
+  top: 0px,
+  width: len.size.list,
+  height: 100%,
+  min-height: 700px,
+  layout: {stack: {direction: .column}},
+  border: {color: color.palette.line, sides: .right},
+  children: [notesBar, rows],
+
+  notesBar = frame : shell.toolbar {
+    overrides: [
+      insert(searchIcon, after = shell.toolbar.heading),
+      insert(newNote, after = searchIcon)
+    ],
+
+    heading {
+      contents: "Notes"
+    }
+
+    searchIcon = asset : glyphs.search {}
+
+    newNote = asset : glyphs.pencil {}
+  }
+
+  rows = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [0px, len.space.s4],
+    children: [
+      pinnedGroup,
+      syncNote,
+      weekNote,
+      recentGroup,
+      hostNote,
+      ledgerNote,
+      releaseNote,
+      earlierGroup,
+      readingNote,
+      zshNote
+    ],
+
+    pinnedGroup = frame : thread.groupHeader {
+      label {
+        contents: "Pinned"
+      }
+
+      count {
+        contents: ""
+      }
+    }
+
+    syncNote = frame : notes.noteRowSelected {
+      head {
+        title {
+          contents: "Sync: how change files merge"
+        }
+
+        time {
+          contents: "4m"
+        }
+      }
+
+      excerpt {
+        words {
+          contents: "Each device writes its own change files"
+        }
+      }
+    }
+
+    weekNote = frame : notes.noteRow {
+      excerpt {
+        dot {
+          display: .none
+        }
+
+        words {
+          contents: "Ship the agent host, then the Connect screen"
+        }
+      }
+
+      head {
+        title {
+          contents: "This week"
+        }
+
+        time {
+          contents: "1h"
+        }
+      }
+    }
+
+    recentGroup = frame : thread.groupHeader {
+      label {
+        contents: "This week"
+      }
+
+      count {
+        contents: ""
+      }
+    }
+
+    hostNote = frame : notes.noteRow {
+      head {
+        title {
+          contents: "Agent host protocol"
+        }
+
+        time {
+          contents: "1d"
+        }
+      }
+
+      excerpt {
+        words {
+          contents: "JSON-RPC over stdio, one request id per turn"
+        }
+      }
+    }
+
+    ledgerNote = frame : notes.noteRow {
+      excerpt {
+        dot {
+          dot {
+            fill[0].color: color.palette.tag-amber
+          }
+        }
+
+        words {
+          contents: "Split transactions, refunds, pending rows"
+        }
+      }
+
+      head {
+        title {
+          contents: "Ledger import edge cases"
+        }
+
+        time {
+          contents: "2d"
+        }
+      }
+    }
+
+    releaseNote = frame : notes.noteRow {
+      excerpt {
+        dot {
+          dot {
+            fill[0].color: color.palette.tag-moss
+          }
+        }
+
+        words {
+          contents: "Notarize, bump the version, write the notes"
+        }
+      }
+
+      head {
+        title {
+          contents: "Release checklist"
+        }
+
+        time {
+          contents: "3d"
+        }
+      }
+    }
+
+    earlierGroup = frame : thread.groupHeader {
+      label {
+        contents: "Earlier"
+      }
+
+      count {
+        contents: ""
+      }
+    }
+
+    readingNote = frame : notes.noteRow {
+      excerpt {
+        dot {
+          display: .none
+        }
+
+        words {
+          contents: "Hybrid logical clocks, CRDTs for text"
+        }
+      }
+
+      head {
+        title {
+          contents: "Reading list"
+        }
+
+        time {
+          contents: "2w"
+        }
+      }
+    }
+
+    zshNote = frame : notes.noteRow {
+      excerpt {
+        dot {
+          dot {
+            fill[0].color: color.palette.tag-slate
+          }
+        }
+
+        words {
+          contents: "gco, gst, and the worktree helpers"
+        }
+      }
+
+      head {
+        title {
+          contents: "zsh aliases"
+        }
+
+        time {
+          contents: "3w"
+        }
+      }
+    }
+  }
+}

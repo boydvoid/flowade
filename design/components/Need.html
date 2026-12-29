@@ -1,0 +1,84 @@
+<!-- One thing a pull request needs before it can merge: a check, a review, or to be up to date. is: ok, bad, wait (still running) or you (up to a person). What to do about it goes in actions, and more about it inside. -->
+<style>
+  .need {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 10px;
+    min-height: 44px;
+    padding: 7px 10px 7px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .need:first-child {
+    border-top: 0;
+  }
+  .need > .mark {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 16px;
+    height: 16px;
+    margin-top: 7px;
+    border-radius: 50%;
+  }
+  .need > .mark .icon {
+    --size: 10px;
+    display: none;
+    color: var(--surface);
+  }
+  .need > .ok {
+    background: var(--ok);
+  }
+  .need > .bad {
+    background: var(--bad);
+  }
+  .need > .ok .icon-check,
+  .need > .bad .icon-close {
+    display: block;
+  }
+  .need > .you {
+    border: 2px solid var(--warn);
+  }
+  .need > .wait {
+    border: 2px dotted var(--ink-3);
+  }
+  .need strong {
+    font-weight: 600;
+  }
+  .need .says {
+    margin-left: 8px;
+    color: var(--ink-2);
+  }
+  .need > .acts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+  }
+  .need > .more-of-it {
+    grid-column: 2 / -1;
+  }
+  .need > .more-of-it:has(*) {
+    padding: 2px 0 6px;
+  }
+  .need pre {
+    margin: 0;
+    padding: 8px 12px;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--sunken);
+    color: var(--ink);
+    font: 0.92em/1.6 var(--mono);
+    white-space: pre-wrap;
+    user-select: text;
+  }
+</style>
+
+<div class="need"><span class="mark {is|wait}"><Icon name="check" /><Icon name="close" /></span><div><strong>{name}</strong><span class="says">{says}</span></div><div class="acts"><slot name="actions"></slot></div><div class="more-of-it"><slot></slot></div></div>
+
+<examples>
+  <example name="Done" width="620"><Need is="ok" name="Typecheck" says="Passed in 41s" /></example>
+  <example name="Failed" width="620"><Need is="bad" name="Tests" says="1 of 214 failed"><pre>install.test.ts: expected "Shipped to", got "Installed in"</pre><Button slot="actions" kind="quiet" size="small">Run again</Button><Button slot="actions" size="small"><Icon name="agent" />Fix it</Button></Need></example>
+  <example name="Running" width="620"><Need name="Build for Mac" says="Running for 2m" /></example>
+  <example name="Up to a person" width="620"><Need is="you" name="Maya’s review" says="Asked for 1 change"><Button slot="actions" size="small">Show it</Button></Need></example>
+</examples>

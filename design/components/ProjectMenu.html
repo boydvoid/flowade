@@ -1,0 +1,54 @@
+<style>
+  .project-menu {
+    width: 360px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+  }
+  .project-menu .find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3);
+  }
+  .project-menu input {
+    flex: 1;
+    color: var(--ink);
+    outline: none;
+  }
+  input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  .project-menu kbd {
+    padding: 0 4px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    font: 11px var(--font);
+  }
+  .project-menu .options {
+    padding: 6px;
+  }
+  .project-menu .options + .options {
+    border-top: 1px solid var(--line);
+  }
+</style>
+
+<div class="project-menu" hidden="{hidden}">
+  <label class="find"><Icon name="search" /><input placeholder="Find a project" /><kbd>⌘O</kbd></label>
+  <div class="options">
+    <ProjectOption name="Personal" detail="Notes and threads with no repo"><Tile slot="tile" size="small personal"><Icon name="user" /></Tile></ProjectOption>
+    <ProjectOption name="FlowADE" letter="f" detail="~/Github/flowade" waiting="1 needs you" current="true" />
+    <ProjectOption name="Shop" letter="s" color="green" detail="~/Github/shop" waiting="2 need you" />
+    <ProjectOption name="Field notes" letter="f" color="blue" detail="~/Github/field-notes" />
+  </div>
+  <div class="options">
+    <button class="option"><Icon name="plus" />New project</button>
+    <button class="option"><Icon name="folder-open" />Open a folder as a project…</button>
+  </div>
+</div>

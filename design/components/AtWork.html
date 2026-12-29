@@ -1,0 +1,411 @@
+<!-- A page or a component on the canvas while an agent works on it. A light goes round its edge, and the agent sits on that edge, beside the part it is changing, so it never covers the design.
+     is and says are what it does, as in Blob. at names the part it changes, by its data-part. by is the thread, hue its color when there are several, and round the corner of what is inside.
+     What it does shows on the page too, over the design and never in it: reading, a light goes down the page and the agent with it. Searching, a glass goes from part to part. Laying out, blocks find their places.
+     Drawing, the part fills in behind a writing line. Painting, color runs over it from the agent. Running, the edge becomes steps. On the web, rings leave the agent. With others, three lights go round.
+     Needing you, the edge calls. Done, a light crosses the page and the edge lets go. Failed, the page shakes its head. Thinking, the edge breathes.
+     Change data-is, data-says or data-at and it follows. With rest nobody works on it, and the agent is gone. -->
+<style>
+  @property --round-it {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  .at-work {
+    --agent: var(--accent);
+    margin: 0;
+  }
+  .at-work > .worked-on {
+    /* Its color over a page, never so light or dark that a white or black page hides it. */
+    --over: oklch(from var(--agent) clamp(0.52, l, 0.66) c h);
+  }
+  .at-work[data-hue="1"] { --agent: var(--hue-1); }
+  .at-work[data-hue="2"] { --agent: var(--hue-2); }
+  .at-work[data-hue="3"] { --agent: var(--hue-3); }
+  .at-work[data-hue="4"] { --agent: var(--hue-4); }
+  .at-work[data-hue="5"] { --agent: var(--hue-5); }
+  .at-work[data-hue="6"] { --agent: var(--hue-6); }
+  .at-work[data-is="ask"] { --agent: var(--warn); }
+  .at-work[data-is="done"] { --agent: var(--ok); }
+  .at-work[data-is="failed"] { --agent: var(--bad); }
+  .at-work > figcaption {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-right: 30px;
+    color: var(--ink-2);
+    font-size: var(--text-size);
+    white-space: nowrap;
+  }
+  .at-work > figcaption span {
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    transition: opacity 0.2s;
+  }
+  .at-work > .worked-on {
+    position: relative;
+    width: fit-content;
+    border-radius: var(--round);
+  }
+  .at-work .edge-light,
+  .at-work .edge-light::before {
+    position: absolute;
+    inset: -3px;
+    border-radius: calc(var(--round) + 3px);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .at-work .edge-light {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--agent) 35%, transparent);
+  }
+  .at-work .edge-light::before {
+    content: "";
+    inset: 0;
+    border: 2.5px solid transparent;
+    background: conic-gradient(from var(--round-it), transparent 0 62%, var(--agent) 96%, transparent) border-box;
+    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
+    animation: go-round 3.2s linear infinite;
+  }
+  @keyframes go-round {
+    to {
+      --round-it: 360deg;
+    }
+  }
+  .at-work .changing {
+    position: absolute;
+    border: 1.5px solid var(--agent);
+    border-radius: 6px;
+    /* A second line, so it shows on a design of any color. */
+    box-shadow: 0 0 0 1px var(--surface);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.5s var(--ease, ease-out);
+  }
+  .at-work .changing.on {
+    opacity: 1;
+  }
+  .at-work .agent {
+    position: absolute;
+    top: 26px;
+    left: 100%;
+    display: block;
+    margin: calc(var(--who) / -2);
+    line-height: 0;
+    filter: drop-shadow(0 3px 5px #00000038);
+    transition: top 0.6s cubic-bezier(0.3, 1.35, 0.5, 1), scale 0.35s var(--ease, ease-out);
+  }
+  /* What it does, over the page and cut off at its corners. */
+  .at-work .doing-it {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--round);
+    pointer-events: none;
+  }
+  .at-work .doing-it > * {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  /* Thinking: the edge breathes. */
+  .at-work[data-is="think"] .edge-light {
+    animation: breathe-edge 2.4s ease-in-out infinite;
+  }
+  @keyframes breathe-edge {
+    50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--agent) 60%, transparent), 0 0 26px 3px color-mix(in srgb, var(--agent) 38%, transparent); }
+  }
+
+  /* Reading: a light goes down the page and back up, and the agent goes with it. */
+  .at-work .read-light {
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 84px;
+    margin-top: -42px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--over) 34%, transparent), transparent);
+  }
+  .at-work .read-light::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--over));
+  }
+  .at-work[data-is="read"] .read-light {
+    opacity: 1;
+    transition: opacity 0.35s, top 1.5s ease-in-out;
+  }
+  .at-work[data-is="read"] .agent {
+    transition: top 1.5s ease-in-out, scale 0.35s var(--ease, ease-out);
+  }
+
+  /* Searching: a glass over one part after the other. */
+  .at-work .glass {
+    top: 30%;
+    left: 50%;
+    width: 92px;
+    height: 92px;
+    margin: -46px;
+    border: 2px solid var(--over);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--over) 12%, transparent);
+    box-shadow: 0 0 0 1px var(--surface), 0 0 0 999px color-mix(in srgb, var(--over) 12%, transparent);
+    scale: 0.4;
+    transition: opacity 0.35s, scale 0.45s var(--spring, ease-out);
+  }
+  .at-work[data-is="search"] .glass {
+    opacity: 1;
+    scale: 1;
+    transition: opacity 0.35s, scale 0.45s var(--spring, ease-out), top 0.7s cubic-bezier(0.5, 0, 0.2, 1), left 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  /* Laying out: three blocks try places and make room for each other. */
+  .at-work .block {
+    border: 1.5px solid var(--over);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--over) 20%, transparent);
+    scale: 0.9;
+    transition: opacity 0.35s, scale 0.45s var(--spring, ease-out);
+  }
+  .at-work .block.a { inset: 9% 9% 63%; }
+  .at-work .block.b { inset: 41% 52% 9% 9%; }
+  .at-work .block.c { inset: 41% 9% 9% 52%; }
+  .at-work[data-is="layout"] .block {
+    opacity: 1;
+    scale: 1;
+    animation: 3.6s cubic-bezier(0.5, 0, 0.1, 1) infinite;
+  }
+  .at-work[data-is="layout"] .block.a { animation-name: block-a; }
+  .at-work[data-is="layout"] .block.b { transition-delay: 0.08s; animation-name: block-b; }
+  .at-work[data-is="layout"] .block.c { transition-delay: 0.16s; animation-name: block-c; }
+  @keyframes block-a {
+    0%, 22%, 100% { inset: 9% 9% 63%; }
+    33%, 55% { inset: 9% 9% 45%; }
+    66%, 89% { inset: 9% 58% 45% 9%; }
+  }
+  @keyframes block-b {
+    0%, 22%, 100% { inset: 41% 52% 9% 9%; }
+    33%, 55% { inset: 59% 52% 9% 9%; }
+    66%, 89% { inset: 59% 9% 9%; }
+  }
+  @keyframes block-c {
+    0%, 22%, 100% { inset: 41% 9% 9% 52%; }
+    33%, 55% { inset: 59% 9% 9% 52%; }
+    66%, 89% { inset: 9% 9% 45% 46%; }
+  }
+
+  /* The part it is changing has handles while it is changed. */
+  .at-work .changing > b {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    margin: -4.5px;
+    border: 1.5px solid var(--over);
+    border-radius: 2px;
+    background: var(--surface);
+    scale: 0;
+    transition: scale 0.35s 0.3s var(--spring, ease-out);
+  }
+  .at-work .changing > b:nth-of-type(1) { top: 0; left: 0; }
+  .at-work .changing > b:nth-of-type(2) { top: 0; left: 100%; }
+  .at-work .changing > b:nth-of-type(3) { top: 100%; left: 0; }
+  .at-work .changing > b:nth-of-type(4) { top: 100%; left: 100%; }
+  .at-work:is([data-is="draw"], [data-is="paint"], [data-is="layout"]) .changing.on > b {
+    scale: 1;
+  }
+  .at-work .changing > span {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    opacity: 0;
+  }
+  /* Drawing: it fills in from the left, behind a line that writes. */
+  .at-work[data-is="draw"] .changing > span {
+    border-right: 2px solid var(--over);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--over) 40%, transparent));
+    animation: write-part 1.9s 0.35s cubic-bezier(0.45, 0, 0.3, 1) infinite both;
+  }
+  @keyframes write-part {
+    0% { right: 100%; opacity: 0; }
+    8% { opacity: 1; }
+    72% { right: 0; opacity: 1; }
+    100% { right: 0; opacity: 0; }
+  }
+  /* Painting: color runs over it from where the agent sits. */
+  .at-work[data-is="paint"] .changing > span {
+    background: var(--over);
+    animation: paint-part 2s 0.35s cubic-bezier(0.3, 0, 0.3, 1) infinite both;
+  }
+  @keyframes paint-part {
+    0% { clip-path: circle(0 at 100% 50%); opacity: 0.55; }
+    55% { clip-path: circle(110% at 100% 50%); opacity: 0.45; }
+    90%, 100% { clip-path: circle(110% at 100% 50%); opacity: 0; }
+  }
+
+  /* Running: steps go round. With others: three lights. */
+  .at-work[data-is="run"] .edge-light::before {
+    background: repeating-conic-gradient(from var(--round-it), var(--agent) 0 5deg, transparent 6deg 11deg, var(--agent) 12deg) border-box;
+    animation-duration: 9s;
+  }
+  .at-work[data-is="team"] .edge-light::before {
+    background: repeating-conic-gradient(from var(--round-it), transparent 0 72deg, var(--agent) 114deg, transparent 120deg) border-box;
+  }
+
+  /* On the web: rings leave the agent. */
+  .at-work .agent::before,
+  .at-work .agent::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1.5px solid var(--agent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .at-work[data-is="web"] .agent::before { animation: ring-out 2.2s ease-out infinite; }
+  .at-work[data-is="web"] .agent::after { animation: ring-out 2.2s 1.1s ease-out infinite; }
+  @keyframes ring-out {
+    0% { scale: 0.8; opacity: 0; }
+    15% { opacity: 0.8; }
+    100% { scale: 2.6; opacity: 0; }
+  }
+
+  /* Needing you: the edge calls, as often as the agent hops. */
+  .at-work .edge-light::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--agent);
+    opacity: 0;
+  }
+  .at-work[data-is="ask"] .edge-light::after { animation: edge-out 2.5s ease-out infinite; }
+  .at-work[data-is="done"] .edge-light::after { animation: edge-out 0.9s 0.1s ease-out both; }
+  @keyframes edge-out {
+    0% { inset: 0; opacity: 0.8; }
+    45%, 100% { inset: -18px; border-radius: calc(var(--round) + 21px); opacity: 0; }
+  }
+  /* Done: a light crosses the page, once. */
+  .at-work .done-light {
+    inset: -20% -60%;
+    background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--agent) 46%, transparent) 50%, transparent 58%);
+    translate: -60% 0;
+    transition: none;
+  }
+  .at-work[data-is="done"] .done-light {
+    animation: cross-page 1s 0.1s cubic-bezier(0.4, 0, 0.3, 1) both;
+  }
+  @keyframes cross-page {
+    0% { translate: -45% 0; opacity: 1; }
+    100% { translate: 45% 0; opacity: 1; }
+  }
+  /* Failed: no. */
+  .at-work[data-is="failed"] > .worked-on {
+    animation: shake-page 0.5s ease-out;
+  }
+  @keyframes shake-page {
+    20% { translate: -6px 0; }
+    45% { translate: 5px 0; }
+    70% { translate: -3px 0; }
+  }
+
+  .at-work:is([data-is="ask"], [data-is="done"], [data-is="failed"]) .edge-light::before {
+    opacity: 0;
+  }
+  .at-work:is([data-is="ask"], [data-is="done"], [data-is="failed"]) .edge-light {
+    box-shadow: 0 0 0 2px var(--agent);
+  }
+  .at-work[data-is="rest"] :is(.edge-light, .edge-light::before, figcaption span) {
+    opacity: 0;
+  }
+  .at-work[data-is="rest"] .agent {
+    scale: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .at-work .edge-light::before {
+      animation: none;
+      background: var(--agent) border-box;
+    }
+    .at-work :is(.agent, .changing, .glass, .read-light) {
+      transition: none;
+    }
+  }
+</style>
+
+<figure class="at-work {class}" data-is="{is|think}" data-says="{says}" data-at="{at}" data-hue="{hue}" style="--round: {round|12px}; --who: {size|64px}">
+  <figcaption>{name}<span title="{by}"></span></figcaption>
+  <div class="worked-on"><slot></slot><div class="doing-it"><i class="read-light"></i><i class="glass"></i><i class="block a"></i><i class="block b"></i><i class="block c"></i><i class="done-light"></i></div><i class="edge-light"></i><i class="changing"><span></span><b></b><b></b><b></b><b></b></i><span class="agent" title="{by}"><Blob is="{is|think}" size="{size|64px}" hue="{hue}" label="{by|Agent}" /></span></div>
+</figure>
+
+<script>
+for (const work of document.querySelectorAll(".at-work")) {
+  const area = work.querySelector(".worked-on");
+  const agent = work.querySelector(".agent");
+  const box = work.querySelector(".changing");
+  const light = work.querySelector(".read-light");
+  const glass = work.querySelector(".glass");
+  let going;
+  let was;
+  /** Where an element is on the page. The canvas may be zoomed, so sizes are taken back to the page's own. */
+  const placeOf = (el) => {
+    const all = area.getBoundingClientRect();
+    const zoom = all.width / area.offsetWidth || 1;
+    const its = el.getBoundingClientRect();
+    return { top: (its.top - all.top) / zoom, left: (its.left - all.left) / zoom, width: its.width / zoom, height: its.height / zoom };
+  };
+  // Reading and searching go somewhere, and the agent goes along on the edge.
+  const goAbout = (is) => {
+    if (is === was) return;
+    clearTimeout(going);
+    was = is;
+    let step = 0;
+    const read = () => {
+      light.style.top = agent.style.top = step++ % 2 ? "10%" : "90%";
+      going = setTimeout(read, 1550);
+    };
+    const search = () => {
+      const parts = [...work.querySelectorAll("[data-part]")];
+      const spots = parts.length > 1 ? parts.map(placeOf).map((at) => [at.left + at.width / 2, at.top + at.height / 2]) : [[0.3, 0.26], [0.68, 0.44], [0.36, 0.7], [0.7, 0.8]].map(([x, y]) => [x * area.offsetWidth, y * area.offsetHeight]);
+      const [x, y] = spots[step++ % spots.length];
+      Object.assign(glass.style, { left: `${x}px`, top: `${y}px` });
+      agent.style.top = `${y}px`;
+      going = setTimeout(search, 1000);
+    };
+    if (is === "read") read();
+    if (is === "search") search();
+  };
+  const follow = () => {
+    const { is, says, at } = work.dataset;
+    work.querySelector("figcaption span").textContent = says ?? "";
+    agent.firstElementChild.dataset.is = is;
+    const part = at && work.querySelector(`[data-part="${at}"]`);
+    box.classList.toggle("on", !!part);
+    if (!/^(read|search)$/.test(is) && !part) agent.style.top = "";
+    goAbout(is);
+    if (!part) return;
+    const { top, left, width, height } = placeOf(part);
+    Object.assign(box.style, { top: `${top - 5}px`, left: `${left - 5}px`, width: `${width + 10}px`, height: `${height + 10}px` });
+    if (/^(read|search)$/.test(is)) return;
+    agent.style.top = `${top + height / 2}px`;
+  };
+  new MutationObserver(follow).observe(work, { attributes: true, attributeFilter: ["data-is", "data-says", "data-at"] });
+  follow();
+}
+</script>
+
+<examples>
+  <example name="Working on a part" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Writing the heading" is="draw" at="Heading" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Thinking" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Thinking" is="think" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Reading" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Reading" is="read" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Searching" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Searching" is="search" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Laying out" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Laying out the page" is="layout" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Changing styles" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Changing the color" is="paint" at="Heading" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Running a command" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Checking the design" is="run" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="On the web" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Looking up a page" is="web" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Working with others" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Working with others" is="team" at="" by="Pairing on iPhone"><div style="width: 230px; height: 150px; padding: 40px 24px; border-radius: 12px; background: #fff; color: #14181f"><b data-part="Heading">Same on your Mac?</b></div></AtWork></div></example>
+  <example name="Needs you" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Needs you" is="ask" by="Pairing on iPhone"><div style="width: 230px; height: 150px; border-radius: 12px; background: #fff"></div></AtWork></div></example>
+  <example name="Done" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Done" is="done" by="Pairing on iPhone"><div style="width: 230px; height: 150px; border-radius: 12px; background: #fff"></div></AtWork></div></example>
+  <example name="Failed" width="340"><div style="padding: 0 40px 0 6px"><AtWork name="Compare" says="Failed" is="failed" by="Pairing on iPhone"><div style="width: 230px; height: 150px; border-radius: 12px; background: #fff"></div></AtWork></div></example>
+</examples>

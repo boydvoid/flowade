@@ -1,0 +1,262 @@
+<!-- Which project a message is for, on the box where you write it. It goes in the with slot of Alive or Write, with the branch beside it, and takes the place of switching the whole window to a project.
+     name, letter and color are the project; without a name it asks for one. fixed="true" once the thread has started, since its agent works in that folder. open="true" shows the menu.
+     It sends "project-pick" with the project's name, and "project-add" with what was chosen: folder, clone or new. el.pick has choose, fix and open. ⌘O opens the one in sight. -->
+<style>
+  .project-pick {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    position: relative;
+    min-width: 0;
+    margin-left: -4px;
+  }
+  .pick-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 7px 0 4px;
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .pick-button:not(:disabled):hover,
+  .pick-button[aria-expanded="true"] {
+    background: var(--fill-strong);
+  }
+  .pick-button b {
+    overflow: hidden;
+    font-weight: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pick-button .tile {
+    width: 18px;
+    height: 18px;
+    border-radius: min(5px, var(--radius-control));
+    font-size: 10px;
+  }
+  .pick-button .icon-down {
+    --size: 11px;
+    color: var(--ink-3);
+  }
+  .pick-button .icon-folder {
+    margin-left: 3px;
+    color: var(--ink-3);
+  }
+  .project-pick[data-named] .pick-button .icon-folder,
+  .project-pick:not([data-named]) :is(.pick-button .tile, .pick-branch),
+  .project-pick[data-loose] .pick-branch,
+  .project-pick[data-fixed] .pick-button .icon-down {
+    display: none;
+  }
+
+  /* It opens over the head, which looks up at it. */
+  .pick-menu {
+    position: absolute;
+    z-index: 8;
+    bottom: calc(100% + 6px);
+    left: -8px;
+    width: 324px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+    transform-origin: 40px 100%;
+    transition: opacity var(--ease-time) var(--ease), scale var(--ease-time) var(--ease);
+  }
+  .alive .pick-menu {
+    bottom: calc(100% + 54px);
+  }
+  .pick-menu[hidden] {
+    display: none;
+  }
+  @starting-style {
+    .pick-menu {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  .pick-find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3);
+  }
+  .pick-find input {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    outline: none;
+  }
+  .pick-options {
+    padding: 4px;
+  }
+  .pick-options + .pick-options {
+    border-top: 1px solid var(--line);
+  }
+  .pick-options [hidden] {
+    display: none;
+  }
+  .pick-options .option:hover {
+    background: none;
+  }
+  .pick-options .option.active {
+    background: var(--fill-strong);
+  }
+  .pick-options > .option:not(.is-project) {
+    color: var(--ink);
+  }
+  .pick-none {
+    margin: 0;
+    padding: 9px 8px;
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pick-menu {
+      transition: none;
+    }
+  }
+</style>
+
+<div class="project-pick" data-name="{name}" data-fixed="{fixed}" data-starts="{open}">
+  <button class="pick-button" aria-haspopup="listbox" aria-expanded="false"><Icon name="folder" /><Tile size="small" color="{color|purple}">{letter}</Tile><b>{name|Choose a project}</b><Icon name="down" /></button>
+  <span class="pick-branch"><Select kind="quiet" title="Branch"><Icon name="branch" />main</Select></span>
+  <div class="pick-menu" hidden>
+    <label class="pick-find"><Icon name="search" /><input placeholder="Find a project" aria-label="Find a project" /><Kbd>⌘O</Kbd></label>
+    <div class="pick-options" role="listbox" aria-label="Projects">
+      <ProjectOption name="FlowADE" letter="f" detail="~/Github/flowade" />
+      <ProjectOption name="Shop" letter="s" color="green" detail="~/Github/shop" />
+      <ProjectOption name="Field notes" letter="f" color="blue" detail="~/Github/field-notes" />
+      <ProjectOption name="Ledger" letter="l" color="orange" detail="~/Github/ledger" />
+      <ProjectOption name="No project" detail="Just talk, without a folder"><Tile slot="tile" size="small personal"><Icon name="user" /></Tile></ProjectOption>
+      <p class="pick-none" hidden></p>
+    </div>
+    <div class="pick-options">
+      <button class="option" data-add="folder"><Icon name="folder-open" />Add a folder…</button>
+      <button class="option" data-add="clone"><Icon name="download" />Clone a repository…</button>
+      <button class="option" data-add="new"><Icon name="plus" />Start an empty project…</button>
+    </div>
+  </div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".project-pick")) {
+  const one = (what) => el.querySelector(what);
+  const button = one(".pick-button");
+  const menu = one(".pick-menu");
+  const field = one("input");
+  const none = one(".pick-none");
+  const projects = [...el.querySelectorAll(".option.is-project")];
+  const adds = [...el.querySelectorAll("[data-add]")];
+  const nameOf = (option) => option.querySelector("strong").textContent.trim();
+  // Those that aren't added yet aren't in the list.
+  const away = new Set(["Ledger"]);
+  let at = 0;
+
+  const rows = () => [...projects, ...adds].filter((row) => !row.hidden);
+  const light = (next) => {
+    const all = rows();
+    at = (next + all.length) % all.length;
+    all.forEach((row, i) => row.classList.toggle("active", i === at));
+  };
+  const find = () => {
+    const says = field.value.trim().toLowerCase();
+    let found = 0;
+    for (const row of projects) {
+      row.hidden = away.has(nameOf(row)) || !nameOf(row).toLowerCase().includes(says);
+      if (!row.hidden) found++;
+    }
+    none.hidden = found > 0;
+    none.textContent = `No project called “${field.value.trim()}”. Add its folder?`;
+    light(says ? 0 : Math.max(0, rows().findIndex((row) => row.hasAttribute("aria-current"))));
+  };
+  const isOpen = () => !menu.hidden;
+  const open = (to, quietly) => {
+    if (to && "fixed" in el.dataset) return;
+    menu.hidden = !to;
+    button.setAttribute("aria-expanded", !!to);
+    if (!to) return;
+    field.value = "";
+    find();
+    if (!quietly) field.focus({ preventScroll: true });
+  };
+  const choose = (name) => {
+    const chosen = projects.find((row) => nameOf(row) === name);
+    projects.forEach((row) => (row === chosen ? row.setAttribute("aria-current", "true") : row.removeAttribute("aria-current")));
+    el.toggleAttribute("data-named", !!chosen);
+    el.toggleAttribute("data-loose", name === "No project");
+    one(".pick-button b").textContent = chosen ? name : "Choose a project";
+    if (chosen) one(".pick-button .tile").replaceWith(chosen.querySelector(".tile").cloneNode(true));
+    say();
+  };
+  const say = () => (button.title = button.disabled ? "This thread works here. Start a new one for another project" : "Choose the project (⌘O)");
+  const fix = (to) => {
+    if (to) el.dataset.fixed = "true";
+    else delete el.dataset.fixed;
+    button.disabled = !!to;
+    open(false);
+    say();
+  };
+  const take = (row) => {
+    if (!row) return;
+    open(false);
+    if (row.dataset.add) return el.dispatchEvent(new CustomEvent("project-add", { bubbles: true, detail: row.dataset.add }));
+    choose(nameOf(row));
+    el.dispatchEvent(new CustomEvent("project-pick", { bubbles: true, detail: nameOf(row) }));
+  };
+  /** Which projects the list has. */
+  const has = (names) => {
+    away.clear();
+    projects.forEach((row) => nameOf(row) !== "No project" && !names.includes(nameOf(row)) && away.add(nameOf(row)));
+    find();
+  };
+  el.pick = { choose, fix, open, has };
+
+  button.addEventListener("click", () => open(!isOpen()));
+  menu.addEventListener("click", ({ target }) => take(target.closest(".option")));
+  menu.addEventListener("pointermove", ({ target }) => {
+    const row = target.closest(".option");
+    if (row) light(rows().indexOf(row));
+  });
+  field.addEventListener("input", find);
+  el.addEventListener("keydown", (event) => {
+    if (!isOpen()) return;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) light(at + step);
+    else if (event.key === "Enter") take(rows()[at]);
+    else if (event.key === "Escape") {
+      open(false);
+      button.focus({ preventScroll: true });
+    } else return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  addEventListener("pointerdown", ({ target }) => isOpen() && !el.contains(target) && open(false));
+  addEventListener("keydown", (event) => {
+    if (!event.metaKey || event.key.toLowerCase() !== "o" || !el.checkVisibility()) return;
+    event.preventDefault();
+    open(!isOpen());
+  });
+
+  choose(el.dataset.name);
+  fix("fixed" in el.dataset);
+  if (el.dataset.starts) open(true, true);
+}
+</script>
+
+<examples>
+  <example name="Chosen" width="340"><ProjectPick name="FlowADE" letter="f" /></example>
+  <example name="None chosen" width="340"><ProjectPick /></example>
+  <example name="Without a project" width="340"><ProjectPick name="No project" /></example>
+  <example name="The thread has started" width="340"><ProjectPick name="Shop" letter="s" color="green" fixed="true" /></example>
+  <example name="On the box" width="372"><Alive hint="Ask for a change, or anything"><ProjectPick slot="with" name="FlowADE" letter="f" /></Alive></example>
+  <example name="Open" width="372"><div style="padding-top: 360px"><Alive hint="Ask for a change, or anything"><ProjectPick slot="with" name="FlowADE" letter="f" open="true" /></Alive></div></example>
+  <example name="On the plain box" width="372"><Write hint="Ask for a change, or anything"><ProjectPick slot="with" name="Shop" letter="s" color="green" /></Write></example>
+</examples>

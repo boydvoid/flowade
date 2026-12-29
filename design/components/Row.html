@@ -1,0 +1,126 @@
+<!-- One thing in a list: a mark, its name, and how long ago it changed.
+     state: current (open in the focused tab), strong (waiting on you, or unread), hovered. -->
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    font-size: 12.5px;
+  }
+  .row > .icon {
+    color: var(--ink-3);
+  }
+  .row .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row time {
+    flex: none;
+    width: 28px;
+    color: var(--ink-3);
+    font-size: 11px;
+    text-align: right;
+  }
+  .row:hover,
+  .row.hovered {
+    background: var(--fill);
+  }
+  /* Open in the focused tab. */
+  .row.current {
+    background: var(--fill-strong);
+    color: var(--ink);
+  }
+  .row:is(:hover, .hovered, .current) time {
+    color: var(--ink-2);
+  }
+  /* Waiting on you, or unread. */
+  .row.strong .name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  /* A dot where the other rows have a mark. */
+  .row > .dot:first-child {
+    margin: 0 3.5px;
+  }
+  /* The menu takes the time's place on hover. */
+  .row .more {
+    display: none;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    color: var(--ink-3);
+  }
+  .row:hover .more,
+  .row.hovered .more {
+    display: grid;
+  }
+  .row:hover .more + time,
+  .row.hovered .more + time {
+    display: none;
+  }
+  /* What is done most, beside the menu. */
+  .row .quick {
+    display: none;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    color: var(--ink-3);
+  }
+  .row:is(:hover, .hovered) .quick[title] {
+    display: grid;
+  }
+  .row .quick[title] + .more {
+    margin-left: 0;
+  }
+  .row input {
+    flex: 1;
+    min-width: 0;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  /* Something is being dragged onto it. */
+  .row.dropping {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--ink);
+  }
+</style>
+
+<button class="row {state}">
+  <slot name="mark"><Icon name="{icon|note}" /></slot>
+  <span class="name"><slot></slot></span>
+  <slot name="end"></slot>
+  <span class="quick" title="{quick}"><Icon name="{quickicon|check}" /></span>
+  <span class="more" title="More"><Icon name="more" /></span>
+  <time>{time}</time>
+</button>
+
+<examples>
+  <example name="Needs you" width="240"><Row state="strong" time="2m"><Status slot="mark" is="needs-you" />Rename release script</Row></example>
+  <example name="Working" width="240"><Row time="4m"><Status slot="mark" is="working" />Network pairing</Row></example>
+  <example name="Not started" width="240"><Row time="1h"><Status slot="mark" />Pinned comments on designs</Row></example>
+  <example name="Done" width="240"><Row time="3h"><Status slot="mark" is="done" />Thread picker</Row></example>
+  <example name="Hovered" width="240"><Row state="hovered" time="1h">Build plan</Row></example>
+  <example name="Open" width="240"><Row state="current" time="1h">Build plan</Row></example>
+  <example name="Renaming" width="240"><div class="row"><Icon name="note" /><input value="Build plan" aria-label="Name" /></div></example>
+  <example name="Long name" width="240"><Row time="2d"><Status slot="mark" is="done" />Import from other apps, and keep both copies in step</Row></example>
+  <example name="Continued elsewhere" width="240"><Row time="1h"><Status slot="mark" is="done" />Splits and tabs<Dot slot="end" title="Continued elsewhere" /></Row></example>
+  <example name="Unread" width="240"><Row state="strong" time="1h"><Dot slot="mark" />The shop folder has moved</Row></example>
+  <example name="With Finish" width="240"><Row state="hovered" time="2h" quick="Finish"><Status slot="mark" is="done" />Splits and tabs</Row></example>
+</examples>

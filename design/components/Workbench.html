@@ -1,0 +1,1000 @@
+<!-- The whole window as a workbench. The chat has its own place at the right, and beside it is a bench with Pieces on it: design, code, a note, and the terminal along the bottom.
+     Nothing moves unless the person moves it. The arrangement belongs to the bench, so changing threads changes only the chat.
+     on names what is out, as in on="design code terminal", or "none". only names the one that has the bench to itself. order and stacked="true" arrange it. chat="hidden" gives the bench the chat's room.
+     asking="true" when another thread needs you, and picked is what is selected. What shows a part of the screen has data-part, so it is selected everywhere at once. -->
+<style>
+  .workbench {
+    --chat: 372px;
+    --gap: max(var(--panel-gap), 1px);
+    display: flex;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--chrome);
+    color: var(--ink);
+    font-size: var(--text-size);
+  }
+
+  /* The threads, and what the project has. */
+  .workbench > aside {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 224px;
+    padding: 0 8px 8px;
+  }
+  .workbench > aside > header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 46px;
+    padding-left: 8px;
+  }
+  .workbench .lights {
+    display: flex;
+    flex: none;
+    gap: 8px;
+  }
+  .workbench .lights i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .workbench > aside > header .icon-button {
+    margin-left: auto;
+  }
+  .workbench .project {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .workbench .project:hover {
+    background: var(--fill);
+  }
+  .workbench .project .tile {
+    width: 20px;
+    height: 20px;
+    border-radius: min(5px, var(--radius-control));
+    font-size: 11px;
+  }
+  .workbench .project .icon {
+    margin-left: auto;
+    color: var(--ink-3);
+  }
+  .workbench .lists {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .workbench > aside .group {
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .workbench .lists hr {
+    height: 1px;
+    margin: 10px 8px 4px;
+    border: 0;
+    background: var(--line);
+  }
+  .workbench > aside .row {
+    color: var(--ink);
+  }
+  .workbench > aside .row time {
+    color: var(--ink-2);
+  }
+  /* Something that is on the bench. */
+  .workbench .lists .out .row > .icon {
+    color: var(--accent-ink);
+  }
+  .workbench .lists .out .name {
+    font-weight: 600;
+  }
+  .workbench .tools {
+    display: flex;
+    gap: 2px;
+    flex: none;
+  }
+  .workbench > aside .icon-button {
+    width: 28px;
+    height: 28px;
+    color: var(--ink-2);
+  }
+  .workbench .show-list,
+  .workbench.no-list > aside {
+    display: none;
+  }
+  .workbench.no-list .top > :is(.lights, .show-list) {
+    display: flex;
+  }
+  .workbench .top > .lights {
+    display: none;
+    margin: 0 8px 0 8px;
+  }
+  .workbench.no-list .top > .show-list {
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .workbench.no-list > main {
+    padding-left: 8px;
+  }
+
+  /* One line over the bench and the chat: the tools at the left, the thread at the right, over its chat. */
+  .workbench > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px 8px 0;
+  }
+  .workbench .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 46px;
+    padding-left: 6px;
+  }
+  .workbench .top .thread-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 var(--chat);
+    min-width: 0;
+    margin-left: auto;
+    padding-left: 4px;
+  }
+  .workbench .top .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workbench .top .rack {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+  /* The chat can be put away while there is something on the bench. Its thread stays in the line over it. */
+  .workbench .top .chat-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: none;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .workbench .top .chat-button:hover {
+    background: var(--fill);
+  }
+  .workbench .top .chat-button .icon {
+    transform: scaleX(-1);
+  }
+  .workbench .top .chat-button b {
+    color: var(--warn);
+    font-size: 0.9em;
+  }
+  .workbench.clear .top .chat-button,
+  .workbench:not(.no-chat) .top .chat-button b,
+  .workbench .top .chat-button b:empty,
+  .workbench.no-chat .chat-place {
+    display: none;
+  }
+  .workbench.no-chat .top .thread-name {
+    flex: 0 1 auto;
+  }
+  .workbench .floor {
+    display: flex;
+    gap: var(--gap);
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The chat. */
+  .workbench .chat-place {
+    display: flex;
+    flex: none;
+    position: relative;
+    width: var(--chat);
+  }
+  .workbench .chat {
+    flex: 1;
+  }
+  .workbench .chat > header {
+    display: none;
+  }
+  .workbench .talk {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 18px 18px 6px;
+  }
+  .workbench .talk[hidden] {
+    display: none;
+  }
+  .workbench .talk .did code[data-puts] {
+    cursor: pointer;
+  }
+  .workbench .talk .did code[data-puts]:hover {
+    text-decoration: underline;
+  }
+  .workbench .talk .event + .said-by {
+    margin-top: 14px;
+  }
+  .workbench .chat > footer {
+    width: 100%;
+    max-width: 744px;
+    margin: 0 auto;
+    padding-top: 8px;
+  }
+  .workbench .chat-place > .edge {
+    position: absolute;
+    inset: 0 auto 0 -7px;
+    z-index: 2;
+    width: 10px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .workbench.clear .chat-place {
+    width: 100%;
+  }
+  .workbench.clear :is(.bench, .chat-place > .edge) {
+    display: none;
+  }
+  .workbench .write p.text {
+    display: block;
+    min-height: 1.5em;
+    outline: none;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .workbench .write:focus-within {
+    border-color: var(--accent);
+  }
+  .workbench .write p.hint,
+  .workbench .write .chip[hidden],
+  .workbench .write .with:not(:has(.chip:not([hidden]))) {
+    display: none;
+  }
+  .workbench .write p.text:empty::before {
+    content: attr(data-hint);
+    color: var(--ink-2);
+  }
+  @container (max-width: 350px) {
+    .workbench .write .under > .icon-button {
+      display: none;
+    }
+  }
+  @container (max-width: 310px) {
+    .workbench .write .select:nth-of-type(2) {
+      display: none;
+    }
+  }
+
+  /* The bench. */
+  .workbench .bench {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    flex: 1;
+    min-width: 0;
+  }
+  .workbench .pieces {
+    display: flex;
+    gap: var(--gap);
+    flex: 1;
+    position: relative;
+    min-height: 0;
+  }
+  .workbench .pieces.stacked {
+    flex-direction: column;
+  }
+  .workbench .pieces[hidden] {
+    display: none;
+  }
+  .workbench .piece.below {
+    flex: none;
+    height: var(--low, 176px);
+  }
+  .workbench .piece.below > .panel > header {
+    cursor: default;
+  }
+  .workbench .piece.below .fills {
+    display: none;
+  }
+  .workbench .pieces[hidden] + .piece.below {
+    flex: 1;
+  }
+  /* Where a piece will land. */
+  .workbench .landing {
+    position: absolute;
+    z-index: 4;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-panel);
+    background: var(--accent-soft);
+    pointer-events: none;
+  }
+  .workbench .landing[hidden] {
+    display: none;
+  }
+  .workbench.moving {
+    user-select: none;
+  }
+
+  /* The same part, wherever it shows. */
+  .workbench .names {
+    padding: 0 3px;
+    border-radius: var(--radius-small);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 550;
+  }
+  .workbench .names.same {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .workbench .phone [data-part] {
+    cursor: default;
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+  }
+  .workbench .phone .near {
+    outline: 1px solid var(--accent);
+  }
+  .workbench .phone .same {
+    outline-color: var(--accent);
+    /* So it shows on a design of any color, even its own. */
+    box-shadow: 0 0 0 4px #ffffff, 0 0 0 7px #14181f80;
+  }
+  .workbench .line {
+    width: max-content;
+    min-width: 100%;
+    cursor: default;
+  }
+  .workbench .line em {
+    color: var(--accent-ink);
+    font-style: normal;
+  }
+  .workbench .line u {
+    color: var(--ok);
+    text-decoration: none;
+  }
+  .workbench .line.near {
+    background: var(--fill);
+  }
+  .workbench .line.same {
+    box-shadow: inset 3px 0 var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  }
+  .workbench .line.same.removed {
+    background: var(--bad-soft);
+  }
+  .workbench .line.same.added {
+    background: var(--ok-soft);
+  }
+
+  /* What is in the pieces. */
+  .workbench .canvas {
+    display: grid;
+    height: 100%;
+  }
+  .workbench .board {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    min-width: 0;
+    overflow: hidden;
+    background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px var(--sunken);
+  }
+  .workbench .screen {
+    flex: none;
+    margin: 0;
+  }
+  .workbench .screen figcaption {
+    margin-bottom: 8px;
+    color: var(--ink-2);
+  }
+  .workbench .details {
+    display: none;
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .workbench .screen.more {
+    display: none;
+  }
+  @container piece (min-width: 560px) {
+    .workbench .screen.more.one {
+      display: block;
+    }
+  }
+  @container piece (min-width: 800px) {
+    .workbench .screen.more {
+      display: block;
+    }
+  }
+  @container piece (min-width: 1040px) {
+    .workbench .canvas {
+      grid-template-columns: minmax(0, 1fr) 232px;
+    }
+    .workbench .details {
+      display: block;
+    }
+  }
+  @container piece (max-height: 590px) {
+    .workbench .screen {
+      zoom: 0.78;
+    }
+  }
+  @container piece (max-height: 470px) {
+    .workbench .screen {
+      zoom: 0.6;
+    }
+  }
+  @container piece (max-height: 365px) {
+    .workbench .screen {
+      zoom: 0.44;
+    }
+  }
+  @container piece (max-height: 285px) {
+    .workbench .screen {
+      zoom: 0.28;
+    }
+  }
+  /* The person's own design has its own colors. */
+  .workbench .phone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 232px;
+    height: 470px;
+    padding: 90px 20px 20px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px #0000001f;
+    color: #14181f;
+    font: 13px/1.45 system-ui, sans-serif;
+    text-align: center;
+  }
+  .workbench .phone h3 {
+    margin: 26px 0 8px;
+    font-size: 17px;
+  }
+  .workbench .phone p {
+    margin: 0;
+    color: #5a6270;
+  }
+  .workbench .phone .go {
+    width: 100%;
+    margin-top: auto;
+    padding: 11px;
+    border-radius: 12px;
+    background: #14181f;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .workbench .phone .code {
+    display: flex;
+    gap: 4px;
+  }
+  .workbench .phone .code b {
+    width: 25px;
+    padding: 8px 0;
+    border-radius: 7px;
+    background: #eef1f5;
+    font-size: 17px;
+  }
+  .workbench .phone .code b:nth-child(4) {
+    margin-left: var(--between, 6px);
+    transition: margin-left var(--spring-time) var(--spring);
+  }
+  .workbench .phone .finder {
+    width: 164px;
+    height: 164px;
+    margin-top: -36px;
+    border-radius: 24px;
+    background: linear-gradient(#ffffff 0 0) 50% 50% / 60% 2px no-repeat, #14181f;
+  }
+  .workbench .phone .tick {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #1c8a55;
+    color: #ffffff;
+  }
+  .workbench .phone .tick .icon {
+    --size: 34px;
+  }
+  .workbench .lines {
+    height: 100%;
+    padding: 10px 0;
+    overflow: auto;
+    background: var(--lifted);
+  }
+  .workbench .lines[hidden] {
+    display: none;
+  }
+  .workbench .written {
+    height: 100%;
+    overflow: auto;
+  }
+  @container piece (max-width: 460px) {
+    .workbench .written .page {
+      padding: 22px 20px;
+      font-size: 1em;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="cyanotype"] .workbench {
+    background:
+      linear-gradient(var(--band-line) 1px, transparent 1px) 0 0 / 100% 20px,
+      linear-gradient(90deg, var(--band-line) 1px, transparent 1px) 0 0 / 20px 100%,
+      var(--chrome);
+  }
+  [data-theme="greenbar"] .workbench .panel {
+    border: 1px solid var(--line-strong);
+  }
+</style>
+
+<div class="workbench" data-on="{on|design code terminal}" data-only="{only}" data-order="{order|design code note}" data-stacked="{stacked}" data-asking="{asking}" data-picked="{picked}" data-thread="{thread|pairing}" data-chat="{chat}">
+  <aside>
+    <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="list" title="Hide the list (⌘B)" /></header>
+    <button class="project" title="Switch project (⌘O)"><Tile>f</Tile><b>FlowADE</b><Icon name="updown" /></button>
+    <div class="lists">
+      <Group>Threads</Group>
+      <div data-goes="release"><Row time="8m"><Status slot="mark" is="needs-you" />Rename release script</Row></div>
+      <Row time="now"><Status slot="mark" is="working" />Design the new themes</Row>
+      <Row time="now"><Status slot="mark" is="working" />Network pairing</Row>
+      <div data-goes="pairing"><Row time="1m"><Status slot="mark" is="done" />Pairing on iPhone</Row></div>
+      <Row time="2h"><Status slot="mark" is="done" />Splits and tabs</Row>
+      <hr />
+      <Group>Designs</Group>
+      <div data-puts="design:Mobile pairing"><Row icon="design">Mobile pairing</Row></div>
+      <Group>Files</Group>
+      <div data-puts="code:Compare.tsx"><Row icon="file">Compare.tsx</Row></div>
+      <div data-puts="code:package.json"><Row icon="file">package.json</Row></div>
+      <Group>Notes</Group>
+      <div data-puts="note:Remote pairing"><Row icon="note">Remote pairing</Row></div>
+    </div>
+    <div class="tools"><IconButton icon="plus" title="New thread (⌘N)" /><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="palette" title="Themes" /><IconButton icon="settings" title="Settings" /></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span>
+      <button class="show-list" data-does="list" title="Show the list (⌘B)"><Icon name="panel" /></button>
+      <div class="rack" role="group" aria-label="On the bench"><BenchTool at="design" name="Design" icon="design" key="⌘1" /><BenchTool at="code" name="Code" icon="code" key="⌘2"><span slot="live" class="changed"></span></BenchTool><BenchTool at="note" name="Note" icon="note" key="⌘3" /><BenchTool at="terminal" name="Terminal" icon="terminal" key="⌘4" /></div>
+      <div class="thread-name"><span class="where"><Status is="done" /></span><span class="title">Pairing on iPhone</span><button class="chat-button" data-does="chat" title="Hide the chat (⌘J)"><Icon name="panel" /><b></b></button></div>
+    </div>
+    <div class="floor">
+      <div class="bench">
+        <div class="pieces">
+          <Piece at="design" name="Mobile pairing" icon="design" grow="1">
+            <div class="canvas">
+              <div class="board">
+                <figure class="screen more one"><figcaption>Scan</figcaption><div class="phone"><span class="finder"></span><h3>Point at your Mac</h3><p>The code is in Settings, under Devices.</p><span class="go">Sign in instead</span></div></figure>
+                <figure class="screen"><figcaption>Compare</figcaption><div class="phone"><span class="code" data-part="Code"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></span><h3 data-part="Title">Do they match?</h3><p data-part="Text">Your Mac shows the same code.</p><span class="go" data-part="Button">They match</span></div></figure>
+                <figure class="screen more"><figcaption>Paired</figcaption><div class="phone"><span class="tick"><Icon name="check" /></span><h3>Paired</h3><p>This iPhone can follow your threads.</p><span class="go">Done</span></div></figure>
+              </div>
+              <div class="details"><Section title="Selection"><Fact name="Part"><span class="part-name">Nothing yet</span></Fact><Fact name="File"><code>Compare.tsx</code></Fact><Fact name="Space"><span class="space-now">6</span></Fact></Section></div>
+            </div>
+          </Piece>
+          <Piece at="code" name="Compare.tsx" icon="code" grow="1.45">
+            <div class="lines" data-file="Compare.tsx">
+              <Line n="1"><em>import</em> &#123; Row, Screen, Text &#125; <em>from</em> <u>"../ui"</u>;</Line>
+              <Line n="2"></Line>
+              <Line n="3"><em>export const</em> Compare = (&#123; code, next &#125;) => (</Line>
+              <Line n="4">  &lt;Screen></Line>
+              <div data-part="Code" class="space-line"><Line n="5">    &lt;Code value=&#123;code&#125; space=&#123;<b>6</b>&#125; /></Line></div>
+              <div data-part="Title"><Line n="6">    &lt;Title>Do they match?&lt;/Title></Line></div>
+              <div data-part="Text"><Line n="7">    &lt;Text>Your Mac shows the same code.&lt;/Text></Line></div>
+              <div data-part="Button"><Line n="8">    &lt;Button onTap=&#123;next&#125;>They match&lt;/Button></Line></div>
+              <Line n="9">  &lt;/Screen></Line>
+              <Line n="10">);</Line>
+              <Line n="11"></Line>
+              <div data-part="Code"><Line n="12"><em>const</em> Code = (&#123; value, space &#125;) => (</Line>
+              <Line n="13">  &lt;Row></Line>
+              <Line n="14">    &#123;[...value].map((letter, i) => (</Line>
+              <Line n="15">      &lt;Letter before=&#123;i === 3 ? space : 0&#125;></Line>
+              <Line n="16">        &#123;letter&#125;</Line>
+              <Line n="17">      &lt;/Letter></Line>
+              <Line n="18">    ))&#125;</Line>
+              <Line n="19">  &lt;/Row></Line>
+              <Line n="20">);</Line></div>
+            </div>
+            <div class="lines" data-file="package.json" hidden>
+              <Line n="6">  <u>"scripts"</u>: &#123;</Line>
+              <Line n="7">    <u>"dev"</u>: <u>"bun scripts/dev.ts"</u>,</Line>
+              <Line n="8" is="removed">    <u>"release"</u>: <u>"bun scripts/ship.ts"</u>,</Line>
+              <Line n="8" is="added">    <u>"ship"</u>: <u>"bun scripts/ship.ts"</u>,</Line>
+              <Line n="9">    <u>"test"</u>: <u>"bun test"</u></Line>
+              <Line n="10">  &#125;</Line>
+            </div>
+          </Piece>
+          <Piece at="note" name="Remote pairing" icon="note" grow="1.1">
+            <div class="written"><Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul><h2>Still to do</h2><ul class="todo"><li class="done"><Checkbox on="true" />Split the code in two groups</li><li><Checkbox />Say what to do when they don't match</li></ul></Page></div>
+          </Piece>
+          <div class="landing" hidden></div>
+        </div>
+        <Piece at="terminal" name="Terminal" icon="terminal" class="below after">
+          <Shell><span><span class="green">flowade</span> <b>bun run dev</b></span><span class="dim">Ready on port 1460</span><span class="log">Compare.tsx reloaded</span><span class="caret"></span></Shell>
+        </Piece>
+      </div>
+
+      <div class="chat-place">
+        <Panel class="chat">
+          <div class="talk" data-for="pairing">
+            <Said by="you">These are hard to compare at a glance. Split them in two groups of three.</Said>
+            <Steps says="Edited a file, read 2 files"><Did what="Read">Scan.tsx</Did><Did what="Read">ui/Row.tsx</Did><Did icon="pencil" what="Edited" added="+4" removed="−1">Compare.tsx</Did></Steps>
+            <Said><button class="names" data-part="Code">Code</button> has a gap after the third character now. The <button class="names" data-part="Button">Button</button> under it stays where it was.</Said>
+            <Event icon="commit" tone="ok" name="Committed"><code>e41c9b2</code></Event>
+          </div>
+          <div class="talk" data-for="release" hidden>
+            <Said by="you">Rename the release script to ship.</Said>
+            <Did icon="search" what="Searched for">bun run release</Did>
+            <Did icon="pencil" what="Edited" added="+1" removed="−1">package.json</Did>
+            <Said>It's renamed. I'd like to try it once without publishing anything.</Said>
+          </div>
+          <footer slot="foot">
+            <FromThread thread="Rename release script">bun run ship --dry-run</FromThread>
+            <Write hint="Ask for a change, or anything"><Chip slot="with"><Icon name="component" /><span class="picked-name"></span></Chip></Write>
+          </footer>
+        </Panel>
+        <i class="edge"></i>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+{
+  const root = document.querySelector(".workbench");
+  const all = (what, from = root) => [...from.querySelectorAll(what)];
+  const one = (what, from = root) => from.querySelector(what);
+  const words = (name) => (root.dataset[name] ?? "").split(" ").filter((word) => word && word !== "none");
+  const pieces = Object.fromEntries(all(".piece").map((piece) => [piece.dataset.at, piece]));
+  const row = one(".pieces");
+  const landing = one(".landing");
+  const write = one(".write");
+  const text = one(".write p");
+  const ask = one(".from-thread");
+  const titles = { pairing: "Pairing on iPhone", release: "Rename release script" };
+  const status = { pairing: "done", release: "needs-you" };
+
+  // The bench. It is the same in every thread, and only the person changes it.
+  const on = new Set(words("on"));
+  let only = root.dataset.only ?? null;
+  let order = words("order");
+  let stacked = root.hasAttribute("data-stacked");
+  let file = "Compare.tsx";
+  let thread = root.dataset.thread;
+  let picked = null;
+  let asking = root.hasAttribute("data-asking");
+  let busy = false;
+  let space = 6;
+  let chat = root.dataset.chat !== "hidden";
+
+  function draw() {
+    if (only) on.add(only);
+    const shown = order.filter((name) => (only ? name === only : on.has(name)));
+    for (const name of order) {
+      const piece = pieces[name];
+      piece.hidden = !shown.includes(name);
+      piece.style.order = order.indexOf(name);
+      piece.classList.toggle("after", shown.indexOf(name) > 0);
+      piece.classList.toggle("only", only === name);
+    }
+    pieces.terminal.hidden = !on.has("terminal");
+    pieces.terminal.classList.toggle("after", shown.length > 0);
+    row.hidden = !shown.length;
+    row.classList.toggle("stacked", stacked);
+    root.classList.toggle("clear", !shown.length && !on.has("terminal"));
+    // Taking the last thing off the bench brings the chat back.
+    if (root.classList.contains("clear")) chat = true;
+    root.classList.toggle("no-chat", !chat);
+    one(".chat-button").title = chat ? "Hide the chat (⌘J)" : "Show the chat (⌘J)";
+    one(".chat-button b").textContent = asking || status.release === "needs-you" ? "1" : "";
+    for (const tool of all("[data-tool]")) tool.setAttribute("aria-pressed", !pieces[tool.dataset.tool].hidden);
+
+    one(".name", pieces.code).textContent = file;
+    for (const lines of all("[data-file]")) lines.hidden = lines.dataset.file !== file;
+    for (const item of all(".lists [data-puts]")) {
+      const [name, what] = item.dataset.puts.split(":");
+      item.classList.toggle("out", !pieces[name].hidden && (name !== "code" || what === file));
+    }
+
+    for (const talk of all(".talk")) talk.hidden = talk.dataset.for !== thread;
+    one(".top .title").textContent = titles[thread];
+    one(".top .where .status").className = `status ${status[thread]}`;
+    for (const item of all("[data-goes]")) {
+      one(".row", item).classList.toggle("current", item.dataset.goes === thread);
+      one(".status", item).className = `status ${status[item.dataset.goes]}`;
+    }
+    ask.hidden = !(asking || (thread === "release" && status.release === "needs-you"));
+    one("[data-does=visit]", ask).style.display = thread === "release" ? "none" : "";
+  }
+
+  function toggle(name) {
+    if (name === "terminal") on.has(name) ? on.delete(name) : on.add(name);
+    else if (only) only = only === name ? null : name;
+    else on.has(name) ? on.delete(name) : on.add(name);
+    draw();
+  }
+  function off(name) {
+    on.delete(name);
+    if (only === name) only = null;
+    draw();
+  }
+  function put(name, what) {
+    on.add(name);
+    if (only) only = name;
+    if (name === "code") file = what;
+    draw();
+  }
+  const list = () => root.classList.toggle("no-list");
+  function talk() {
+    chat = !chat;
+    draw();
+    if (chat) text.focus();
+  }
+
+  // What is selected, everywhere it shows.
+  const lit = (part) => (part.closest(".lines") ? all(".line", part) : [part]);
+  function mark(kind, name) {
+    for (const part of all("[data-part]")) for (const el of lit(part)) el.classList.toggle(kind, part.dataset.part === name);
+  }
+  function pick(name) {
+    picked = name;
+    mark("same", name);
+    one(".chip", write).hidden = !name;
+    one(".picked-name").textContent = name ?? "";
+    one(".part-name").textContent = name ?? "Nothing yet";
+    text.dataset.hint = name ? `Ask for a change to ${name}` : "Ask for a change, or anything";
+    const lines = one(`.lines:not([hidden]) [data-part="${name}"]`);
+    if (name && lines && !pieces.code.hidden) lines.scrollIntoView({ block: "nearest" });
+  }
+
+  // A stand-in for the agent. It knows one change.
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const say = (html) => {
+    const talk = one(`.talk[data-for=${thread}]`);
+    talk.insertAdjacentHTML("beforeend", html);
+    const inside = one(".chat > .inside");
+    inside.scrollTop = inside.scrollHeight;
+    return talk.lastElementChild;
+  };
+  async function send() {
+    const says = text.textContent.trim();
+    if (!says || busy) return;
+    text.textContent = "";
+    say('<div class="said-by you"></div>').textContent = says;
+    const less = /less|closer|smaller|tighter|undo|back/i.test(says);
+    const to = Math.min(18, Math.max(0, space + (less ? -6 : 6)));
+    if (thread !== "pairing" || !/space|gap|apart|closer|wider|group/i.test(says) || to === space) {
+      say('<div class="said-by agent"></div>').textContent = "This is a design, so I only know one change: more or less space between the two groups in Code.";
+      return;
+    }
+    busy = true;
+    status.pairing = "working";
+    write.classList.add("busy");
+    draw();
+    const did = say('<div class="did running"><span class="icon icon-pencil"></span>Editing<code>Compare.tsx</code></div>');
+    await wait(1000);
+    const line = one(".space-line");
+    const now = line.lastElementChild;
+    if (line.children.length > 1) line.firstElementChild.remove();
+    const before = now.cloneNode(true);
+    before.classList.remove("added");
+    before.classList.add("removed");
+    now.classList.add("added");
+    line.prepend(before);
+    one("b", now).textContent = to;
+    for (const phone of all(".phone")) phone.style.setProperty("--between", `${to}px`);
+    one(".space-now").textContent = to;
+    one(".changed").innerHTML = '<span class="plus">+1</span> <span class="minus">−1</span>';
+    one(".log").insertAdjacentHTML("afterend", '<span class="log">Compare.tsx reloaded</span>');
+    did.classList.remove("running");
+    did.innerHTML = '<span class="icon icon-pencil"></span>Edited<code data-puts="code:Compare.tsx" title="Put it on the bench">Compare.tsx</code><span class="plus">+1</span><span class="minus">−1</span>';
+    await wait(500);
+    say(`<div class="said-by agent">The space in <button class="names" data-part="Code">Code</button> went from ${space} to ${to}. The rest of the screen didn't move.</div>`);
+    space = to;
+    busy = false;
+    status.pairing = "done";
+    write.classList.remove("busy");
+    mark("same", picked);
+    draw();
+  }
+
+  async function answer(allowed) {
+    status.release = allowed ? "working" : "done";
+    if (thread !== "release") {
+      ask.classList.add("answered");
+      one("p", ask).innerHTML = `<span><b>Rename release script</b> ${allowed ? "is working again" : "won't run it"}</span>`;
+      draw();
+      await wait(2200);
+    }
+    asking = false;
+    draw();
+  }
+
+  root.addEventListener("click", ({ target }) => {
+    const does = target.closest("[data-does]")?.dataset.does;
+    const at = target.closest(".piece")?.dataset.at;
+    const part = target.closest("[data-part]");
+    const puts = target.closest("[data-puts]");
+    const goes = target.closest("[data-goes]");
+    if (target.closest("[data-tool]")) toggle(target.closest("[data-tool]").dataset.tool);
+    else if (does === "only") {
+      only = only === at ? null : at;
+      draw();
+    } else if (does === "off") off(at);
+    else if (does === "list") list();
+    else if (does === "chat") talk();
+    else if (does === "allow" || does === "deny") answer(does === "allow");
+    else if (does === "visit" || goes) {
+      thread = goes?.dataset.goes ?? "release";
+      chat = true;
+      pick(null);
+      draw();
+    } else if (puts) put(...puts.dataset.puts.split(":"));
+    else if (target.closest(".chip button")) pick(null);
+    else if (target.closest(".write .go")) send();
+    else if (part) pick(part.dataset.part === picked && !part.classList.contains("names") ? null : part.dataset.part);
+    else if (target.closest(".board")) pick(null);
+  });
+  root.addEventListener("dblclick", ({ target }) => {
+    const at = target.closest(".piece > .panel > header") && !target.closest("button") && target.closest(".piece").dataset.at;
+    if (!at || at === "terminal") return;
+    only = only === at ? null : at;
+    draw();
+  });
+  root.addEventListener("pointerover", ({ target }) => mark("near", target.closest("[data-part]")?.dataset.part));
+
+  for (const code of all(".talk .did code"))
+    if (one(`[data-file="${code.textContent}"]`)) {
+      code.dataset.puts = `code:${code.textContent}`;
+      code.title = "Put it on the bench";
+    }
+  text.classList.add("text");
+  text.contentEditable = "plaintext-only";
+  text.setAttribute("role", "textbox");
+  text.setAttribute("aria-label", "Message");
+  addEventListener("keydown", (event) => {
+    const command = event.metaKey || event.ctrlKey;
+    if (event.key === "Escape") {
+      if (only) {
+        only = null;
+        draw();
+      } else pick(null);
+    } else if (command && event.key === "b") {
+      event.preventDefault();
+      list();
+    } else if (command && event.key === "j") {
+      event.preventDefault();
+      talk();
+    } else if (command && /^[1-4]$/.test(event.key)) {
+      event.preventDefault();
+      toggle(["design", "code", "note", "terminal"][event.key - 1]);
+    } else if (event.key === "Enter" && !event.shiftKey && document.activeElement === text) {
+      event.preventDefault();
+      send();
+    }
+  });
+
+  // Follows the pointer until it is let go.
+  function drag(down, move, done) {
+    root.classList.add("moving");
+    const up = (event) => {
+      root.classList.remove("moving");
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", up);
+      done?.(event.type === "pointerup");
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
+  }
+
+  // An edge gives room from one side of it to the other.
+  one(".chat-place > .edge").addEventListener("pointerdown", (down) => {
+    down.preventDefault();
+    const wide = one(".chat-place").offsetWidth;
+    const most = one(".floor").clientWidth - 320;
+    drag(down, ({ clientX }) => root.style.setProperty("--chat", `${Math.max(300, Math.min(most, wide + down.clientX - clientX))}px`));
+  });
+  pieces.terminal.lastElementChild.addEventListener("pointerdown", (down) => {
+    down.preventDefault();
+    const tall = pieces.terminal.offsetHeight;
+    const most = one(".bench").clientHeight - 200;
+    drag(down, ({ clientY }) => pieces.terminal.style.setProperty("--low", `${Math.max(90, Math.min(most, tall + down.clientY - clientY))}px`));
+  });
+  for (const name of order)
+    pieces[name].lastElementChild.addEventListener("pointerdown", (down) => {
+      down.preventDefault();
+      const shown = order.filter((other) => !pieces[other].hidden);
+      const size = (other) => pieces[other][stacked ? "offsetHeight" : "offsetWidth"];
+      const sizes = shown.map(size);
+      const mean = sizes.reduce((sum, one) => sum + one, 0) / sizes.length;
+      const b = shown.indexOf(name);
+      const least = stacked ? 120 : 200;
+      drag(down, (event) => {
+        const by = Math.max(least - sizes[b - 1], Math.min(sizes[b] - least, stacked ? event.clientY - down.clientY : event.clientX - down.clientX));
+        shown.forEach((other, i) => pieces[other].style.setProperty("--grow", (sizes[i] + (i === b ? -by : i === b - 1 ? by : 0)) / mean));
+      });
+    });
+
+  // A header picks its piece up. The half of another piece it is over is where it lands.
+  for (const name of order)
+    one(".panel > header", pieces[name]).addEventListener("pointerdown", (down) => {
+      if (down.target.closest("button") || only || down.button) return;
+      let land = null;
+      drag(
+        down,
+        (event) => {
+          if (Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < 6 && !pieces[name].classList.contains("lifted")) return;
+          pieces[name].classList.add("lifted");
+          const over = order.find((other) => {
+            const box = pieces[other].getBoundingClientRect();
+            return other !== name && !pieces[other].hidden && event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom;
+          });
+          land = null;
+          landing.hidden = !over;
+          if (!over) return;
+          const el = pieces[over];
+          const box = el.getBoundingClientRect();
+          const x = (event.clientX - box.left) / box.width - 0.5;
+          const y = (event.clientY - box.top) / box.height - 0.5;
+          const down_ = Math.abs(y) > Math.abs(x);
+          const later = (down_ ? y : x) > 0;
+          land = { over, stacked: down_, later };
+          Object.assign(landing.style, {
+            left: `${el.offsetLeft + (!down_ && later ? box.width / 2 : 0)}px`,
+            top: `${el.offsetTop + (down_ && later ? box.height / 2 : 0)}px`,
+            width: `${down_ ? box.width : box.width / 2}px`,
+            height: `${down_ ? box.height / 2 : box.height}px`,
+          });
+        },
+        (kept) => {
+          pieces[name].classList.remove("lifted");
+          landing.hidden = true;
+          if (!kept || !land) return;
+          order = order.filter((other) => other !== name);
+          order.splice(order.indexOf(land.over) + (land.later ? 1 : 0), 0, name);
+          stacked = land.stacked;
+          draw();
+        },
+      );
+    });
+
+  if (innerWidth < 1000) {
+    root.classList.add("no-list");
+    root.style.setProperty("--chat", "330px");
+  }
+  draw();
+  pick(root.dataset.picked ?? null);
+  if (picked) text.textContent = "Put more space between the groups";
+}
+</script>
+
+<examples>
+  <example name="Design and code on the bench" width="1440"><Workbench picked="Code" /></example>
+</examples>

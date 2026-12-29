@@ -1,0 +1,54 @@
+<!-- Something open in a panel: a note, a design, a file, a page or changes. Never a thread, which the sidebar has. on="true" is the one in sight. Give it close="true" for its close button. count is how many it holds. -->
+<style>
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tab:hover {
+    background: var(--fill);
+  }
+  .tab[aria-selected] {
+    background: var(--fill-strong);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .tab small {
+    font-size: 0.9em;
+    font-weight: 400;
+  }
+  .tab small:empty {
+    display: none;
+  }
+  .tab .x {
+    display: none;
+    margin-right: -5px;
+  }
+  .tab .x[data-x] {
+    display: block;
+    --size: 12px;
+  }
+  .tab .icon- {
+    display: none;
+  }
+
+  /* How the themes draw it. */
+  [data-theme="clear"] .panel .tab[aria-selected] {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+</style>
+
+<button class="tab" role="tab" aria-selected="{on}"><Icon name="{icon}" /><slot></slot><small>{count}</small><span class="x" data-x="{close}" title="Close tab (⌘W)"><Icon name="close" /></span></button>
+
+<examples>
+  <example name="In sight" width="160"><Tab icon="note" on="true" close="true">Build plan</Tab></example>
+  <example name="Behind" width="140"><Tab icon="design">Sidebar</Tab></example>
+  <example name="With a count" width="120"><Tab count="11">Messages</Tab></example>
+</examples>

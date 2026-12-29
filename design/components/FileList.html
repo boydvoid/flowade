@@ -1,0 +1,37 @@
+<!-- A project's files, for the list at the left of the window. A letter says what Git does: M changed, A or U new, D deleted. -->
+<style>
+  .file-list {
+    padding: 4px 8px 8px;
+  }
+  .file-list .git {
+    flex: none;
+    width: 12px;
+    color: var(--warn);
+    font-size: 11px;
+    text-align: center;
+  }
+  .file-list .git.new {
+    color: var(--ok);
+  }
+  .file-list time {
+    display: none;
+  }
+</style>
+
+<Panel class="{state}">
+  <strong slot="head" style="flex: 1">Files</strong><IconButton slot="head" icon="search" title="Filter" /><IconButton slot="head" icon="folder-plus" title="New folder" /><IconButton slot="head" icon="plus" title="New file" />
+  <div class="file-list">
+    <Folder name="desktop" />
+    <Folder name="host" open="true">
+      <Folder name="src" open="true">
+        <Row icon="file">notes.ts</Row><Row icon="file" state="current">pair.ts<span slot="end" class="git" title="Changed">M</span></Row><Row icon="file">store.ts</Row><Row icon="file">wake.ts<span slot="end" class="git new" title="New">U</span></Row>
+      </Folder>
+    </Folder>
+    <Folder name="shared" /><Folder name="src" />
+    <Row icon="file">package.json<span slot="end" class="git" title="Changed">M</span></Row><Row icon="file">README.md</Row>
+  </div>
+</Panel>
+
+<examples>
+  <example name="Default" width="240"><FileList /></example>
+</examples>

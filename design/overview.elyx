@@ -1,0 +1,148 @@
+import "screens/notes-editor.elyx" as notesEditorScreen
+import "screens/notes-slash.elyx" as notesSlashScreen
+import "screens/notes-artifact.elyx" as notesArtifactScreen
+import "screens/design-index.elyx" as designIndexScreen
+import "screens/design-canvas.elyx" as designCanvasScreen
+import "screens/design-select.elyx" as designSelectScreen
+import "screens/design-play.elyx" as designPlayScreen
+import "screens/agents-changes.elyx" as changesScreen
+import "screens/agents-import.elyx" as importScreen
+import "screens/agents-new-thread.elyx" as newThreadScreen
+import "screens/agents-remote.elyx" as remoteScreen
+import "screens/agents-thread.elyx" as threadScreen
+import "screens/inbox.elyx" as inboxScreen
+import "screens/project-new.elyx" as projectNewScreen
+import "screens/projects.elyx" as projectsScreen
+import "screens/settings-device.elyx" as deviceScreen
+import "screens/settings-external.elyx" as externalScreen
+import "screens/settings-artifacts.elyx" as artifactsScreen
+import "screens/settings-providers.elyx" as providersScreen
+import "screens/settings-sign-in.elyx" as signInScreen
+import "screens/settings-sync.elyx" as syncScreen
+
+// Every FlowADE screen at a glance. Row one is the thread, row two the ways into one, row three Projects, rows four and five Settings, row six Notes, row seven Design, and row eight Play with the dark note and canvas.
+thread = frame : threadScreen.agentsThread {
+  left: 0px,
+  top: 0px
+}
+
+changes = frame : changesScreen.agentsChanges {
+  left: 1840px,
+  top: 0px
+}
+
+remote = frame : remoteScreen.agentsRemote {
+  left: 3680px,
+  top: 0px
+}
+
+newThread = frame : newThreadScreen.agentsNewThread {
+  left: 0px,
+  top: 1160px
+}
+
+inbox = frame : inboxScreen.inbox {
+  left: 1840px,
+  top: 1160px
+}
+
+importThreads = frame : importScreen.agentsImport {
+  left: 3680px,
+  top: 1160px
+}
+
+projects = frame : projectsScreen.projects {
+  left: 0px,
+  top: 2320px
+}
+
+projectNew = frame : projectNewScreen.projectNew {
+  left: 1840px,
+  top: 2320px
+}
+
+@with-context(appearance="dark")
+threadDark = frame : threadScreen.agentsThread {
+  doc: "The same thread in the dark appearance.",
+  left: 3680px,
+  top: 2320px
+}
+
+providers = frame : providersScreen.settingsProviders {
+  left: 0px,
+  top: 3480px
+}
+
+signIn = frame : signInScreen.settingsSignIn {
+  left: 1840px,
+  top: 3480px
+}
+
+device = frame : deviceScreen.settingsDevice {
+  left: 3680px,
+  top: 3480px
+}
+
+sync = frame : syncScreen.settingsSync {
+  left: 0px,
+  top: 4640px
+}
+
+external = frame : externalScreen.settingsExternal {
+  left: 1840px,
+  top: 4640px
+}
+
+artifacts = frame : artifactsScreen.settingsArtifacts {
+  left: 3680px,
+  top: 4640px
+}
+
+notesEditor = frame : notesEditorScreen.notesEditor {
+  left: 0px,
+  top: 5800px
+}
+
+notesSlash = frame : notesSlashScreen.notesSlash {
+  left: 1840px,
+  top: 5800px
+}
+
+notesArtifact = frame : notesArtifactScreen.notesArtifact {
+  left: 3680px,
+  top: 5800px
+}
+
+designIndex = frame : designIndexScreen.designIndex {
+  left: 0px,
+  top: 6960px
+}
+
+designCanvas = frame : designCanvasScreen.designCanvas {
+  left: 1840px,
+  top: 6960px
+}
+
+designSelect = frame : designSelectScreen.designSelect {
+  left: 3680px,
+  top: 6960px
+}
+
+designPlay = frame : designPlayScreen.designPlay {
+  left: 0px,
+  top: 8120px
+}
+
+@with-context(appearance="dark")
+notesEditorDark = frame : notesEditorScreen.notesEditor {
+  doc: "The note in the dark appearance.",
+  left: 1840px,
+  top: 8120px
+}
+
+@with-context(appearance="dark")
+designCanvasDark = frame : designCanvasScreen.designCanvas {
+  doc: "The canvas in the dark appearance. The frames keep the app's own colors.",
+  left: 3680px,
+  top: 8120px
+}

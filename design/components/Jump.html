@@ -1,0 +1,482 @@
+<!-- ⌘K, as the agent itself. The box is its body and its head is on the top edge, as in Alive: it takes your typing as ripples, its head goes along with the text,
+     it looks down at the row you are on, and tilts its head when nothing matches. With nothing typed it has the places to go and what is recent. Typing makes it wider, for what was found and a look at it.
+     over="true" lays it over the window, where ⌘K, the search button, Escape and a click beside it open and close it. open="false" starts it closed. text is what is typed already.
+     look="plain" is for who chose the plain box in Appearance. Its body is drawn in three/box.js. el.jump has open, close and type. -->
+<style>
+  .jump-room.true {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    /* Its head needs room over the box. */
+    padding: max(52px, 11vh) 24px 24px;
+    background: var(--scrim);
+    transition: opacity var(--ease-time) var(--ease), visibility 0s;
+  }
+  .jump-room.true:has(> .jump[data-closed]) {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.16s var(--ease) 0.05s, visibility 0s 0.21s;
+  }
+  .jump-room:not(.true) {
+    padding-top: 44px;
+  }
+  .jump {
+    --body: var(--lifted);
+    --face: var(--accent);
+    --edge: var(--line-strong);
+    position: relative;
+    flex: none;
+    width: min(560px, 100%);
+    height: var(--tall, auto);
+    margin: 0 auto;
+    color: var(--ink);
+    font-size: var(--text-size);
+    transition:
+      width var(--spring-time) var(--spring),
+      height var(--spring-time) var(--spring),
+      scale var(--spring-time) var(--spring);
+  }
+  .jump[data-finds] {
+    width: min(900px, 100%);
+  }
+  .jump[data-closed] {
+    scale: 0.97;
+  }
+  .jump > canvas {
+    position: absolute;
+    top: -130px;
+    left: -28px;
+    width: calc(100% + 56px);
+    height: calc(100% + 158px);
+    color: var(--body);
+    caret-color: var(--face);
+    outline: 0 solid var(--edge);
+    pointer-events: none;
+  }
+  .jump-on {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* What you type. Its face is right above, so there is no search icon. */
+  .jump-typed {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 8px;
+    height: 58px;
+    padding: 10px 16px 0 22px;
+  }
+  .jump-typed input {
+    flex: 1;
+    min-width: 0;
+    outline: none;
+    color: var(--ink);
+    caret-color: var(--accent);
+    font: 1.15em var(--font);
+    user-select: text;
+  }
+  .jump-typed input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  .jump-kinds {
+    display: none;
+    align-items: center;
+    flex: none;
+    gap: 2px;
+    padding: 0 14px 8px;
+  }
+  .jump-kinds > .button {
+    margin-left: auto;
+  }
+  .jump-line {
+    flex: none;
+    height: 1px;
+    margin: 0 16px;
+    background: var(--line);
+  }
+
+  .jump-found {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .jump-list {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .jump-rows {
+    padding: 6px 12px;
+  }
+  .jump-list [hidden] {
+    display: none;
+  }
+  .jump-list .menu-label {
+    padding: 8px 10px 4px;
+  }
+  .jump-list .result {
+    padding: 7px 10px;
+  }
+  .jump-list .result:hover {
+    background: none;
+  }
+  .jump-list .result.active {
+    background: var(--fill-strong);
+  }
+  .jump-list .result strong {
+    overflow: hidden;
+    font-weight: 450;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .jump-list .result.active small {
+    color: var(--ink-2);
+  }
+  .jump mark {
+    background: none;
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .jump-none {
+    margin: 0;
+    padding: 14px 10px;
+    color: var(--ink-2);
+  }
+  /* A look at the row you are on: a hollow in the body. */
+  .jump-peek {
+    display: none;
+    flex: 1;
+    min-width: 0;
+    margin: 10px 12px 4px 0;
+    padding: 16px 18px;
+    overflow: auto;
+    border-radius: 12px;
+    background: var(--sunken);
+    scrollbar-width: none;
+  }
+  .jump-peek > strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.08em;
+    font-weight: 600;
+  }
+  .jump-peek > p {
+    margin: 12px 0 0;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .jump-more {
+    display: none;
+  }
+  .jump-foot {
+    display: flex;
+    flex: none;
+    gap: 16px;
+    padding: 8px 22px 14px;
+    color: var(--ink-2);
+    font-size: 0.9em;
+  }
+  .jump-foot span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .jump-foot .jump-next {
+    display: none;
+  }
+  .jump[data-finds] :is(.jump-kinds, .jump-next) {
+    display: flex;
+  }
+  .jump[data-finds]:not([data-none]) .jump-peek {
+    display: block;
+  }
+  /* Nothing to move to or open. */
+  .jump[data-none] .jump-foot span:not(.jump-next) {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .jump[data-finds]:not([data-none]) .jump-peek {
+      display: none;
+    }
+  }
+
+  /* Without the character. */
+  .jump[data-look="plain"],
+  .no-body .jump {
+    border: 1px solid var(--line-strong);
+    border-radius: calc(var(--radius-panel) * 1.3);
+    background: var(--body);
+    box-shadow: var(--floating);
+  }
+  .jump[data-look="plain"] > canvas {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .jump,
+    .jump-room.true {
+      transition: none !important;
+    }
+  }
+</style>
+
+<div class="jump-room {over}"><section class="jump" role="dialog" aria-label="Search" data-look="{look}" data-starts="{open}">
+  <canvas aria-hidden="true"></canvas>
+  <div class="jump-on">
+    <div class="jump-typed"><input value="{text}" placeholder="Search threads, designs, files and notes" aria-label="Search" spellcheck="false" autocomplete="off" /><Button kind="quiet" size="small" title="Search every project">flowade</Button><Kbd>esc</Kbd></div>
+    <div class="jump-kinds" role="tablist"><Tab on="true" count="0">All</Tab><Tab count="0">Threads</Tab><Tab count="0">Designs</Tab><Tab count="0">Files</Tab><Tab count="0">Notes</Tab><Button kind="quiet" size="small"><Icon name="plus" />Filter</Button></div>
+    <div class="jump-line"></div>
+    <div class="jump-found">
+      <div class="jump-list"><div class="jump-rows">
+        <div class="jump-group" data-when="start"><MenuLabel>Areas</MenuLabel>
+          <Result icon="inbox" name="Inbox" /><Result icon="note" name="Notes" /><Result icon="design" name="Design" /><Result icon="code" name="Code" /><Result icon="settings" name="Settings" time="⌘," /><Result icon="palette" name="Themes" time="Light and dark" /><Result icon="folder" name="Manage projects" />
+        </div>
+        <div class="jump-group" data-when="start"><MenuLabel>Recent in flowade</MenuLabel>
+          <Result icon="chat" name="Sidebar folders and page grouping" time="Thread, 6m" /><Result icon="design" name="New sidebar" time="Design, 8m" /><Result icon="chat" name="Laggy design canvas performance fix" time="Thread, 15m" /><Result icon="chat" name="Speech-to-text design next to send" time="Thread, 45m" /><Result icon="design" name="New FlowADE" time="Design, 1h" /><Result icon="chat" name="Chatbox selection based on user settings" time="Thread, 1h" /><Result icon="design" name="Character on every panel" time="Design, 1h" /><Result icon="chat" name="Export Alive design as GIF" time="Thread, 2h" />
+        </div>
+        <div class="jump-group" data-when="typed" data-kind="Threads"><MenuLabel>Threads</MenuLabel>
+          <div class="jump-hit"><Result icon="chat" name="Sidebar folders and page grouping" time="6m" /><div class="jump-more"><Fact name="Status"><Status is="working" />Working</Fact><Fact name="Branch"><Icon name="branch" /><code>main</code></Fact><p>Components are in folders now, and the pages of a design can be grouped too.</p></div></div>
+          <div class="jump-hit"><Result icon="chat" name="Laggy design canvas performance fix" time="15m" /><div class="jump-more"><Fact name="Status"><Status is="done" />Done</Fact><Fact name="Branch"><Icon name="branch" /><code>main</code></Fact><p>Only the page you point at runs its scripts. The others hold still.</p></div></div>
+          <div class="jump-hit"><Result icon="chat" name="Pairing on iPhone" time="1h" /><div class="jump-more"><Fact name="Status"><Status is="working" />Working</Fact><Fact name="Branch"><Icon name="branch" /><code>feat/pairing</code></Fact><p>The code has a gap after the third character now, so both halves are easy to compare.</p></div></div>
+        </div>
+        <div class="jump-group" data-when="typed" data-kind="Designs"><MenuLabel>Designs</MenuLabel>
+          <div class="jump-hit"><Result icon="design" name="New sidebar" time="Design" /><div class="jump-more"><Fact name="Pages">9</Fact><Fact name="Changed">8 minutes ago</Fact><p>One list at a time, chosen at the top of the sidebar.</p></div></div>
+          <div class="jump-hit"><Result icon="frame" name="Mobile pairing" time="Page">The code and its expiry count down here</Result><div class="jump-more"><Fact name="Size"><code>390 × 844</code></Fact><Fact name="Changed">Yesterday</Fact><p>Your Mac shows the same code. Do they match?</p></div></div>
+          <div class="jump-hit"><Result icon="design" name="Character on every panel" time="Design" /><div class="jump-more"><Fact name="Pages">11</Fact><Fact name="Changed">1 hour ago</Fact><p>An agent in the middle of each panel's header. Click it, and it is the chat.</p></div></div>
+        </div>
+        <div class="jump-group" data-when="typed" data-kind="Files"><MenuLabel>Files</MenuLabel>
+          <div class="jump-hit"><Result icon="file" name="host/src/remote/pair.ts" time="main">Give each phone a new code to pair with</Result><div class="jump-more"><Fact name="Line"><code>24</code></Fact><Fact name="Branch"><Icon name="branch" /><code>main</code></Fact></div></div>
+          <div class="jump-hit"><Result icon="file" name="src/components/sidebar.tsx" time="main" /><div class="jump-more"><Fact name="Branch"><Icon name="branch" /><code>main</code></Fact></div></div>
+        </div>
+        <div class="jump-group" data-when="typed" data-kind="Notes"><MenuLabel>Notes</MenuLabel>
+          <div class="jump-hit"><Result icon="note" name="Remote pairing" time="1d">Pair a phone with a Mac without signing in on either</Result><div class="jump-more"><Fact name="Changed">Yesterday</Fact><p>The Mac shows a code for two minutes. The phone reads it, and both show the same six characters.</p></div></div>
+        </div>
+        <p class="jump-none" role="status" hidden></p>
+      </div></div>
+      <div class="jump-peek"></div>
+    </div>
+    <div class="jump-foot"><span><Kbd>↑↓</Kbd>Move</span><span><Kbd>↵</Kbd>Open</span><span class="jump-next"><Kbd>⇥</Kbd>Next tab</span></div>
+  </div>
+</section></div>
+
+<script type="module" src="../three/box.js"></script>
+<script>
+for (const el of document.querySelectorAll(".jump")) {
+  const one = (what) => el.querySelector(what);
+  const every = (what) => [...el.querySelectorAll(what)];
+  const room = el.parentElement;
+  const over = room.classList.contains("true");
+  const field = one("input");
+  const list = one(".jump-list");
+  const tabs = every(".jump-kinds .tab");
+  // Its head comes up as it opens. While it is open the keys go to it, so it is awake.
+  const feel = (el.feel = { hits: [], pace: 0, focus: true, rises: true });
+  const now = () => performance.now() / 1000;
+  const ruler = document.createElement("canvas").getContext("2d");
+  let kind = "All";
+  let at = 0;
+  let rows = [];
+
+  const here = (x, y) => {
+    const box = el.getBoundingClientRect();
+    const by = box.width / el.offsetWidth || 1;
+    return [(x - box.left) / by, (y - box.top) / by];
+  };
+  const see = () => {
+    const style = getComputedStyle(field);
+    ruler.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const wide = ruler.measureText(field.value.slice(0, field.selectionEnd ?? field.value.length)).width - field.scrollLeft;
+    feel.caret = [field.offsetLeft + Math.min(wide, field.offsetWidth), field.offsetTop + field.offsetHeight / 2];
+  };
+  const press = (push) => {
+    see();
+    const time = now();
+    feel.pace = Math.min(10, feel.pace * Math.exp(-(time - (feel.typedAt ?? 0)) * 2) + 1);
+    feel.typedAt = time;
+    feel.hits.push({ x: feel.caret[0], y: feel.caret[1], at: time, push });
+    feel.push = [push * 14, push * 14];
+  };
+
+  /** The row you are on. It looks at it when you came there with the keys, as it does at the pointer. */
+  const choose = (next, keys) => {
+    at = Math.max(0, Math.min(rows.length - 1, next));
+    every(".result.active").forEach((row) => row.classList.remove("active"));
+    const row = rows[at];
+    if (!row) return;
+    row.classList.add("active");
+    const more = row.parentElement.querySelector(":scope > .jump-more");
+    if (more) {
+      const name = document.createElement("strong");
+      name.textContent = row.querySelector("strong").textContent;
+      one(".jump-peek").replaceChildren(name, ...[...more.children].map((part) => part.cloneNode(true)));
+    }
+    if (!keys) return;
+    if (at === 0) list.scrollTop = 0;
+    else row.scrollIntoView({ block: "nearest" });
+    feel.pointer = [140, row.offsetTop - list.scrollTop];
+    feel.pointerAt = now();
+  };
+
+  /** The words you typed stand out in it. */
+  const show = (part, words) => {
+    const says = (part.dataset.says ??= part.textContent);
+    if (!words.length) return part.replaceChildren(says);
+    const any = new RegExp(`(${words.map((word) => word.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&")).join("|")})`, "gi");
+    part.replaceChildren(
+      ...says.split(any).map((piece, i) => {
+        if (i % 2 === 0) return piece;
+        const mark = document.createElement("mark");
+        mark.textContent = piece;
+        return mark;
+      }),
+    );
+  };
+  const fit = () => {
+    const other = [".jump-typed", ".jump-kinds", ".jump-line", ".jump-foot"].reduce((sum, what) => sum + one(what).offsetHeight, 0);
+    const finds = "finds" in el.dataset && !("none" in el.dataset);
+    const tall = other + (finds ? Math.max(290, one(".jump-rows").offsetHeight) : one(".jump-rows").offsetHeight);
+    el.style.setProperty("--tall", `${over ? Math.min(tall, innerHeight * 0.78) : tall}px`);
+  };
+  const find = () => {
+    const words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const finds = words.length > 0 || kind !== "All";
+    const counts = { All: 0 };
+    for (const group of every(".jump-group")) {
+      const typed = group.dataset.when === "typed";
+      let count = 0;
+      if (typed)
+        for (const hit of group.querySelectorAll(".jump-hit")) {
+          const parts = [...hit.querySelectorAll(".result > strong, .result > p")];
+          parts.forEach((part) => show(part, words));
+          const says = parts.map((part) => part.dataset.says).join(" ").toLowerCase();
+          hit.hidden = !words.every((word) => says.includes(word));
+          if (!hit.hidden) count++;
+        }
+      counts[group.dataset.kind] = count;
+      if (typed) counts.All += count;
+      group.hidden = typed !== finds || (typed && (!count || (kind !== "All" && kind !== group.dataset.kind)));
+    }
+    for (const tab of tabs) {
+      const name = (tab.dataset.kind ??= tab.childNodes[1].textContent.trim());
+      tab.querySelector("small").textContent = counts[name];
+      if (name === kind) tab.setAttribute("aria-selected", "true");
+      else tab.removeAttribute("aria-selected");
+    }
+    rows = every(".result").filter((row) => !row.closest("[hidden]"));
+    const none = finds && !rows.length;
+    el.toggleAttribute("data-finds", finds);
+    el.toggleAttribute("data-none", none);
+    one(".jump-none").hidden = !none;
+    one(".jump-none").textContent = `Nothing matches “${field.value.trim()}”.`;
+    el.dataset.is = none ? "lost" : "rest";
+    // With nothing to show it is only lost, and not waiting for more.
+    feel.focus = !none;
+    list.scrollTop = 0;
+    choose(0);
+    fit();
+  };
+
+  const isOpen = () => !("closed" in el.dataset);
+  const open = () => {
+    if (isOpen()) return;
+    field.value = "";
+    kind = "All";
+    feel.pointer = feel.typedAt = undefined;
+    feel.away = false;
+    feel.rises = true;
+    delete el.dataset.closed;
+    el.inert = false;
+    find();
+    see();
+    field.focus({ preventScroll: true });
+  };
+  // Its head goes in first, and the box after it.
+  const close = () => {
+    feel.away = true;
+    el.dataset.closed = "";
+    el.inert = true;
+    field.blur();
+  };
+  const type = (says) => {
+    const push = says.length < field.value.length ? -0.8 : 0.8;
+    field.value = says;
+    press(push);
+    find();
+  };
+  el.jump = { open, close, type };
+
+  field.addEventListener("input", (event) => {
+    press(event.inputType?.startsWith("delete") ? -0.8 : event.data === " " ? 1.3 : 0.8);
+    find();
+  });
+  document.addEventListener("selectionchange", () => document.activeElement === field && see());
+  addEventListener("pointermove", (event) => {
+    feel.pointer = here(event.clientX, event.clientY);
+    feel.pointerAt = now();
+    const row = event.target.closest?.(".result");
+    if (row && el.contains(row) && rows[at] !== row) choose(rows.indexOf(row));
+  });
+  el.addEventListener("click", ({ target }) => {
+    const tab = target.closest(".tab");
+    if (tab) {
+      kind = tab.dataset.kind;
+      find();
+    } else if (over && target.closest(".result")) return close();
+    field.focus({ preventScroll: true });
+  });
+  const keys = (event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) choose(at + step, true);
+    else if (event.key === "Tab" && "finds" in el.dataset) {
+      const names = tabs.map((tab) => tab.dataset.kind);
+      kind = names[(names.indexOf(kind) + (event.shiftKey ? names.length - 1 : 1)) % names.length];
+      find();
+    } else if (over && event.key === "Escape") close();
+    else if (over && event.key === "Enter") rows.length && close();
+    else return false;
+    return true;
+  };
+  if (over) {
+    room.addEventListener("pointerdown", (event) => event.target === room && close());
+    document.addEventListener("click", ({ target }) => target.closest?.('[title="Search (⌘K)"]') && open());
+    addEventListener(
+      "keydown",
+      (event) => {
+        const called = event.metaKey && event.key.toLowerCase() === "k";
+        if (called) isOpen() ? close() : open();
+        else if (!isOpen()) return;
+        else if (document.activeElement !== field) field.focus({ preventScroll: true });
+        if (called || keys(event)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
+    addEventListener("resize", fit);
+  } else el.addEventListener("keydown", (event) => keys(event) && event.preventDefault());
+
+  if (el.dataset.starts === "false") {
+    el.dataset.closed = "";
+    el.inert = true;
+    feel.away = true;
+  }
+  find();
+  see();
+  document.fonts?.ready.then(() => (fit(), see()));
+}
+</script>
+
+<examples>
+  <example name="Nothing typed yet" width="640"><Jump /></example>
+  <example name="What it found" width="960"><Jump text="pair" /></example>
+  <example name="Nothing matches" width="960"><Jump text="zebra" /></example>
+  <example name="Without the character" width="640"><Jump look="plain" /></example>
+</examples>

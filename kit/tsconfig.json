@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["src/*"] }, "noUnusedLocals": false, "noUnusedParameters": false, "types": ["bun"] },
+  "include": ["src", "*.ts"],
+  "exclude": [],
+  "references": []
+}

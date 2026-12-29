@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "8b567fa0-9b7a-47af-92f0-a738867670bd",
+  "name": "Agent at work",
+  "frames": [
+    {
+      "id": "pages/Shapes.html",
+      "name": "1. What it can be",
+      "file": "pages/Shapes.html",
+      "x": 0,
+      "y": 0,
+      "width": 1100,
+      "height": 760
+    },
+    {
+      "id": "pages/OnAPage.html",
+      "name": "2. Designing a page",
+      "file": "pages/OnAPage.html",
+      "x": 1220,
+      "y": 0,
+      "width": 1280,
+      "height": 760
+    },
+    {
+      "id": "pages/OnAComponent.html",
+      "name": "3. Designing a component",
+      "file": "pages/OnAComponent.html",
+      "x": 0,
+      "y": 900,
+      "width": 1100,
+      "height": 680
+    },
+    {
+      "id": "pages/Several.html",
+      "name": "4. Several at once",
+      "file": "pages/Several.html",
+      "x": 1220,
+      "y": 900,
+      "width": 1280,
+      "height": 760
+    },
+    {
+      "id": "pages/InTheBox.html",
+      "name": "5. In the chat box",
+      "file": "pages/InTheBox.html",
+      "x": 0,
+      "y": 1780,
+      "width": 1280,
+      "height": 980
+    },
+    {
+      "id": "pages/OnTheCanvas.html",
+      "name": "6. On the canvas",
+      "file": "pages/OnTheCanvas.html",
+      "x": 1400,
+      "y": 1780,
+      "width": 1280,
+      "height": 980
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<!-- Where a thread stands: needs-you, working, idle, done or failed. -->
+<style>
+  .status {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    color: var(--surface);
+  }
+  .status.needs-you {
+    background: var(--warn);
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .status.needs-you::before {
+    content: "!";
+  }
+  .status.working {
+    border: 1.5px solid var(--accent);
+  }
+  .status.working::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .status.idle {
+    border: 1.5px solid var(--ink-3);
+  }
+  .status.done {
+    background: var(--ok);
+  }
+  .status.done::before {
+    content: "";
+    width: 6px;
+    height: 3.5px;
+    margin-top: -1.5px;
+    border: solid currentColor;
+    border-width: 0 0 1.5px 1.5px;
+    rotate: -45deg;
+  }
+  .status.failed {
+    background: var(--bad);
+  }
+  .status.failed::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background:
+      linear-gradient(currentColor 0 0) 50% / 100% 1.5px no-repeat,
+      linear-gradient(currentColor 0 0) 50% / 1.5px 100% no-repeat;
+    rotate: 45deg;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+</style>
+
+<span class="status {is|idle}"></span>
+
+<examples>
+  <example name="Needs you" width="80"><Status is="needs-you" /></example>
+  <example name="Working" width="80"><Status is="working" /></example>
+  <example name="Not started" width="80"><Status is="idle" /></example>
+  <example name="Done" width="80"><Status is="done" /></example>
+  <example name="Failed" width="80"><Status is="failed" /></example>
+</examples>

@@ -1,0 +1,44 @@
+<!-- A comment beside its Pin, with Remarks inside, or a chat about something on a canvas. state: new while it is written, chat for a chat. -->
+<style>
+  .bubble {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+  }
+  .bubble > footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .bubble > header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--ink-2);
+  }
+  .bubble > header span {
+    flex: 1;
+  }
+  /* There is nothing to resolve or hand over yet. */
+  .bubble.new > header .icon-button:not(:last-child),
+  .bubble.chat > header .icon-button:first-of-type {
+    display: none;
+  }
+  .bubble > footer:empty {
+    display: none;
+  }
+</style>
+
+<section class="bubble {state}"><header><span>{about}</span><IconButton icon="agent" title="Hand it to an agent" /><IconButton icon="check" title="Resolve" /><IconButton icon="close" title="Close" /></header><slot></slot><footer><slot name="actions"></slot></footer></section>
+
+<examples>
+  <example name="Written" width="320"><Bubble about="On Code"><Remark by="Robert" time="2h">Hard to compare at a glance. Split it in two groups of three.</Remark><Remark by="Claude" time="now">Done, here and in the Mac's window.</Remark><Input hint="Reply" label="Reply" /></Bubble></example>
+  <example name="A comment being written" width="320"><Bubble state="new" about="Comment on Code"><TextArea hint="What should people know?" label="Comment" /><Button slot="actions" kind="primary">Comment</Button></Bubble></example>
+  <example name="A new chat being written" width="320"><Bubble state="new" about="New chat about Code"><TextArea hint="What should I do with it?" label="Message" /><Button slot="actions" kind="primary">Start chat</Button></Bubble></example>
+</examples>

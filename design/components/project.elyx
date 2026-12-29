@@ -1,0 +1,734 @@
+import "resources/assets/icons/selector.svg" as selectorSvg
+import "resources/assets/icons/columns.svg" as columnsSvg
+import "resources/assets/icons/message.svg" as messageSvg
+import "resources/assets/icons/user.svg" as userSvg
+import "resources/assets/icons/inbox.svg" as inboxSvg
+import "resources/assets/icons/note.svg" as noteSvg
+import "resources/assets/icons/design.svg" as designSvg
+import "resources/assets/icons/plus.svg" as plusSvg
+import "resources/assets/icons/folder.svg" as folderSvg
+import "resources/assets/icons/close.svg" as closeSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./shell.elyx" as shell
+import "./icons.elyx" as glyphs
+import "./controls.elyx" as controls
+import "./type.elyx" as style
+import "./status.elyx" as state
+
+// The workspace the projects belong to. Personal for now; team Workspaces join this menu later.
+export workspaceSwitch = frame {
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  height: 30px,
+  min-width: 216px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s4],
+  children: [mark, name, selector],
+
+  mark = frame {
+    width: 18px,
+    height: 18px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.palette.ink,
+    corner-radius: 5px,
+    children: letter,
+
+    letter = text : style.captionStrong {
+      contents: "P",
+      font-size: 10,
+      fill[0].color: color.palette.surface
+    }
+  }
+
+  name = text : style.smallMedium {
+    width: 100%,
+    contents: "Personal",
+    fill[0].color: color.palette.ink-2
+  }
+
+  selector = asset {
+    width: 14px,
+    height: 14px,
+    fill: color.palette.ink-3,
+    contents: selectorSvg
+  }
+}
+
+// The project the whole window is in. Click it, or press ⌘O, to switch. Everything below it belongs to this project.
+@variants(projectSwitchPersonal)
+export projectSwitch = frame {
+  left: 0px,
+  top: 80px,
+  width: 100%,
+  min-width: 216px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow-soft,
+      offset: point(0px, 1px),
+      blur-radius: 2px
+    }
+  },
+  corner-radius: 8px,
+  padding: [7px, len.space.s4, 7px, 7px],
+  children: [tile, words, elsewhere, selector],
+
+  tile = frame {
+    width: 28px,
+    height: 28px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.palette.tag-iris,
+    corner-radius: 7px,
+    children: [initial, personGlyph],
+
+    initial = text : style.bodyStrong {
+      contents: "f",
+      font-size: 14,
+      fill[0].color: color.palette.on-accent
+    }
+
+    personGlyph = asset {
+      width: 15px,
+      height: 15px,
+      display: .none,
+      fill: color.palette.surface,
+      contents: userSvg
+    }
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, place],
+
+    name = text : style.bodyStrong {
+      contents: "flowade"
+    }
+
+    place = text : style.caption {
+      contents: "~/Github/flowade"
+    }
+  }
+
+  // Another project needs you. The count is how many of its threads wait on you.
+  elsewhere = frame {
+    height: 18px,
+    min-width: 18px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.palette.warn,
+    corner-radius: len.radius.pill,
+    padding: [0px, 5px],
+    children: elsewhereCount,
+
+    elsewhereCount = text : style.captionStrong {
+      contents: "2",
+      fill[0].color: color.palette.on-accent
+    }
+  }
+
+  selector = asset {
+    width: 14px,
+    height: 14px,
+    fill: color.palette.ink-3,
+    contents: selectorSvg
+  }
+}
+
+// The built-in Personal project. It has no repo folder: notes with no other home live here, and its threads work in ~/FlowADE/Personal.
+export projectSwitchPersonal = frame : projectSwitch {
+  left: 0px,
+  top: 160px,
+
+  tile {
+    fill[0].color: color.palette.ink,
+
+    initial {
+      display: .none
+    }
+
+    personGlyph {
+      display: .visible
+    }
+  }
+
+  elsewhere {
+    display: .none
+  }
+
+  words {
+    name {
+      contents: "Personal"
+    }
+
+    place {
+      contents: "No repo folder"
+    }
+  }
+}
+
+// The window's sidebar, scoped to one project: the workspace, the project, then that project's Areas.
+export projectSidebar = frame {
+  left: 0px,
+  top: 260px,
+  width: len.size.sidebar,
+  height: 100%,
+  min-height: 640px,
+  layout: {stack: {direction: .column}},
+  children: [titlebar, workspace, project, compose, areas, gap, host],
+
+  titlebar = frame {
+    width: 100%,
+    height: len.size.toolbar,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, len.space.s5, 0px, len.space.s6],
+    children: [lights, collapse],
+
+    lights = frame : shell.trafficLights {}
+
+    collapse = asset : glyphs.panelRight {
+      transform: [-1, 0, 16, 0, 1, 0]
+    }
+  }
+
+  workspace = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    padding: [0px, len.space.s4],
+    children: workspaceRow,
+
+    workspaceRow = frame : workspaceSwitch {}
+  }
+
+  project = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    padding: [len.space.s3, len.space.s4, len.space.s5],
+    children: projectRow,
+
+    projectRow = frame : projectSwitch {}
+  }
+
+  compose = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    padding: [0px, len.space.s4, len.space.s5],
+    children: [find, newThread],
+
+    // Opens ⌘K, searching this project first.
+    find = frame {
+      width: 100%,
+      height: len.size.control,
+      layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+      fill: color.palette.fill,
+      corner-radius: len.radius.control,
+      padding: [0px, len.space.s3, 0px, len.space.s4],
+      children: [findGlyph, findWords, findKey],
+
+      findGlyph = asset : glyphs.search {
+        width: 14px,
+        height: 14px
+      }
+
+      findWords = text : style.body {
+        width: 100%,
+        contents: "Search",
+        fill[0].color: color.palette.ink-3
+      }
+
+      findKey = frame : controls.kbd {
+        fill[0].visible: .false,
+
+        key {
+          fill[0].color: color.palette.ink-3,
+          contents: "⌘K"
+        }
+      }
+    }
+
+    // Starts a thread in this project's folder (⌘N).
+    newThread = frame {
+      width: len.size.control,
+      height: len.size.control,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: color.palette.surface,
+      border: color.palette.line,
+      shadow: {
+        drop-shadow: {
+          color: color.palette.shadow-soft,
+          offset: point(0px, 1px),
+          blur-radius: 2px
+        }
+      },
+      corner-radius: len.radius.control,
+      children: plus,
+
+      plus = asset : glyphs.plus {
+        width: 15px,
+        height: 15px,
+        fill[0].color: color.palette.ink
+      }
+    }
+  }
+
+  // The project's Areas. Each shows only this project.
+  areas = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [0px, len.space.s4],
+    children: [inboxRow, agentsRow, notesRow, designRow],
+
+    inboxRow = frame : shell.navRow {
+      glyph {
+        contents: inboxSvg
+      }
+
+      label {
+        contents: "Inbox"
+      }
+
+      count {
+        display: .visible,
+        contents: "1"
+      }
+    }
+
+    agentsRow = frame : shell.navRow {}
+
+    notesRow = frame : shell.navRow {
+      glyph {
+        contents: noteSvg
+      }
+
+      label {
+        contents: "Notes"
+      }
+    }
+
+    designRow = frame : shell.navRow {
+      glyph {
+        contents: designSvg
+      }
+
+      label {
+        contents: "Design"
+      }
+    }
+  }
+
+  gap = frame {
+    width: 100%,
+    height: 100%
+  }
+
+  host = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    padding: [0px, len.space.s5, 0px, len.space.s6],
+    children: [hostPresence, hostName, hostDetail, settings],
+
+    hostPresence = frame : state.presence {}
+
+    hostName = text : style.smallMedium {
+      contents: "This Mac"
+    }
+
+    hostDetail = text : style.caption {
+      width: 100%,
+      contents: ""
+    }
+
+    settings = asset : glyphs.settings {}
+  }
+}
+
+// One tab in a split's tab bar.
+@variants(tabActive)
+export tab = frame {
+  left: 720px,
+  top: 0px,
+  height: 28px,
+  min-width: 96px,
+  max-width: 220px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  border: {color: color.palette.line, visible: .false},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s2, 0px, 10px],
+  children: [glyph, label, close],
+
+  glyph = asset : glyphs.agents {
+    width: 13px,
+    height: 13px
+  }
+
+  label = text : style.small {
+    width: 100%,
+    contents: "Agents"
+  }
+
+  close = asset {
+    width: 12px,
+    height: 12px,
+    display: .none,
+    fill: color.palette.ink-3,
+    contents: closeSvg
+  }
+}
+
+export tabActive = frame : tab {
+  left: 720px,
+  top: 60px,
+  border[0].visible: .true,
+  fill[0].color: color.palette.surface,
+
+  label {
+    fill[0].color: color.palette.ink
+  }
+
+  glyph {
+    fill[0].color: color.palette.ink
+  }
+
+  close {
+    display: .visible
+  }
+}
+
+// One split: a tab bar, then the shown tab. Drag the gap between two splits to resize them. Insert tabs into tabs and content into body.
+export split = frame {
+  left: 1480px,
+  top: 0px,
+  width: 100%,
+  height: 100%,
+  min-width: 280px,
+  min-height: 200px,
+  layout: {stack: {direction: .column}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow-soft,
+      offset: point(0px, 1px),
+      blur-radius: 3px
+    }
+  },
+  corner-radius: len.radius.panel,
+  overflow: .clip,
+  children: [tabBar, body],
+
+  tabBar = frame {
+    width: 100%,
+    height: 36px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s1}},
+    fill: color.palette.sunken,
+    border: {color: color.palette.line, sides: .bottom},
+    padding: [0px, len.space.s3],
+    children: [tabs, newTab],
+
+    tabs = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: len.space.s1}}
+    }
+
+    newTab = asset : glyphs.plus {
+      width: 14px,
+      height: 14px,
+      fill[0].color: color.palette.ink-3
+    }
+  }
+
+  body = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column}}
+  }
+}
+
+// The split with focus, when there is more than one.
+export splitFocused = frame : split {
+  left: 1480px,
+  top: 380px,
+  border[0].color: color.palette.accent
+}
+
+// A toolbar button with a label.
+export toolButton = frame {
+  left: 720px,
+  top: 140px,
+  height: 28px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s4],
+  children: [glyph, label],
+
+  glyph = asset {
+    width: 15px,
+    height: 15px,
+    fill: color.palette.ink-2,
+    contents: columnsSvg
+  }
+
+  label = text : style.smallMedium {
+    contents: "Split",
+    fill[0].color: color.palette.ink-2
+  }
+}
+
+// A project's window. Insert splits into splits, and the chat column after them.
+export projectWindow = frame {
+  left: 2220px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {}},
+  fill: color.palette.chrome,
+  border: color.palette.line-strong,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow,
+      offset: point(0px, 24px),
+      blur-radius: 60px
+    }
+  },
+  corner-radius: len.radius.window,
+  overflow: .clip,
+  children: [side, main],
+
+  side = frame : projectSidebar {}
+
+  main = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column}},
+    padding: [0px, len.space.s4, len.space.s4, 0px],
+    children: [toolbar, stage],
+
+    // Split opens a new split right of the focused one. Chat shows and hides the column under it.
+    toolbar = frame {
+      width: 100%,
+      height: 40px,
+      layout: {
+        stack: {
+          justify-content: .end,
+          align-items: .center,
+          item-gap: len.space.s1
+        }
+      },
+      children: [splitButton, chatButton],
+
+      splitButton = frame : toolButton {}
+
+      chatButton = frame : toolButton {
+        glyph {
+          contents: messageSvg
+        }
+
+        label {
+          contents: "Chat"
+        }
+      }
+    }
+
+    stage = frame {
+      width: 100%,
+      height: 100%,
+      layout: {stack: {item-gap: len.space.s4}}
+    }
+  }
+}
+
+// One project in the switcher. Override the tile's color and the words.
+@variants(projectOptionCurrent)
+export projectOption = frame {
+  left: 720px,
+  top: 220px,
+  width: 100%,
+  height: 44px,
+  min-width: 300px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  fill: {color: color.palette.fill, visible: .false},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s4, 0px, len.space.s3],
+  children: [tile, words, waiting, mark],
+
+  tile = frame {
+    width: 24px,
+    height: 24px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.palette.tag-iris,
+    corner-radius: 6px,
+    children: [initial, personGlyph],
+
+    initial = text : style.smallMedium {
+      contents: "f",
+      fill[0].color: color.palette.on-accent
+    }
+
+    personGlyph = asset {
+      width: 13px,
+      height: 13px,
+      display: .none,
+      fill: color.palette.surface,
+      contents: userSvg
+    }
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [name, place],
+
+    name = text : style.bodyMedium {
+      contents: "flowade"
+    }
+
+    place = text : style.caption {
+      contents: "~/Github/flowade"
+    }
+  }
+
+  // Threads in this project waiting on you.
+  waiting = frame {
+    height: 20px,
+    display: .none,
+    layout: {stack: {align-items: .center, item-gap: len.space.s2}},
+    fill: color.palette.warn-soft,
+    corner-radius: len.radius.pill,
+    padding: [0px, 7px, 0px, 5px],
+    children: [waitingMark, waitingWords],
+
+    waitingMark = frame : state.statusNeedsYou {
+      width: 12px,
+      height: 12px
+    }
+
+    waitingWords = text : style.captionStrong {
+      contents: "2 need you",
+      fill[0].color: color.palette.warn
+    }
+  }
+
+  mark = asset : glyphs.check {
+    width: 14px,
+    height: 14px,
+    display: .none,
+    fill[0].color: color.palette.accent
+  }
+}
+
+export projectOptionCurrent = frame : projectOption {
+  left: 720px,
+  top: 300px,
+  fill[0].visible: .true,
+
+  mark {
+    display: .visible
+  }
+}
+
+// The project switcher, under the project in the sidebar. Type to filter. Return switches; the whole window changes to that project's splits, tabs and chat.
+export projectMenu = frame {
+  left: 720px,
+  top: 400px,
+  width: 360px,
+  layout: {stack: {direction: .column}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow,
+      offset: point(0px, 16px),
+      blur-radius: 40px
+    }
+  },
+  corner-radius: len.radius.card,
+  overflow: .clip,
+  children: [search, list, foot],
+
+  search = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    border: {color: color.palette.line, sides: .bottom},
+    padding: [0px, len.space.s5],
+    children: [searchGlyph, searchWords, searchKey],
+
+    searchGlyph = asset : glyphs.search {
+      width: 14px,
+      height: 14px
+    }
+
+    searchWords = text : style.body {
+      width: 100%,
+      contents: "Find a project",
+      fill[0].color: color.palette.ink-3
+    }
+
+    searchKey = frame : controls.kbd {
+      key {
+        contents: "⌘O"
+      }
+    }
+  }
+
+  list = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: len.space.s3
+  }
+
+  foot = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    border: {color: color.palette.line, sides: .top},
+    padding: len.space.s3,
+    children: [newProject, openFolder],
+
+    newProject = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+      corner-radius: len.radius.control,
+      padding: [0px, len.space.s4],
+      children: [newGlyph, newWords],
+
+      newGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: color.palette.ink-3,
+        contents: plusSvg
+      }
+
+      newWords = text : style.body {
+        contents: "New project",
+        fill[0].color: color.palette.ink-2
+      }
+    }
+
+    openFolder = frame {
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+      corner-radius: len.radius.control,
+      padding: [0px, len.space.s4],
+      children: [folderGlyph, folderWords],
+
+      folderGlyph = asset {
+        width: 14px,
+        height: 14px,
+        fill: color.palette.ink-3,
+        contents: folderSvg
+      }
+
+      folderWords = text : style.body {
+        contents: "Open a folder as a project…",
+        fill[0].color: color.palette.ink-2
+      }
+    }
+  }
+}

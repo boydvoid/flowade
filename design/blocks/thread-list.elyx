@@ -1,0 +1,204 @@
+import "components/icons.elyx" as glyphs
+import "tokens/colors.elyx" as color
+import "components/shell.elyx" as shell
+import "tokens/lengths.elyx" as len
+import "components/type.elyx" as style
+import "components/status.elyx" as state
+import "components/thread.elyx" as thread
+
+// Threads grouped by state, so the ones that need attention come first.
+export threadList = frame {
+  left: 0px,
+  top: 0px,
+  width: len.size.list,
+  height: 100%,
+  min-height: 700px,
+  layout: {stack: {direction: .column}},
+  border: {color: color.palette.line, sides: .right},
+  children: [threadsBar, rows],
+
+  threadsBar = frame : shell.toolbar {
+    overrides: [
+      insert(scope, after = shell.toolbar.heading),
+      insert(filter, after = scope)
+    ],
+
+    scope = text : style.small {
+      contents: "All projects"
+    }
+
+    filter = asset : glyphs.filter {}
+  }
+
+  rows = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [0px, len.space.s4],
+    children: [
+      needsGroup,
+      hostRow,
+      connectRow,
+      runningGroup,
+      syncRow,
+      doneGroup,
+      schemaRow,
+      codexRow,
+      tagRow,
+      chromeRow,
+      importedGroup,
+      ledgerRow,
+      zshRow
+    ],
+
+    needsGroup = frame : thread.groupHeader {
+      label {
+        contents: "Needs you"
+      }
+    }
+
+    hostRow = frame : thread.threadRowSelected {
+      time {
+        contents: "now"
+      }
+
+      title {
+        contents: "Scaffold the agent host"
+      }
+
+      @with-variant(state.statusNeedsYou)
+      status {}
+    }
+
+    runningGroup = frame : thread.groupHeader {
+      count {
+        contents: "1"
+      }
+    }
+
+    syncRow = frame : thread.threadRow {
+      provider {
+        contents: "Codex"
+      }
+
+      title {
+        contents: "Change-file sync format"
+      }
+
+      @with-variant(state.statusRunning)
+      status {}
+    }
+
+    connectRow = frame : thread.threadRow {
+      time {
+        contents: "12m"
+      }
+
+      title {
+        contents: "Port the Connect screen"
+      }
+
+      @with-variant(state.statusNeedsYou)
+      status {}
+    }
+
+    doneGroup = frame : thread.groupHeader {
+      label {
+        contents: "Done"
+      }
+
+      count {
+        contents: "4"
+      }
+    }
+
+    schemaRow = frame : thread.threadRow {
+      time {
+        contents: "2h"
+      }
+
+      title {
+        contents: "SQLite schema, first pass"
+      }
+
+      @with-variant(state.statusDone)
+      status {}
+    }
+
+    codexRow = frame : thread.threadRow {
+      time {
+        contents: "5h"
+      }
+
+      provider {
+        contents: "Codex"
+      }
+
+      title {
+        contents: "Codex app-server adapter"
+      }
+
+      @with-variant(state.statusDone)
+      status {}
+    }
+
+    tagRow = frame : thread.threadRow {
+      time {
+        contents: "1d"
+      }
+
+      provider {
+        contents: "Gemini"
+      }
+
+      title {
+        contents: "Fix tag rename on cards"
+      }
+
+      @with-variant(state.statusDone)
+      status {}
+    }
+
+    chromeRow = frame : thread.threadRow {
+      time {
+        contents: "2d"
+      }
+
+      title {
+        contents: "Tauri window chrome"
+      }
+
+      @with-variant(state.statusDone)
+      status {}
+    }
+
+    importedGroup = frame : thread.groupHeader {
+      label {
+        contents: "Imported"
+      }
+    }
+
+    ledgerRow = frame : thread.threadRow {
+      title {
+        contents: "Ledger import parser"
+      }
+
+      provider {
+        contents: "Codex"
+      }
+
+      time {
+        contents: "6d"
+      }
+    }
+
+    zshRow = frame : thread.threadRow {
+      title {
+        contents: "zsh prompt cleanup"
+      }
+
+      time {
+        contents: "3w"
+      }
+    }
+  }
+}

@@ -1,0 +1,1769 @@
+{
+  "version": 1,
+  "id": "d3347070-7cfb-4378-91ce-180a6c5b3604",
+  "name": "Components",
+  "frames": [
+    {
+      "id": "Icon.html",
+      "name": "Icon",
+      "x": 0,
+      "y": 0,
+      "width": 1180,
+      "height": 746,
+      "file": "Icon.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "IconButton.html",
+      "name": "IconButton",
+      "x": 1300,
+      "y": 0,
+      "width": 420,
+      "height": 113,
+      "file": "IconButton.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Status.html",
+      "name": "Status",
+      "x": 1840,
+      "y": 0,
+      "width": 540,
+      "height": 102,
+      "file": "Status.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Dot.html",
+      "name": "Dot",
+      "x": 0,
+      "y": 794,
+      "width": 420,
+      "height": 100,
+      "file": "Dot.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Tile.html",
+      "name": "Tile",
+      "x": 540,
+      "y": 794,
+      "width": 660,
+      "height": 117,
+      "file": "Tile.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "TwoLines.html",
+      "name": "TwoLines",
+      "x": 1320,
+      "y": 794,
+      "width": 420,
+      "height": 125,
+      "file": "TwoLines.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Row.html",
+      "name": "Row",
+      "x": 0,
+      "y": 1039,
+      "width": 1180,
+      "height": 288,
+      "file": "Row.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Folder.html",
+      "name": "Folder",
+      "x": 1300,
+      "y": 1039,
+      "width": 900,
+      "height": 145,
+      "file": "Folder.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Group.html",
+      "name": "Group",
+      "x": 0,
+      "y": 1447,
+      "width": 420,
+      "height": 119,
+      "file": "Group.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Area.html",
+      "name": "Area",
+      "x": 540,
+      "y": 1447,
+      "width": 900,
+      "height": 119,
+      "file": "Area.html",
+      "folderId": "window"
+    },
+    {
+      "id": "List.html",
+      "name": "List",
+      "x": 0,
+      "y": 1686,
+      "width": 1180,
+      "height": 250,
+      "file": "List.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "ProjectCard.html",
+      "name": "ProjectCard",
+      "x": 1300,
+      "y": 1686,
+      "width": 900,
+      "height": 141,
+      "file": "ProjectCard.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ProjectOption.html",
+      "name": "ProjectOption",
+      "x": 0,
+      "y": 2056,
+      "width": 1180,
+      "height": 133,
+      "file": "ProjectOption.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ProjectMenu.html",
+      "name": "ProjectMenu",
+      "x": 1300,
+      "y": 2056,
+      "width": 420,
+      "height": 371,
+      "file": "ProjectMenu.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Origin.html",
+      "name": "Origin",
+      "x": 0,
+      "y": 2548,
+      "width": 420,
+      "height": 320,
+      "file": "Origin.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "GroupMenu.html",
+      "name": "GroupMenu",
+      "x": 540,
+      "y": 2548,
+      "width": 640,
+      "height": 400,
+      "file": "GroupMenu.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Slider.html",
+      "name": "Slider",
+      "x": 0,
+      "y": 3188,
+      "width": 420,
+      "height": 109,
+      "file": "Slider.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Kbd.html",
+      "name": "Kbd",
+      "x": 540,
+      "y": 3188,
+      "width": 280,
+      "height": 112,
+      "file": "Kbd.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Spinner.html",
+      "name": "Spinner",
+      "x": 940,
+      "y": 3188,
+      "width": 280,
+      "height": 112,
+      "file": "Spinner.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Checkbox.html",
+      "name": "Checkbox",
+      "x": 1340,
+      "y": 3188,
+      "width": 420,
+      "height": 114,
+      "file": "Checkbox.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Switch.html",
+      "name": "Switch",
+      "x": 1880,
+      "y": 3188,
+      "width": 280,
+      "height": 116,
+      "file": "Switch.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Meter.html",
+      "name": "Meter",
+      "x": 2280,
+      "y": 3188,
+      "width": 280,
+      "height": 117,
+      "file": "Meter.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Segment.html",
+      "name": "Segment",
+      "x": 2680,
+      "y": 3188,
+      "width": 420,
+      "height": 117,
+      "file": "Segment.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Tooltip.html",
+      "name": "Tooltip",
+      "x": 3220,
+      "y": 3188,
+      "width": 280,
+      "height": 118,
+      "file": "Tooltip.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Letters.html",
+      "name": "Letters",
+      "x": 3620,
+      "y": 3188,
+      "width": 280,
+      "height": 121,
+      "file": "Letters.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Segments.html",
+      "name": "Segments",
+      "x": 4020,
+      "y": 3188,
+      "width": 680,
+      "height": 121,
+      "file": "Segments.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Tab.html",
+      "name": "Tab",
+      "x": 0,
+      "y": 3429,
+      "width": 680,
+      "height": 121,
+      "file": "Tab.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Colors.html",
+      "name": "Colors",
+      "x": 800,
+      "y": 3429,
+      "width": 280,
+      "height": 121,
+      "file": "Colors.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Bones.html",
+      "name": "Bones",
+      "x": 1200,
+      "y": 3429,
+      "width": 420,
+      "height": 134,
+      "file": "Bones.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "TextArea.html",
+      "name": "TextArea",
+      "x": 1740,
+      "y": 3429,
+      "width": 420,
+      "height": 165,
+      "file": "TextArea.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Labeled.html",
+      "name": "Labeled",
+      "x": 2280,
+      "y": 3429,
+      "width": 420,
+      "height": 173,
+      "file": "Labeled.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Heading.html",
+      "name": "Heading",
+      "x": 2820,
+      "y": 3429,
+      "width": 680,
+      "height": 183,
+      "file": "Heading.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Badge.html",
+      "name": "Badge",
+      "x": 3620,
+      "y": 3429,
+      "width": 560,
+      "height": 191,
+      "file": "Badge.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Chip.html",
+      "name": "Chip",
+      "x": 4300,
+      "y": 3429,
+      "width": 280,
+      "height": 199,
+      "file": "Chip.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Select.html",
+      "name": "Select",
+      "x": 4700,
+      "y": 3429,
+      "width": 420,
+      "height": 205,
+      "file": "Select.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Input.html",
+      "name": "Input",
+      "x": 0,
+      "y": 3754,
+      "width": 680,
+      "height": 211,
+      "file": "Input.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "Button.html",
+      "name": "Button",
+      "x": 800,
+      "y": 3754,
+      "width": 560,
+      "height": 298,
+      "file": "Button.html",
+      "folderId": "controls"
+    },
+    {
+      "id": "MenuLabel.html",
+      "name": "MenuLabel",
+      "x": 0,
+      "y": 4332,
+      "width": 420,
+      "height": 120,
+      "file": "MenuLabel.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Dragged.html",
+      "name": "Dragged",
+      "x": 540,
+      "y": 4332,
+      "width": 280,
+      "height": 121,
+      "file": "Dragged.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Divided.html",
+      "name": "Divided",
+      "x": 940,
+      "y": 4332,
+      "width": 680,
+      "height": 124,
+      "file": "Divided.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Toast.html",
+      "name": "Toast",
+      "x": 1740,
+      "y": 4332,
+      "width": 560,
+      "height": 129,
+      "file": "Toast.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "MenuItem.html",
+      "name": "MenuItem",
+      "x": 2420,
+      "y": 4332,
+      "width": 880,
+      "height": 209,
+      "file": "MenuItem.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Blank.html",
+      "name": "Blank",
+      "x": 3420,
+      "y": 4332,
+      "width": 1180,
+      "height": 592,
+      "file": "Blank.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Banner.html",
+      "name": "Banner",
+      "x": 4720,
+      "y": 4332,
+      "width": 680,
+      "height": 702,
+      "file": "Banner.html",
+      "folderId": "inbox"
+    },
+    {
+      "id": "Menu.html",
+      "name": "Menu",
+      "x": 0,
+      "y": 5154,
+      "width": 1180,
+      "height": 1245,
+      "file": "Menu.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Sheet.html",
+      "name": "Sheet",
+      "x": 1300,
+      "y": 5154,
+      "width": 560,
+      "height": 1719,
+      "file": "Sheet.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Mention.html",
+      "name": "Mention",
+      "x": 0,
+      "y": 7153,
+      "width": 680,
+      "height": 115,
+      "file": "Mention.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Command.html",
+      "name": "Command",
+      "x": 800,
+      "y": 7153,
+      "width": 680,
+      "height": 129,
+      "file": "Command.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Token.html",
+      "name": "Token",
+      "x": 1600,
+      "y": 7153,
+      "width": 680,
+      "height": 135,
+      "file": "Token.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Version.html",
+      "name": "Version",
+      "x": 2400,
+      "y": 7153,
+      "width": 420,
+      "height": 140,
+      "file": "Version.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "Result.html",
+      "name": "Result",
+      "x": 2940,
+      "y": 7153,
+      "width": 560,
+      "height": 143,
+      "file": "Result.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Setting.html",
+      "name": "Setting",
+      "x": 3620,
+      "y": 7153,
+      "width": 680,
+      "height": 150,
+      "file": "Setting.html",
+      "folderId": "settings"
+    },
+    {
+      "id": "StartTile.html",
+      "name": "StartTile",
+      "x": 4420,
+      "y": 7153,
+      "width": 560,
+      "height": 163,
+      "file": "StartTile.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Fact.html",
+      "name": "Fact",
+      "x": 0,
+      "y": 7436,
+      "width": 680,
+      "height": 177,
+      "file": "Fact.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Finished.html",
+      "name": "Finished",
+      "x": 800,
+      "y": 7436,
+      "width": 680,
+      "height": 192,
+      "file": "Finished.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "ThemeCard.html",
+      "name": "ThemeCard",
+      "x": 1600,
+      "y": 7436,
+      "width": 280,
+      "height": 200,
+      "file": "ThemeCard.html",
+      "folderId": "settings"
+    },
+    {
+      "id": "Motion.html",
+      "name": "Motion",
+      "x": 2000,
+      "y": 7436,
+      "width": 420,
+      "height": 207,
+      "file": "Motion.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Section.html",
+      "name": "Section",
+      "x": 2540,
+      "y": 7436,
+      "width": 680,
+      "height": 239,
+      "file": "Section.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "ProjectLine.html",
+      "name": "ProjectLine",
+      "x": 3340,
+      "y": 7436,
+      "width": 880,
+      "height": 239,
+      "file": "ProjectLine.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Session.html",
+      "name": "Session",
+      "x": 4340,
+      "y": 7436,
+      "width": 680,
+      "height": 257,
+      "file": "Session.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "DesignCard.html",
+      "name": "DesignCard",
+      "x": 0,
+      "y": 7813,
+      "width": 880,
+      "height": 460,
+      "file": "DesignCard.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Update.html",
+      "name": "Update",
+      "x": 1000,
+      "y": 7813,
+      "width": 880,
+      "height": 316,
+      "file": "Update.html",
+      "folderId": "inbox"
+    },
+    {
+      "id": "Card.html",
+      "name": "Card",
+      "x": 2000,
+      "y": 7813,
+      "width": 680,
+      "height": 512,
+      "file": "Card.html",
+      "folderId": "settings"
+    },
+    {
+      "id": "Waiting.html",
+      "name": "Waiting",
+      "x": 2800,
+      "y": 7813,
+      "width": 880,
+      "height": 560,
+      "file": "Waiting.html",
+      "folderId": "inbox"
+    },
+    {
+      "id": "Line.html",
+      "name": "Line",
+      "x": 0,
+      "y": 8653,
+      "width": 560,
+      "height": 159,
+      "file": "Line.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Output.html",
+      "name": "Output",
+      "x": 680,
+      "y": 8653,
+      "width": 560,
+      "height": 176,
+      "file": "Output.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Picture.html",
+      "name": "Picture",
+      "x": 1360,
+      "y": 8653,
+      "width": 420,
+      "height": 178,
+      "file": "Picture.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "CommitBox.html",
+      "name": "CommitBox",
+      "x": 1900,
+      "y": 8653,
+      "width": 680,
+      "height": 186,
+      "file": "CommitBox.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Diff.html",
+      "name": "Diff",
+      "x": 2700,
+      "y": 8653,
+      "width": 560,
+      "height": 211,
+      "file": "Diff.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Forked.html",
+      "name": "Forked",
+      "x": 3380,
+      "y": 8653,
+      "width": 680,
+      "height": 227,
+      "file": "Forked.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Choice.html",
+      "name": "Choice",
+      "x": 4180,
+      "y": 8653,
+      "width": 560,
+      "height": 252,
+      "file": "Choice.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Event.html",
+      "name": "Event",
+      "x": 0,
+      "y": 9025,
+      "width": 1180,
+      "height": 373,
+      "file": "Event.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Thinking.html",
+      "name": "Thinking",
+      "x": 1300,
+      "y": 9025,
+      "width": 560,
+      "height": 384,
+      "file": "Thinking.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Choices.html",
+      "name": "Choices",
+      "x": 1980,
+      "y": 9025,
+      "width": 1180,
+      "height": 387,
+      "file": "Choices.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Said.html",
+      "name": "Said",
+      "x": 3280,
+      "y": 9025,
+      "width": 560,
+      "height": 437,
+      "file": "Said.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Steps.html",
+      "name": "Steps",
+      "x": 3960,
+      "y": 9025,
+      "width": 560,
+      "height": 439,
+      "file": "Steps.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Context.html",
+      "name": "Context",
+      "x": 4640,
+      "y": 9025,
+      "width": 420,
+      "height": 441,
+      "file": "Context.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Did.html",
+      "name": "Did",
+      "x": 0,
+      "y": 9586,
+      "width": 420,
+      "height": 448,
+      "file": "Did.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Artifact.html",
+      "name": "Artifact",
+      "x": 540,
+      "y": 9586,
+      "width": 1180,
+      "height": 480,
+      "file": "Artifact.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "Write.html",
+      "name": "Write",
+      "x": 1840,
+      "y": 9586,
+      "width": 680,
+      "height": 1826,
+      "file": "Write.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Ask.html",
+      "name": "Ask",
+      "x": 2640,
+      "y": 9586,
+      "width": 680,
+      "height": 704,
+      "file": "Ask.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Starter.html",
+      "name": "Starter",
+      "x": 0,
+      "y": 11390,
+      "width": 360,
+      "height": 140,
+      "file": "Starter.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Find.html",
+      "name": "Find",
+      "x": 400,
+      "y": 11390,
+      "width": 560,
+      "height": 131,
+      "file": "Find.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "TermTab.html",
+      "name": "TermTab",
+      "x": 1080,
+      "y": 11390,
+      "width": 280,
+      "height": 131,
+      "file": "TermTab.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Remark.html",
+      "name": "Remark",
+      "x": 1480,
+      "y": 11390,
+      "width": 420,
+      "height": 132,
+      "file": "Remark.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Shell.html",
+      "name": "Shell",
+      "x": 2020,
+      "y": 11390,
+      "width": 880,
+      "height": 190,
+      "file": "Shell.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Code.html",
+      "name": "Code",
+      "x": 3020,
+      "y": 11390,
+      "width": 680,
+      "height": 217,
+      "file": "Code.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "Pin.html",
+      "name": "Pin",
+      "x": 3820,
+      "y": 11390,
+      "width": 280,
+      "height": 226,
+      "file": "Pin.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Picked.html",
+      "name": "Picked",
+      "x": 4220,
+      "y": 11390,
+      "width": 280,
+      "height": 233,
+      "file": "Picked.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "InUse.html",
+      "name": "InUse",
+      "x": 4620,
+      "y": 11390,
+      "width": 680,
+      "height": 235,
+      "file": "InUse.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Bubble.html",
+      "name": "Bubble",
+      "x": 0,
+      "y": 11745,
+      "width": 880,
+      "height": 311,
+      "file": "Bubble.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "Address.html",
+      "name": "Address",
+      "x": 1000,
+      "y": 11745,
+      "width": 1280,
+      "height": 800,
+      "file": "Address.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Terminal.html",
+      "name": "Terminal",
+      "x": 1800,
+      "y": 11745,
+      "width": 880,
+      "height": 363,
+      "file": "Terminal.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Search.html",
+      "name": "Search",
+      "x": 2800,
+      "y": 11745,
+      "width": 1180,
+      "height": 668,
+      "file": "Search.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "Page.html",
+      "name": "Page",
+      "x": 4100,
+      "y": 11745,
+      "width": 880,
+      "height": 678,
+      "file": "Page.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "Run.html",
+      "name": "Run",
+      "x": 0,
+      "y": 12703,
+      "width": 560,
+      "height": 120,
+      "file": "Run.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "TopBar.html",
+      "name": "TopBar",
+      "x": 680,
+      "y": 12703,
+      "width": 1280,
+      "height": 240,
+      "file": "TopBar.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Fork.html",
+      "name": "Fork",
+      "x": 2080,
+      "y": 12703,
+      "width": 880,
+      "height": 147,
+      "file": "Fork.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "Lane.html",
+      "name": "Lane",
+      "x": 3080,
+      "y": 12703,
+      "width": 880,
+      "height": 560,
+      "file": "Lane.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "FlowBand.html",
+      "name": "FlowBand",
+      "x": 4080,
+      "y": 12703,
+      "width": 1280,
+      "height": 940,
+      "file": "FlowBand.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "Panel.html",
+      "name": "Panel",
+      "x": 0,
+      "y": 13386,
+      "width": 1180,
+      "height": 182,
+      "file": "Panel.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ReleaseThread.html",
+      "name": "ReleaseThread",
+      "x": 1300,
+      "y": 13386,
+      "width": 680,
+      "height": 617,
+      "file": "ReleaseThread.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "Changes.html",
+      "name": "Changes",
+      "x": 2100,
+      "y": 13386,
+      "width": 880,
+      "height": 729,
+      "file": "Changes.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Window.html",
+      "name": "Window",
+      "x": 3100,
+      "y": 13386,
+      "width": 1280,
+      "height": 793,
+      "file": "Window.html",
+      "folderId": "window"
+    },
+    {
+      "id": "AgentsWindow.html",
+      "name": "AgentsWindow",
+      "x": 0,
+      "y": 14299,
+      "width": 1280,
+      "height": 793,
+      "file": "AgentsWindow.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ThreadList.html",
+      "name": "ThreadList",
+      "x": 0,
+      "y": 15210,
+      "width": 320,
+      "height": 520,
+      "file": "ThreadList.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "FileList.html",
+      "name": "FileList",
+      "x": 440,
+      "y": 15210,
+      "width": 320,
+      "height": 460,
+      "file": "FileList.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "CodeFile.html",
+      "name": "CodeFile",
+      "x": 880,
+      "y": 15210,
+      "width": 640,
+      "height": 490,
+      "file": "CodeFile.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "WindowCard.html",
+      "name": "WindowCard",
+      "x": 1640,
+      "y": 15210,
+      "width": 720,
+      "height": 560,
+      "file": "WindowCard.html",
+      "folderId": "settings"
+    },
+    {
+      "id": "Piece.html",
+      "name": "Piece",
+      "x": 0,
+      "y": 15850,
+      "width": 1000,
+      "height": 340,
+      "file": "Piece.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "FromThread.html",
+      "name": "FromThread",
+      "x": 1120,
+      "y": 15850,
+      "width": 480,
+      "height": 260,
+      "file": "FromThread.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "Workbench.html",
+      "name": "Workbench",
+      "x": 0,
+      "y": 16370,
+      "width": 1540,
+      "height": 1000,
+      "file": "Workbench.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "BenchTool.html",
+      "name": "BenchTool",
+      "x": 1720,
+      "y": 15850,
+      "width": 560,
+      "height": 260,
+      "file": "BenchTool.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "ChatPanel.html",
+      "name": "ChatPanel",
+      "x": 0,
+      "y": 17490,
+      "width": 1480,
+      "height": 660,
+      "file": "ChatPanel.html",
+      "folderId": "window"
+    },
+    {
+      "id": "BenchWindow.html",
+      "name": "BenchWindow",
+      "x": 0,
+      "y": 18290,
+      "width": 1540,
+      "height": 1000,
+      "file": "BenchWindow.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "Review.html",
+      "name": "Review",
+      "x": 0,
+      "y": 19410,
+      "width": 1140,
+      "height": 700,
+      "file": "Review.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "ShipFiles.html",
+      "name": "ShipFiles",
+      "x": 1260,
+      "y": 19410,
+      "width": 980,
+      "height": 700,
+      "file": "ShipFiles.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Pair.html",
+      "name": "Pair",
+      "x": 0,
+      "y": 20230,
+      "width": 940,
+      "height": 260,
+      "file": "Pair.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Change.html",
+      "name": "Change",
+      "x": 1060,
+      "y": 20230,
+      "width": 940,
+      "height": 360,
+      "file": "Change.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "DiffFile.html",
+      "name": "DiffFile",
+      "x": 0,
+      "y": 20710,
+      "width": 720,
+      "height": 340,
+      "file": "DiffFile.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Gap.html",
+      "name": "Gap",
+      "x": 840,
+      "y": 20710,
+      "width": 640,
+      "height": 120,
+      "file": "Gap.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "ChangedRow.html",
+      "name": "ChangedRow",
+      "x": 0,
+      "y": 21170,
+      "width": 820,
+      "height": 140,
+      "file": "ChangedRow.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "ShipRows.html",
+      "name": "ShipRows",
+      "x": 940,
+      "y": 21170,
+      "width": 300,
+      "height": 260,
+      "file": "ShipRows.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "LineAsk.html",
+      "name": "LineAsk",
+      "x": 0,
+      "y": 21550,
+      "width": 1240,
+      "height": 460,
+      "file": "LineAsk.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "LineTalk.html",
+      "name": "LineTalk",
+      "x": 0,
+      "y": 22130,
+      "width": 1240,
+      "height": 420,
+      "file": "LineTalk.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Trail.html",
+      "name": "Trail",
+      "x": 0,
+      "y": 22670,
+      "width": 1540,
+      "height": 260,
+      "file": "Trail.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Stop.html",
+      "name": "Stop",
+      "x": 0,
+      "y": 23050,
+      "width": 840,
+      "height": 120,
+      "file": "Stop.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "NextStep.html",
+      "name": "NextStep",
+      "x": 960,
+      "y": 23050,
+      "width": 840,
+      "height": 260,
+      "file": "NextStep.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "PullHead.html",
+      "name": "PullHead",
+      "x": 0,
+      "y": 23430,
+      "width": 840,
+      "height": 360,
+      "file": "PullHead.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Need.html",
+      "name": "Need",
+      "x": 960,
+      "y": 23430,
+      "width": 1360,
+      "height": 340,
+      "file": "Need.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Boxed.html",
+      "name": "Boxed",
+      "x": 0,
+      "y": 23910,
+      "width": 720,
+      "height": 240,
+      "file": "Boxed.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "CommitRow.html",
+      "name": "CommitRow",
+      "x": 840,
+      "y": 23910,
+      "width": 720,
+      "height": 140,
+      "file": "CommitRow.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Clash.html",
+      "name": "Clash",
+      "x": 1680,
+      "y": 23910,
+      "width": 720,
+      "height": 300,
+      "file": "Clash.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "Blob.html",
+      "name": "Blob",
+      "x": 760,
+      "y": 24850,
+      "width": 745,
+      "height": 669,
+      "file": "Blob.html",
+      "folderId": "agent"
+    },
+    {
+      "id": "AtWork.html",
+      "name": "AtWork",
+      "x": 0,
+      "y": 26145,
+      "width": 792,
+      "height": 839,
+      "file": "AtWork.html",
+      "folderId": "agent"
+    },
+    {
+      "id": "Alive.html",
+      "name": "Alive",
+      "x": 760,
+      "y": 27624,
+      "width": 777,
+      "height": 1531,
+      "file": "Alive.html",
+      "folderId": "agent"
+    },
+    {
+      "id": "Face.html",
+      "name": "Face",
+      "x": 0,
+      "y": 29275,
+      "width": 640,
+      "height": 330,
+      "file": "Face.html",
+      "folderId": "marks"
+    },
+    {
+      "id": "Perch.html",
+      "name": "Perch",
+      "x": 0,
+      "y": 29725,
+      "width": 960,
+      "height": 900,
+      "file": "Perch.html",
+      "folderId": "agent"
+    },
+    {
+      "id": "AgentBench.html",
+      "name": "AgentBench",
+      "x": 0,
+      "y": 30745,
+      "width": 1504,
+      "height": 980,
+      "file": "AgentBench.html",
+      "folderId": "agent"
+    },
+    {
+      "id": "Reel.html",
+      "name": "Reel",
+      "x": 0,
+      "y": 31845,
+      "width": 964,
+      "height": 780,
+      "file": "Reel.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "TreeRow.html",
+      "name": "TreeRow",
+      "x": 0,
+      "y": 32745,
+      "width": 900,
+      "height": 420,
+      "file": "TreeRow.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "TreeHead.html",
+      "name": "TreeHead",
+      "x": 1020,
+      "y": 32745,
+      "width": 900,
+      "height": 260,
+      "file": "TreeHead.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "SideTabs.html",
+      "name": "SideTabs",
+      "x": 2040,
+      "y": 32745,
+      "width": 640,
+      "height": 140,
+      "file": "SideTabs.html",
+      "folderId": "window"
+    },
+    {
+      "id": "DesignTree.html",
+      "name": "DesignTree",
+      "x": 2800,
+      "y": 32745,
+      "width": 960,
+      "height": 840,
+      "file": "DesignTree.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "Sidebar.html",
+      "name": "Sidebar",
+      "x": 3880,
+      "y": 32745,
+      "width": 1280,
+      "height": 960,
+      "file": "Sidebar.html",
+      "folderId": "window"
+    },
+    {
+      "id": "Jump.html",
+      "name": "Jump",
+      "x": 0,
+      "y": 33825,
+      "width": 1040,
+      "height": 900,
+      "file": "Jump.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
+      "id": "InboxList.html",
+      "name": "InboxList",
+      "file": "InboxList.html",
+      "x": 1160,
+      "y": 33825,
+      "width": 640,
+      "height": 400,
+      "folderId": "lists"
+    },
+    {
+      "id": "DesignList.html",
+      "name": "DesignList",
+      "file": "DesignList.html",
+      "x": 1920,
+      "y": 33825,
+      "width": 640,
+      "height": 400,
+      "folderId": "lists"
+    },
+    {
+      "id": "NotesList.html",
+      "name": "NotesList",
+      "file": "NotesList.html",
+      "x": 0,
+      "y": 34845,
+      "width": 640,
+      "height": 400,
+      "folderId": "lists"
+    },
+    {
+      "id": "SizeFields.html",
+      "name": "SizeFields",
+      "file": "SizeFields.html",
+      "x": 760,
+      "y": 34845,
+      "width": 640,
+      "height": 400,
+      "folderId": "controls"
+    },
+    {
+      "id": "Doing.html",
+      "name": "Doing",
+      "file": "Doing.html",
+      "x": 1520,
+      "y": 34845,
+      "width": 640,
+      "height": 400,
+      "folderId": "agent"
+    },
+    {
+      "id": "ProjectPick.html",
+      "name": "ProjectPick",
+      "x": 0,
+      "y": 35365,
+      "width": 640,
+      "height": 900,
+      "file": "ProjectPick.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "ProjectGroup.html",
+      "name": "ProjectGroup",
+      "x": 0,
+      "y": 36385,
+      "width": 640,
+      "height": 400,
+      "file": "ProjectGroup.html",
+      "folderId": "lists"
+    },
+    {
+      "id": "ProjectsSidebar.html",
+      "name": "ProjectsSidebar",
+      "x": 0,
+      "y": 36905,
+      "width": 1280,
+      "height": 720,
+      "file": "ProjectsSidebar.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ProjectsBench.html",
+      "name": "ProjectsBench",
+      "x": 0,
+      "y": 37745,
+      "width": 1520,
+      "height": 960,
+      "file": "ProjectsBench.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "ThreadFamily.html",
+      "name": "ThreadFamily",
+      "x": 0,
+      "y": 38825,
+      "width": 960,
+      "height": 400,
+      "file": "ThreadFamily.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "ChildThreads.html",
+      "name": "ChildThreads",
+      "x": 0,
+      "y": 39345,
+      "width": 900,
+      "height": 300,
+      "file": "ChildThreads.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "ParentThread.html",
+      "name": "ParentThread",
+      "x": 0,
+      "y": 39765,
+      "width": 900,
+      "height": 200,
+      "file": "ParentThread.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "Brief.html",
+      "name": "Brief",
+      "x": 0,
+      "y": 40085,
+      "width": 860,
+      "height": 300,
+      "file": "Brief.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "ChildBranch.html",
+      "name": "ChildBranch",
+      "x": 0,
+      "y": 40505,
+      "width": 780,
+      "height": 460,
+      "file": "ChildBranch.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "MergeChild.html",
+      "name": "MergeChild",
+      "x": 0,
+      "y": 41085,
+      "width": 860,
+      "height": 400,
+      "file": "MergeChild.html",
+      "folderId": "threads"
+    },
+    {
+      "id": "SelectBench.html",
+      "name": "SelectBench",
+      "x": 0,
+      "y": 41605,
+      "width": 1480,
+      "height": 900,
+      "file": "SelectBench.html",
+      "folderId": "workbench"
+    },
+    {
+      "id": "PullRow.html",
+      "name": "PullRow",
+      "x": 0,
+      "y": 42625,
+      "width": 800,
+      "height": 560,
+      "file": "PullRow.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "PullPlaces.html",
+      "name": "PullPlaces",
+      "x": 960,
+      "y": 42625,
+      "width": 840,
+      "height": 240,
+      "file": "PullPlaces.html",
+      "folderId": "changes"
+    },
+    {
+      "id": "ModesWindow.html",
+      "name": "ModesWindow",
+      "x": 0,
+      "y": 43305,
+      "width": 1520,
+      "height": 960,
+      "file": "ModesWindow.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ModeTab.html",
+      "name": "ModeTab",
+      "x": 2160,
+      "y": 43305,
+      "width": 560,
+      "height": 380,
+      "file": "ModeTab.html",
+      "folderId": "window"
+    },
+    {
+      "id": "PhoneScreen.html",
+      "name": "PhoneScreen",
+      "x": 2840,
+      "y": 43305,
+      "width": 640,
+      "height": 560,
+      "file": "PhoneScreen.html",
+      "folderId": "design-tools"
+    },
+    {
+      "id": "ModesSettings.html",
+      "name": "ModesSettings",
+      "x": 0,
+      "y": 44345,
+      "width": 1040,
+      "height": 760,
+      "file": "ModesSettings.html",
+      "folderId": "window"
+    },
+    {
+      "id": "AgentChip.html",
+      "name": "AgentChip",
+      "x": 0,
+      "y": 45185,
+      "width": 680,
+      "height": 141,
+      "file": "AgentChip.html",
+      "folderId": "design-tools"
+    }
+  ],
+  "folders": [
+    {
+      "id": "agent",
+      "name": "Agent",
+      "parentId": null
+    },
+    {
+      "id": "changes",
+      "name": "Changes",
+      "parentId": null
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "parentId": null
+    },
+    {
+      "id": "controls",
+      "name": "Controls",
+      "parentId": null
+    },
+    {
+      "id": "design-tools",
+      "name": "Design tools",
+      "parentId": null
+    },
+    {
+      "id": "inbox",
+      "name": "Inbox",
+      "parentId": null
+    },
+    {
+      "id": "lists",
+      "name": "Lists",
+      "parentId": null
+    },
+    {
+      "id": "marks",
+      "name": "Marks",
+      "parentId": null
+    },
+    {
+      "id": "menus-and-dialogs",
+      "name": "Menus and dialogs",
+      "parentId": null
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "parentId": null
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "parentId": null
+    },
+    {
+      "id": "threads",
+      "name": "Threads",
+      "parentId": null
+    },
+    {
+      "id": "window",
+      "name": "Window",
+      "parentId": null
+    },
+    {
+      "id": "workbench",
+      "name": "Workbench",
+      "parentId": "window"
+    }
+  ]
+}

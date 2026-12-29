@@ -1,0 +1,130 @@
+<!-- A way FlowADE can look, drawn small. is: strip, bar-on-top or sidebar for the window, character or box for the agents in it. on="true" for the chosen one. -->
+<style>
+  .window-card {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    text-align: left;
+  }
+  .window-card .drawn {
+    display: grid;
+    gap: 5px;
+    height: 128px;
+    padding: 7px;
+    border-radius: var(--radius-card);
+    outline: 1px solid var(--line-strong);
+    background: var(--chrome);
+  }
+  .window-card[aria-pressed="true"] .drawn {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .window-card .drawn i {
+    border-radius: min(5px, var(--radius-panel));
+    background: var(--surface);
+  }
+  .window-card .drawn i:first-child {
+    background: linear-gradient(var(--ink-3), var(--ink-3)) 6px 50% / 34% 3px no-repeat var(--fill-strong);
+  }
+  .window-card.bar-on-top .drawn {
+    grid: 12px 1fr / 2fr 3fr;
+  }
+  .window-card.bar-on-top .drawn i:first-child {
+    grid-column: 1 / -1;
+  }
+  .window-card.sidebar .drawn {
+    grid: 1fr / 1fr 2fr 2fr;
+  }
+  .window-card.sidebar .drawn i:first-child {
+    background: repeating-linear-gradient(var(--ink-3) 0 3px, transparent 3px 12px) 6px 10px / 60% 60px no-repeat var(--fill);
+  }
+  /* The strip goes on past the side of the window, with an agent on each panel. */
+  .window-card.strip .drawn {
+    grid: 1fr / 1fr 2.4fr 2.2fr;
+    overflow: hidden;
+    padding-right: 0;
+  }
+  .window-card.strip .drawn i:first-child {
+    background: repeating-linear-gradient(var(--ink-3) 0 3px, transparent 3px 10px) 2px 6px / 80% 43px no-repeat;
+  }
+  .window-card.strip .drawn i:not(:first-child) {
+    position: relative;
+    margin-top: 7px;
+  }
+  .window-card.strip .drawn i:last-child {
+    border-radius: min(5px, var(--radius-panel)) 0 0 min(5px, var(--radius-panel));
+  }
+  .window-card.strip .drawn i:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 13px);
+    width: 26px;
+    height: 13px;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px 13px 5px 5px;
+    background:
+      radial-gradient(1.5px 2.5px at 8.5px 5.5px, var(--accent) 90%, transparent),
+      radial-gradient(1.5px 2.5px at 15.5px 5.5px, var(--accent) 90%, transparent),
+      var(--lifted);
+  }
+  .window-card:is(.character, .box) .drawn {
+    display: flex;
+    align-items: flex-end;
+    height: 104px;
+    padding: 16px;
+    background: var(--surface);
+  }
+  .window-card:is(.character, .box) .drawn i:not(:nth-child(2)) {
+    display: none;
+  }
+  .window-card:is(.character, .box) .drawn i {
+    position: relative;
+    flex: 1;
+    height: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: linear-gradient(var(--ink-3), var(--ink-3)) 12px 50% / 40% 3px no-repeat var(--lifted);
+  }
+  .window-card.character .drawn i {
+    border-radius: 14px;
+  }
+  .window-card.character .drawn i::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 20px;
+    width: 42px;
+    height: 18px;
+    margin-bottom: -1px;
+    border: 1px solid var(--line-strong);
+    border-bottom: 0;
+    border-radius: 21px 21px 0 0;
+    background:
+      radial-gradient(3px 4.5px at 14px 11px, var(--accent) 90%, transparent),
+      radial-gradient(3px 4.5px at 26px 11px, var(--accent) 90%, transparent),
+      var(--lifted);
+  }
+  .window-card strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 20px;
+    font-weight: 600;
+  }
+  .window-card small {
+    color: var(--ink-2);
+    font-size: 0.94em;
+    line-height: 1.45;
+  }
+</style>
+
+<button class="window-card {is}" aria-pressed="{on|false}"><span class="drawn"><i></i><i></i><i></i></span><strong>{name}<slot></slot></strong><small>{detail}</small></button>
+
+<examples>
+  <example name="Workbench, chosen" width="300"><WindowCard is="strip" on="true" name="Workbench" detail="Designs, code, notes and the terminal side by side on one long strip, each with an agent to talk to."><Badge tone="accent">New</Badge></WindowCard></example>
+  <example name="Top bar, chosen" width="300"><WindowCard is="bar-on-top" on="true" name="Top bar" detail="Areas across the top, and threads over the window when you open them."><Badge tone="accent">New</Badge></WindowCard></example>
+  <example name="Sidebar" width="300"><WindowCard is="sidebar" name="Sidebar" detail="Areas and their lists down the left." /></example>
+  <example name="Character, chosen" width="300"><WindowCard is="character" on="true" name="Character" detail="The agent sits on your panels and in the message box. It reacts as you type and speak, and shows how the work goes." /></example>
+  <example name="Plain" width="300"><WindowCard is="box" name="Plain" detail="The same, as buttons and marks that hold still." /></example>
+</examples>

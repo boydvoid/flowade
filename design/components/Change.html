@@ -1,0 +1,81 @@
+<!-- Lines that changed together, as Pairs. Its tick says whether it goes in the next commit, and the arrow beside it puts back what was there. on="false" leaves it out. -->
+<style>
+  .change {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .change > .take {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 8px;
+    height: 21px;
+  }
+  .change > .take .checkbox {
+    width: 14px;
+    height: 14px;
+  }
+  .change > .take .icon-button {
+    width: 20px;
+    height: 20px;
+    background: var(--lifted);
+    color: var(--ink-2);
+    opacity: 0;
+  }
+  .change:is(:hover, :focus-within, .hovered) > .take .icon-button {
+    opacity: 1;
+  }
+  .change > .take .icon-button .icon {
+    --size: 12px;
+  }
+  .change > .back {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+    padding-left: 46px;
+    color: var(--ink-2);
+  }
+  /* It stays behind when the rest is committed, so it is quieter. */
+  .change[data-on="false"] > .pair > span,
+  .sides .change[data-on="false"] > .pair > span {
+    background: var(--fill);
+  }
+  .change[data-on="false"] > .pair mark {
+    background: var(--fill-strong);
+  }
+  .change.undone > .pair,
+  .change.undone > .take,
+  .sides .change.undone > .pair {
+    display: none;
+  }
+  .change.undone > .back {
+    display: flex;
+  }
+
+  /* Side by side it sits between the two. */
+  .sides .change > .take {
+    right: auto;
+    left: calc(50% - 22px);
+    width: 44px;
+  }
+
+  /* While reading there is nothing to take or put back. */
+  .review:not([data-mode="edit"]) .change > .take {
+    display: none;
+  }
+</style>
+
+<div class="change {state}" data-on="{on|true}"><span class="take"><IconButton does="undo" icon="restart" title="Put back what was here" /><Checkbox on="{on|true}" label="Commit this change" /></span><slot></slot><span class="back">Put back as it was.<Button kind="quiet" size="small">Bring the change back</Button></span></div>
+
+<examples>
+  <example name="Goes in the commit" width="560"><Change><Pair is="changed" n="22" m="22"><span slot="was">await <mark>release</mark>(&#123; sign: true, out &#125;);</span>await <mark>ship</mark>(&#123; sign: true, out &#125;);</Pair></Change></example>
+  <example name="Left out" width="560"><Change on="false"><Pair is="changed" n="22" m="22"><span slot="was">await <mark>release</mark>(&#123; sign: true, out &#125;);</span>await <mark>ship</mark>(&#123; sign: true, out &#125;);</Pair></Change></example>
+  <example name="Under the pointer, side by side" width="860"><div class="sides"><Change state="hovered"><Pair is="changed" n="22" m="22"><span slot="was">await <mark>release</mark>(&#123; sign: true, out &#125;);</span>await <mark>ship</mark>(&#123; sign: true, out &#125;);</Pair></Change></div></example>
+  <example name="Put back" width="560"><Change state="undone"><Pair is="changed" n="22" m="22">await ship();</Pair></Change></example>
+</examples>

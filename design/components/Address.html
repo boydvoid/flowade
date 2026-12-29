@@ -1,0 +1,36 @@
+<!-- The top of a browser tab: back, forward, reload, and where it is. state: loading. -->
+<style>
+  .address {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 42px;
+    padding: 0 8px;
+  }
+  .address .input {
+    position: relative;
+    height: 28px;
+    margin: 0 6px;
+    overflow: hidden;
+    border-color: var(--line);
+    background: var(--sunken);
+  }
+  .address.loading .input::after {
+    content: "";
+    position: absolute;
+    inset: auto 40% 0 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .address .ahead {
+    opacity: 0.5;
+  }
+</style>
+
+<div class="address {state}"><IconButton icon="back" title="Back (⌘[)" /><IconButton class="ahead" icon="forward" title="Forward (⌘])" /><IconButton icon="reload" title="Reload (⌘R)" /><Input icon="globe" value="{url}" hint="Search or type an address" label="Address" /><IconButton icon="more" title="More" /></div>
+
+<examples>
+  <example name="On a page" width="560"><Address url="localhost:1420" /></example>
+  <example name="Loading" width="560"><Address url="bun.sh/docs" state="loading" /></example>
+  <example name="A new tab" width="560"><Address /></example>
+</examples>

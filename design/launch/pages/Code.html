@@ -1,0 +1,43 @@
+<!doctype html>
+<html data-theme="pure">
+<title>3. Code</title>
+<!-- The project's files, with the new screen being written. -->
+<style>
+  body { background: var(--chrome); }
+  .in-code-page { grid-template-columns: 236px minmax(0, 1fr); }
+  .files { padding: 8px; }
+  .lines { padding: 12px 0; font-size: 1.25em; }
+  .lines .line { height: 30px; line-height: 30px; }
+  .lines em { color: var(--accent-ink); font-style: normal; font-weight: 700; }
+  .lines u { color: var(--ok); text-decoration: none; }
+</style>
+<main class="film"><Stage class="in-code-page" name="Code" says="Every file, ready to edit">
+  <Panel class="file-side">
+    <strong slot="head" style="flex: 1">Files</strong><IconButton slot="head" icon="search" title="Filter" /><IconButton slot="head" icon="plus" title="New file" />
+    <div class="files">
+      <Folder name="host" />
+      <Folder name="shared" />
+      <Folder name="src" open><Row icon="file">App.tsx</Row><Row icon="file">Code.tsx</Row><Row icon="file" state="current">Compare.tsx</Row><Row icon="file">Paired.tsx</Row><Row icon="file">Scan.tsx</Row></Folder>
+      <Row icon="file">package.json</Row><Row icon="file">README.md</Row>
+    </div>
+  </Panel>
+  <Panel class="code-side">
+    <Tab slot="head" icon="code" on="true" close="true">Compare.tsx</Tab><Tab slot="head" icon="code">Code.tsx</Tab><i slot="head" class="space"></i><IconButton slot="head" icon="more" title="More" />
+    <div class="lines">
+      <Line n="1"><em>import</em> &#123; Button, Screen, Text, Title &#125; <em>from</em> <u>"./ui"</u>;</Line>
+      <Line n="2"><em>import</em> &#123; Code &#125; <em>from</em> <u>"./Code"</u>;</Line>
+      <Line n="3"></Line>
+      <Line n="4"><em>export function</em> Compare(&#123; code, next &#125;: Props) &#123;</Line>
+      <Line n="5">  <em>return</em> (</Line>
+      <Line n="6">    &lt;Screen></Line>
+      <Line n="7">      &lt;Code value=&#123;code&#125; groups=&#123;2&#125; /></Line>
+      <Line n="8">      &lt;Title>Same on your Mac?&lt;/Title></Line>
+      <Line n="9">      &lt;Text>Check all six characters before you go on.&lt;/Text></Line>
+      <Line n="10">      &lt;Button onTap=&#123;next&#125;>They match&lt;/Button></Line>
+      <Line n="11">    &lt;/Screen></Line>
+      <Line n="12">  );</Line>
+      <Line n="13">&#125;</Line>
+    </div>
+  </Panel>
+</Stage></main>
+</html>

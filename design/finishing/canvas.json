@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "5d0f3c0e-7f0b-4f0e-9a53-6b1f2c8e4d17",
+  "name": "Finishing a thread",
+  "frames": [
+    {
+      "id": "pages/Glide.html",
+      "name": "1. Glide",
+      "file": "pages/Glide.html",
+      "x": 0,
+      "y": 0,
+      "width": 560,
+      "height": 400
+    },
+    {
+      "id": "pages/Fold.html",
+      "name": "2. Fold",
+      "file": "pages/Fold.html",
+      "x": 680,
+      "y": 0,
+      "width": 560,
+      "height": 400
+    },
+    {
+      "id": "pages/Hop.html",
+      "name": "3. Hop",
+      "file": "pages/Hop.html",
+      "x": 0,
+      "y": 520,
+      "width": 560,
+      "height": 400
+    },
+    {
+      "id": "pages/CrossOff.html",
+      "name": "4. Cross off",
+      "file": "pages/CrossOff.html",
+      "x": 680,
+      "y": 520,
+      "width": 560,
+      "height": 400
+    }
+  ]
+}

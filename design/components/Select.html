@@ -1,0 +1,47 @@
+<!-- Shows what is chosen, and opens a Menu of the rest. kind: quiet has no edge, as under a message. -->
+<style>
+  .select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 30px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--lifted);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .select.quiet {
+    height: 24px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+  }
+  .select:hover,
+  .select[aria-expanded="true"] {
+    background: var(--fill);
+  }
+  .select .icon {
+    --size: 13px;
+    color: var(--ink-3);
+  }
+  .select > .icon-down {
+    --size: 11px;
+  }
+  .select b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>
+
+<button class="select {kind}" title="{title}" aria-expanded="{open}"><slot></slot><Icon name="down" /></button>
+
+<examples>
+  <example name="Default" width="160"><Select>~/Github/flowade</Select></example>
+  <example name="Quiet" width="140"><Select kind="quiet"><b>Claude</b> Opus 5.6</Select></example>
+  <example name="Open" width="120"><Select kind="quiet" open="true">Can edit</Select></example>
+  <example name="With an icon" width="120"><Select kind="quiet"><Icon name="branch" />main</Select></example>
+</examples>

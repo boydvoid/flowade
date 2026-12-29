@@ -1,0 +1,30 @@
+<!-- The shape of text that hasn't arrived. -->
+<style>
+  .bones {
+    display: grid;
+    gap: 7px;
+  }
+  .bones i {
+    height: 9px;
+    border-radius: var(--radius-small);
+    background: var(--fill-strong);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .bones i:nth-child(2) {
+    width: 80%;
+  }
+  .bones i:nth-child(3) {
+    width: 60%;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+</style>
+
+<div class="bones" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
+
+<examples>
+  <example name="Default" width="320"><Bones /></example>
+</examples>

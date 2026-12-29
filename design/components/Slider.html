@@ -1,0 +1,35 @@
+<!-- Any value between two ends. at is in percent. -->
+<style>
+  .slider {
+    display: block;
+    position: relative;
+    flex: 1;
+    min-width: 60px;
+    height: 16px;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    inset: 6px 0;
+    border-radius: min(2px, var(--radius-small));
+    background: linear-gradient(90deg, var(--accent) var(--at), var(--line-strong) var(--at));
+  }
+  .slider::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: var(--at);
+    width: 14px;
+    height: 14px;
+    translate: -50% 0;
+    border: 3px solid var(--accent);
+    border-radius: min(7px, calc(var(--radius-control) * 4));
+    background: var(--lifted);
+  }
+</style>
+
+<span class="slider" role="slider" tabindex="0" aria-label="{label}" aria-valuenow="{at|50}" style="--at: {at|50}%"></span>
+
+<examples>
+  <example name="Default" width="240"><Slider at="60" label="Corners" /></example>
+</examples>

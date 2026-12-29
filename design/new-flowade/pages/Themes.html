@@ -1,0 +1,108 @@
+<!doctype html>
+<html data-theme="pure">
+<title>Choose a theme</title>
+<!-- Play this one: a theme changes the whole window as it is chosen. -->
+<style>
+  .choose {
+    position: absolute;
+    top: 42px;
+    right: max(12px, min(128px, calc(100vw - 700px)));
+    z-index: 5;
+    width: min(680px, calc(100vw - 24px));
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-panel);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+  }
+  .choose header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .choose h2 {
+    margin: 0;
+    font-size: 1.15em;
+    font-weight: 650;
+  }
+  .themes {
+    --picked: var(--accent);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .themes {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .choose p {
+    min-height: 2.9em;
+    margin: 14px 0 0;
+    color: var(--ink-2);
+  }
+</style>
+
+<AgentsWindow />
+<section class="choose" aria-label="Themes">
+  <header>
+    <h2>Theme</h2>
+    <Segments label="Appearance"><Segment on="true" side=""><Icon name="auto" />System</Segment><Segment side="light"><Icon name="sun" />Light</Segment><Segment side="dark"><Icon name="moon" />Dark</Segment></Segments>
+  </header>
+  <div class="themes">
+    <ThemeCard id="pure">Pure</ThemeCard><ThemeCard id="tide">Tide</ThemeCard><ThemeCard id="transit">Transit</ThemeCard><ThemeCard id="multitrack">Multitrack</ThemeCard><ThemeCard id="greenbar">Greenbar</ThemeCard>
+    <ThemeCard id="cyanotype">Cyanotype</ThemeCard><ThemeCard id="riso">Riso</ThemeCard><ThemeCard id="pond">Pond</ThemeCard><ThemeCard id="folio">Folio</ThemeCard><ThemeCard id="clear">Clear</ThemeCard>
+  </div>
+  <p></p>
+</section>
+
+<script>
+const root = document.documentElement;
+const all = (selector) => [...document.querySelectorAll(selector)];
+const about = {
+  pure: "Pure white by day, pure black by night. Color only shows status.",
+  tide: "Threads run through deep violet, and the work floats above them.",
+  transit: "Each thread has its own line, with a station where it stopped.",
+  multitrack: "Threads are clips on a recorder, one track each.",
+  greenbar: "Continuous printer paper by day, a green screen by night.",
+  cyanotype: "A technical drawing: outlines, hatching and a fine grid.",
+  riso: "Pink, blue and yellow ink, printed slightly out of line.",
+  pond: "Round corners, more room and quiet greens.",
+  folio: "Cool paper, wine red and thin rules.",
+  clear: "The most contrast. Shapes tell threads apart, so color isn't needed.",
+};
+const cards = all(".theme");
+const mark = (id) => {
+  for (const card of cards) card.setAttribute("aria-pressed", card.dataset.id === id);
+  document.querySelector(".choose p").textContent = about[id] ?? "";
+};
+for (const card of cards) card.onclick = () => (root.dataset.theme = card.dataset.id);
+mark(root.dataset.theme);
+// Also when FlowADE switches the theme from the canvas.
+new MutationObserver(() => mark(root.dataset.theme)).observe(root, { attributeFilter: ["data-theme"] });
+
+const sides = all("[data-side]");
+for (const side of sides)
+  side.onclick = () => {
+    root.style.colorScheme = side.dataset.side;
+    for (const other of sides) other.setAttribute("aria-pressed", other === side);
+  };
+
+const sheet = document.querySelector(".choose");
+const opener = document.querySelector("[data-does=themes]");
+const show = (open) => {
+  sheet.hidden = !open;
+  opener.setAttribute("aria-expanded", open);
+};
+show(true);
+opener.onclick = () => show(sheet.hidden);
+// The threads open in the same place.
+document.querySelector("[data-does=threads]").addEventListener("click", () => show(false));
+addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || sheet.hidden) return;
+  event.preventDefault();
+  show(false);
+});
+</script>
+</html>

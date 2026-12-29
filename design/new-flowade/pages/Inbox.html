@@ -1,0 +1,32 @@
+<!doctype html>
+<html data-theme="pure">
+<title>Inbox</title>
+<!-- Everything that waits on you, answered in place. -->
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr);
+  }
+</style>
+
+<Window>
+  <TopBar inbox="true" list="true" />
+  <FlowBand open="" />
+  <div class="places"><Segments label="In sight"><Segment>List</Segment><Segment on="true">Inbox</Segment></Segments></div>
+  <main>
+    <InboxList />
+    <Panel class="here">
+      <strong slot="head">Inbox</strong><span slot="head" class="quiet">3 waiting</span><Button slot="head" kind="quiet" size="small">Mark all as read</Button>
+      <Waiting name="Rename release script" from="FlowADE, 8m"><code slot="ask">bun run ship --dry-run</code><Button slot="actions" kind="quiet">Deny</Button><Button slot="actions">Always allow</Button><Button slot="actions" kind="primary">Allow once</Button></Waiting>
+      <Waiting name="Plan Personal sync" from="flowiki, 12m"><span slot="ask">Where should free Personal sync keep its files?</span><Choices state="bare"><Choice key="1" name="A folder you pick" best="Recommended">Works with iCloud Drive, Dropbox, OneDrive or Syncthing. Needs no server.</Choice><Choice key="2" name="Your own S3 bucket">More reliable, and harder to set up.</Choice><Choice key="3" name="Something else" /></Choices></Waiting>
+      <Waiting name="Port the Connect screen" from="flowiki, 1h"><span slot="ask">Should the provider list refresh when the window gets focus, or only on Rescan?</span><Button slot="actions">Reply</Button></Waiting>
+      <Section title="Since you last looked"></Section>
+      <Update name="Pairing on iPhone" time="31m">2 files changed, committed to main</Update>
+      <Update name="Splits and tabs" time="2h">4 files changed, not committed</Update>
+      <Update is="failed" name="Fix tag rename" time="3h">Stopped, Gemini CLI needs an update</Update>
+      <Section title="Earlier this week"></Section>
+      <Update state="read" name="Thread picker" time="1d">Committed to main</Update>
+      <Update state="read" name="Import from other apps" time="2d">4 new sessions to import</Update>
+    </Panel>
+  </main>
+</Window>
+</html>

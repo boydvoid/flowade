@@ -1,0 +1,47 @@
+<!-- An image in a message, or about to be sent. on="true" gives it a way to take it off. src is the image. -->
+<style>
+  .image {
+    display: block;
+    position: relative;
+    width: 136px;
+    height: 85px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background:
+      var(--src) center / cover,
+      linear-gradient(var(--fill-strong) 0 0) 10px 12px / 60% 8px no-repeat,
+      linear-gradient(var(--fill-strong) 0 0) 10px 28px / 80% 8px no-repeat,
+      linear-gradient(var(--accent) 0 0) 10px 56px / 30% 14px no-repeat,
+      var(--surface);
+  }
+  .image.small {
+    width: 52px;
+    height: 52px;
+    background-size: cover, 60% 5px, 70% 5px, 40% 9px, auto;
+  }
+  .image button {
+    display: none;
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .image.small button {
+    display: grid;
+  }
+  .image button .icon {
+    --size: 10px;
+  }
+</style>
+
+<span class="image {size}" title="Open full size" style="--src: linear-gradient(transparent, transparent)"><button title="Remove"><Icon name="close" /></button></span>
+
+<examples>
+  <example name="Sent" width="160"><Picture /></example>
+  <example name="About to be sent" width="100"><Picture size="small" /></example>
+</examples>

@@ -1,0 +1,72 @@
+<!-- Everything the agent did between two messages, on one line that opens. says counts it, or names what it is doing while live="live". -->
+<style>
+  .steps {
+    margin-bottom: 4px;
+  }
+  .steps > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 25px;
+    color: var(--ink-2);
+    list-style: none;
+  }
+  .steps > summary::-webkit-details-marker {
+    display: none;
+  }
+  .steps > summary:hover {
+    color: var(--ink);
+  }
+  .steps > summary .icon {
+    color: var(--ink-3);
+  }
+  .steps > summary .icon-chevron {
+    --size: 12px;
+    transition: rotate 0.15s;
+  }
+  .steps[open] > summary .icon-chevron {
+    rotate: 90deg;
+  }
+  .steps > summary code {
+    color: var(--ink);
+    font: 0.92em var(--mono);
+  }
+  .steps > summary small {
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+  .steps > summary :is(code, small, .minus):empty {
+    display: none;
+  }
+  .steps > .inside {
+    margin: 4px 0 8px 6px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line-strong);
+  }
+  .steps.live > summary .icon-steps {
+    width: 7px;
+    margin: 0 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    mask: none;
+    height: 7px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+</style>
+
+<details class="steps {live}" open="{open}">
+  <summary><Icon name="steps" />{says}<code>{target}</code><small>{time}</small><span class="minus">{failed}</span><Icon name="chevron" /></summary>
+  <div class="inside"><slot></slot></div>
+</details>
+
+<examples>
+  <example name="Folded" width="440"><Steps says="Edited 3 files, ran 12 commands, read 4 files" failed="1 failed" /></example>
+  <example name="Open" width="440"><Steps says="Ran a command, read a file" open="true"><Did what="Read">src/import/importer.ts</Did><Did icon="terminal" what="Ran">bun test importer</Did></Steps></example>
+  <example name="While it works" width="440"><Steps live="live" says="Running" target="bun test src" time="1m 04s, 14 steps" /></example>
+  <example name="Before the first step" width="440"><Steps live="live" says="Working" time="6s" /></example>
+</examples>

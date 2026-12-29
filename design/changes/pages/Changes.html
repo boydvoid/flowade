@@ -1,0 +1,22 @@
+<!doctype html>
+<html data-theme="pure">
+<title>1. What changed</title>
+<!-- Changes have a place on the bench. The line at the top is the way to main, and the bottom always holds the next step. -->
+
+<BenchWindow>
+  <span slot="live"><span class="plus">+11</span> <span class="minus">−7</span></span>
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail><Stop on="true" is="here" count="5">Not committed</Stop><Stop>Commits</Stop><Stop>Pull request</Stop></Trail>
+    <Review>
+      <ShipRows slot="files" />
+      <Group slot="files">From somewhere else</Group>
+      <ChangedRow slot="files" in="src/styles/" name="app.css" added="+1" removed="−1" on="false" />
+      <ShipFiles hover="hovered" />
+      <DiffFile in="src/styles/" name="app.css" note="Not from this thread" added="+1" removed="−1" on="false"><Change on="false"><Pair is="changed" n="88" m="88"><span slot="was">  gap: <mark>6px</mark>;</span>  gap: <mark>8px</mark>;</Pair></Change></DiffFile>
+      <LineAsk hidden="hidden" />
+    </Review>
+    <NextStep><Input slot="above" value="Rename the release script to ship" label="Commit message" /><IconButton slot="above" icon="agent" title="Write the message for me" /><Icon name="branch" /><span data-count="true">4 of 5 files</span> to <code>feat/ship</code><Button slot="actions">Commit and open a pull request</Button><Button slot="actions" kind="primary">Commit</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said by="you">Rename the release script to ship.</Said><Steps says="Edited 4 files, ran 3 commands"><Did icon="pencil" what="Edited" added="+2" removed="−1">package.json</Did></Steps><Said>The script is <code>bun run ship</code> now. <code>bun run release</code> still works and runs the same thing, so nothing that calls it breaks.</Said><Did icon="branch" what="Changed" added="+10" removed="−6">4 files</Did></template>
+</BenchWindow>
+</html>

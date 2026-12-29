@@ -1,0 +1,43 @@
+<!-- A word about where something stands. tone: neutral, accent, ok, warn, bad. -->
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    color: var(--ink-2);
+    font-size: 0.88em;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .badge.accent {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .badge.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .badge.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .badge.bad {
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
+</style>
+
+<span class="badge {tone|neutral}"><slot></slot></span>
+
+<examples>
+  <example name="Neutral" width="100"><Badge>Not installed</Badge></example>
+  <example name="Accent" width="100"><Badge tone="accent">Updating</Badge></example>
+  <example name="Ok" width="100"><Badge tone="ok">Connected</Badge></example>
+  <example name="Warn" width="110"><Badge tone="warn">Update needed</Badge></example>
+  <example name="Bad" width="100"><Badge tone="bad">Signed out</Badge></example>
+</examples>

@@ -1,0 +1,475 @@
+<!-- Where you write to a thread, as the agent itself. The box is its body: it takes your typing as ripples, its head goes along with the text, and
+     your voice runs along its edge. Its body is drawn in three/box.js. Use it in place of Write, without a Blob or Doing beside it.
+     is: rest, listen, finish (the last words of what you said), ask, done, failed, or blocked when macOS doesn't allow the microphone.
+     While it works its head is what it does, as in Blob: think, read, search, layout, draw, paint, run, web or team, or work when that isn't known. It melts from one to the next when data-is changes. doing says it in a few words beside its head, and data-doing changes that.
+     It has the color of the theme's cards, and its eyes and send button have the accent. kind: bold is all in the accent. hint is what it says while empty. What it looks at goes in the with slot.
+     In a design, says is what the microphone hears, and types is what it types by itself, over and over, with | between messages.
+     Sending gives a "say" event with the text in detail. el.alive has type, erase, speak, finish and send, for a page that plays something. -->
+<style>
+  .alive {
+    /* Its color, its eyes, its outline, and the send button. */
+    --body: var(--lifted);
+    --face: var(--accent);
+    --edge: var(--line-strong);
+    --go: var(--accent);
+    --on-go: var(--on-accent);
+    container-type: inline-size;
+    position: relative;
+    margin-top: 36px;
+    transition: margin-top 0.35s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  .alive:focus-within {
+    --edge: var(--accent);
+  }
+  .alive.bold {
+    --body: var(--accent);
+    --face: var(--on-accent);
+    --edge: transparent;
+    --go: var(--on-accent);
+    --on-go: var(--accent);
+  }
+  .alive[data-is="listen"] {
+    margin-top: 62px;
+  }
+  /* Room for what its head turns into, the same for all of them, so nothing moves between two steps. */
+  .alive:is([data-is="think"], [data-is="read"], [data-is="search"], [data-is="layout"], [data-is="draw"], [data-is="paint"], [data-is="run"], [data-is="web"], [data-is="team"], [data-is="ask"], [data-is="done"]) {
+    margin-top: 66px;
+  }
+  .alive[data-is="ask"] { --says: var(--warn); }
+  .alive[data-is="done"] { --says: var(--ok); }
+  .alive[data-is="failed"] { --says: var(--bad); }
+  .alive:is([data-is="ask"], [data-is="done"], [data-is="failed"]) > canvas {
+    column-rule: 0 solid var(--says);
+  }
+  .alive > .alive-doing {
+    position: absolute;
+    bottom: 100%;
+    left: 142px;
+    right: 20px;
+    margin: 0 0 10px;
+    overflow: hidden;
+    color: var(--ink-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .alive:is([data-is="listen"], [data-is="finish"]) > .alive-doing {
+    display: none;
+  }
+  .alive > canvas {
+    position: absolute;
+    top: -130px;
+    left: -28px;
+    width: calc(100% + 56px);
+    height: calc(100% + 158px);
+    color: var(--body);
+    caret-color: var(--face);
+    outline: 0 solid var(--edge);
+    pointer-events: none;
+  }
+  .no-body .alive {
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    background: var(--body);
+  }
+  .alive > .alive-on {
+    position: relative;
+    padding: 19px 12px 11px 18px;
+    color: var(--ink);
+    cursor: text;
+  }
+  /* On the accent, what is on it takes its colors from that. */
+  .alive.bold > .alive-on {
+    --ink: var(--face);
+    --ink-2: color-mix(in srgb, var(--face) 78%, var(--body));
+    --ink-3: color-mix(in srgb, var(--face) 66%, var(--body));
+    --line-strong: color-mix(in srgb, var(--face) 32%, var(--body));
+    --fill: color-mix(in srgb, var(--face) 13%, transparent);
+    --fill-strong: color-mix(in srgb, var(--face) 22%, transparent);
+    --accent-soft: color-mix(in srgb, var(--face) 17%, transparent);
+    --accent-ink: var(--face);
+  }
+  .alive .alive-with {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 10px -4px;
+  }
+  .alive .alive-with:empty {
+    display: none;
+  }
+  /* The branch is beside the project then. */
+  .alive:has(.project-pick) .alive-under > [title="Branch"] {
+    display: none;
+  }
+  .alive .alive-text {
+    min-height: 1.5em;
+    max-height: 12em;
+    margin: 0 0 12px;
+    overflow: auto;
+    outline: none;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    scrollbar-width: none;
+    white-space: pre-wrap;
+  }
+  .alive .alive-text:empty::before {
+    content: attr(data-hint);
+    color: var(--ink-3);
+  }
+  .alive[data-is="listen"] .alive-text:empty::before {
+    content: "Listening";
+  }
+  .alive .alive-text i {
+    color: var(--ink-3);
+    font-style: normal;
+  }
+  .alive .alive-text::selection {
+    background: var(--face);
+    color: var(--body);
+  }
+  .alive .alive-under {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -6px;
+    cursor: default;
+  }
+  .alive .alive-under .meter {
+    margin-left: auto;
+  }
+  .alive .alive-under :is(.alive-mic, .alive-go) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--ink-2);
+  }
+  .alive .alive-mic:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .alive .alive-under .alive-go {
+    background: var(--go);
+    color: var(--on-go);
+  }
+  .alive :is(.alive-mic, .alive-go) .icon {
+    --size: 15px;
+  }
+  .alive .alive-go .icon-stop,
+  .alive:is([data-is="work"], [data-is="think"], [data-is="read"], [data-is="search"], [data-is="layout"], [data-is="draw"], [data-is="paint"], [data-is="run"], [data-is="web"], [data-is="team"]):not(:has(.alive-text:not(:empty))) .alive-go .icon-send,
+  .alive .alive-mic :is(.icon-check, .icon-mic-off, .spinner),
+  .alive .alive-voice,
+  .alive .alive-no-mic,
+  .alive:is([data-is="listen"], [data-is="finish"]) .alive-under > :not(.alive-voice, .alive-mic, .alive-go),
+  .alive:is([data-is="listen"], [data-is="finish"], [data-is="blocked"]) .alive-mic .icon-mic {
+    display: none;
+  }
+  .alive:is([data-is="work"], [data-is="think"], [data-is="read"], [data-is="search"], [data-is="layout"], [data-is="draw"], [data-is="paint"], [data-is="run"], [data-is="web"], [data-is="team"]):not(:has(.alive-text:not(:empty))) .alive-go .icon-stop {
+    --size: 13px;
+    display: block;
+  }
+  .alive:is([data-is="listen"], [data-is="finish"]) .alive-mic {
+    background: var(--fill-strong);
+    color: var(--ink);
+  }
+  .alive[data-is="listen"] .alive-mic .icon-check,
+  .alive[data-is="finish"] .alive-mic .spinner,
+  .alive[data-is="blocked"] .alive-mic .icon-mic-off {
+    display: block;
+  }
+  .alive:is([data-is="listen"], [data-is="finish"]) .alive-voice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    height: 28px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .alive[data-is="blocked"] .alive-no-mic {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: 0.94em;
+    line-height: 1.5;
+  }
+  .alive .alive-no-mic button {
+    padding: 0;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* What gives way when there is little room, one after the other. The script finds how much has to. */
+  .alive [data-tight~="branch"] [title="Branch"],
+  .alive [data-tight~="arrows"] .select > .icon-down,
+  .alive [data-tight~="provider"] .select b {
+    display: none;
+  }
+  .alive [data-tight~="meter"] .meter {
+    gap: 0;
+    font-size: 0;
+  }
+  .alive [data-tight~="effort"] [title^="Effort"] {
+    gap: 0;
+    font-size: 0;
+  }
+  .alive .alive-under[data-tight~="wrap"] {
+    flex-wrap: wrap;
+  }
+</style>
+
+<div class="alive {kind}" data-is="{is|rest}" data-says="{says}" data-types="{types}" data-doing="{doing}">
+  <canvas aria-hidden="true"></canvas>
+  <p class="alive-doing" role="status"></p>
+  <div class="alive-on">
+    <div class="alive-with"><slot name="with"></slot></div>
+    <div class="alive-text" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Message" data-hint="{hint}"><slot></slot></div>
+    <p class="alive-no-mic" role="status">FlowADE isn't allowed to use the microphone. <button>Open System Settings</button></p>
+    <div class="alive-under"><div class="alive-voice"><IconButton class="alive-drop" icon="close" title="Discard what you said (esc)" /><time>{time|0:00}</time></div><Select kind="quiet" title="Provider and model"><b>Claude</b> Opus 5.6</Select><Select kind="quiet" title="What the agent may do">Can edit</Select><Select kind="quiet" title="Branch"><Icon name="branch" />main</Select><Select kind="quiet" title="Effort for the next message (⇧⌘E)"><Icon name="brain" />High</Select><Meter at="{full|38}" /><IconButton icon="image" title="Attach images" /><button class="alive-mic" title="Dictate (⇧⌘D)"><Icon name="mic" /><Icon name="mic-off" /><Icon name="check" /><Spinner /></button><button class="alive-go" title="Send"><Icon name="send" /><Icon name="stop" /></button></div>
+  </div>
+</div>
+
+<script type="module" src="../three/box.js"></script>
+<script>
+const WORKS = /^(work|think|read|search|layout|draw|paint|run|web|team)$/;
+for (const el of document.querySelectorAll(".alive")) {
+  const one = (what) => el.querySelector(what);
+  const text = one(".alive-text");
+  const mic = one(".alive-mic");
+  const clock = one(".alive-voice time");
+  const feel = (el.feel = { hits: [], pace: 0 });
+  const now = () => performance.now() / 1000;
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  // Where something is on the box, also when the box is shown larger.
+  const here = (x, y) => {
+    const box = el.getBoundingClientRect();
+    const by = box.width / el.offsetWidth || 1;
+    return [(x - box.left) / by, (y - box.top) / by];
+  };
+  const see = () => {
+    const chosen = getSelection();
+    let range;
+    if (document.activeElement === text && chosen.rangeCount && text.contains(chosen.focusNode)) {
+      range = document.createRange();
+      range.setStart(chosen.focusNode, chosen.focusOffset);
+    } else {
+      range = document.createRange();
+      const last = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      while (last.nextNode());
+      if (last.currentNode !== text) range.setStart(last.currentNode, last.currentNode.length);
+      else range.setStart(text, 0);
+    }
+    const at = [...range.getClientRects()].at(-1);
+    const box = text.getBoundingClientRect();
+    feel.caret = at ? here(at.right, at.top + at.height / 2) : here(box.left, box.top + 10);
+  };
+  /** A key. Taking away pulls it in, and a word's end is a little more than a letter. */
+  const press = (push) => {
+    see();
+    const at = now();
+    feel.pace = Math.min(10, feel.pace * Math.exp(-(at - (feel.typedAt ?? 0)) * 2) + 1);
+    feel.typedAt = at;
+    feel.hits.push({ x: feel.caret[0], y: feel.caret[1], at, push });
+    feel.push = [push * 22, push * 26];
+  };
+  text.addEventListener("input", (event) => {
+    if (!text.textContent) text.textContent = "";
+    press(event.inputType.startsWith("delete") ? -0.8 : /[\s.,!?]/.test(event.data ?? " ") ? 1.3 : 0.8);
+  });
+  text.addEventListener("focus", () => ((feel.focus = true), see()));
+  text.addEventListener("blur", () => (feel.focus = false));
+  document.addEventListener("selectionchange", () => document.activeElement === text && see());
+  addEventListener("pointermove", (event) => {
+    feel.pointer = here(event.clientX, event.clientY);
+    feel.pointerAt = now();
+  });
+
+  let before = "";
+  let words = [];
+  let said = 0;
+  let since = 0;
+  let tick = 0;
+  let talking;
+  let ending;
+  const is = (state) => {
+    el.dataset.is = state;
+    const on = state === "listen";
+    mic.title = on ? "Done (⇧⌘D)" : "Dictate (⇧⌘D)";
+    mic.setAttribute("aria-label", on ? "Done" : "Dictate");
+    mic.setAttribute("aria-pressed", on);
+  };
+  // The last words may still change, so they are fainter.
+  const put = (sure) => {
+    const heard = words.slice(0, said);
+    const settled = sure ? heard.length : Math.max(0, heard.length - 2);
+    const start = [before, ...heard.slice(0, settled)].filter(Boolean).join(" ");
+    text.textContent = start;
+    if (settled < heard.length) {
+      const rest = document.createElement("i");
+      rest.textContent = (start ? " " : "") + heard.slice(settled).join(" ");
+      text.append(rest);
+    }
+    see();
+  };
+  const stop = () => {
+    clearInterval(talking);
+    clearTimeout(ending);
+    delete feel.loud;
+  };
+  let after = "rest";
+  const speak = (says) => {
+    stop();
+    after = WORKS.test(el.dataset.is) ? el.dataset.is : "rest";
+    before = text.textContent.trim();
+    words = (says || el.dataset.says || "Make the gap between the two groups a little wider, then check it in dark.").split(" ");
+    said = 0;
+    since = now();
+    is("listen");
+    // A stand-in for the microphone.
+    talking = setInterval(() => {
+      const time = now() - since;
+      tick++;
+      const quiet = time < 0.5 || said === words.length || Math.sin(tick / 11) + Math.sin(tick / 23) < -0.9;
+      feel.loud = quiet ? 0 : 0.12 + 0.88 * Math.abs(Math.sin(tick * 1.7) * Math.sin(tick / 3.1));
+      clock.textContent = `${Math.floor(time / 60)}:${String(Math.floor(time) % 60).padStart(2, "0")}`;
+      const next = Math.min(words.length, Math.max(0, Math.floor((time - 0.7) / 0.28)));
+      if (next === said) return;
+      said = next;
+      put(false);
+    }, 60);
+  };
+  const finish = () => {
+    stop();
+    is("finish");
+    return new Promise((done) => {
+      ending = setTimeout(() => {
+        put(true);
+        is(after);
+        done();
+      }, 1100);
+    });
+  };
+  const discard = () => {
+    stop();
+    text.textContent = before;
+    see();
+    is(after);
+  };
+  const send = () => {
+    const says = text.textContent.trim();
+    if (!says) return;
+    if (/listen|finish/.test(el.dataset.is)) {
+      stop();
+      is(after);
+    }
+    feel.sentAt = now();
+    feel.push = [60, -120];
+    text.textContent = "";
+    see();
+    setTimeout(() => el.dispatchEvent(new CustomEvent("say", { bubbles: true, detail: says })), 520);
+  };
+  const type = async (says, keep = () => true) => {
+    for (const letter of says) {
+      if (!keep()) return;
+      text.textContent += letter;
+      press(letter === " " ? 1.3 : 0.8);
+      await wait(letter === " " ? 95 : /[,.]/.test(letter) ? 210 : 45 + Math.random() * 60);
+    }
+  };
+  const erase = async (count = Infinity, keep = () => true) => {
+    for (; count > 0 && text.textContent && keep(); count--) {
+      text.textContent = text.textContent.slice(0, -1);
+      press(-0.8);
+      await wait(34);
+    }
+  };
+  el.alive = { is, type, erase, speak, finish, send };
+
+  el.addEventListener("click", ({ target }) => {
+    const state = el.dataset.is;
+    if (target.closest(".alive-drop")) discard();
+    else if (target.closest(".alive-mic")) state === "listen" ? finish() : state !== "finish" && speak();
+    else if (target.closest(".alive-go")) text.textContent ? send() : WORKS.test(state) && el.dispatchEvent(new CustomEvent("halt", { bubbles: true }));
+    else if (!target.closest("button")) text.focus();
+  });
+  text.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    send();
+  });
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && el.dataset.is === "listen") {
+        event.stopImmediatePropagation();
+        discard();
+      } else if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "d" && [...document.querySelectorAll(".alive")].find((one) => one.checkVisibility({ visibilityProperty: true })) === el) {
+        event.preventDefault();
+        mic.click();
+      }
+    },
+    true,
+  );
+  const tell = () => (one(".alive-doing").textContent = el.dataset.doing ?? "");
+  new MutationObserver(tell).observe(el, { attributes: true, attributeFilter: ["data-doing"] });
+  tell();
+  see();
+  is(el.dataset.is);
+
+  // The row under the text always fits, whatever the font and however long its words are.
+  const row = one(".alive-under");
+  const fit = () => {
+    const tight = [];
+    delete row.dataset.tight;
+    for (const next of ["branch", "meter", "effort", "provider", "arrows", "wrap"]) {
+      if (one(".alive-go").getBoundingClientRect().right <= row.getBoundingClientRect().right + 0.5) return;
+      row.dataset.tight = (tight.push(next), tight.join(" "));
+    }
+  };
+  new ResizeObserver(fit).observe(row);
+  document.fonts?.ready.then(fit);
+
+  // By itself, until you take over.
+  if (el.dataset.types)
+    (async () => {
+      let mine = true;
+      el.addEventListener("pointerdown", () => (mine = false), { once: true });
+      while (mine)
+        for (const says of el.dataset.types.split("|")) {
+          await wait(900);
+          await type(says, () => mine);
+          await wait(1500);
+          if (mine) await erase(Infinity, () => mine);
+        }
+    })();
+}
+</script>
+
+<examples>
+  <example name="Resting" width="580"><Alive hint="Ask for a change, or anything" /></example>
+  <example name="While you type" width="580"><Alive types="Make the gap between the two groups a little wider.|Now check it in dark." hint="Ask for a change, or anything" /></example>
+  <example name="Listening" width="580"><Alive is="listen" time="0:07">Make the gap between the two groups a little wider, then <i>check it</i></Alive></example>
+  <example name="Writing the last words" width="580"><Alive is="finish" time="0:09">Make the gap between the two groups a little wider, then check <i>it in dark.</i></Alive></example>
+  <example name="Working" width="580"><Alive is="work" hint="Write the next message" /></example>
+  <example name="Thinking" width="580"><Alive is="think" doing="Thinking" hint="Write the next message" /></example>
+  <example name="Reading" width="580"><Alive is="read" doing="Reading Scan" hint="Write the next message" /></example>
+  <example name="Searching" width="580"><Alive is="search" doing="Looking for components" hint="Write the next message" /></example>
+  <example name="Laying out" width="580"><Alive is="layout" doing="Laying out the page" hint="Write the next message" /></example>
+  <example name="Drawing or writing" width="580"><Alive is="draw" doing="Writing the heading" hint="Write the next message" /></example>
+  <example name="Changing styles" width="580"><Alive is="paint" doing="Coloring the button" hint="Write the next message" /></example>
+  <example name="Running a command" width="580"><Alive is="run" doing="Checking the design" hint="Write the next message" /></example>
+  <example name="On the web" width="580"><Alive is="web" doing="Looking up a page" hint="Write the next message" /></example>
+  <example name="Working with others" width="580"><Alive is="team" doing="Working with two others" hint="Write the next message" /></example>
+  <example name="Needs you" width="580"><Alive is="ask" hint="Reply, or press Return to allow" /></example>
+  <example name="Done" width="580"><Alive is="done" hint="Ask for a change, or anything" /></example>
+  <example name="Failed" width="580"><Alive is="failed" hint="Ask it to try again, or anything" /></example>
+  <example name="Not allowed to use the microphone" width="580"><Alive is="blocked" hint="Ask for a change, or anything" /></example>
+  <example name="With what it looks at" width="580"><Alive hint="Ask about Remote pairing, or anything"><Chip slot="with"><Icon name="note" />Remote pairing <small>focused</small></Chip></Alive></example>
+  <example name="Bold" width="580"><Alive kind="bold" hint="Ask for a change, or anything" /></example>
+  <example name="In a narrow chat" width="330"><Alive hint="Ask for a change, or anything" /></example>
+  <example name="Less narrow" width="440"><Alive hint="Ask for a change, or anything" /></example>
+</examples>

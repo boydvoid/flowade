@@ -1,0 +1,168 @@
+<!-- The left side of the window with every project in it. There is no project to be in: each list has all of them, one under the other, with what is in a project pushed in under its name. Add a project stays above the list as it scrolls. at is the list it shows: threads, design, files or notes. A thread is a ThreadFamily, with its child threads under it.
+     It takes the place of Sidebar, whose project card and switcher are gone. el.projects has add (Ledger, in a design), empty and has. -->
+<style>
+  .projects-sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 264px;
+    height: 100%;
+    padding: 0 8px 8px;
+    background: var(--chrome);
+  }
+  .projects-sidebar > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 46px;
+    padding-left: 8px;
+  }
+  .projects-sidebar > header i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .projects-sidebar > header .icon-button {
+    margin-left: auto;
+  }
+  .projects-sidebar > .all-of {
+    flex: 1;
+    min-height: 0;
+    margin-top: 4px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .projects-sidebar:has(.side-tabs[data-at="threads"]) .all-of > [data-of]:not([data-of="threads"]),
+  .projects-sidebar:has(.side-tabs[data-at="design"]) .all-of > [data-of]:not([data-of="design"]),
+  .projects-sidebar:has(.side-tabs[data-at="files"]) .all-of > [data-of]:not([data-of="files"]),
+  .projects-sidebar:has(.side-tabs[data-at="notes"]) .all-of > [data-of]:not([data-of="notes"]) {
+    display: none;
+  }
+  .projects-sidebar .project-group > :is(.row, .folder) {
+    margin-left: 0;
+  }
+  .projects-sidebar :is(.row, .folder > summary) {
+    color: var(--ink);
+  }
+  /* Starts where the project's name does, and lights up the full width. */
+  .projects-sidebar .project-group :is(.row, .folder > summary) {
+    padding-left: calc(34px + var(--depth, 0) * 14px);
+  }
+  .projects-sidebar .thread-family {
+    --start: 34px;
+  }
+  .projects-sidebar .show-more {
+    color: var(--ink-3);
+  }
+  .add-project {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    width: 100%;
+    height: 32px;
+    margin-top: 8px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .add-project:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .add-project .icon {
+    width: 18px;
+    color: var(--ink-3);
+  }
+  .projects-sidebar .no-projects {
+    display: none;
+    padding: 6px 8px 10px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .projects-sidebar[data-empty] .side-tabs i {
+    display: none;
+  }
+  .projects-sidebar[data-empty] .no-projects {
+    display: block;
+  }
+  .projects-sidebar > .tools {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    padding-top: 6px;
+  }
+  .projects-sidebar > .tools .icon-button {
+    width: 28px;
+    height: 28px;
+    color: var(--ink-2);
+  }
+  .projects-sidebar > .tools .icon-button:nth-child(4) {
+    margin-left: auto;
+  }
+</style>
+
+<nav class="projects-sidebar" aria-label="Projects">
+  <header><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i><IconButton icon="panel" does="list" title="Hide the sidebar (⌘B)" /></header>
+  <SideTabs at="{at|threads}" />
+  <button class="add-project" title="Add a project"><Icon name="folder-plus" />Add a project</button>
+  <div class="all-of">
+    <div data-of="threads">
+      <ProjectGroup name="FlowADE" letter="f" open="true"><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row></ThreadFamily><ThreadFamily open="true"><Row slot="thread" quick="New child thread" quickicon="plus" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes<Origin slot="end" from="branch" title="On its own branch, pairing/compare-the-codes" /></Row><Row time="6m"><Face slot="mark" is="done" />Scan the code<Origin slot="end" from="branch" title="On its own branch, pairing/scan-the-code" /></Row></ThreadFamily><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="4m"><Face slot="mark" is="done" />Write up pairing</Row></ThreadFamily><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="2h"><Face slot="mark" is="done" />Splits and tabs</Row></ThreadFamily></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true"><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="now"><Face slot="mark" is="working" />Checkout on small screens</Row></ThreadFamily><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ThreadFamily></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="f" color="blue" waiting="1"><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="1h" state="strong"><Face slot="mark" is="needs-you" />Sync over cellular</Row></ThreadFamily><ThreadFamily><Row slot="thread" quick="New child thread" quickicon="plus" time="3d"><Face slot="mark" is="done" />Offline maps</Row></ThreadFamily></ProjectGroup>
+      <ProjectGroup name="Ledger" letter="l" color="orange" open="true"><p class="project-none">No threads yet</p></ProjectGroup>
+    </div>
+    <div data-of="design">
+      <ProjectGroup name="FlowADE" letter="f" open="true" new="New design"><Row icon="design">Mobile pairing</Row><Row icon="design">New sidebar</Row><Row icon="design">Command K is the agent</Row><Row icon="component">Components</Row></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true" new="New design"><Row icon="design">Checkout</Row><Row icon="design">Product page</Row><Row icon="component">Components</Row></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="f" color="blue" new="New design"><Row icon="design">Map</Row></ProjectGroup>
+      <ProjectGroup name="Ledger" letter="l" color="orange" open="true" new="New design"><p class="project-none">No designs yet</p></ProjectGroup>
+    </div>
+    <div data-of="files">
+      <ProjectGroup name="FlowADE" letter="f" open="true" new="New file"><Folder name="design" /><Folder name="host" open="true"><Folder name="src" open="true"><Row icon="file">notes.ts</Row><Row icon="file">pair.ts</Row></Folder></Folder><Folder name="src" /><Row icon="file">package.json</Row></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true" new="New file"><Folder name="app" open="true"><Row icon="file">Cart.tsx</Row><Row icon="file">Checkout.tsx</Row></Folder><Folder name="server" /><Row icon="file">package.json</Row></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="f" color="blue" new="New file"><Folder name="ios" /><Folder name="server" /></ProjectGroup>
+      <ProjectGroup name="Ledger" letter="l" color="orange" open="true" new="New file"><Folder name="src" /><Row icon="file">README.md</Row></ProjectGroup>
+    </div>
+    <div data-of="notes">
+      <ProjectGroup name="FlowADE" letter="f" open="true" new="New note"><Row icon="pin" time="1h">Build plan</Row><Row time="now">Remote pairing</Row></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true" new="New note"><Row time="2d">Launch checklist</Row></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="f" color="blue" new="New note"><Row time="5d">Beta feedback</Row></ProjectGroup>
+      <ProjectGroup name="Ledger" letter="l" color="orange" open="true" new="New note"><p class="project-none">No notes yet</p></ProjectGroup>
+    </div>
+    <div class="no-projects">Your projects show here, all at once. Add the folder of one to start.</div>
+  </div>
+  <div class="tools"><IconButton icon="plus" does="new-thread" title="New thread (⌘N)" /><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="inbox" title="Inbox" /><IconButton icon="palette" title="Themes" /><IconButton icon="settings" title="Settings (⌘,)" /></div>
+</nav>
+
+<script>
+for (const el of document.querySelectorAll(".projects-sidebar")) {
+  const groups = [...el.querySelectorAll(".project-group")];
+  let names = ["FlowADE", "Shop", "Field notes"];
+  const show = () => {
+    groups.forEach((group) => (group.hidden = !names.includes(group.dataset.project)));
+    el.toggleAttribute("data-empty", !names.length);
+  };
+  const add = (name = "Ledger") => {
+    if (names.includes(name)) return;
+    names.push(name);
+    show();
+    groups.filter((group) => group.dataset.project === name).forEach((group) => group.classList.add("fresh"));
+  };
+  el.projects = { add, empty: () => ((names = []), show()), has: () => names };
+  show();
+  el.querySelector(".side-tabs").addEventListener("click", ({ target, currentTarget }) => {
+    const list = target.closest("[data-list]")?.dataset.list;
+    if (list) currentTarget.dataset.at = list;
+  });
+}
+</script>
+
+<examples>
+  <example name="Threads" width="264"><div style="height: 620px"><ProjectsSidebar /></div></example>
+  <example name="Design" width="264"><div style="height: 620px"><ProjectsSidebar at="design" /></div></example>
+  <example name="Files" width="264"><div style="height: 620px"><ProjectsSidebar at="files" /></div></example>
+  <example name="Notes" width="264"><div style="height: 620px"><ProjectsSidebar at="notes" /></div></example>
+</examples>

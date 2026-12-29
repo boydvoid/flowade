@@ -1,0 +1,21 @@
+<!-- What is being dragged, beside the pointer. -->
+<style>
+  .dragged {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    font-weight: 500;
+  }
+</style>
+
+<span class="dragged"><Icon name="{icon|note}" /><slot></slot></span>
+
+<examples>
+  <example name="Default" width="160"><Dragged>Sync pricing</Dragged></example>
+</examples>

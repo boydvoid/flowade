@@ -1,0 +1,62 @@
+<!doctype html>
+<html data-theme="pure">
+<title>3. Open a pull request</title>
+<!-- Claude writes the title and what it says from the thread and the commits. Nothing is sent until you press the button. -->
+<style>
+  .form {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--lifted);
+  }
+  .form > div {
+    display: grid;
+    gap: 18px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 22px 24px;
+  }
+  .form .text-area {
+    min-height: 196px;
+    margin-top: 8px;
+  }
+  .form .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .form .wrote {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+  }
+  .form .wrote > span {
+    flex: 1;
+  }
+</style>
+
+<BenchWindow>
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail><Stop>Not committed</Stop><Stop is="here" count="2">Commits</Stop><Stop on="true">Pull request</Stop></Trail>
+    <div class="form"><div>
+      <div>
+        <Input value="Rename the release script to ship" label="Title" />
+        <TextArea label="What it does" value="`bun run ship` builds, signs and installs FlowADE. It was `bun run release`, which read as if it published something.
+
+- `bun run release` still works, and runs ship.
+- `--dry-run` says that nothing will be published.
+- The installer reminds you to reopen the app.
+
+Tested with a dry run, and by installing it once." />
+      </div>
+      <div class="wrote"><Icon name="agent" /><span>Written by Claude from the thread and 2 commits</span><Button kind="quiet" size="small">Write it again</Button></div>
+      <div class="who"><Chip>Maya</Chip><Chip>Jonas</Chip><Button kind="quiet" size="small"><Icon name="plus" />Ask someone to review</Button></div>
+      <Boxed name="2 commits"><CommitRow by="Claude" id="a23ed39" time="1h">Rename the release script to ship</CommitRow><CommitRow by="You" id="7be01c4" time="4m">Say to reopen the app after installing</CommitRow></Boxed>
+    </div></div>
+    <NextStep><Icon name="branch" /><code>feat/ship</code> into <code>main</code><Button slot="actions">Open as a draft</Button><Button slot="actions" kind="primary">Open pull request</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said by="you">Tell people to reopen the app after an install.</Said><Did icon="pencil" what="Edited" added="+1">install.ts</Did><Said>It says so at the end now.</Said><Event icon="commit" tone="ok" name="Committed"><code>7be01c4</code> Say to reopen the app after installing</Event></template>
+</BenchWindow>
+</html>

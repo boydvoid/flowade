@@ -1,0 +1,17 @@
+<!-- One of a few, all in sight. Put a Segment in it for each. -->
+<style>
+  .segments {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-control);
+    background: var(--fill);
+  }
+</style>
+
+<div class="segments" role="group" aria-label="{label}"><slot></slot></div>
+
+<examples>
+  <example name="Appearance" width="260"><Segments label="Appearance"><Segment on="true"><Icon name="auto" />System</Segment><Segment><Icon name="sun" />Light</Segment><Segment><Icon name="moon" />Dark</Segment></Segments></example>
+  <example name="On a canvas" width="260"><Segments label="Mode"><Segment on="true"><Icon name="hand" />Select<small>V</small></Segment><Segment><Icon name="play" />Play<small>P</small></Segment></Segments></example>
+</examples>

@@ -1,0 +1,25 @@
+<!-- Where a thread was started, shown at the end of its Row. from: chat (Agents), design, note, terminal, import, or branch for a child thread on its own branch.
+     Its title names the place, such as the design or note it came from. -->
+<style>
+  .origin {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+  }
+  .origin .icon {
+    --size: 12px;
+  }
+</style>
+
+<span class="origin" title="{title}"><Icon name="{from|chat}" /></span>
+
+<examples>
+  <example name="Agents" width="240"><Row time="4m"><Status slot="mark" is="working" />Network pairing<Origin slot="end" from="chat" title="Started in Agents" /></Row></example>
+  <example name="Design" width="240"><Row time="now"><Status slot="mark" is="done" />This should just be the sidebar<Origin slot="end" from="design" title="Started from the Sidebar design" /></Row></example>
+  <example name="Note" width="240"><Row time="3h"><Status slot="mark" is="done" />Thread picker<Origin slot="end" from="note" title="Started from the note Build plan" /></Row></example>
+  <example name="Terminal" width="240"><Row time="1d"><Status slot="mark" is="done" />Fix the failing build<Origin slot="end" from="terminal" title="Started from a terminal" /></Row></example>
+  <example name="Imported" width="240"><Row time="2d"><Status slot="mark" is="done" />Import from other apps<Origin slot="end" from="import" title="Imported from Claude Code" /></Row></example>
+</examples>

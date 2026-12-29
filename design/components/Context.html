@@ -1,0 +1,76 @@
+<!-- What fills a thread's context, and compacting it. -->
+<style>
+  .context {
+    display: grid;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+  }
+  .context header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-2);
+  }
+  .context header strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .context .full {
+    display: flex;
+    gap: 1px;
+    height: 7px;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    background: var(--fill-strong);
+  }
+  .context .full i {
+    width: var(--w);
+    background: color-mix(in srgb, var(--accent) var(--deep), var(--fill-strong));
+  }
+  .context ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    color: var(--ink-2);
+    list-style: none;
+  }
+  .context li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .context li::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: min(2px, var(--radius-small));
+    background: color-mix(in srgb, var(--accent) var(--deep), var(--fill-strong));
+  }
+  .context li b {
+    margin-left: auto;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .context p {
+    margin: 0;
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+</style>
+
+<section class="context"><header><strong>Context</strong>76k of 200k tokens</header>
+  <div class="full"><i style="--w: 21%; --deep: 100%"></i><i style="--w: 9%; --deep: 70%"></i><i style="--w: 5%; --deep: 45%"></i><i style="--w: 3%; --deep: 25%"></i></div>
+  <ul><li style="--deep: 100%">Messages<b>42k</b></li><li style="--deep: 70%">Files it read<b>18k</b></li><li style="--deep: 45%">Tools<b>10k</b></li><li style="--deep: 25%">Instructions<b>6k</b></li></ul>
+  <p>Compacting swaps the conversation for a summary, so the agent has room to go on. You still see all of it here. It happens by itself at 160k.</p>
+  <Input hint="Anything it must keep (optional)" label="Anything the summary must keep" /><Button>Compact now</Button>
+</section>
+
+<examples>
+  <example name="Default" width="300"><Context /></example>
+</examples>

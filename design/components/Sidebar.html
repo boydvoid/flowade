@@ -1,0 +1,117 @@
+<!-- The left side of the window: the project, one list at a time, and the buttons under it. at is the list it shows: threads, design, files or notes. shows goes to the DesignTree. -->
+<style>
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 264px;
+    height: 100%;
+    padding: 0 8px 8px;
+    background: var(--chrome);
+  }
+  .sidebar > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 46px;
+    padding-left: 8px;
+  }
+  .sidebar > header i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .sidebar > header .icon-button {
+    margin-left: auto;
+  }
+  .sidebar > .project {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 34px;
+    margin-bottom: 6px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    font-weight: 650;
+  }
+  .sidebar > .project:hover {
+    background: var(--fill);
+  }
+  .sidebar > .project .tile {
+    width: 20px;
+    height: 20px;
+    border-radius: min(5px, var(--radius-control));
+    font-size: 11px;
+  }
+  .sidebar > .project .icon {
+    margin-left: auto;
+    color: var(--ink-3);
+  }
+  .sidebar > .lists-of {
+    flex: 1;
+    min-height: 0;
+    margin-top: 8px;
+  }
+  .sidebar > .lists-of > * {
+    height: 100%;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .sidebar > .lists-of > [data-of="design"] {
+    overflow: visible;
+  }
+  .sidebar:has(.side-tabs[data-at="threads"]) > .lists-of > :not([data-of="threads"]),
+  .sidebar:has(.side-tabs[data-at="design"]) > .lists-of > :not([data-of="design"]),
+  .sidebar:has(.side-tabs[data-at="files"]) > .lists-of > :not([data-of="files"]),
+  .sidebar:has(.side-tabs[data-at="notes"]) > .lists-of > :not([data-of="notes"]) {
+    display: none;
+  }
+  .sidebar .row,
+  .sidebar .folder > summary {
+    color: var(--ink);
+  }
+  .sidebar > .tools {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    padding-top: 6px;
+  }
+  .sidebar > .tools .icon-button {
+    width: 28px;
+    height: 28px;
+    color: var(--ink-2);
+  }
+  .sidebar > .tools .icon-button:nth-child(4) {
+    margin-left: auto;
+  }
+</style>
+
+<nav class="sidebar" aria-label="Project">
+  <header><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i><IconButton icon="panel" does="list" title="Hide the sidebar (⌘B)" /></header>
+  <button class="project" title="Switch project (⌘O)"><Tile>f</Tile><b>FlowADE</b><Icon name="updown" /></button>
+  <SideTabs at="{at|design}" />
+  <div class="lists-of">
+    <div data-of="threads"><Group>Needs you</Group><Row state="strong" time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row><Group>Working</Group><Row time="now" state="current"><Face slot="mark" is="working" />Sort the design list</Row><Row time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Group>Done</Group><Row time="4m"><Face slot="mark" is="done" />Write up pairing</Row><Row time="2h"><Face slot="mark" is="done" />Splits and tabs</Row></div>
+    <div data-of="design"><DesignTree shows="{shows}" /></div>
+    <div data-of="files"><Folder name="design" /><Folder name="desktop" /><Folder name="host" open="true"><Folder name="src" open="true"><Row icon="file">notes.ts</Row><Row icon="file">pair.ts</Row></Folder></Folder><Folder name="shared" /><Folder name="src" /><Row icon="file">package.json</Row><Row icon="file">README.md</Row></div>
+    <div data-of="notes"><Group>Pinned</Group><Row icon="pin" time="1h">Build plan</Row><Group>Folders</Group><Folder name="Specs" open="true"><Row time="now">Remote pairing</Row><Row time="2d">Design export</Row></Folder><Folder name="Archive" /><Group>Not in a folder</Group><Row time="5d">Sync pricing</Row></div>
+  </div>
+  <div class="tools"><IconButton icon="plus" title="New thread (⌘N)" /><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="inbox" title="Inbox" /><IconButton icon="palette" title="Themes" /><IconButton icon="settings" title="Settings (⌘,)" /></div>
+</nav>
+
+<script>
+for (const all of document.querySelectorAll(".sidebar"))
+  all.querySelector(".side-tabs").addEventListener("click", ({ target, currentTarget }) => {
+    const list = target.closest("[data-list]")?.dataset.list;
+    if (list) currentTarget.dataset.at = list;
+  });
+</script>
+
+<examples>
+  <example name="Design" width="264"><div style="height: 860px"><Sidebar /></div></example>
+  <example name="Threads" width="264"><div style="height: 860px"><Sidebar at="threads" /></div></example>
+  <example name="Files" width="264"><div style="height: 860px"><Sidebar at="files" /></div></example>
+  <example name="Notes" width="264"><div style="height: 860px"><Sidebar at="notes" /></div></example>
+</examples>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<title>4. In every theme</title>
+<!-- The box in each theme at once, on that theme's panel. Light or dark is the canvas's. -->
+<style>
+  body { background: var(--chrome); }
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 28px; }
+  /* Made of others, so they are written again for the theme of each. */
+  .themes > section { --accent-ink: var(--accent); padding: 14px 24px 26px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: var(--text-size) / 1.45 var(--font); }
+  .themes h2 { margin: 0; font-size: 1em; font-weight: 600; }
+</style>
+
+<main class="themes">
+  <section data-theme="pure"><h2>Pure</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="tide"><h2>Tide</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="transit"><h2>Transit</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="multitrack"><h2>Multitrack</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="greenbar"><h2>Greenbar</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="cyanotype"><h2>Cyanotype</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="riso"><h2>Riso</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="pond"><h2>Pond</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="folio"><h2>Folio</h2><Alive hint="Ask for a change, or anything" /></section>
+  <section data-theme="clear"><h2>Clear</h2><Alive hint="Ask for a change, or anything" /></section>
+</main>
+</html>

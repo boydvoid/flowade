@@ -1,0 +1,40 @@
+<!-- Opens under the lines you picked in a Review. Asking sends it to the chat with those lines. A comment waits, so you can write several and send them together.
+     about is the lines, and mode="review" is for someone else's pull request. text is what is written so far. -->
+<style>
+  .line-ask {
+    margin: 6px 14px 8px 46px;
+    padding: 10px 10px 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+  }
+  .line-ask > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    color: var(--ink-2);
+  }
+  .line-ask > footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .line-ask .text-area {
+    min-height: 54px;
+  }
+  .line-ask[data-mode="review"] .ask,
+  .line-ask:not([data-mode="review"]) .add {
+    display: none;
+  }
+</style>
+
+<section class="line-ask" data-mode="{mode}" hidden="{hidden}"><header><span class="at">{about}</span><IconButton does="close-ask" icon="close" title="Close (Esc)" /></header><TextArea hint="{hint|Ask for a change to these lines, or ask what they do}" label="About these lines" value="{text}" /><footer><span class="ask"><Button kind="quiet" size="small">Comment for later</Button></span><span class="ask"><Button kind="primary" size="small"><Icon name="send" />Ask Claude</Button></span><span class="add"><Button kind="quiet" size="small"><Icon name="agent" />Ask Claude, just for you</Button></span><span class="add"><Button kind="primary" size="small">Add to your review</Button></span></footer></section>
+
+<examples>
+  <example name="In your own changes" width="560"><LineAsk about="Lines 22 to 24" /></example>
+  <example name="Written" width="560"><LineAsk about="Lines 22 to 24" text="Say where it was installed, not only the path." /></example>
+  <example name="Reviewing someone else's" width="560"><LineAsk mode="review" about="Line 48" hint="Comment on this line" /></example>
+</examples>

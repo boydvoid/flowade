@@ -1,0 +1,301 @@
+<!-- The window with a design open, to try what can be done with something selected in it: click a part of the design, then choose from the Starter beside it.
+     starts: picked (something is selected), sent (it went to the open chat), new-chat (starting one about it), comment (writing one), or none (no chat is open). -->
+<style>
+  .select-bench .bench-window[data-list="hidden"] > .projects-sidebar {
+    display: none;
+  }
+  .select-bench .chat > .inside {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .select-bench .chat > footer .alive {
+    margin-top: 40px;
+  }
+  .select-bench .piece > .panel > header > .of .tile {
+    width: 16px;
+    height: 16px;
+    border-radius: min(4px, var(--radius-control));
+    font-size: 9px;
+  }
+  .select-bench .said-by > .chip {
+    display: flex;
+    width: fit-content;
+    margin: 2px 0 6px;
+    padding-right: 8px;
+  }
+  .select-bench .select-board {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    padding-left: 28px;
+    background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px var(--sunken);
+  }
+  .select-bench figure {
+    margin: 0;
+  }
+  .select-bench figcaption {
+    margin-bottom: 8px;
+    color: var(--ink-2);
+  }
+  .select-bench [data-part] {
+    cursor: default;
+  }
+  .select-bench .select-near,
+  .select-bench .select-picked,
+  .select-bench .select-starter,
+  .select-bench .select-pin,
+  .select-bench .select-bubble {
+    position: absolute;
+  }
+  .select-bench :is(.select-near, .select-picked) {
+    pointer-events: none;
+  }
+  .select-bench :is(.select-near, .select-picked) > .picked-box {
+    height: 100%;
+  }
+  .select-bench .select-bubble {
+    width: 320px;
+  }
+  .select-bench .select-bubble .said-by {
+    margin: 0;
+  }
+  .select-bench [hidden] {
+    display: none !important;
+  }
+
+  /* The person's own design. */
+  .select-phone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 232px;
+    height: 470px;
+    padding: 54px 20px 20px;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px #0000001f;
+    color: #14181f;
+    font: 13px/1.45 system-ui, sans-serif;
+    text-align: center;
+  }
+  .select-phone h3 {
+    margin: 32px 0 4px;
+    font-size: 17px;
+  }
+  .select-phone p {
+    margin: 0;
+    color: #5a6270;
+  }
+  .select-phone .go {
+    width: 100%;
+    margin-top: auto;
+    padding: 11px;
+    border-radius: 12px;
+    background: #14181f;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .select-phone .finder {
+    width: 164px;
+    height: 164px;
+    border-radius: 24px;
+    background:
+      linear-gradient(#ffffff 0 0) 50% 50% / 60% 2px no-repeat,
+      #14181f;
+  }
+  .select-phone .code {
+    display: flex;
+    gap: 5px;
+    margin-top: 40px;
+    padding: 6px;
+  }
+  .select-phone .code b {
+    width: 25px;
+    padding: 8px 0;
+    border-radius: 7px;
+    background: #eef1f5;
+    font-size: 17px;
+  }
+</style>
+
+<div class="select-bench" data-starts="{starts|picked}">
+<BenchWindow thread="Pairing on iPhone" is="done">
+  <ProjectsSidebar slot="side" at="threads" />
+  <BenchTool slot="rack" at="design" name="Design" icon="design" key="⌘1" on="true" /><BenchTool slot="rack" at="code" name="Code" icon="code" key="⌘2" /><BenchTool slot="rack" at="note" name="Note" icon="note" key="⌘3" /><BenchTool slot="rack" at="terminal" name="Terminal" icon="terminal" key="⌘4" />
+  <Piece at="design" name="Mobile pairing" icon="design"><Tile slot="of" size="small">f</Tile>
+    <div class="select-board">
+      <figure><figcaption>Scan</figcaption><div class="select-phone"><span class="finder" data-part="Finder"></span><h3 data-part="Heading">Point at your Mac</h3><p data-part="Text">The code is in Settings, under Devices.</p><span class="go" data-part="Button">Sign in instead</span></div></figure>
+      <figure><figcaption>Compare</figcaption><div class="select-phone"><span class="code" data-part="Code"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></span><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters before you go on.</p><span class="go" data-part="Button">They match</span></div></figure>
+      <div class="select-near" hidden><Picked state="near" /></div>
+      <div class="select-picked" hidden><Picked name="Code" /></div>
+      <div class="select-pin" hidden><Pin title="" /></div>
+      <div class="select-starter" hidden><Starter chat="Pairing on iPhone" /></div>
+      <div class="select-bubble" data-for="new-chat" hidden><Bubble state="new" about="New chat about Code"><TextArea hint="What should I do with it?" label="Message" /><Button slot="actions" kind="primary">Start chat</Button></Bubble></div>
+      <div class="select-bubble" data-for="comment" hidden><Bubble state="new" about="Comment on Code"><TextArea hint="What should people know?" label="Comment" /><Button slot="actions" kind="primary">Comment</Button></Bubble></div>
+    </div>
+  </Piece>
+  <Said slot="talk" by="you">Let people pair an iPhone with their Mac.</Said>
+  <Said slot="talk">Both screens are in the design: scanning the code, and comparing the six characters.</Said>
+  <Alive slot="foot" hint="Reply, or ask for something else"><Chip slot="with"><Icon name="component" /><span>Code</span></Chip></Alive>
+</BenchWindow>
+</div>
+
+<script>
+for (const root of document.querySelectorAll(".select-bench")) {
+  const one = (what) => root.querySelector(what);
+  const board = one(".select-board");
+  const bench = one(".bench-window");
+  const [near, picked, menu, pin] = [".select-near", ".select-picked", ".select-starter", ".select-pin"].map(one);
+  const starter = one(".starter");
+  const alive = one(".alive");
+  const text = one(".alive-text");
+  const chips = one(".alive-with");
+  const chip = chips.querySelector(".chip");
+  chip.remove();
+  const bubbles = { "new-chat": one('[data-for="new-chat"]'), comment: one('[data-for="comment"]') };
+  const parts = [...root.querySelectorAll("[data-part]")];
+  let part = null;
+
+  const chatOpen = () => bench.dataset.chat !== "hidden";
+  const boxOf = (el) => {
+    const [box, on] = [el.getBoundingClientRect(), board.getBoundingClientRect()];
+    return { x: box.left - on.left, y: box.top - on.top, w: box.width, h: box.height };
+  };
+  const put = (el, x, y) => Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
+  const around = (el, box) => {
+    put(el, box.x - 4, box.y - 4);
+    Object.assign(el.style, { width: `${box.w + 8}px`, height: `${box.h + 8}px` });
+  };
+  /** Beside the selection, or under it when there is no room, so it doesn't cover what is beside it. */
+  const beside = (el, box, gap) => {
+    el.hidden = false;
+    const x = box.x + box.w + gap;
+    const fits = x + el.offsetWidth + 12 < board.offsetWidth;
+    const y = fits ? box.y - 5 : box.y + box.h + 14;
+    put(el, fits ? x : Math.max(12, Math.min(box.x - 4, board.offsetWidth - el.offsetWidth - 12)), Math.max(12, Math.min(y, board.offsetHeight - el.offsetHeight - 12)));
+  };
+  const close = () => {
+    for (const el of Object.values(bubbles)) el.hidden = true;
+    menu.hidden = true;
+  };
+  /** Selects a part and asks what to do with it. */
+  const pick = (el) => {
+    close();
+    part = el;
+    near.hidden = true;
+    picked.hidden = !el;
+    pin.hidden = !pin.dataset.done;
+    if (!el) return;
+    around(picked, boxOf(el));
+    picked.querySelector("b").textContent = el.dataset.part;
+    starter.classList.toggle("none", !chatOpen());
+    beside(menu, boxOf(el), 14);
+  };
+  const place = () => {
+    const box = boxOf(part);
+    put(pin, box.x + box.w + 4, box.y - 26);
+    pin.hidden = false;
+  };
+  const start = (what) => {
+    if (!part) return;
+    if (what === "send" && !chatOpen()) what = "new-chat";
+    close();
+    const name = part.dataset.part;
+    if (what === "send") {
+      if (![...chips.children].some((has) => has.of === part)) {
+        const added = chip.cloneNode(true);
+        added.of = part;
+        added.querySelector("span").textContent = name;
+        chips.append(added);
+      }
+      text.dataset.hint = `What should I do with ${chips.children.length > 1 ? "these" : "this"}?`;
+      text.focus({ preventScroll: true });
+      return;
+    }
+    delete pin.dataset.done;
+    pin.querySelector(".pin").className = "pin open";
+    place();
+    const bubble = bubbles[what];
+    bubble.querySelector("header span").textContent = `${what === "comment" ? "Comment on" : "New chat about"} ${name}`;
+    beside(bubble, boxOf(part), 42);
+    bubble.querySelector("textarea").focus({ preventScroll: true });
+  };
+  const finish = (what) => {
+    const field = bubbles[what].querySelector("textarea");
+    if (!field.value.trim()) return field.focus();
+    pin.querySelector(".pin").className = `pin ${what === "comment" ? "comment" : "working"}`;
+    pin.querySelector(".pin").title = field.value.trim();
+    pin.dataset.done = "true";
+    field.value = "";
+    close();
+    part = null;
+    picked.hidden = true;
+  };
+
+  board.addEventListener("pointermove", ({ target }) => {
+    const over = target.closest("[data-part]");
+    near.hidden = !over || over === part;
+    if (!near.hidden) around(near, boxOf(over));
+  });
+  board.addEventListener("click", ({ target }) => {
+    if (target.closest(".select-starter, .select-pin")) return;
+    const bubble = target.closest(".select-bubble");
+    if (!bubble) return pick(target.closest("[data-part]"));
+    if (target.closest(".icon-button")) pick(part);
+    else if (target.closest(".button")) finish(bubble.dataset.for);
+  });
+  root.addEventListener("start", ({ detail }) => start(detail));
+  chips.addEventListener("click", ({ target }) => {
+    if (!target.closest("button")) return;
+    target.closest(".chip").remove();
+    if (!chips.children.length) text.dataset.hint = "Reply, or ask for something else";
+  });
+  root.addEventListener("say", ({ detail }) => {
+    const said = one(".said-by.you").cloneNode();
+    for (const added of [...chips.children]) {
+      added.querySelector("button").remove();
+      said.append(added);
+    }
+    said.append(detail);
+    one(".talk").append(said);
+    text.dataset.hint = "Write the next message";
+    alive.dataset.is = "work";
+  });
+  addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape") return part && (menu.hidden ? pick(part) : pick(null));
+    if (event.target.closest?.("textarea, input, [contenteditable]") || menu.hidden) return;
+    const what = { "/": "send", n: "new-chat", c: "comment" }[event.key.toLowerCase()];
+    if (!what) return;
+    event.preventDefault();
+    start(what);
+  });
+  // The chat can be opened or put away with something selected, and the canvas changes size then.
+  new MutationObserver(() => requestAnimationFrame(() => part && !menu.hidden && pick(part))).observe(bench, { attributeFilter: ["data-chat", "data-list"] });
+
+  const { starts } = root.dataset;
+  const begin = () => {
+    if (starts === "none") bench.dataset.chat = "hidden";
+    pick(parts.find((el) => el.dataset.part === "Code"));
+    const what = { sent: "send", "new-chat": "new-chat", comment: "comment" }[starts];
+    if (what) start(what);
+  };
+  begin();
+  // Where things are changes once the fonts are in.
+  document.fonts?.ready.then(() => {
+    if (!part) return;
+    around(picked, boxOf(part));
+    const shown = [menu, ...Object.values(bubbles)].find((el) => !el.hidden);
+    if (shown) beside(shown, boxOf(part), shown === menu ? 14 : 42);
+    if (!pin.hidden) place();
+  });
+}
+</script>
+
+<examples>
+  <example name="Something is selected" width="1440"><SelectBench /></example>
+</examples>

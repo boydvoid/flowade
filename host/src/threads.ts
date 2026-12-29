@@ -1,0 +1,1139 @@
+// The thread engine: starts provider sessions, turns their events into transcript
+// items and thread status, and keeps both on disk. Adapters know nothing of threads;
+// the UI knows nothing of adapters.
+import type {
+  Answers,
+  Effort,
+  Attachment,
+  ChangesAt,
+  DesignPin,
+  Attention,
+  BranchChoice,
+  Decision,
+  Item,
+  ItemOf,
+  Mode,
+  Provider,
+  Thread,
+  ThreadContext,
+  ThreadEvent,
+} from "../../shared/protocol";
+import { canCompact, canFinish, elsewhereApp, tokenCount } from "../../shared/protocol";
+import { isWaiting, settled } from "./adapters/questions";
+import type { Adapter, AdapterEvent, McpLaunch, Session } from "./adapters/types";
+import { addWorktree, branches } from "./git";
+import type { Inbox } from "./inbox";
+import { existsSync, mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { PERSONAL_PROJECT, personalFolder, type Store, type ThreadPatch } from "./store";
+import { NAMING_PROMPT, nameIn, namingText } from "./naming";
+
+export type EngineDeps = {
+  store: Store;
+  /** Keyed by `Provider.adapter`. */
+  adapters: Partial<Record<Provider["adapter"], Adapter>>;
+  /** The provider as detected now. */
+  provider: (id: string) => Promise<Provider | null>;
+  env: () => Promise<Record<string, string>>;
+  notify: (threadId: string, event: ThreadEvent) => void;
+  /** Where threads post what they wait on and how they ended. */
+  inbox?: Inbox;
+  /** How a session reaches FlowADE's own MCP server, or null when External access is off. */
+  mcp?: (thread: Thread, provider: Provider) => McpLaunch | null;
+};
+
+type Live = {
+  session: Session;
+  /** Text items still streaming, with what has arrived so far. */
+  texts: Map<string, string>;
+  /** Thinking still streaming, so a turn that ends mid-thought keeps what was shown. */
+  thoughts: Map<string, ItemOf<"thinking">>;
+  /** Approvals waiting on the person, oldest first. */
+  pending: Map<string, ItemOf<"approval">>;
+  /** Multiple-choice questions waiting on the person, oldest first. */
+  asked: Map<string, ItemOf<"question">>;
+  running: boolean;
+  /** The title of the problem that stopped the turn, if one did. */
+  problem: string | null;
+  /** The agent's last finished text this turn, to tell whether it ended on a question. */
+  lastText: string | null;
+  question: string | null;
+  /** Its last step, such as "Edited pair.ts". */
+  doing: string | null;
+  /** Asked for during a turn, for when it ends. */
+  compactNext: Compaction | null;
+  /** The turn under way only compacts. `question` is what the thread was asking before it. */
+  compactTurn: (Compaction & { question: string | null; said: string | null }) | null;
+  /** The person pressed Stop on the running turn, so compacting that ends now didn't fail. */
+  stopped: boolean;
+  /** Its row in the transcript while it runs, and until the tokens it left are known. */
+  compactRow: { item: ItemOf<"notice">; before: number | null; open: boolean; counted: boolean } | null;
+};
+
+/** `goOn` is what an agent that compacted itself goes on with. */
+type Compaction = { keep: string | null; goOn: string | null };
+
+/** What an agent is told after the compaction it asked for. */
+const goOnNote = (next: string, failed: boolean) =>
+  `<flowade-context>\n${failed ? "The context couldn't be compacted, so nothing about it changed." : "The context was compacted, as you asked."} This is what you said you would do next, not a new message from the person.\n</flowade-context>\n\n${next}`;
+
+/** "From 182k to 31k tokens" */
+const compactedDetail = (before: number | null, after: number | null) =>
+  after === null ? (before === null ? "" : `From ${tokenCount(before)} tokens`) : before === null ? `To ${tokenCount(after)} tokens` : `From ${tokenCount(before)} to ${tokenCount(after)} tokens`;
+
+/**
+ * Where a transcript has read a session up to when the session was just compacted. Its
+ * saved history then starts at the summary, with nothing in it to point at yet.
+ */
+export const COMPACTED = "compacted";
+
+/**
+ * The question a turn ended on, if its last text asks one. Kept short for the Inbox:
+ * the last sentence that ends in a question mark.
+ */
+export function endingQuestion(text: string | null, max = 200): string | null {
+  if (!text) return null;
+  const trimmed = text.trim().replace(/[*_`]+$/g, "").trimEnd();
+  if (!trimmed.endsWith("?")) return null;
+  const lastLine = trimmed.split("\n").filter((line) => line.trim()).pop() ?? trimmed;
+  const sentences = lastLine.replace(/^[-*>\s]+/, "").match(/[^.!?]+[.!?]+/g) ?? [lastLine];
+  const question = sentences.pop()!.trim();
+  return question.length > max ? `${question.slice(0, max - 1).trimEnd()}…` : question;
+}
+
+/** Files the transcript shows changed since the last commit made from FlowADE. */
+export function uncommittedFiles(items: Item[]): string[] {
+  const files = new Set<string>();
+  for (const item of items) {
+    if (item.type === "notice" && item.kind === "committed") files.clear();
+    if (item.type === "tool" && item.diff && item.status !== "failed") files.add(item.diff.path);
+  }
+  return [...files];
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** A thread's title from its first message: the first line, cut at a word. */
+export function titleFrom(prompt: string, max = 60): string {
+  const line = prompt.trim().split("\n")[0]!.trim();
+  if (line.length <= max) return line;
+  const cut = line.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** What a new provider is told when a thread is handed to it. */
+export function handoffPreamble(items: Item[], from: string, max = 24_000): string {
+  const lines: string[] = [];
+  for (const item of items) {
+    if (item.type === "user") lines.push(`Me: ${item.text}`);
+    else if (item.type === "text" && item.text.trim()) lines.push(`${from}: ${item.text}`);
+    else if (item.type === "question") {
+      for (const q of item.questions) {
+        lines.push(`${from}: ${q.question}`);
+        const given = item.answers?.[q.id];
+        if (given) lines.push(`Me: ${given.join(", ")}`);
+      }
+    } else if (item.type === "tool") lines.push(`(${from} ${item.title.toLowerCase()}${item.target ? ` ${item.target}` : ""})`);
+  }
+  let conversation = lines.join("\n\n");
+  if (conversation.length > max) conversation = `…${conversation.slice(-max)}`;
+  return [
+    `You're taking over a conversation I was having with ${from}, another coding agent, in this same folder. Here it is so far:`,
+    "",
+    "<conversation>",
+    conversation,
+    "</conversation>",
+    "",
+    "Continue from where it left off. My next message:",
+    "",
+  ].join("\n");
+}
+
+/** What makes two items the same thing said, whichever side recorded it. */
+function sameAs(item: Item): string {
+  // FlowADE and the CLI's saved session give a turn's messages different ids; the words match.
+  if (item.type === "user") return `user:${item.text.trim()}`;
+  if (item.type === "text") return `text:${item.text.trim()}`;
+  return item.id;
+}
+
+/**
+ * The items of a provider session that a transcript doesn't have yet: those after the
+ * last one it accounts for. `last` is the session item FlowADE read up to; without it,
+ * the last item both share marks the place. Null when nothing ties them together, so
+ * nothing new can be told apart.
+ */
+export function freshItems(history: Item[], transcript: Item[], last: string | null): Item[] | null {
+  if (last === COMPACTED) {
+    const known = new Set(transcript.map((item) => item.id));
+    return history.filter((item) => !known.has(item.id));
+  }
+  let anchor = last ? history.findIndex((item) => item.id === last) : -1;
+  if (anchor === -1) {
+    if (transcript.length === 0) return history;
+    const known = new Set(transcript.map(sameAs));
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (known.has(sameAs(history[i]!))) {
+        anchor = i;
+        break;
+      }
+    }
+    if (anchor === -1) return null;
+  }
+  const ids = new Set(transcript.map((item) => item.id));
+  return history.slice(anchor + 1).filter((item) => !ids.has(item.id));
+}
+
+/** "4 messages", counting what was said; tool runs only when nothing was. */
+export function continuedCount(items: Item[]): string {
+  const messages = items.filter((item) => item.type === "user" || item.type === "text").length;
+  return messages ? plural(messages, "message") : plural(items.length, "step");
+}
+
+/** How long after FlowADE last read a session a change counts as someone else's. */
+export const CONTINUED_SLACK_MS = 5_000;
+
+/** True when `at` is later than `since` by more than the slack. */
+export function usedSince(at: string, since: string | null): boolean {
+  if (!since) return false;
+  return Date.parse(at) - Date.parse(since) > CONTINUED_SLACK_MS;
+}
+
+/** A compaction that ended before it had a summary. */
+const STOPPED = (item: ItemOf<"notice">): ItemOf<"notice"> => ({ ...item, kind: "compactFailed", title: "Compacting was stopped", detail: "The conversation is as it was." });
+
+export class Engine {
+  private live = new Map<string, Live>();
+  /** Who a thread was handed from, for the next message's preamble. */
+  private handoffFrom = new Map<string, string>();
+  /** Threads whose provider session is being read. */
+  private loading = new Map<string, Promise<number>>();
+  /** When each thread's session was last read, so opening it again doesn't read it again at once. */
+  private readAt = new Map<string, number>();
+  /**
+   * Threads FlowADE itself is adding to: a message was sent and its turn hasn't been
+   * accounted for. What lands in the session meanwhile is FlowADE's own, not someone else's.
+   */
+  private busy = new Set<string>();
+  /** Approvals FlowADE asked for itself, not the provider. */
+  private ownApprovals = new Map<string, { threadId: string; answer: (decision: Decision) => void }>();
+
+  /** Threads with a live session, and whether a turn is running. */
+  liveThreads(): { thread: Thread; running: boolean }[] {
+    return [...this.live].flatMap(([id, live]) => {
+      const thread = this.deps.store.thread(id);
+      return thread ? [{ thread, running: live.running }] : [];
+    });
+  }
+
+  /** Threads whose first message said too little to name them, with the title they have until then. */
+  private unnamed = new Map<string, { title: string; tries: number }>();
+
+  constructor(private deps: EngineDeps) {}
+
+  /** True when an imported thread hasn't read its earlier conversation yet. */
+  needsHistory(id: string): boolean {
+    const thread = this.require(id);
+    return Boolean(thread.importedAt && thread.sessionId) && this.deps.store.items(id).length === 0;
+  }
+
+  /**
+   * Reads the thread's provider session and brings in what the transcript lacks. The
+   * first time an imported thread opens, that is its earlier conversation. After that, it
+   * is work done on the session in its own app (Claude Code, Codex), added under a
+   * "Continued in" notice. The session itself is never changed. Returns how many items
+   * came in. `usedAt` is when the session was last used, if known.
+   */
+  pull(id: string, options: { usedAt?: string; within?: number } = {}): Promise<number> {
+    const recent = this.readAt.get(id);
+    if (options.within && recent && Date.now() - recent < options.within && !this.needsHistory(id)) {
+      return Promise.resolve(0);
+    }
+    let pending = this.loading.get(id);
+    if (!pending) {
+      pending = this.readSession(id, options.usedAt).finally(() => this.loading.delete(id));
+      this.loading.set(id, pending);
+    }
+    return pending;
+  }
+
+  /** The earlier conversation of an imported thread, read before its first message goes. */
+  async loadHistory(id: string) {
+    if (this.needsHistory(id)) await this.pull(id);
+  }
+
+  /** A provider session's items, or null when the provider can't say. */
+  async sessionItems(providerId: string, session: { id: string; cwd: string }): Promise<Item[] | null> {
+    const provider = await this.deps.provider(providerId);
+    const adapter = provider ? this.deps.adapters[provider.adapter] : undefined;
+    if (!provider || !adapter?.history) return null;
+    return adapter.history(provider, await this.deps.env(), session);
+  }
+
+  private async readSession(id: string, usedAt?: string): Promise<number> {
+    const { store } = this.deps;
+    const thread = store.thread(id);
+    if (!thread?.sessionId || this.busy.has(id) || this.live.get(id)?.running) return 0;
+    const first = this.needsHistory(id);
+    const provider = await this.deps.provider(thread.providerId);
+    const name = provider?.name ?? thread.providerId;
+    let history: Item[] | null = null;
+    let failed: string | null = null;
+    try {
+      history = await this.sessionItems(thread.providerId, { id: thread.sessionId, cwd: thread.cwd });
+      if (!history) throw new Error(`${name} isn't installed`);
+    } catch (error) {
+      failed = error instanceof Error ? error.message : String(error);
+      console.error(`[continue] reading the session of ${id} failed:`, error);
+    }
+    this.readAt.set(id, Date.now());
+    // Deleted, or FlowADE started a turn, while the session was read.
+    if (!store.thread(id) || this.busy.has(id) || this.live.get(id)?.running) return 0;
+    const now = new Date().toISOString();
+
+    if (first) {
+      // Read twice.
+      if (store.items(id).length) return 0;
+      for (const item of history ?? []) store.appendItem(id, item);
+      store.appendItem(id, {
+        type: "notice",
+        id: `notice:imported:${id}`,
+        kind: "imported",
+        title: `Imported from ${name}`,
+        detail: failed
+          ? `FlowADE couldn't read the earlier conversation (${failed}). Your next message still resumes the session.`
+          : `This is the original ${name} session. Your next message resumes it, and work you do in ${elsewhereApp(thread.providerId)} shows up here too.`,
+        resetsAt: null,
+      });
+      if (history) store.setSessionCursor(id, { last: history.at(-1)?.id ?? null, at: now });
+      return history?.length ?? 0;
+    }
+    if (!history) return 0;
+
+    const fresh = freshItems(history, store.items(id), store.sessionCursor(id).last);
+    store.setSessionCursor(id, { last: history.at(-1)?.id ?? null, at: now });
+    if (!fresh?.length) return 0;
+
+    // A live session holds the conversation as it was; the next message resumes it from disk.
+    const live = this.live.get(id);
+    if (live) {
+      this.live.delete(id);
+      live.session.close();
+    }
+    const said = fresh.flatMap((item) => (item.type === "user" && item.at ? [item.at] : [])).sort();
+    this.add(id, {
+      type: "notice",
+      id: `notice:continued:${Bun.randomUUIDv7()}`,
+      kind: "continued",
+      title: `Continued in ${elsewhereApp(thread.providerId)}`,
+      detail: continuedCount(fresh),
+      resetsAt: null,
+      at: usedAt ?? said.at(-1) ?? now,
+    });
+    for (const item of fresh) this.add(id, item);
+    store.setContinued(id, now);
+    // Activity: the thread moves up its list and counts as unseen.
+    this.save(id, {});
+    return fresh.length;
+  }
+
+  /** After FlowADE's own turn: the session as it stands is all accounted for. */
+  private async accountFor(id: string) {
+    const thread = this.deps.store.thread(id);
+    try {
+      if (!thread?.sessionId) return;
+      const history = await this.sessionItems(thread.providerId, { id: thread.sessionId, cwd: thread.cwd });
+      if (!history || !this.deps.store.thread(id) || this.live.get(id)?.running) return;
+      const said = this.deps.store.items(id).findLast((item) => item.type === "user" || (item.type === "notice" && item.kind === "compacted"));
+      this.deps.store.setSessionCursor(id, { last: history.at(-1)?.id ?? (said?.type === "notice" ? COMPACTED : null), at: new Date().toISOString() });
+    } catch (error) {
+      console.error(`[continue] reading the session of ${id} after its turn failed:`, error);
+    } finally {
+      if (!this.live.get(id)?.running) this.busy.delete(id);
+    }
+  }
+
+  /** Tells the window the thread changed without counting it as activity. */
+  announce(id: string) {
+    const thread = this.deps.store.thread(id);
+    if (thread) this.deps.notify(id, { type: "thread", thread });
+  }
+
+  /** Threads that were running when the host last stopped can't continue that turn. Say so. */
+  recover() {
+    const { store } = this.deps;
+    // Before anything below writes to a transcript.
+    store.recoverRuns();
+    for (const thread of store.threads()) {
+      const items = store.items(thread.id);
+      const stuck = items.filter((item): item is ItemOf<"approval"> => item.type === "approval" && item.decision === null);
+      const asked = items.filter(isWaiting);
+      if (thread.status !== "running" && stuck.length === 0 && asked.length === 0) continue;
+      for (const question of asked) store.appendItem(thread.id, settled(question, "skip"));
+      for (const approval of stuck) store.appendItem(thread.id, { ...approval, decision: "deny" });
+      // A tool that was running when the host stopped never finished.
+      for (const item of items) {
+        if (item.type === "tool" && item.status === "running") store.appendItem(thread.id, { ...item, status: "failed" });
+        if (item.type === "notice" && item.kind === "compacting") store.appendItem(thread.id, STOPPED(item));
+      }
+      store.appendItem(thread.id, {
+        type: "notice",
+        id: `notice:${Bun.randomUUIDv7()}`,
+        kind: "interrupted",
+        title: "FlowADE closed during this turn",
+        detail: "Send a message to pick up where it left off.",
+        resetsAt: null,
+      });
+      const after = store.updateThread(thread.id, {
+        status: "needsYou",
+        attention: { kind: "problem", text: "FlowADE closed during this turn" },
+      });
+      this.deps.inbox?.syncThread(after, thread);
+    }
+  }
+
+  list() {
+    return this.deps.store.threads();
+  }
+
+  /** When a project's threads worked and waited, and what the running ones did last. */
+  runs(projectId: string, since: string) {
+    const doing: Record<string, string> = {};
+    for (const [id, live] of this.live) if (live.running && live.doing) doing[id] = live.doing;
+    return { runs: this.deps.store.runs(projectId, since), doing };
+  }
+
+  get(id: string) {
+    const thread = this.require(id);
+    const items = this.deps.store.items(id);
+    const live = this.live.get(id);
+    // Streaming text isn't on disk until it finishes; show what has arrived.
+    const merged = live
+      ? items.map((item) =>
+          item.type === "text" && live.texts.has(item.id) ? { ...item, text: live.texts.get(item.id)! } : item,
+        )
+      : items;
+    return { thread, items: merged };
+  }
+
+  async create(params: {
+    projectId: string;
+    prompt: string;
+    providerId: string;
+    model: string | null;
+    effort?: Effort | null;
+    mode: Mode;
+    branch: BranchChoice;
+    /** A title other than one made from the prompt, for threads FlowADE starts itself. */
+    title?: string;
+    /** Sent ahead of the prompt but not shown in the transcript. */
+    context?: string;
+    images?: Attachment[];
+    /** The names of what was sent along from a design. */
+    about?: string[];
+    /** The design elements it is about. */
+    pin?: DesignPin;
+  }): Promise<Thread> {
+    const { store } = this.deps;
+    const project = store.project(params.projectId);
+    if (!project) throw new Error("That project no longer exists");
+    const folder = project.folders[0] ?? (project.id === PERSONAL_PROJECT ? personalFolder() : undefined);
+    if (!folder) throw new Error(`${project.name} has no folder`);
+    if (project.id === PERSONAL_PROJECT) mkdirSync(folder, { recursive: true });
+    await this.usableProvider(params.providerId);
+
+    const id = Bun.randomUUIDv7();
+    if (!params.prompt.trim() && !params.images?.length) throw new Error("A message needs text or an image");
+    const title = params.title ?? (params.prompt.trim() ? titleFrom(params.prompt) : plural(params.images!.length, "image"));
+    let cwd = folder;
+    let branch: string | null = null;
+    let worktree = false;
+    const git = await branches(folder);
+    if (params.branch.kind === "current" || !git.isRepo) {
+      branch = git.current;
+    } else if (params.branch.kind === "existing" && params.branch.name === git.current) {
+      branch = git.current;
+    } else {
+      const made = await addWorktree({
+        repo: folder,
+        dataDir: store.dir,
+        title,
+        threadId: id,
+        existing: params.branch.kind === "existing" ? params.branch.name : null,
+        base: params.branch.kind === "worktree" ? params.branch.base : null,
+      });
+      cwd = made.path;
+      branch = made.branch;
+      worktree = true;
+    }
+
+    const thread = store.insertThread({
+      id,
+      projectId: project.id,
+      title,
+      providerId: params.providerId,
+      model: params.model,
+      effort: params.effort ?? null,
+      mode: params.mode,
+      cwd,
+      branch,
+      worktree,
+      status: "idle",
+      sessionId: null,
+      pin: params.pin,
+    });
+    await this.send(id, params.prompt, params.context, params.images, undefined, params.about);
+    if (!params.title) {
+      this.unnamed.set(id, { title, tries: 0 });
+      void this.nameIt(id);
+    }
+    return this.deps.store.thread(thread.id)!;
+  }
+
+  // ── Names ──
+
+  /** A name for the conversation from a small model. Null when it doesn't say what it is about, or the provider can't. */
+  private async thinkOfName(thread: Thread, late: boolean): Promise<string | null> {
+    const provider = await this.deps.provider(thread.providerId);
+    const ask = provider?.path ? this.deps.adapters[provider.adapter]?.ask : undefined;
+    if (!provider || !ask) return null;
+    return nameIn(await ask(provider, await this.deps.env(), NAMING_PROMPT, namingText(thread, this.deps.store.items(thread.id), late)));
+  }
+
+  /** Names a new thread, now or after a later turn when it is still too early to tell. The person's own name stays. */
+  private async nameIt(id: string) {
+    const waiting = this.unnamed.get(id);
+    const thread = this.deps.store.thread(id);
+    if (!waiting || !thread) return;
+    this.unnamed.delete(id);
+    let name: string | null = null;
+    try {
+      name = await this.thinkOfName(thread, false);
+    } catch (error) {
+      console.error(`[names] ${error instanceof Error ? error.message : error}`);
+      return;
+    }
+    const now = this.deps.store.thread(id);
+    if (!now || now.title !== waiting.title) return;
+    if (name) this.save(id, { title: name }, false);
+    else if (waiting.tries < 2) {
+      this.unnamed.set(id, { ...waiting, tries: waiting.tries + 1 });
+      // The reply that was needed may have come in the meantime.
+      if (!this.live.get(id)?.running && waiting.tries === 0) void this.nameIt(id);
+    }
+  }
+
+  /** Names a thread anew because the person asked, from the conversation as it is now. */
+  async suggestName(id: string): Promise<Thread> {
+    const thread = this.require(id);
+    await this.loadHistory(id);
+    const name = await this.thinkOfName(thread, true);
+    if (!name) throw new Error("The conversation doesn't say enough yet to name it");
+    const now = this.require(id);
+    return now.title === thread.title ? this.save(id, { title: name }, false) : now;
+  }
+
+  /**
+   * `context` goes to the agent ahead of the text, and only the text goes in the transcript.
+   * `about` names what was sent along from a design.
+   * `effort`, when given, holds for this message and the ones after it.
+   */
+  async send(id: string, text: string, context?: string, images: Attachment[] = [], effort?: Effort | null, about?: string[]) {
+    if (!text.trim() && !images.length) throw new Error("A message needs text or an image");
+    const { store } = this.deps;
+    // As it is typed in Claude Code.
+    const compact = images.length ? null : /^\/compact(?:\s+([\s\S]*))?$/.exec(text.trim());
+    if (compact) {
+      await this.compact(id, compact[1]);
+      return;
+    }
+    if (!existsSync(this.require(id).cwd)) throw new Error("This thread worked in a folder that isn't there any more. Start a new one to go on.");
+    this.dropGoOn(id);
+    // The earlier conversation goes above the first new message, and so does anything done
+    // in the session's own app since it was last read.
+    await this.pull(id, { within: 10_000 });
+    this.busy.add(id);
+    if (this.require(id).finishedAt) this.save(id, { finishedAt: null }, false);
+    if (effort !== undefined && effort !== this.require(id).effort) {
+      this.save(id, { effort }, false);
+      await this.live.get(id)?.session.setEffort(effort);
+    }
+    const thread = this.require(id);
+    let prompt = context ? `${context}\n\n${text}` : text;
+    if (store.handoffPending(id)) {
+      prompt = handoffPreamble(store.items(id), this.handoffFrom.get(id) ?? "another agent") + prompt;
+      this.handoffFrom.delete(id);
+      store.updateThread(id, { handoffPending: false });
+    }
+    this.add(id, {
+      type: "user",
+      id: `user:${Bun.randomUUIDv7()}`,
+      text,
+      at: new Date().toISOString(),
+      ...(images.length ? { images } : {}),
+      ...(about?.length ? { about } : {}),
+    });
+    let live: Live;
+    try {
+      live = await this.ensure(thread);
+    } catch (error) {
+      this.busy.delete(id);
+      throw error;
+    }
+    // Replying answers whatever the thread was waiting on.
+    live.question = null;
+    live.problem = null;
+    // Compacting and this message are one stretch of work now.
+    live.compactTurn = null;
+    const asked = [...live.asked.keys()];
+    if (asked.length) {
+      // The agent is stopped on its question, so the message goes back as the answer. A
+      // message queued behind the question would only be read once the turn was over.
+      const said = text.trim() ? prompt : "See the images in my next message.";
+      for (const itemId of asked) live.session.answer(itemId, { text: said });
+      if (images.length) live.session.send(text, images);
+      return;
+    }
+    live.session.send(prompt, images);
+  }
+
+  // ── Context ──
+
+  /** Swaps the conversation for a summary, now or once the running turn ends. */
+  async compact(id: string, keep?: string): Promise<{ waits: boolean }> {
+    const thread = this.require(id);
+    if (!canCompact(thread) || this.deps.store.handoffPending(id)) throw new Error("There is nothing to compact yet");
+    const wanted: Compaction = { keep: keep?.trim() || null, goOn: null };
+    const waits = () => {
+      const live = this.live.get(id);
+      if (!live?.running && !live?.compactTurn) return false;
+      if (!live.compactTurn) live.compactNext = { ...wanted, goOn: live.compactNext?.goOn ?? null };
+      return true;
+    };
+    if (waits()) return { waits: true };
+    // Work done in the session's own app is part of what is summed up.
+    await this.pull(id, { within: 10_000 });
+    if (waits()) return { waits: true };
+    this.busy.add(id);
+    try {
+      const live = await this.ensure(this.require(id));
+      if (waits()) return { waits: true };
+      const { attention } = this.require(id);
+      if (attention?.kind === "question") live.question = attention.text;
+      this.startCompacting(live, wanted);
+    } catch (error) {
+      this.busy.delete(id);
+      throw error;
+    }
+    return { waits: false };
+  }
+
+  /** An agent asking for it itself, which is always during its own turn. */
+  compactAfterTurn(id: string, request: Compaction) {
+    const live = this.live.get(id);
+    if (!live?.running || live.compactTurn) throw new Error("Only a thread that is running in FlowADE can be compacted.");
+    live.compactNext = request;
+  }
+
+  private startCompacting(live: Live, wanted: Compaction) {
+    live.compactNext = live.compactRow = null;
+    live.compactTurn = { ...wanted, question: live.question, said: null };
+    live.session.compact(wanted.keep);
+  }
+
+  /** The person said something or pressed Stop, so what an agent meant to go on with no longer holds. */
+  private dropGoOn(id: string) {
+    const live = this.live.get(id);
+    if (live?.compactNext) live.compactNext.goOn = null;
+    if (live?.compactTurn) live.compactTurn.goOn = null;
+  }
+
+  private onCompaction(id: string, live: Live, event: Extract<AdapterEvent, { type: "compaction" }>) {
+    const row = live.compactRow?.open || (event.state === "done" && event.summary) ? live.compactRow : null;
+    const item: ItemOf<"notice"> = row?.item ?? {
+      type: "notice",
+      id: `notice:${Bun.randomUUIDv7()}`,
+      kind: "compacting",
+      title: "Compacting the conversation",
+      detail: "",
+      resetsAt: null,
+    };
+    if (event.state === "started") live.compactRow = { item, before: null, open: true, counted: false };
+    else if (event.state === "failed" && live.stopped) live.compactRow = { item: STOPPED(item), before: null, open: false, counted: true };
+    else if (event.state === "failed")
+      live.compactRow = { item: { ...item, kind: "compactFailed", title: "Couldn't compact the conversation", detail: event.error }, before: null, open: false, counted: true };
+    else {
+      const detail = item.kind === "compacted" ? item.detail : compactedDetail(event.before, null);
+      live.compactRow = {
+        item: { ...item, kind: "compacted", title: "Compacted the conversation", detail, ...(event.summary ? { body: event.summary } : {}) },
+        before: event.before,
+        open: false,
+        counted: row?.counted ?? false,
+      };
+    }
+    this.add(id, live.compactRow.item);
+  }
+
+  private onContext(id: string, live: Live, context: ThreadContext) {
+    const row = live.compactRow;
+    if (row && !row.open && !row.counted) {
+      // The first count after compacting is what it left.
+      live.compactRow = { ...row, item: { ...row.item, detail: compactedDetail(row.before, context.used) }, counted: true };
+      this.add(id, live.compactRow.item);
+    }
+    // The window is only known once the model has answered. Until then the last one holds.
+    const before = this.require(id).context;
+    const sized = context.window === null ? { window: before?.window ?? null, compactAt: before?.compactAt ?? null } : {};
+    this.save(id, { context: { ...context, ...sized } }, false);
+  }
+
+  seen(id: string) {
+    this.deps.store.markSeen(id);
+    this.deps.inbox?.read({ source: { kind: "thread", id } });
+    this.deps.notify(id, { type: "thread", thread: this.require(id) });
+  }
+
+  // ── Git ──
+
+  /** Where changes are, and the paths a thread changed there. Only a thread's folder or a project's can be asked for. */
+  changesIn({ threadId, root }: ChangesAt): { cwd: string; touched: Set<string> } {
+    if (!threadId) {
+      const folder = root && this.deps.store.projects().flatMap((p) => p.folders).find((one) => resolve(one) === resolve(root));
+      if (!folder) throw new Error("That folder isn't part of a project");
+      return { cwd: folder, touched: new Set() };
+    }
+    const touched = new Set<string>();
+    for (const item of this.deps.store.items(threadId)) if (item.type === "tool" && item.diff) touched.add(item.diff.path);
+    return { cwd: this.require(threadId).cwd, touched };
+  }
+
+  /** Says in the thread what the person did with its changes. */
+  noteGit(id: string, kind: "committed" | "pullRequest", title: string, detail: string, outcome: string, url?: string) {
+    this.add(id, { type: "notice", id: `notice:${Bun.randomUUIDv7()}`, kind, title, detail, resetsAt: null, ...(url && { url }) });
+    this.save(id, { outcome });
+  }
+
+  /** What was said in a thread, for writing about its work. */
+  saidIn(id: string): string {
+    return namingText(this.require(id), this.deps.store.items(id), true);
+  }
+
+  onBranch(id: string, branch: string) {
+    this.save(id, { branch }, false);
+  }
+
+  /** What a small model answers, from the thread's provider or the first that can. Null when none can. */
+  async askSmall(threadId: string | null, system: string, text: string): Promise<string | null> {
+    const ids = [...new Set([...(threadId ? [this.require(threadId).providerId] : []), "claude", "codex"])];
+    for (const id of ids) {
+      const provider = await this.deps.provider(id);
+      const ask = provider?.path && provider.state === "connected" ? this.deps.adapters[provider.adapter]?.ask : undefined;
+      if (provider && ask) return ask(provider, await this.deps.env(), system, text, 60_000);
+    }
+    return null;
+  }
+
+  /**
+   * Asks the person inside a live thread, for something FlowADE itself needs approved,
+   * such as an agent deleting a note. Null when the thread has no live session.
+   */
+  requestApproval(threadId: string, request: { title: string; detail: string }): Promise<Decision> | null {
+    const live = this.live.get(threadId);
+    if (!live) return null;
+    const item: ItemOf<"approval"> = {
+      type: "approval",
+      id: `approval:flowade:${Bun.randomUUIDv7()}`,
+      kind: "tool",
+      title: request.title,
+      command: null,
+      cwd: null,
+      diff: null,
+      detail: request.detail,
+      decision: null,
+    };
+    return new Promise<Decision>((resolve) => {
+      this.ownApprovals.set(item.id, {
+        threadId,
+        answer: (decision) => {
+          this.ownApprovals.delete(item.id);
+          if (this.live.get(threadId) === live) this.onEvent(threadId, live, { type: "item", item: { ...item, decision } });
+          resolve(decision);
+        },
+      });
+      this.onEvent(threadId, live, { type: "item", item });
+    });
+  }
+
+  /** Denies FlowADE's own approvals in a thread that stopped or went away. */
+  private denyOwn(threadId: string) {
+    for (const own of this.ownApprovals.values()) if (own.threadId === threadId) own.answer("deny");
+  }
+
+  respond(id: string, approvalId: string, decision: Decision) {
+    const own = this.ownApprovals.get(approvalId);
+    if (own) {
+      own.answer(decision);
+      return;
+    }
+    const live = this.live.get(id);
+    if (!live || !live.pending.has(approvalId)) throw new Error("That approval is no longer waiting");
+    live.session.respond(approvalId, decision);
+  }
+
+  /** Answers the questions an agent is waiting on. Null skips them and lets it go on. */
+  answer(id: string, itemId: string, answers: Answers | null) {
+    const live = this.live.get(id);
+    const item = live?.asked.get(itemId);
+    if (!live || !item) throw new Error("That question is no longer waiting");
+    if (answers && item.questions.some((q) => !answers[q.id]?.length)) throw new Error("Every question needs an answer");
+    live.session.answer(itemId, answers ? { answers } : "skip");
+  }
+
+  async stop(id: string) {
+    this.denyOwn(id);
+    this.dropGoOn(id);
+    const running = this.live.get(id);
+    if (running) {
+      running.compactNext = null;
+      running.stopped = running.running || Boolean(running.compactTurn);
+    }
+    await running?.session.interrupt();
+  }
+
+  /** Puts a thread away under Finished, or takes it back out. Neither is activity. */
+  private finish(thread: Thread, finished: boolean): Thread {
+    if (!finished) return this.save(thread.id, { finishedAt: null }, false);
+    if (!canFinish(thread)) throw new Error("Stop the thread or answer it first");
+    const live = this.live.get(thread.id);
+    // Whatever it ended on no longer needs the person.
+    if (live) live.question = live.problem = null;
+    this.save(thread.id, { finishedAt: new Date().toISOString(), attention: null, status: thread.status === "needsYou" ? "done" : thread.status }, false);
+    this.seen(thread.id);
+    return this.require(thread.id);
+  }
+
+  async update(
+    id: string,
+    patch: { title?: string; model?: string | null; effort?: Effort | null; mode?: Mode; providerId?: string; pinResolved?: boolean; finished?: boolean },
+  ) {
+    let thread = this.require(id);
+    if (patch.pinResolved !== undefined && thread.pin)
+      thread = this.save(id, { pin: { ...thread.pin, resolvedAt: patch.pinResolved ? new Date().toISOString() : null } }, false);
+    if (patch.finished !== undefined) thread = this.finish(thread, patch.finished);
+    // A new name or effort only: not activity, so the thread keeps its place in lists.
+    if (patch.model === undefined && !patch.mode && !patch.providerId) {
+      if (patch.effort !== undefined && patch.effort !== thread.effort) await this.live.get(id)?.session.setEffort(patch.effort);
+      return this.save(id, { ...(patch.title ? { title: patch.title } : {}), ...(patch.effort !== undefined ? { effort: patch.effort } : {}) }, false);
+    }
+    const live = this.live.get(id);
+    if (patch.providerId && patch.providerId !== thread.providerId) {
+      const [from, to] = await Promise.all([
+        this.deps.provider(thread.providerId),
+        this.usableProvider(patch.providerId),
+      ]);
+      this.denyOwn(id);
+      live?.session.close();
+      this.live.delete(id);
+      this.handoffFrom.set(id, from?.name ?? thread.providerId);
+      this.add(id, {
+        type: "notice",
+        id: `notice:${Bun.randomUUIDv7()}`,
+        kind: "handoff",
+        title: `Handed to ${to.name}`,
+        detail: `${to.name} gets this conversation with your next message.`,
+        resetsAt: null,
+      });
+      return this.save(id, {
+        providerId: patch.providerId,
+        model: patch.model ?? null,
+        // Levels differ between providers, so the new one starts at its default.
+        effort: patch.effort ?? null,
+        mode: patch.mode ?? thread.mode,
+        sessionId: null,
+        handoffPending: true,
+        context: null,
+        status: thread.status === "running" ? "done" : thread.status,
+      });
+    }
+    if (patch.model !== undefined && patch.model !== thread.model) await live?.session.setModel(patch.model);
+    if (patch.mode && patch.mode !== thread.mode) await live?.session.setMode(patch.mode);
+    if (patch.effort !== undefined && patch.effort !== thread.effort) await live?.session.setEffort(patch.effort);
+    return this.save(id, {
+      model: patch.model,
+      // Another model may have another window.
+      ...(patch.model !== undefined && patch.model !== thread.model && thread.context ? { context: { ...thread.context, window: null, compactAt: null } } : {}),
+      mode: patch.mode,
+      ...(patch.effort !== undefined ? { effort: patch.effort } : {}),
+      ...(patch.title ? { title: patch.title } : {}),
+    });
+  }
+
+  shutdown() {
+    for (const live of this.live.values()) live.session.close();
+    this.live.clear();
+  }
+
+  /**
+   * Deletes a thread: stops its session and removes it and its transcript. The
+   * provider's own session and any worktree folder are left on disk.
+   */
+  delete(id: string) {
+    this.denyOwn(id);
+    const live = this.live.get(id);
+    // Dropped from `live` first, so the closing session's last events are ignored.
+    this.live.delete(id);
+    live?.session.close();
+    this.handoffFrom.delete(id);
+    this.unnamed.delete(id);
+    this.busy.delete(id);
+    this.readAt.delete(id);
+    this.deps.store.deleteThread(id);
+  }
+
+  deleteProject(projectId: string) {
+    for (const thread of this.deps.store.threads()) {
+      if (thread.projectId === projectId) this.delete(thread.id);
+    }
+    this.deps.store.deleteProject(projectId);
+  }
+
+  // ── internals ──
+
+  private require(id: string): Thread {
+    const thread = this.deps.store.thread(id);
+    if (!thread) throw new Error("That thread no longer exists");
+    return thread;
+  }
+
+  private async usableProvider(id: string): Promise<Provider> {
+    const provider = await this.deps.provider(id);
+    if (!provider) throw new Error(`${id} isn't installed`);
+    if (provider.state !== "connected" && provider.state !== "unknown") {
+      throw new Error(`${provider.name} isn't connected. Open Settings → Providers to connect it.`);
+    }
+    if (!this.deps.adapters[provider.adapter]) throw new Error(`FlowADE can't run ${provider.name} threads yet`);
+    return provider;
+  }
+
+  private async ensure(thread: Thread): Promise<Live> {
+    const existing = this.live.get(thread.id);
+    if (existing) return existing;
+    const provider = await this.usableProvider(thread.providerId);
+    const adapter = this.deps.adapters[provider.adapter]!;
+    const live: Live = {
+      session: null as unknown as Session,
+      texts: new Map(),
+      thoughts: new Map(),
+      pending: new Map(),
+      asked: new Map(),
+      running: false,
+      problem: null,
+      lastText: null,
+      doing: null,
+      question: null,
+      compactNext: null,
+      compactTurn: null,
+      stopped: false,
+      compactRow: null,
+    };
+    this.live.set(thread.id, live);
+    try {
+      live.session = adapter.start({
+        provider,
+        bin: provider.path!,
+        env: await this.deps.env(),
+        cwd: thread.cwd,
+        model: thread.model,
+        effort: thread.effort,
+        mode: thread.mode,
+        resume: thread.sessionId,
+        mcp: this.deps.mcp?.(thread, provider) ?? null,
+        emit: (event) => {
+          // Events from a session that was replaced, such as after a handoff, are dropped.
+          if (this.live.get(thread.id) === live) this.onEvent(thread.id, live, event);
+        },
+      });
+    } catch (error) {
+      this.live.delete(thread.id);
+      throw error;
+    }
+    return live;
+  }
+
+  private onEvent(id: string, live: Live, event: AdapterEvent) {
+    switch (event.type) {
+      case "item": {
+        const { item } = event;
+        if (item.type === "text") {
+          // What the CLI itself says about compacting, which its row already does.
+          if (live.compactTurn) {
+            live.compactTurn.said = item.text || live.compactTurn.said;
+            return;
+          }
+          if (item.text === "") live.texts.set(item.id, "");
+          else {
+            live.texts.delete(item.id);
+            live.lastText = item.text;
+          }
+        }
+        if (item.type === "tool") live.lastText = null;
+        if (item.type === "thinking") {
+          if (item.endedAt === null) live.thoughts.set(item.id, item);
+          else live.thoughts.delete(item.id);
+        }
+        if (item.type === "approval") {
+          if (item.decision === null) live.pending.set(item.id, item);
+          else live.pending.delete(item.id);
+        }
+        if (item.type === "question") {
+          if (item.state === "waiting") live.asked.set(item.id, item);
+          else live.asked.delete(item.id);
+        }
+        this.add(id, item);
+        this.refreshStatus(id, live);
+        return;
+      }
+      case "delta": {
+        if (live.compactTurn) return;
+        const thought = live.thoughts.get(event.id);
+        if (thought) live.thoughts.set(event.id, { ...thought, text: thought.text + event.text });
+        else live.texts.set(event.id, (live.texts.get(event.id) ?? "") + event.text);
+        this.deps.notify(id, event);
+        return;
+      }
+      case "step":
+        if (!live.compactTurn) this.deps.notify(id, event);
+        return;
+      case "session":
+        this.save(id, { sessionId: event.sessionId });
+        return;
+      case "turnStarted":
+        live.running = true;
+        live.problem = null;
+        live.question = null;
+        live.lastText = null;
+        this.refreshStatus(id, live);
+        return;
+      case "turnEnded": {
+        live.running = false;
+        live.pending.clear();
+        live.asked.clear();
+        this.flushTexts(id, live);
+        void this.nameIt(id);
+        if (live.compactRow?.open) {
+          this.add(id, STOPPED(live.compactRow.item));
+          live.compactRow = null;
+        }
+        const compacted = live.compactTurn;
+        // It never began, such as with too little to sum up.
+        if (compacted && !live.compactRow && compacted.said && !live.stopped)
+          this.onCompaction(id, live, { type: "compaction", state: "failed", error: compacted.said });
+        live.stopped = false;
+        // Compacting answers nothing, so a question from before it still stands.
+        live.question = compacted ? compacted.question : endingQuestion(live.lastText);
+        const changed = uncommittedFiles(this.deps.store.items(id)).length;
+        if (changed > 0) this.save(id, { outcome: `${plural(changed, "file")} changed, not committed` });
+        const next = live.compactNext;
+        const goOn = compacted?.goOn;
+        // An agent that goes on by itself isn't done, so the person isn't told it is.
+        if (!next?.goOn && !goOn) this.refreshStatus(id, live);
+        live.compactTurn = null;
+        if (goOn) {
+          live.question = null;
+          live.session.send(goOnNote(goOn, live.compactRow?.item.kind === "compactFailed"));
+          return;
+        }
+        if (next) {
+          this.startCompacting(live, next);
+          return;
+        }
+        // The CLI finishes writing the session just after the turn ends.
+        setTimeout(() => void this.accountFor(id), 1_500);
+        return;
+      }
+      case "context":
+        this.onContext(id, live, event.context);
+        return;
+      case "compaction":
+        this.onCompaction(id, live, event);
+        return;
+      case "problem":
+        live.problem = event.title;
+        this.add(id, {
+          type: "notice",
+          id: `notice:${Bun.randomUUIDv7()}`,
+          kind: event.kind,
+          title: event.title,
+          detail: event.detail,
+          resetsAt: event.resetsAt,
+        });
+        this.refreshStatus(id, live);
+        return;
+      case "exit":
+        this.flushTexts(id, live);
+        if (live.compactRow?.open) this.add(id, STOPPED(live.compactRow.item));
+        this.live.delete(id);
+        if (this.busy.has(id)) setTimeout(() => void this.accountFor(id), 1_500);
+        if (live.running) {
+          live.running = false;
+          this.refreshStatus(id, live);
+        }
+        return;
+    }
+  }
+
+  /** Saves streamed text and thinking that never got a final item, so nothing shown is lost. */
+  private flushTexts(id: string, live: Live) {
+    for (const [itemId, text] of live.texts) {
+      if (text) this.deps.store.appendItem(id, { type: "text", id: itemId, text });
+    }
+    live.texts.clear();
+    // Thinking left open ends here, or it would look like it never stopped.
+    for (const thought of live.thoughts.values()) this.add(id, { ...thought, endedAt: new Date().toISOString() });
+    live.thoughts.clear();
+  }
+
+  private refreshStatus(id: string, live: Live) {
+    const waiting = [...live.pending.values()].pop();
+    const asked = live.asked.values().next().value;
+    let attention: Attention | null = null;
+    if (waiting) {
+      attention = {
+        kind: "approval",
+        approvalId: waiting.id,
+        title: waiting.title,
+        text: waiting.command ?? waiting.diff?.path ?? waiting.detail ?? waiting.title,
+      };
+    } else if (asked) {
+      attention = { kind: "choice", itemId: asked.id, questions: asked.questions, text: asked.questions[0]!.question };
+    } else if (live.problem) {
+      attention = { kind: "problem", text: live.problem };
+    } else if (!live.running && live.question) {
+      attention = { kind: "question", text: live.question };
+    }
+    const status: Thread["status"] = attention ? "needsYou" : live.running ? "running" : "done";
+    const current = this.deps.store.thread(id);
+    if (current?.status !== status || JSON.stringify(current.attention) !== JSON.stringify(attention)) {
+      // Compacting isn't work on the thread: it keeps its place in lists, and the Inbox says nothing.
+      const thread = this.save(id, { status, attention }, !live.compactTurn, !live.compactTurn);
+      if (live.compactTurn && attention?.kind === "problem") this.deps.inbox?.syncThread(thread, current);
+    }
+  }
+
+  private add(id: string, item: Item) {
+    const live = this.live.get(id);
+    // The end of a path says which file, and a command's first line says which command.
+    if (live && item.type === "tool") live.doing = `${item.title} ${item.target?.split("\n")[0]!.replace(/^\S*\/(?=\S+$)/, "") ?? ""}`.trim().slice(0, 80);
+    this.deps.store.appendItem(id, item);
+    this.deps.notify(id, { type: "item", item });
+  }
+
+  private save(id: string, patch: ThreadPatch, touch = true, tell = true): Thread {
+    const before = this.deps.store.thread(id);
+    const thread = this.deps.store.updateThread(id, patch, touch);
+    if (tell) this.deps.inbox?.syncThread(thread, before);
+    this.deps.notify(id, { type: "thread", thread });
+    return thread;
+  }
+}

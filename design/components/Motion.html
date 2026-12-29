@@ -1,0 +1,22 @@
+<!-- Under a frame that moves: play it, pause it, or go to any moment. is: play or pause, what the button does. -->
+<style>
+  .motion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    color: var(--ink-2);
+  }
+  .motion small {
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>
+
+<div class="motion"><IconButton icon="{is|play}" title="{title|Play}" /><Slider at="{at|0}" label="Moment" /><small>{time}</small></div>
+
+<examples>
+  <example name="Paused" width="320"><Motion at="42" time="420 / 1000 ms" /></example>
+  <example name="Playing" width="320"><Motion is="pause" title="Pause" at="70" time="700 / 1000 ms" /></example>
+</examples>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-theme="pure">
+<title>9. A small window</title>
+<!-- The list gives way to the one you open, and the rows keep what needs you. -->
+<style>
+  .all-pulls {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 18px 22px;
+    overflow: auto;
+    scrollbar-width: none;
+    container-type: inline-size;
+  }
+  .all-pulls > .group {
+    padding: 14px 2px 7px;
+  }
+  .pulls {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+</style>
+
+<BenchWindow list="hidden" thread="Morning round">
+  <Piece at="changes" name="Changes" icon="branch">
+    <PullPlaces open="true" waiting="3"><IconButton icon="search" title="Find" /></PullPlaces>
+    <div class="all-pulls">
+      <Group>Waiting for you</Group>
+      <div class="pulls">
+        <PullRow name="Faster note search" number="#39" where="Jonas, GitHub" says="Wants your review" tone="warn" comments="2" time="20m" state="strong"><Tile slot="of" size="small">f</Tile></PullRow>
+        <PullRow name="Pay with a saved card" number="!128" where="Ana, GitLab" says="Wants your review" tone="warn" comments="1" time="3h" state="strong"><Tile slot="of" size="small" color="green">s</Tile></PullRow>
+        <PullRow name="Say when a sync fails" number="#40" where="You, GitHub" says="Maya asked for changes" tone="warn" comments="3" time="5h" state="strong"><Tile slot="of" size="small">f</Tile></PullRow>
+      </div>
+      <Group>Yours</Group>
+      <div class="pulls">
+        <PullRow name="Rename the release script to ship" number="#42" where="You, GitHub" says="Ready to merge" tone="ok" time="1h"><Tile slot="of" size="small">f</Tile></PullRow>
+        <PullRow name="Show stock on the product page" number="!131" where="You, GitLab" says="Checks failed" tone="bad" time="1h"><Tile slot="of" size="small" color="green">s</Tile></PullRow>
+      </div>
+      <Group>Everyone else’s</Group>
+      <div class="pulls">
+        <PullRow name="Search in archived pages" number="#17" where="Sam, git.acme.dev" says="Checks running" time="2h"><Tile slot="of" size="small" color="orange">w</Tile></PullRow>
+        <PullRow name="Move invoices to the new API" number="#7" where="Priya, Bitbucket" says="Waiting for Tom" time="1d"><Tile slot="of" size="small" color="blue">b</Tile></PullRow>
+        <PullRow name="Import from Notion" number="#16" where="Sam, git.acme.dev" says="Draft" time="4d"><Tile slot="of" size="small" color="orange">w</Tile></PullRow>
+      </div>
+    </div>
+  </Piece>
+  <template slot="talk"><Said by="you">What is waiting for me?</Said><Said>Three pull requests. Jonas and Ana want your review, and Maya asked for changes on yours.</Said></template>
+</BenchWindow>
+</html>

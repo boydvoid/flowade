@@ -1,0 +1,32 @@
+<!-- A line in a Card: what it is, more about it, and its control. A mark before it goes in the mark slot. -->
+<style>
+  .setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 9px 14px;
+  }
+  .setting > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .setting strong {
+    display: block;
+    font-weight: 550;
+  }
+  .setting p {
+    margin: 1px 0 0;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+  .setting p:empty {
+    display: none;
+  }
+</style>
+
+<div class="setting"><slot name="mark"></slot><div><strong>{name}</strong><p>{detail}</p></div><slot></slot></div>
+
+<examples>
+  <example name="Default" width="560"><Setting name="Local MCP server" detail="Lets agents outside FlowADE read and change your notes."><Switch on="true" label="Local MCP server" /></Setting></example>
+</examples>

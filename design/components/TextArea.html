@@ -1,0 +1,29 @@
+<!-- Several lines to type in. -->
+<style>
+  .text-area {
+    display: block;
+    width: 100%;
+    min-height: 72px;
+    padding: 7px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--ink);
+    line-height: 1.5;
+    resize: none;
+  }
+  .text-area:focus {
+    border-color: var(--accent);
+    outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .text-area::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+</style>
+
+<textarea class="text-area" placeholder="{hint}" aria-label="{label}">{value}</textarea>
+
+<examples>
+  <example name="Empty" width="320"><TextArea hint="Such as: keep it dense, no icons in buttons, dates as 4 Mar" label="Style notes for agents" /></example>
+</examples>

@@ -1,0 +1,41 @@
+<!-- One of the project's Areas. count is what waits in it. -->
+<style>
+  .area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .area .icon {
+    --size: 15px;
+    color: var(--ink-3);
+  }
+  .area small {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .area:hover {
+    background: var(--fill);
+  }
+  .area[aria-current],
+  .area[aria-current] .icon {
+    color: var(--ink);
+  }
+  .area[aria-current] {
+    background: var(--fill-strong);
+  }
+</style>
+
+<button class="area" data-opens="{opens}" aria-current="{current}"><Icon name="{icon}" /><slot></slot><small>{count}</small></button>
+
+<examples>
+  <example name="Default" width="240"><Area icon="note">Notes</Area></example>
+  <example name="Selected" width="240"><Area icon="chat" current="true">Agents</Area></example>
+  <example name="With a count" width="240"><Area icon="inbox" count="1">Inbox</Area></example>
+</examples>

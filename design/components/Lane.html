@@ -1,0 +1,190 @@
+<!-- A thread in the band: its name, when it worked, and what it is doing now.
+     state: current (open below), strong (waiting on you), over. hue: 1 to 6.
+     A thread that started from another one has a Fork in it. Pointing at it (or state hovered) shows
+     what can be done with it: finish="true" when it can be put away, and its menu. -->
+<style>
+  .lane {
+    display: grid;
+    grid-template-columns: 216px 1fr 196px;
+    align-items: center;
+    width: 100%;
+    height: var(--lane-height);
+    color: var(--ink-2);
+  }
+  .lane .name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 100%;
+    padding: 0 10px;
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
+    white-space: nowrap;
+  }
+  .lane .track {
+    position: relative;
+    height: 100%;
+  }
+  .lane .now {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 10px 0 18px;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .lane .acts {
+    display: none;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .lane:is(:hover, .hovered, :focus-within) .acts {
+    display: flex;
+  }
+  .lane .acts .finish:not([data-can]) {
+    display: none;
+  }
+  .lane .doing {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lane .renaming {
+    width: 100%;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid var(--band-accent);
+    border-radius: var(--radius-small);
+    background: var(--band);
+    color: var(--ink);
+  }
+  .lane.hovered > *,
+  .lane:hover > *,
+  .lane.current > * {
+    background: color-mix(in srgb, var(--band-ink) 9%, transparent);
+  }
+  .lane.current,
+  .lane.strong {
+    color: var(--ink);
+  }
+  .lane.strong .now {
+    color: var(--band-warn);
+    font-weight: 600;
+  }
+  .lane.current .name {
+    font-weight: 600;
+  }
+  /* The dot in FlowADE's mark: where a thread that is still going has got to. */
+  .lane .head {
+    position: absolute;
+    top: 50%;
+    right: -5px;
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--band-ink);
+  }
+  .lane.strong .head {
+    background: var(--band-warn);
+  }
+  .lane.over .head {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .lane {
+      grid-template-columns: 172px 1fr 12px;
+    }
+    .lane .name {
+      font-size: 0.94em;
+    }
+    .lane .now {
+      padding: 0;
+      font-size: 0;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="transit"] .lane .head {
+    right: -8px;
+    width: 16px;
+    height: 16px;
+    z-index: 2;
+    border: 4px solid var(--band-ink);
+    background: var(--band);
+  }
+  [data-theme="transit"] .lane.strong .head {
+    border-color: var(--band-warn);
+  }
+  [data-theme="multitrack"] .lane {
+    border-top: 1px solid var(--band-line);
+  }
+  [data-theme="multitrack"] .lane .head {
+    right: -1px;
+    width: 3px;
+    height: 100%;
+    border-radius: 0;
+  }
+  /* The bars of the paper, and the holes the printer pulls it by. */
+  [data-theme="greenbar"] .lane:nth-child(odd) {
+    background: var(--sunken);
+  }
+  [data-theme="greenbar"] .lane .head {
+    right: -4px;
+    width: 8px;
+    height: 16px;
+    border-radius: 0;
+  }
+  [data-theme="cyanotype"] .lane .head {
+    right: -6px;
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--band-ink);
+    background: var(--band);
+  }
+  [data-theme="riso"] .lane .head {
+    width: 13px;
+    height: 13px;
+    right: -6px;
+  }
+  [data-theme="pond"] .lane .head {
+    width: 20px;
+    height: 20px;
+    right: -10px;
+    border: 5px solid var(--band);
+  }
+  [data-theme="folio"] .lane .head {
+    right: -4px;
+    width: 7px;
+    height: 7px;
+  }
+  [data-theme="clear"] .lane.current > * {
+    background: var(--band-ink);
+    color: var(--band);
+  }
+  [data-theme="clear"] .lane.current .track {
+    background: none;
+  }
+  [data-theme="clear"] .lane.current .name {
+    --warn: var(--band);
+    --surface: var(--band-ink);
+  }
+  [data-theme="clear"] .lane.strong .head {
+    background: var(--band-ink);
+  }
+</style>
+
+<div class="lane {state}" role="button" tabindex="0" style="--hue: var(--hue-{hue|2})">
+  <span class="name"><Status is="{is|working}" /><slot name="name">{name}</slot></span>
+  <span class="track"><slot></slot><i class="head"></i></span>
+  <span class="now"><span class="doing">{now}</span><span class="acts"><span class="finish" data-can="{finish}"><IconButton icon="check" title="Finish" /></span><IconButton icon="more" title="More" /></span></span>
+</div>
+
+<examples>
+  <example name="Working" width="700"><Lane name="Network pairing" now="Editing pair.ts"><Run at="8" for="50" /><Run at="62" for="38" /></Lane></example>
+  <example name="Needs you, and open" width="700"><Lane name="Rename release script" state="current strong" is="needs-you" hue="1" now="Waiting 8m"><Run at="40" for="50" /><Run is="wait" at="91" for="9" /></Lane></example>
+  <example name="Done" width="700"><Lane name="Splits and tabs" state="over" is="done" hue="6" now="Finished 10:48"><Run at="0" for="38" /></Lane></example>
+  <example name="Pointed at" width="700"><Lane name="Splits and tabs" state="over hovered" is="done" hue="6" now="Finished 10:48" finish="true"><Run at="0" for="38" /></Lane></example>
+  <example name="Not started" width="700"><Lane name="Tidy the icon set" is="idle" state="over" now="Not started"></Lane></example>
+  <example name="Renaming" width="700"><Lane state="over hovered" is="done" hue="6" now="Finished 10:48"><input slot="name" class="renaming" value="Splits and tabs" aria-label="Name" /><Run at="0" for="38" /></Lane></example>
+</examples>

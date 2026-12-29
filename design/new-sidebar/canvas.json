@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "5e0c1a52-3f0b-4c55-9a0e-7a6f2f3a9d41",
+  "name": "New sidebar",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Loose.html",
+      "name": "2. Nothing in folders yet",
+      "file": "pages/Loose.html",
+      "x": 0,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Sorted.html",
+      "name": "3. Sorted for you",
+      "file": "pages/Sorted.html",
+      "x": 384,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Used.html",
+      "name": "4. Grouped by where they are used",
+      "file": "pages/Used.html",
+      "x": 768,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Ways.html",
+      "name": "5. The ways to group",
+      "file": "pages/Ways.html",
+      "x": 1152,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Picked.html",
+      "name": "6. Pick several",
+      "file": "pages/Picked.html",
+      "x": 1536,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Dragging.html",
+      "name": "7. Drag them to a folder",
+      "file": "pages/Dragging.html",
+      "x": 1920,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Naming.html",
+      "name": "8. Or make a folder of them",
+      "file": "pages/Naming.html",
+      "x": 2304,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    },
+    {
+      "id": "pages/Finding.html",
+      "name": "9. Find one in any folder",
+      "file": "pages/Finding.html",
+      "x": 2688,
+      "y": 1020,
+      "width": 264,
+      "height": 860
+    }
+  ]
+}

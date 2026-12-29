@@ -1,0 +1,74 @@
+<!doctype html>
+<html data-theme="pure">
+<title>2. Designing a page</title>
+<!-- An agent makes the Compare page, from an empty frame to done, and starts over. The canvas and the chat show the same step, in the same shape. -->
+<style>
+  body { margin: 0; background: var(--chrome); color: var(--ink); font-size: var(--text-size); }
+  .all { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: max(var(--panel-gap), 1px); box-sizing: border-box; height: 100vh; padding: 8px; }
+  .board { display: flex; align-items: center; justify-content: center; gap: 72px; height: 100%; background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px var(--sunken); }
+  /* The design it works on has its own colors. */
+  .phone { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: 268px; height: 540px; padding: 84px 24px 24px; border-radius: 30px; background: #fff; box-shadow: 0 2px 10px #0000001f; color: #14181f; font: 14px/1.45 system-ui, sans-serif; text-align: center; }
+  .phone h3 { margin: 44px 0 6px; font-size: 18px; }
+  .phone > div { margin-top: 44px; }
+  .phone > div h3 { margin-top: 0; }
+  .phone p { margin: 0; color: #5a6270; }
+  .phone .go { box-sizing: border-box; width: 100%; margin-top: auto; padding: 12px; border-radius: 12px; background: #14181f; color: #fff; font-weight: 600; }
+  .phone .code { display: flex; gap: 5px; }
+  .phone .code b { width: 28px; padding: 9px 0; border-radius: 7px; background: #eef1f5; font-size: 18px; }
+  .phone .code b:nth-child(4) { margin-left: 9px; }
+  .phone .finder { width: 190px; height: 190px; margin-top: -30px; border-radius: 24px; background: linear-gradient(#fff 0 0) 50% 50% / 60% 2px no-repeat, #14181f; }
+  /* How far it is. */
+  .phone [data-part] { transition: color 0.5s, background 0.5s, opacity 0.4s; }
+  .phone[data-far="0"] [data-part] { opacity: 0; }
+  .phone:is([data-far="0"], [data-far="1"]) :is(h3, p) { border-radius: 6px; background: #e6e9ee; color: transparent; }
+  .phone[data-far]:not([data-far="3"], [data-far="4"]) .code b { color: transparent; }
+  .phone[data-far]:not([data-far="4"]) .go { background: #e6e9ee; color: #5a6270; }
+  .phone:is([data-far="0"], [data-far="1"], [data-far="2"]) .go { color: transparent; }
+</style>
+
+<div class="all">
+  <Panel class="here">
+    <Icon slot="head" name="design" /><strong slot="head" style="flex: 1">Mobile pairing</strong><Select slot="head" kind="quiet">100%</Select>
+    <div class="board">
+      <AtWork is="rest" name="Scan" round="30px"><div class="phone"><span class="finder"></span><h3>Point at your Mac</h3><p>The code is in Settings, under Devices.</p><span class="go">Sign in instead</span></div></AtWork>
+      <AtWork class="story" is="think" name="Compare" round="30px" by="Pairing on iPhone"><div class="phone" data-far="0"><span class="code" data-part="Code"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></span><div data-part="Heading"><h3>Same on your Mac?</h3><p>Check all six characters before you go on.</p></div><span class="go" data-part="Button">They match</span></div></AtWork>
+    </div>
+  </Panel>
+  <Panel>
+    <Status slot="head" is="working" /><strong slot="head" style="flex: 1">Pairing on iPhone</strong><IconButton slot="head" icon="more" title="More" />
+    <div style="padding: 4px 16px">
+      <Said by="you">After scanning, show the code on both screens so people can compare them.</Said>
+      <Said>I'll add a Compare page after Scan, with the code large and one button.</Said>
+    </div>
+    <footer slot="foot" style="padding: 0 12px 14px"><Alive is="think" doing="Thinking" hint="Write the next message" /></footer>
+  </Panel>
+</div>
+
+<script>
+  // is, says, target, the part, how far the page is, and for how long.
+  const steps = [
+    ["think", "Thinking", "", "", 0, 2600],
+    ["read", "Reading Scan", "pages/Scan.html", "", 0, 2600],
+    ["search", "Looking for components", "design/components", "", 0, 2600],
+    ["layout", "Laying out the page", "pages/Compare.html", "", 1, 3000],
+    ["draw", "Writing the heading", "pages/Compare.html", "Heading", 2, 2800],
+    ["draw", "Filling in the code", "components/Code.html", "Code", 3, 2600],
+    ["paint", "Coloring the button", "styles.css", "Button", 4, 2800],
+    ["run", "Checking the design", "flowade design check", "", 4, 2600],
+    ["done", "Done", "Made a page, changed 2 files", "", 4, 2600],
+    ["rest", "Done", "Made a page, changed 2 files", "", 4, 2200],
+  ];
+  const work = document.querySelector(".story");
+  const doing = document.querySelector(".alive");
+  let at = 0;
+  const next = () => {
+    const [is, says, target, part, far, ms] = steps[at++ % steps.length];
+    work.querySelector(".phone").dataset.far = far;
+    Object.assign(work.dataset, { is, says, at: part });
+    Object.assign(doing.dataset, { is, doing: is === "rest" ? "" : says });
+    doing.title = target;
+    setTimeout(next, ms);
+  };
+  next();
+</script>
+</html>

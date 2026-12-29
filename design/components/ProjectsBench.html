@@ -1,0 +1,363 @@
+<!-- The window with every project in it at once. The sidebar has them all, what is on the bench can come from any of them, and the box you write in says which one a new thread is for.
+     starts: new (a new thread), pick (choosing its project), added (a project was just added), thread (one that has started), parent (one with child threads), child (one of those), new-child (starting one), own-branch (choosing where it works), or empty (no projects yet). at is the list the sidebar shows. -->
+<style>
+  .projects-bench .bench-window[data-list="hidden"] > .projects-sidebar {
+    display: none;
+  }
+  .projects-bench .bench {
+    gap: var(--gap);
+  }
+  .projects-bench .piece > .panel > header > .of .tile {
+    width: 16px;
+    height: 16px;
+    border-radius: min(4px, var(--radius-control));
+    font-size: 9px;
+  }
+  .projects-bench .lines,
+  .projects-bench .written {
+    flex: 1;
+    overflow: hidden;
+    padding: 14px 0;
+  }
+  .projects-bench .written {
+    padding: 4px 20px;
+  }
+  .projects-bench .chat > .inside {
+    display: flex;
+    flex-direction: column;
+  }
+  .projects-bench .works-in {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .projects-bench .works-in > .project-pick {
+    flex: none;
+  }
+  .projects-bench .works-in[data-child] .pick-branch,
+  .projects-bench .works-in:not([data-child]) > .child-branch {
+    display: none;
+  }
+  .projects-bench .fresh-brief {
+    margin-top: 12px;
+  }
+  .projects-bench .fresh-brief > .brief {
+    margin: 0;
+  }
+  .projects-bench .kin {
+    display: contents;
+  }
+  .projects-bench .talk {
+    flex: 1;
+  }
+  .projects-bench .fresh-talk {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    padding-bottom: 6px;
+  }
+  .projects-bench .talk:has(.fresh-talk) {
+    height: 100%;
+  }
+  .projects-bench .fresh-talk strong {
+    font-size: 1.25em;
+    font-weight: 650;
+  }
+  .projects-bench .fresh-talk p {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .projects-bench [hidden] {
+    display: none !important;
+  }
+  .projects-bench .chat > footer .alive {
+    margin-top: 40px;
+  }
+  .projects-bench .no-bench {
+    display: none;
+    flex: 1;
+    align-content: center;
+  }
+  .projects-bench[data-empty] .bench > .piece {
+    display: none;
+  }
+  .projects-bench[data-empty] .no-bench {
+    display: grid;
+  }
+</style>
+
+<div class="projects-bench" data-starts="{starts|new}">
+<BenchWindow thread="New thread" is="idle">
+  <ProjectsSidebar slot="side" at="{at|threads}" />
+  <BenchTool slot="rack" at="design" name="Design" icon="design" key="⌘1" /><BenchTool slot="rack" at="code" name="Code" icon="code" key="⌘2" on="true" /><BenchTool slot="rack" at="note" name="Note" icon="note" key="⌘3" on="true" /><BenchTool slot="rack" at="terminal" name="Terminal" icon="terminal" key="⌘4" />
+  <Piece at="code" name="Checkout.tsx" icon="code" grow="1.2"><Tile slot="of" size="small" color="green">s</Tile>
+    <div class="lines"><Line n="1"><em>import</em> &#123; useCart &#125; <em>from</em> "./Cart";</Line><Line n="2"></Line><Line n="3"><em>export function</em> Checkout() &#123;</Line><Line n="4">  <em>const</em> &#123; items, total &#125; = useCart();</Line><Line n="5">  <em>return</em> (</Line><Line n="6">    &lt;Page title="Checkout"></Line><Line n="7">      &lt;Items of=&#123;items&#125; /></Line><Line n="8">      &lt;Total amount=&#123;total&#125; /></Line><Line n="9">      &lt;PayButton /></Line><Line n="10">    &lt;/Page></Line><Line n="11">  );</Line><Line n="12">&#125;</Line></div>
+  </Piece>
+  <Piece at="note" name="Remote pairing" icon="note"><Tile slot="of" size="small">f</Tile>
+    <div class="written"><Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul></Page></div>
+  </Piece>
+  <div class="no-bench"><Blank icon="folder" title="Nothing open yet" detail="Add a project, and its designs, files and notes can be open here. Those of several projects can be side by side." /></div>
+  <div slot="kin" class="kin" hidden><ChildThreads open="true" /></div><div slot="kin" class="kin" hidden><ParentThread></ParentThread></div>
+  <div slot="talk" class="fresh-talk"><strong>What should I do?</strong><p></p><div class="fresh-brief" hidden><Brief from="its parent" open="true" edit="plaintext-only" role="textbox"></Brief></div></div>
+  <div slot="talk" class="old-talk" hidden><Said by="you"></Said><Said></Said><Event icon="check" tone="ok" name="-"></Event><MergeChild name="-" branch="-" changes="3 files" /></div>
+  <Alive slot="foot" hint="Ask for a change, or anything"><div slot="with" class="works-in"><ProjectPick name="FlowADE" letter="f" /><ChildBranch /></div></Alive>
+</BenchWindow>
+</div>
+
+<script>
+for (const root of document.querySelectorAll(".projects-bench")) {
+  const one = (what) => root.querySelector(what);
+  const sidebar = one(".projects-sidebar").projects;
+  const { pick } = one(".project-pick");
+  const threads = one('[data-of="threads"]');
+  const [fresh, old] = [one(".fresh-talk"), one(".old-talk")];
+  const text = one(".alive-text");
+  const alive = one(".alive");
+  const title = one(".thread-name .title");
+  /** What was said in each thread, by its name. */
+  const SAID = {
+    "Checkout on small screens": ["The pay button is off the screen on a small phone.", "It was under the fold because the list of items doesn't scroll by itself. I'm giving the list its own scroll, so the button stays in sight."],
+    "Rename release script": ["Rename the release script to ship.", "It's renamed. I'd like to try it once without publishing anything."],
+    "Pairing on iPhone": ["Let people pair an iPhone with their Mac.", "These parts don't depend on each other, so I gave each its own child thread. I'll put them together when they're done.", "Scan the code", "is done. The camera finds the code and reads it in under a second."],
+    "Camera access": ["Work out when to ask for the camera.", "Should I ask as the screen opens, or only after a tap on Scan?"],
+    "Compare the codes": ["Show the same six characters on both screens.", "The code has a gap after the third character now, so it's easier to compare. I'm checking it on a small phone."],
+    "Scan the code": ["Read the code on the Mac with the phone's camera.", "It finds the code and reads it in under a second. I told Pairing on iPhone, and my changes can be merged."],
+    "Sync over cellular": ["Sync only on Wi-Fi, unless I say so.", "Should photos wait for Wi-Fi too when cellular is on?"],
+  };
+  const MOODS = { working: "work", "needs-you": "ask", done: "done" };
+  let last = "FlowADE";
+  /** The thread a new one will be a child of. */
+  let under;
+  const bubbles = { you: old.children[0], agent: old.children[1] };
+  const event = old.children[2];
+  const merge = old.children[3];
+  const [worksIn, childBranch] = [one(".works-in"), one(".child-branch").branch];
+  const [freshBrief, brief] = [one(".fresh-brief"), one(".fresh-brief .brief")];
+  /** What each child was told by its parent. */
+  const BRIEFS = {
+    "Camera access": "People pair an iPhone with their Mac by reading a code with its camera. Find the best moment to ask for the camera. Don't change any code yet.",
+    "Compare the codes": "After the phone reads the code, both screens show the same six characters, and people say if they match. Make them easy to compare. Someone else is on the camera.",
+    "Scan the code": "The Mac shows a code for two minutes. Read it with the phone's camera. Someone else is on the screen after it.",
+  };
+  const merged = new Set();
+  const branchOf = (row) => row.querySelector(".origin")?.title.split(", ")[1];
+  const isDone = (row) => !!row.querySelector(".face.done");
+  /** Its changes, to go to its parent. */
+  const mergeCard = (row) => {
+    const card = merge.cloneNode(true);
+    card.of = row;
+    card.querySelector("b").textContent = nameOf(row);
+    card.querySelector("code").textContent = branchOf(row);
+    if (merged.has(row)) card.classList.replace("ready", "merged");
+    old.append(card);
+  };
+  const [childKin, parentKin] = root.querySelectorAll(".kin");
+  const nameOf = (row) => row.querySelector(".name").textContent.trim();
+  const threadOf = (row) => row.closest(".thread-family").querySelector(":scope > .row");
+  const childrenOf = (row) => (row === threadOf(row) ? [...row.parentElement.querySelectorAll(".family-children > .row")] : []);
+  /** The threads this one belongs with, over what it says. */
+  const kin = (parent, children = []) => {
+    parentKin.hidden = !parent;
+    childKin.hidden = !children.length;
+    if (parent) parentKin.querySelector("b").textContent = nameOf(parent);
+    childKin.querySelector(".child-rows").replaceChildren(...children.map((row) => {
+      const copy = row.cloneNode(true);
+      copy.classList.remove("current");
+      copy.of = row;
+      return copy;
+    }));
+    childKin.querySelector(".child-tally").textContent = `${children.filter(isDone).length} of ${children.length} done`;
+  };
+
+  const say = (by, says) => {
+    const said = bubbles[by].cloneNode();
+    said.textContent = says;
+    old.append(said);
+  };
+  const where = (name) => {
+    fresh.querySelector("p").textContent =
+      name === "No project" ? "I won't have a folder to work in, so this is only for talking." : name ? `I'll work in ${name}. You can choose another project below.` : "Choose the project I should work in, or add one.";
+  };
+  const mark = (row) => {
+    threads.querySelectorAll(".row.current").forEach((other) => other.classList.remove("current"));
+    row?.classList.add("current");
+  };
+  const stands = (is) => {
+    const now = one(".thread-name > .status");
+    now.className = `status ${is}`;
+  };
+  /** A new thread, for this project, or a child of the thread in this row. */
+  const begin = (name, parent) => {
+    under = parent;
+    kin(parent);
+    mark();
+    title.textContent = parent ? "New child thread" : "New thread";
+    stands("idle");
+    [fresh.hidden, old.hidden] = [false, true];
+    alive.dataset.is = "rest";
+    pick.fix(false);
+    pick.choose(name);
+    if (parent) pick.fix(true);
+    text.dataset.hint = "Ask for a change, or anything";
+    where(name);
+    worksIn.toggleAttribute("data-child", !!parent);
+    freshBrief.hidden = !parent;
+    childBranch.set(false);
+    if (!parent) return;
+    const from = nameOf(parent);
+    const [asked, answered] = SAID[from] ?? [`${from}.`];
+    fresh.querySelector("p").textContent = `I start with only this brief and what you write. I'll tell ${from} when I'm done.`;
+    brief.querySelector("b").textContent = from;
+    brief.querySelector(".brief-text").textContent =
+      from === "Pairing on iPhone" ? "People pair an iPhone with their Mac by reading a code on its screen. Three others are on the camera, the scanning and comparing the codes, so leave those parts alone." : `The task is: ${asked}${answered ? `\nSo far: ${answered}` : ""}`;
+  };
+  const child = (row) => begin((last = row.closest(".project-group").dataset.project), threadOf(row));
+  const go = (row) => {
+    const name = nameOf(row);
+    const parent = threadOf(row);
+    if (parent !== row) row.closest(".thread-family").family.open(true);
+    kin(parent !== row && parent, childrenOf(row));
+    under = undefined;
+    const is = [...row.querySelector(".face").classList].find((word) => word in MOODS) ?? "done";
+    mark(row);
+    title.textContent = name;
+    stands(is);
+    [fresh.hidden, old.hidden] = [true, false];
+    old.replaceChildren();
+    const isChild = parent !== row;
+    worksIn.toggleAttribute("data-child", isChild);
+    if (isChild) {
+      childBranch.fix(branchOf(row));
+      const told = brief.cloneNode(true);
+      told.open = false;
+      told.querySelector("b").textContent = nameOf(parent);
+      const words = told.querySelector(".brief-text");
+      words.removeAttribute("contenteditable");
+      words.setAttribute("role", "note");
+      words.textContent = BRIEFS[name] ?? "";
+      old.append(told);
+    }
+    const [asked, answered, finished, how] = SAID[name] ?? [name, "That's done."];
+    say("you", asked);
+    if (answered) say("agent", answered);
+    if (finished) {
+      const line = event.cloneNode(true);
+      line.querySelector("b").textContent = finished;
+      line.querySelector("span").lastChild.after(` ${how}`);
+      old.append(line);
+    }
+    for (const its of isChild ? [row] : childrenOf(row)) if (isDone(its) && branchOf(its)) mergeCard(its);
+    last = row.closest(".project-group").dataset.project;
+    pick.choose(last);
+    pick.fix(true);
+    alive.dataset.is = MOODS[is];
+    text.dataset.hint = is === "working" ? "Write the next message" : "Reply, or ask for something else";
+  };
+  const add = () => {
+    sidebar.add("Ledger");
+    delete root.dataset.empty;
+    if (sidebar.has().length === 1) root.dataset.empty = "";
+    pick.has(sidebar.has());
+    last = "Ledger";
+    begin("Ledger");
+  };
+
+  root.addEventListener("project-pick", ({ detail }) => {
+    last = detail;
+    where(detail);
+    text.focus({ preventScroll: true });
+  });
+  root.addEventListener("project-add", add);
+  root.addEventListener("click", ({ target }) => {
+    if (target.closest(".add-project")) return add();
+    if (target.closest(".parent-thread button")) return go(under ?? threadOf(threads.querySelector(".row.current")));
+    if (target.closest('[data-does="new-child"]')) return child(threads.querySelector(".row.current"));
+    if (target.closest('[data-does="merge-child"]')) {
+      const card = target.closest(".merge-child");
+      merged.add(card.of);
+      return card.classList.replace("ready", "merged");
+    }
+    const listed = target.closest(".child-rows .row");
+    if (listed) return go(listed.of);
+    if (target.closest(".quick[title]")) return child(target.closest(".row"));
+    const button = target.closest(".projects-sidebar .icon-button");
+    if (button?.dataset.does === "new" && button.closest('[data-of="threads"]')) begin((last = button.closest(".project-group").dataset.project));
+    else if (button?.dataset.does === "new-thread") begin(sidebar.has().includes(last) ? last : undefined);
+    else if (!button) {
+      const row = target.closest('[data-of="threads"] .row');
+      if (row) go(row);
+    }
+  });
+  // What you send becomes a thread in its project.
+  root.addEventListener("say", ({ detail }) => {
+    if (!old.hidden) return say("you", detail);
+    const name = one(".pick-button b").textContent;
+    const group = [...threads.querySelectorAll(".project-group")].find((one) => one.dataset.project === name);
+    if (!group) {
+      if (name === "Choose a project") return pick.open(true);
+      pick.fix(true);
+      [fresh.hidden, old.hidden] = [true, false];
+      old.replaceChildren();
+      title.textContent = detail.slice(0, 40);
+      return say("you", detail);
+    }
+    const family = threads.querySelector(".thread-family").cloneNode(true);
+    const row = family.querySelector(":scope > .row");
+    row.classList.remove("strong", "current");
+    row.querySelector(".family-count")?.remove();
+    row.querySelector(".face").replaceWith(threads.querySelector(".face.working").cloneNode(true));
+    row.querySelector("time").textContent = "now";
+    family.querySelector(".family-children").replaceChildren();
+    row.querySelector(".name").textContent = detail.length > 40 ? `${detail.slice(0, 40).trim()}…` : detail;
+    SAID[row.querySelector(".name").textContent] = [detail, "I'm on it."];
+    group.querySelector(".project-none")?.remove();
+    if (under) {
+      row.querySelector(".quick").removeAttribute("title");
+      BRIEFS[nameOf(row)] = brief.querySelector(".brief-text").textContent;
+      if (childBranch.own()) {
+        const slug = (says) => says.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 28).replace(/^-|-$/g, "");
+        const at = threads.querySelector(".origin").cloneNode(true);
+        at.title = `On its own branch, ${slug(nameOf(under)).split("-")[0]}/${slug(nameOf(row))}`;
+        row.querySelector(".name").after(at);
+      }
+      under.closest(".thread-family").family.add(row);
+    } else {
+      group.querySelector("summary").after(family);
+      family.dispatchEvent(new CustomEvent("family-made", { bubbles: true }));
+    }
+    group.open = true;
+    go(row);
+  });
+
+  const { starts } = root.dataset;
+  begin("FlowADE");
+  if (starts === "pick") pick.open(true, true);
+  else if (starts === "added") add();
+  else if (starts === "thread") go([...threads.querySelectorAll(".row")].find((row) => row.textContent.includes("Checkout on small")));
+  else if (["parent", "child", "new-child", "own-branch"].includes(starts)) {
+    const row = (name) => [...threads.querySelectorAll(".row")].find((row) => nameOf(row) === name);
+    if (starts === "new-child" || starts === "own-branch") {
+      child(row("Pairing on iPhone"));
+      if (starts === "own-branch") {
+        childBranch.set(true);
+        childBranch.open(true);
+      }
+    }
+    else go(row(starts === "parent" ? "Pairing on iPhone" : "Compare the codes"));
+  } else if (starts === "empty") {
+    sidebar.empty();
+    root.dataset.empty = "";
+    root.querySelectorAll(".rack [aria-pressed]").forEach((tool) => tool.setAttribute("aria-pressed", "false"));
+    pick.has([]);
+    last = undefined;
+    begin();
+  }
+}
+</script>
+
+<examples>
+  <example name="A new thread" width="1440"><ProjectsBench /></example>
+</examples>

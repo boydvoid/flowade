@@ -1,0 +1,43 @@
+<!doctype html>
+<html data-theme="pure">
+<title>6. On the canvas</title>
+<!-- What a page on the canvas shows for each thing an agent does to it. Done and Failed happen once, so they play again here. -->
+<style>
+  body { margin: 0; background: var(--chrome); color: var(--ink); font-size: var(--text-size); }
+  .all { display: grid; box-sizing: border-box; height: 100vh; padding: 8px; }
+  .states { display: grid; grid-template-columns: repeat(4, max-content); align-content: space-evenly; justify-content: space-evenly; border-radius: 10px; background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px var(--sunken); }
+  /* The design it works on has its own colors. */
+  .card { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: 232px; height: 216px; padding: 34px 22px 22px; border-radius: 16px; background: #fff; color: #14181f; font: 14px/1.45 system-ui, sans-serif; text-align: center; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: #5a6270; }
+  .card span { box-sizing: border-box; width: 100%; margin-top: auto; padding: 10px; border-radius: 11px; background: #14181f; color: #fff; font-weight: 600; }
+</style>
+
+<main class="all">
+  <div class="states">
+    <AtWork name="Thinking" is="think" says="The edge breathes" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Reading" is="read" says="A light goes down the page" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Searching" is="search" says="From part to part" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Laying out" is="layout" says="Blocks find their places" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Drawing or writing" is="draw" says="It fills in behind a line" at="Heading" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Changing styles" is="paint" says="Color runs over the part" at="Button" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Running a command" is="run" says="The edge becomes steps" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="On the web" is="web" says="Rings leave it" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Working with others" is="team" says="Three lights go round" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Needs you" is="ask" says="The edge calls" at="Button" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Done" is="done" says="A light crosses the page" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+    <AtWork name="Failed" is="failed" says="The page shakes its head" at="" by="Pairing on iPhone" round="16px" size="52px"><div class="card"><h3 data-part="Heading">Same on your Mac?</h3><p data-part="Text">Check all six characters.</p><span data-part="Button">They match</span></div></AtWork>
+  </div>
+</main>
+
+<script>
+  for (const one of document.querySelectorAll('.at-work:is([data-is="done"], [data-is="failed"])')) {
+    const { is, says } = one.dataset;
+    const again = () => {
+      Object.assign(one.dataset, { is: "think", says: "" });
+      setTimeout(() => Object.assign(one.dataset, { is, says }), 900);
+    };
+    setInterval(again, 3800);
+  }
+</script>
+</html>

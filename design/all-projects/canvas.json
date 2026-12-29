@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "fb8ba3a4-992e-423e-8904-edca8d8cb072",
+  "name": "Every project at once",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Choose.html",
+      "name": "2. Choose the project",
+      "file": "pages/Choose.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Added.html",
+      "name": "3. A project was just added",
+      "file": "pages/Added.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Started.html",
+      "name": "4. A thread that has started",
+      "file": "pages/Started.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Files.html",
+      "name": "5. Files of every project",
+      "file": "pages/Files.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Empty.html",
+      "name": "6. No projects yet",
+      "file": "pages/Empty.html",
+      "x": 3120,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Parent.html",
+      "name": "7. A thread with child threads",
+      "file": "pages/Parent.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Child.html",
+      "name": "8. A child thread",
+      "file": "pages/Child.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/NewChild.html",
+      "name": "9. Starting a child thread",
+      "file": "pages/NewChild.html",
+      "x": 3120,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/OwnBranch.html",
+      "name": "10. Giving a child its own branch",
+      "file": "pages/OwnBranch.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

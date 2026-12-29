@@ -1,0 +1,94 @@
+// The modes of the project, over the screen (design/components/ModeTab.html). The one you are in is joined to the
+// screen under it. A dot says that an agent did something in another one, and Changes has how much isn't committed.
+import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareTerminal, X, type LucideIcon } from "lucide-react";
+import { ToolButton } from "@/components/bench/list";
+import { ItemMenu } from "@/components/item-menu";
+import { Menu } from "@/components/menu";
+import { PIECES, useBench, type Piece } from "@/lib/bench";
+import { linesIn, short, useChanges, useChangesAt } from "@/lib/changes";
+import { goMode, useMode, useModes, useNews, type Mode } from "@/lib/modes";
+import { usePanels } from "@/lib/panels";
+import { useThreads } from "@/lib/threads";
+import { useWindow } from "@/lib/window";
+
+export const MODES: Record<Mode, { name: string; icon: LucideIcon }> = {
+  thread: { name: "Thread", icon: MessageSquare },
+  design: { name: "Design", icon: Frame },
+  code: { name: "Code", icon: Code },
+  changes: { name: "Changes", icon: GitBranch },
+  note: { name: "Notes", icon: FileText },
+  web: { name: "Web", icon: Globe },
+  terminal: { name: "Terminal", icon: SquareTerminal },
+};
+const NONE: Piece[] = [];
+
+/** The lines that aren't committed yet, of what the Changes show. It looks less often than they do themselves. */
+function Lines() {
+  const content = usePanels((s) => s.panels.find((p) => p.key === s.panes.find((pane) => pane.id === "changes")?.active)?.content);
+  const files = useChanges(useChangesAt(content?.kind === "changes" ? content : null), 12_000).data?.files ?? [];
+  const { added, removed } = linesIn(files);
+  if (!added && !removed) return null;
+  return (
+    <small className="counts" title={`Not committed yet: ${added.toLocaleString()} added, ${removed.toLocaleString()} removed`}>
+      {added > 0 && <span className="text-ok">+{short(added)}</span>}
+      {removed > 0 && <span className="text-bad">−{short(removed)}</span>}
+    </small>
+  );
+}
+
+export function ModeTabs() {
+  const modes = useModes();
+  const mode = useMode();
+  const list = useWindow((s) => s.list);
+  const setList = useWindow((s) => s.setList);
+  const project = usePanels((s) => s.project);
+  const news = useNews((s) => (project ? s[project] : undefined)) ?? NONE;
+  const threadId = usePanels((s) => s.chat.threadId);
+  const thread = useThreads().data?.find((t) => t.id === threadId);
+  const missing = PIECES.filter((id) => !modes.includes(id));
+  return (
+    <div className="modes" data-drag-region>
+      {!list && (
+        // Room for the traffic lights.
+        <span className="show-list">
+          <ToolButton title="Show the sidebar (⌘B)" icon={PanelLeft} onClick={() => setList(true)} />
+        </span>
+      )}
+      <div role="tablist" aria-label="Modes">
+        {modes.map((id, i) => {
+          const { name, icon: Icon } = MODES[id];
+          const has = id !== "thread" && news.includes(id);
+          const tab = (
+            <button key={id} type="button" role="tab" aria-selected={id === mode} className="mode-tab" title={`${name} (⌘${i + 1})${has ? ". Something new" : ""}`} onClick={() => goMode(id)}>
+              <Icon size={15} strokeWidth={1.75} />
+              <span>{name}</span>
+              {id === "changes" && <Lines />}
+              {has && <i className="news" />}
+            </button>
+          );
+          if (id === "thread") return tab;
+          return (
+            <ItemMenu key={id} entries={() => [{ label: `Remove ${name} from this project`, icon: X, onSelect: () => useBench.getState().drop(id) }]}>
+              {tab}
+            </ItemMenu>
+          );
+        })}
+      </div>
+      {project !== null && missing.length > 0 && (
+        <span className="mode-add">
+          <Menu
+            width={230}
+            entries={[{ kind: "header", label: "Add to this project" }, ...missing.map((id) => ({ key: id, label: MODES[id].name, icon: MODES[id].icon, onSelect: () => goMode(id) }))]}
+            trigger={({ toggle }) => <ToolButton title="Add a mode to this project" icon={Plus} onClick={toggle} />}
+          />
+        </span>
+      )}
+      {thread?.branch && (
+        <span className="branch" title={thread.worktree ? `Worktree on ${thread.branch}` : thread.branch}>
+          <GitBranch size={13} strokeWidth={1.75} />
+          <span>{thread.branch}</span>
+        </span>
+      )}
+    </div>
+  );
+}

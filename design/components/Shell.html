@@ -1,0 +1,51 @@
+<!-- A terminal's lines. In it, b is what was typed, and the classes dim, green, yellow, red and blue are colors. size: small, inside something else. -->
+<style>
+  .shell {
+    display: grid;
+    align-content: start;
+    height: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--term);
+    color: var(--term-ink);
+    font: 12px/1.6 var(--mono);
+    white-space: pre-wrap;
+  }
+  .shell.small {
+    height: auto;
+    border-radius: var(--radius-control);
+  }
+  .shell b {
+    font-weight: 600;
+  }
+  .shell .dim {
+    color: var(--term-dim);
+  }
+  .shell .green {
+    color: var(--term-green);
+  }
+  .shell .yellow {
+    color: var(--term-yellow);
+  }
+  .shell .red {
+    color: var(--term-red);
+  }
+  .shell .blue {
+    color: var(--term-blue);
+  }
+  .shell .caret::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 1.2em;
+    vertical-align: text-bottom;
+    background: var(--term-ink);
+  }
+</style>
+
+<div class="shell {size}"><slot></slot></div>
+
+<examples>
+  <example name="Default" width="420"><Shell><b>flowade main % bun test src</b><span class="green"> 31 pass</span><span class="dim">Ran 31 tests across 3 files. [212.00ms]</span><span class="caret"><span class="blue">flowade</span> main % </span></Shell></example>
+  <example name="Inside something else" width="320"><Shell size="small"><b>opencode auth login</b><span class="dim">Waiting for your browser</span></Shell></example>
+</examples>

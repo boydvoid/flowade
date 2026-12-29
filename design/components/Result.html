@@ -1,0 +1,41 @@
+<!-- Something Search found. The words that matched go inside, in mark. state: active. -->
+<style>
+  .result {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    gap: 0 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: var(--radius-control);
+    line-height: 1.4;
+  }
+  .result:hover,
+  .result.active {
+    background: var(--fill);
+  }
+  .result > .icon {
+    margin-top: 2px;
+    color: var(--ink-3);
+  }
+  .result strong {
+    font-weight: 550;
+  }
+  .result small {
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+  .result p {
+    grid-column: 2 / -1;
+    margin: 1px 0 0;
+    color: var(--ink-2);
+  }
+  .result p:empty {
+    display: none;
+  }
+</style>
+
+<button class="result {state}"><Icon name="{icon|chat}" /><strong>{name}</strong><small>{time}</small><p><slot></slot></p></button>
+
+<examples>
+  <example name="Default" width="420"><Result name="Network pairing" time="3h">The QR stays valid for 5 minutes</Result></example>
+</examples>

@@ -1,0 +1,59 @@
+<!-- Threads that were put away, at the bottom of the sidebar. Its rows go inside, and show when it is open. -->
+<style>
+  .finished {
+    flex: none;
+    padding: 6px 8px;
+    border-top: 1px solid var(--line);
+  }
+  .finished-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .finished-head:hover {
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+  .finished-head .icon {
+    --size: 12px;
+  }
+  .finished-head .label {
+    flex: 1;
+  }
+  .finished-head .tally {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .finished-rows {
+    display: none;
+    padding-top: 2px;
+  }
+  .finished.open .finished-rows {
+    display: block;
+  }
+  .finished.open .finished-head .icon {
+    rotate: 90deg;
+  }
+</style>
+
+<section class="finished {state}">
+  <button class="finished-head"><Icon name="chevron" /><span class="label">Finished threads</span><span class="tally"><slot name="count">{count}</slot></span></button>
+  <div class="finished-rows"><slot></slot></div>
+</section>
+
+<examples>
+  <example name="Closed" width="240"><Finished count="4" /></example>
+  <example name="Open" width="240">
+    <Finished state="open" count="2">
+      <Row time="3h"><Status slot="mark" is="done" />Thread picker</Row>
+      <Row time="2d"><Status slot="mark" is="done" />Import from other apps</Row>
+    </Finished>
+  </example>
+</examples>

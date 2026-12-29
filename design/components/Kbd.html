@@ -1,0 +1,22 @@
+<!-- A key to press. -->
+<style>
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    color: var(--ink-2);
+    font: 0.88em var(--font);
+  }
+</style>
+
+<kbd class="kbd"><slot></slot></kbd>
+
+<examples>
+  <example name="Default" width="80"><Kbd>⌘K</Kbd></example>
+  <example name="A word" width="80"><Kbd>esc</Kbd></example>
+</examples>

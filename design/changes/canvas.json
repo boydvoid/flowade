@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "c41bf8de-093e-4271-b2e6-15561497c7d5",
+  "name": "Changes and pull requests",
+  "frames": [
+    {
+      "id": "pages/Changes.html",
+      "name": "1. What changed",
+      "file": "pages/Changes.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Ask.html",
+      "name": "2. Ask about the lines you picked",
+      "file": "pages/Ask.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Open.html",
+      "name": "3. Open a pull request",
+      "file": "pages/Open.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/PullRequest.html",
+      "name": "4. What a pull request still needs",
+      "file": "pages/PullRequest.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Comment.html",
+      "name": "5. Answer a review",
+      "file": "pages/Comment.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Update.html",
+      "name": "6. The same lines changed on main",
+      "file": "pages/Update.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Merged.html",
+      "name": "7. Merged",
+      "file": "pages/Merged.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Theirs.html",
+      "name": "8. Review someone else's",
+      "file": "pages/Theirs.html",
+      "x": 1560,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Missing.html",
+      "name": "9. When something is in the way",
+      "file": "pages/Missing.html",
+      "x": 0,
+      "y": 4080,
+      "width": 1100,
+      "height": 640
+    },
+    {
+      "id": "pages/Small.html",
+      "name": "10. A small window",
+      "file": "pages/Small.html",
+      "x": 1560,
+      "y": 4080,
+      "width": 900,
+      "height": 900
+    }
+  ]
+}

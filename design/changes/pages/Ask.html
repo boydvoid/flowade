@@ -1,0 +1,19 @@
+<!doctype html>
+<html data-theme="pure">
+<title>2. Ask about the lines you picked</title>
+<!-- The list is hidden, so there is room for both sides. Press a line's number, and shift-press another to pick up to there. -->
+
+<BenchWindow list="hidden">
+  <span slot="live"><span class="plus">+10</span> <span class="minus">−6</span></span>
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail><Stop on="true" is="here" count="4">Not committed</Stop><Stop>Commits</Stop><Stop>Pull request</Stop></Trail>
+    <Review view="sides">
+      <ShipRows slot="files" some="true" />
+      <ShipFiles some="true" left="true" picked="picked"><LineAsk slot="ask" about="Lines 22 to 25" text="Only say this when it replaced a copy that was open." /></ShipFiles>
+    </Review>
+    <NextStep><Input slot="above" value="Rename the release script to ship" label="Commit message" /><IconButton slot="above" icon="agent" title="Write the message for me" /><Icon name="branch" /><span data-count="true">4 of 4 files</span> to <code>feat/ship</code><Button slot="actions">Commit and open a pull request</Button><Button slot="actions" kind="primary">Commit</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said by="you">Rename the release script to ship.</Said><Steps says="Edited 4 files, ran 3 commands" /><Said>The script is <code>bun run ship</code> now. <code>bun run release</code> still works and runs the same thing.</Said><Said by="you">Tell people to reopen the app after an install.</Said><Did icon="pencil" what="Edited" added="+1">install.ts</Did><Said>It says so at the end now.</Said></template>
+  <Write slot="foot" hint="Ask for a change, or anything"><Chip slot="with"><Icon name="code" />install.ts <small>22 to 25</small></Chip></Write>
+</BenchWindow>
+</html>

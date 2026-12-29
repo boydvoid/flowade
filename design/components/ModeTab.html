@@ -1,0 +1,57 @@
+<!-- One mode of a project, over the screen. The one you are in is joined to the screen under it, and there is only ever one. new="true" says the agent did something there you haven't seen. added and removed are for Changes: the lines that aren't committed yet. They stay when the window is narrow and the names go. -->
+<style>
+  .mode-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    height: 34px;
+    padding: 0 14px 0 12px;
+    border-radius: 14px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .mode-tab:not([aria-current]):hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .mode-tab[aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .mode-tab > .counts {
+    display: flex;
+    gap: 5px;
+    font-size: 0.88em;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .mode-tab > .counts:not(:has(:not(:empty))),
+  .mode-tab > .counts > :empty {
+    display: none;
+  }
+  .mode-tab .plus {
+    color: var(--ok);
+  }
+  .mode-tab .minus {
+    color: var(--bad);
+  }
+  .mode-tab > .news {
+    display: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--who, var(--accent));
+  }
+  .mode-tab[data-new]:not([aria-current]) > .news {
+    display: block;
+  }
+</style>
+
+<button class="mode-tab" data-mode="{at}" data-name="{name}" title="{name} ({key})" aria-current="{on}" data-new="{new}"><Icon name="{icon}" /><span>{name}</span><small class="counts" title="Not committed yet"><span class="plus">{added}</span><span class="minus">{removed}</span></small><i class="news" title="Something new"></i></button>
+
+<examples>
+  <example name="A project's modes" width="420"><div style="display: flex"><ModeTab at="thread" name="Thread" icon="chat" on="true" key="⌘1" /><ModeTab at="design" name="Design" icon="design" new="true" key="⌘2" /><ModeTab at="code" name="Code" icon="code" key="⌘3" /></div></example>
+  <example name="With changes that aren't committed" width="420"><div style="display: flex"><ModeTab at="code" name="Code" icon="code" key="⌘3" /><ModeTab at="changes" name="Changes" icon="branch" added="+128" removed="−46" key="⌘4" /><ModeTab at="notes" name="Notes" icon="note" key="⌘5" /></div></example>
+  <example name="In Changes" width="420"><div style="display: flex"><ModeTab at="code" name="Code" icon="code" key="⌘3" /><ModeTab at="changes" name="Changes" icon="branch" on="true" added="+128" removed="−46" key="⌘4" /></div></example>
+</examples>

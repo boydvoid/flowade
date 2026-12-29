@@ -1,0 +1,44 @@
+<!-- One line to type in. icon goes before it. state: bad when what was typed can't be used. -->
+<style>
+  .input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--ink-3);
+  }
+  .input:focus-within {
+    border-color: var(--accent);
+    outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .input.bad {
+    border-color: var(--bad);
+  }
+  .input input {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    outline: none;
+  }
+  .input input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  .input > .icon- {
+    display: none;
+  }
+</style>
+
+<label class="input {state}"><Icon name="{icon}" /><input value="{value}" placeholder="{hint}" aria-label="{label}" disabled="{disabled}" /><slot></slot></label>
+
+<examples>
+  <example name="Empty" width="240"><Input hint="Untitled" label="Name" /></example>
+  <example name="Filled" width="240"><Input value="Checkout" label="Name" /></example>
+  <example name="Search" width="240"><Input icon="search" hint="Find a project" label="Find a project" /></example>
+  <example name="Can't be used" width="240"><Input state="bad" value="brand color!" label="Token name" /></example>
+</examples>

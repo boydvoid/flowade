@@ -1,0 +1,102 @@
+<!-- The window: a TopBar, the FlowBand it opens, and what is open in main: a list, the content, and a ChatPanel at the right in a column of var(--chat). A Sheet or Search over it goes in <div class="over">.
+     For a narrow window, name the parts of main in Segments inside <div class="places">, and give the first one the class here. -->
+<style>
+  .window {
+    --chat: var(--chat-width, 400px);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    overflow: hidden;
+    background: var(--chrome);
+    font-size: var(--text-size);
+  }
+  .window > main {
+    display: grid;
+    grid-template-columns: 580px 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--panel-gap);
+    flex: 1;
+    min-height: 0;
+    padding: var(--panel-gap);
+    transition: grid-template-columns var(--spring-time) var(--spring);
+  }
+  .window.moving > main {
+    transition: none;
+  }
+  /* The chat collapsed to its strip, or floating, which leaves its place to the content. */
+  @media (min-width: 761px) {
+    .window:has(> main > .chat-panel[data-closed]) {
+      --chat: 40px;
+    }
+    .window:has(> main > .chat-panel[data-float]) {
+      --chat: 0px;
+    }
+    /* The gap before the empty column is the space at the edge. */
+    .window:has(> main > .chat-panel[data-float]) > main {
+      padding-right: 0;
+    }
+  }
+  .window > .over {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    padding: 88px 24px 24px;
+    background: var(--scrim);
+  }
+  /* One at a time when there is no room for more: the one that is .here. */
+  .window > .places {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .window > main {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .window > main > :not(.here) {
+      display: none;
+    }
+    .window > .places {
+      display: flex;
+      justify-content: center;
+      padding: var(--panel-gap) var(--panel-gap) 0;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="greenbar"] .window {
+    padding: 0 26px;
+    background:
+      radial-gradient(circle, var(--line-strong) 4.5px, transparent 5px) 0 0 / 26px 26px repeat-y,
+      radial-gradient(circle, var(--line-strong) 4.5px, transparent 5px) 100% 0 / 26px 26px repeat-y,
+      var(--chrome);
+  }
+  [data-theme="greenbar"] .window > main {
+    padding: 0;
+  }
+  [data-theme="cyanotype"] .window {
+    background:
+      linear-gradient(var(--band-line) 1px, transparent 1px) 0 0 / 100% 20px,
+      linear-gradient(90deg, var(--band-line) 1px, transparent 1px) 0 0 / 20px 100%,
+      var(--chrome);
+  }
+</style>
+
+<div class="window"><slot></slot></div>
+
+<script>
+// In a narrow window, Places says which part of main is in sight.
+for (const place of document.querySelectorAll(".places .segment"))
+  place.addEventListener("click", () => {
+    const all = [...place.parentElement.children];
+    all.forEach((other) => other.setAttribute("aria-pressed", other === place));
+    [...document.querySelectorAll(".window > main > *")].forEach((part, i) => part.classList.toggle("here", i === all.indexOf(place)));
+  });
+</script>
+
+<examples>
+  <example name="Nothing open" width="1180"><Window><TopBar /><FlowBand /><main></main></Window></example>
+</examples>

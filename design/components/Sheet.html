@@ -1,0 +1,57 @@
+<!-- Asks for something before going on, over the dimmed window. Its buttons go in the actions slot. -->
+<style>
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: calc(var(--radius-panel) * 1.3);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+  }
+  .sheet > h2 {
+    margin: 0;
+    padding: 20px 20px 0;
+    font-size: 1.2em;
+    font-weight: 650;
+  }
+  .sheet > .body {
+    display: grid;
+    gap: 16px;
+    padding: 6px 20px 20px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .sheet > .body p {
+    margin: 0;
+  }
+  .sheet > .body > * {
+    min-width: 0;
+  }
+  .sheet .labeled > strong {
+    color: var(--ink);
+  }
+  .sheet > footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+    background: var(--sunken);
+  }
+  .sheet .went-wrong {
+    color: var(--bad);
+  }
+</style>
+
+<section class="sheet" role="dialog" aria-label="{title}"><h2>{title}</h2><div class="body"><slot></slot></div><footer><slot name="actions"></slot></footer></section>
+
+<examples>
+  <example name="Before deleting" width="420"><Sheet title="Delete “Rename release script”?"><p>The thread and its transcript are removed from this Mac. The files it changed stay as they are.</p><Button slot="actions">Cancel</Button><Button slot="actions" kind="danger">Delete</Button></Sheet></example>
+  <example name="It failed" width="420"><Sheet title="Delete “Rename release script”?"><p>The thread and its transcript are removed from this Mac. The files it changed stay as they are.</p><p class="went-wrong">The thread is still running. Stop it first.</p><Button slot="actions">Cancel</Button><Button slot="actions" kind="danger">Delete</Button></Sheet></example>
+  <example name="A new design" width="420"><Sheet title="New design"><p>It is saved in the project's repo, as HTML and CSS.</p><Labeled name="Name"><Input value="Checkout" label="Name" /></Labeled><Labeled name="Save in"><Select>~/Github/flowade</Select></Labeled><Labeled name="Start styles from"><Select>Plain</Select></Labeled><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary">Create</Button></Sheet></example>
+  <example name="A new project" width="420"><Sheet title="New project"><p>A project groups threads, notes and designs around one or more repo folders.</p><Labeled name="Name"><Input value="FlowADE" label="Name" /></Labeled><Labeled name="Color"><Colors /></Labeled><Labeled name="Folders" about="New threads start in the first folder."><Input value="~/Github/flowade" label="Folder"><IconButton icon="close" title="Remove folder" /></Input><Button size="small"><Icon name="plus" />Add folder</Button></Labeled><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary">Create project</Button></Sheet></example>
+  <example name="Signing in" width="420"><Sheet title="Sign in to OpenCode"><p>OpenCode signs in by itself, in your browser. FlowADE never sees your password.</p><Shell size="small"><b>opencode auth login</b><span class="dim">Waiting for your browser</span></Shell><Button slot="actions">Cancel</Button></Sheet></example>
+</examples>

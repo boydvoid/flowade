@@ -1,0 +1,26 @@
+<!-- A project's threads, for the list at the left of the window. state goes on its panel: here shows it in a narrow window.
+     Another thread is the open one with release="strong" pairing="current". -->
+<style>
+  .thread-list {
+    padding: 0 8px 8px;
+  }
+</style>
+
+<Panel class="{state}">
+  <strong slot="head" style="flex: 1">Threads</strong><IconButton slot="head" icon="search" title="Filter" /><IconButton slot="head" icon="import" title="Import threads" /><IconButton slot="head" icon="plus" title="New thread (⌘N)" />
+  <div class="thread-list">
+    <Group>Needs you</Group>
+    <Row state="{release|current strong}" time="8m"><Status slot="mark" is="needs-you" />Rename release script</Row>
+    <Group>Working</Group>
+    <Row time="now"><Status slot="mark" is="working" />Design the new themes</Row><Row time="now"><Status slot="mark" is="working" />Check theme contrast</Row><Row state="{pairing}" time="now"><Status slot="mark" is="working" />Network pairing</Row>
+    <Group>Not started</Group>
+    <Row time="1h"><Status slot="mark" is="idle" />Tidy the icon set</Row>
+    <Group>Done</Group>
+    <Row time="31m" state="hovered" quick="Finish"><Status slot="mark" is="done" />Pairing on iPhone</Row><Row time="2h" quick="Finish"><Status slot="mark" is="done" /><Dot slot="end" title="Continued elsewhere" />Splits and tabs</Row>
+  </div>
+  <Finished slot="foot" count="9" />
+</Panel>
+
+<examples>
+  <example name="Default" width="240"><ThreadList /></example>
+</examples>

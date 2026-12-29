@@ -1,0 +1,25 @@
+<!-- Under the changes: which are ticked, a message, and the commit. -->
+<style>
+  .commit-box {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .commit-box > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+  }
+  .commit-box > div > span {
+    flex: 1;
+  }
+</style>
+
+<section class="commit-box"><Input value="{message}" hint="Commit message" label="Commit message" /><div><Icon name="branch" /><span>{count} on main</span><Button>Commit and open a pull request</Button><Button kind="primary">Commit</Button></div></section>
+
+<examples>
+  <example name="Default" width="620"><CommitBox message="Rename the release script to ship" count="3 files" /></example>
+</examples>

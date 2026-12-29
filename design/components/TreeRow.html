@@ -1,0 +1,137 @@
+<!-- A line in a list with folders. kind: folder, group (one FlowADE makes, such as a design components are used in), design (opens to its pages), or item.
+     depth is how far in it sits, open is true or false for what opens, count is how many it holds, and note is a time or where it was found.
+     state: current, picked (one of several), hovered, dropping (something is held over it), lifted (it is being dragged). -->
+<style>
+  .tree-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    width: 100%;
+    height: 27px;
+    padding: 0 8px 0 calc(4px + var(--depth, 0) * 14px);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    font-size: 12.5px;
+    touch-action: none;
+  }
+  .tree-row > .icon {
+    color: var(--ink-3);
+  }
+  .tree-row > .twist {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 14px;
+    height: 20px;
+    margin-right: -3px;
+    color: var(--ink-3);
+  }
+  .tree-row > .twist > .icon {
+    --size: 12px;
+    transition: rotate var(--ease-time) var(--ease);
+  }
+  .tree-row[aria-expanded="true"] > .twist > .icon {
+    rotate: 90deg;
+  }
+  .tree-row[data-kind="item"] > .twist > .icon,
+  .tree-row[data-kind="group"] > .icon {
+    display: none;
+  }
+  .tree-row > .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tree-row > small {
+    flex: none;
+    max-width: 50%;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tree-row > .more {
+    display: none;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-right: -4px;
+    border-radius: var(--radius-small);
+    color: var(--ink-2);
+  }
+  .tree-row > .more:hover {
+    background: var(--fill-strong);
+  }
+  .tree-row:is(:hover, .hovered) {
+    background: var(--fill);
+  }
+  .tree-row:is(:hover, .hovered, :focus-within) > .more {
+    display: grid;
+  }
+  .tree-row:is(:hover, .hovered, :focus-within) > small:not(.where) {
+    display: none;
+  }
+  .tree-row.current {
+    background: var(--fill-strong);
+    font-weight: 550;
+  }
+  .tree-row.picked {
+    border-radius: 0;
+    background: var(--accent-soft);
+  }
+  /* Picked ones that touch are one block. */
+  .tree-row.picked:not(.picked + .picked) {
+    border-top-left-radius: var(--radius-control);
+    border-top-right-radius: var(--radius-control);
+  }
+  .tree-row.picked:not(:has(+ .picked)) {
+    border-bottom-left-radius: var(--radius-control);
+    border-bottom-right-radius: var(--radius-control);
+  }
+  .tree-row.lifted {
+    opacity: 0.4;
+  }
+  .tree-row.dropping {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .tree-row.dropping > .icon {
+    color: var(--accent-ink);
+  }
+  .tree-row > input {
+    flex: 1;
+    min-width: 0;
+    height: 21px;
+    margin-left: -2px;
+    padding: 0 3px;
+    border-radius: var(--radius-small);
+    background: var(--lifted);
+    box-shadow: 0 0 0 1.5px var(--accent);
+    outline: none;
+    user-select: text;
+  }
+  .tree-row > input ~ * {
+    display: none !important;
+  }
+</style>
+
+<div class="tree-row {state}" role="treeitem" tabindex="-1" data-kind="{kind|item}" aria-expanded="{open}" style="--depth: {depth|0}"><span class="twist"><Icon name="chevron" /></span><Icon name="{icon|component}" /><span class="name"><slot></slot></span><small>{count}{note}</small><button class="more" tabindex="-1" title="More"><Icon name="more" /></button></div>
+
+<examples>
+  <example name="A folder, closed" width="248"><TreeRow kind="folder" icon="folder" open="false" count="14">Controls</TreeRow></example>
+  <example name="Open" width="248"><TreeRow kind="folder" icon="folder-open" open="true" count="2">Lists</TreeRow><TreeRow depth="1">Row</TreeRow><TreeRow depth="1">Group</TreeRow></example>
+  <example name="A design, with its pages in folders" width="248"><TreeRow kind="design" icon="design" open="true" note="now">Character on every panel</TreeRow><TreeRow kind="folder" icon="folder" open="false" depth="1" count="8">With the character</TreeRow><TreeRow kind="folder" icon="folder" open="false" depth="1" count="3">Without the character</TreeRow></example>
+  <example name="A group FlowADE makes" width="248"><TreeRow kind="group" open="false" count="42">Used in several designs</TreeRow></example>
+  <example name="Hovered" width="248"><TreeRow kind="folder" icon="folder" open="false" count="14" state="hovered">Controls</TreeRow></example>
+  <example name="Open on the bench" width="248"><TreeRow state="current">Button</TreeRow></example>
+  <example name="Several picked" width="248"><TreeRow state="picked">Lane</TreeRow><TreeRow state="picked">Run</TreeRow><TreeRow state="picked">Fork</TreeRow></example>
+  <example name="Something held over it" width="248"><TreeRow kind="folder" icon="folder" open="false" count="14" state="dropping">Controls</TreeRow></example>
+  <example name="Being dragged" width="248"><TreeRow state="lifted">Slider</TreeRow></example>
+  <example name="Naming it" width="248"><div class="tree-row" data-kind="folder"><span class="twist"><Icon name="chevron" /></span><Icon name="folder" /><input value="New folder" aria-label="Name" /></div></example>
+</examples>

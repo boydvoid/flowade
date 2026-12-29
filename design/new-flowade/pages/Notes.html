@@ -1,0 +1,41 @@
+<!doctype html>
+<html data-theme="pure">
+<title>Notes</title>
+<!-- A note open. The agent in the thread beside it works on the note. -->
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+</style>
+
+<Window>
+  <TopBar notes="true" list="true" chat="true" />
+  <FlowBand />
+  <div class="places"><Segments label="In sight"><Segment>List</Segment><Segment on="true">Note</Segment><Segment>Thread</Segment></Segments></div>
+  <main>
+    <NotesList />
+    <Panel class="here focused">
+      <Tab slot="head" icon="note" on="true" close="true">Remote pairing</Tab><Tab slot="head" icon="design">Mobile pairing</Tab><IconButton slot="head" icon="plus" title="New tab (⌘T)" /><i slot="head" class="space"></i><IconButton slot="head" icon="more" title="More" />
+      <Page>
+        <h1>Remote pairing</h1>
+        <p>A phone pairs with a Mac by its QR code, or by signing in to the same account on both.</p>
+        <h2>By code</h2>
+        <ul><li>The Mac shows a code that works once and lasts 5 minutes.</li><li>Both screens show the same six characters, and the Mac asks once.</li></ul>
+        <div class="new"><h2>By account</h2><ul><li>Sign in on both. Every Mac on the account that allows remote control shows up, with no code.</li></ul></div>
+        <h2>Still open</h2>
+        <ul class="todo"><li><Checkbox label="Done" />What the phone shows while the Mac is asleep</li><li class="done"><Checkbox on="true" label="Done" />How long a code lasts</li></ul>
+        <p><Mention icon="chat">Network pairing</Mention> is trying a wake request first.</p>
+      </Page>
+    </Panel>
+    <ChatPanel>
+      <Status slot="head" is="working" /><strong slot="head">Network pairing</strong><span slot="head" class="quiet"></span><IconButton slot="head" icon="plus" title="New thread" /><IconButton slot="head" icon="more" title="More" />
+      <Said by="you">Add the account path to this note.</Said>
+      <Thinking says="Thought for 6s">It belongs after By code, since it is the other way in.</Thinking>
+      <Did icon="note" what="Edited" added="+2">Remote pairing</Did>
+      <Said>I added “By account” under “By code”. Every Mac on the account that allows remote control shows up, with no code.</Said>
+      <Steps live="live" says="Editing" target="pair.ts" time="14s, 3 steps" />
+      <footer slot="foot"><Write state="busy" hint="Ask about Remote pairing, or anything"><Chip slot="with"><Icon name="note" />Remote pairing <small>focused</small></Chip></Write></footer>
+    </ChatPanel>
+  </main>
+</Window>
+</html>

@@ -1,0 +1,65 @@
+<!-- What a child thread is told by its parent. The child starts with only this and your first message, not with everything the parent said.
+     from is the parent. open="true" shows it, and edit="plaintext-only" lets you change it, both until the thread starts. After that it is one line at the top of the chat, which opens. -->
+<style>
+  .brief {
+    margin: 0 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .brief > summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 11px;
+    color: var(--ink-2);
+    list-style: none;
+    white-space: nowrap;
+  }
+  .brief > summary::-webkit-details-marker {
+    display: none;
+  }
+  .brief > summary > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brief > summary b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .brief > summary .icon {
+    --size: 13px;
+    color: var(--ink-3);
+  }
+  .brief > summary > .icon-chevron {
+    --size: 11px;
+    transition: rotate 0.15s;
+  }
+  .brief[open] > summary > .icon-chevron {
+    rotate: 90deg;
+  }
+  .brief-text {
+    margin: 0 3px 3px;
+    padding: 4px 8px 8px;
+    border-radius: var(--radius-control);
+    line-height: 1.5;
+    outline: none;
+    white-space: pre-line;
+  }
+  .brief-text[contenteditable]:hover {
+    background: var(--fill);
+  }
+  .brief-text[contenteditable]:focus {
+    background: var(--fill);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+</style>
+
+<details class="brief" open="{open}"><summary><Icon name="note" /><span>Brief from <b>{from}</b></span><Icon name="chevron" /></summary><div class="brief-text" contenteditable="{edit}" role="{role|note}" aria-label="Brief"><slot></slot></div></details>
+
+<examples>
+  <example name="Before it starts, to change" width="336"><Brief from="Pairing on iPhone" open="true" edit="plaintext-only" role="textbox">People pair an iPhone with their Mac by reading a code on its screen. The code lasts two minutes, and both screens then show the same six characters.</Brief></example>
+  <example name="Once it has started" width="336"><Brief from="Pairing on iPhone">People pair an iPhone with their Mac by reading a code on its screen.</Brief></example>
+</examples>

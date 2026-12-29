@@ -1,0 +1,37 @@
+<!-- A line in a thread about the thread itself. name is what happened, and the rest goes inside. tone: ok for a commit. -->
+<style>
+  .event {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 0;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+  .event > .icon {
+    margin-top: 0.2em;
+  }
+  .event.ok > .icon {
+    color: var(--ok);
+  }
+  .event b {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .event code {
+    font: 0.92em var(--mono);
+  }
+</style>
+
+<div class="event {tone}"><Icon name="{icon}" /><span><b>{name}</b> <slot></slot></span></div>
+
+<examples>
+  <example name="Committed" width="440"><Event icon="commit" tone="ok" name="Committed"><code>a23ed39</code> Rename the release script to ship</Event></example>
+  <example name="Pull request" width="440"><Event icon="pull" tone="ok" name="Opened pull request 42"><code>feat/ship</code></Event></example>
+  <example name="Handed over" width="440"><Event icon="handoff" name="Codex took over.">It was given the conversation so far.</Event></example>
+  <example name="Interrupted" width="440"><Event icon="moon" name="Stopped by a restart.">Send a message to go on.</Event></example>
+  <example name="Imported" width="440"><Event icon="download" name="Imported from Claude Code.">It resumes the original session.</Event></example>
+  <example name="Compacted" width="440"><Event icon="compact" name="Compacted the conversation.">182k tokens became 14k</Event></example>
+  <example name="Denied" width="440"><Event icon="denied" name="Denied"><code>rm -rf dist</code></Event></example>
+  <example name="Answered" width="440"><Event icon="chat" name="Sync storage:">A folder you pick</Event></example>
+</examples>

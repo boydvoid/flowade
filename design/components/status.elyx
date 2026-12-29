@@ -1,0 +1,150 @@
+import "resources/assets/icons/check.svg" as checkSvg
+import "resources/assets/icons/close.svg" as closeSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./type.elyx" as style
+
+// A thread's state. The base is idle: an imported or untouched thread.
+@variants(statusRunning, statusNeedsYou, statusDone, statusFailed)
+export status = frame {
+  left: 0px,
+  top: 0px,
+  width: 14px,
+  height: 14px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: {color: color.palette.ok, visible: .false},
+  border: {color: color.palette.ink-3, width: 1.5px},
+  corner-radius: len.radius.pill,
+  children: [core, glyph, mark],
+
+  core = frame {
+    width: 6px,
+    height: 6px,
+    display: .none,
+    fill: color.palette.accent,
+    corner-radius: len.radius.pill
+  }
+
+  glyph = asset {
+    width: 10px,
+    height: 10px,
+    display: .none,
+    fill: color.palette.on-accent,
+    contents: checkSvg
+  }
+
+  mark = frame {
+    width: 2px,
+    height: 6px,
+    display: .none,
+    fill: color.palette.on-accent,
+    corner-radius: 1px
+  }
+}
+
+// The agent is working.
+export statusRunning = frame : status {
+  left: 0px,
+  top: 86px,
+  border[0].color: color.palette.accent,
+
+  core {
+    display: .visible
+  }
+}
+
+// The agent is waiting on an approval or an answer.
+export statusNeedsYou = frame : status {
+  left: 0px,
+  top: 172px,
+  border[0].visible: .false,
+  fill[0].color: color.palette.warn,
+  fill[0].visible: .true,
+
+  mark {
+    display: .visible
+  }
+}
+
+export statusDone = frame : status {
+  left: 0px,
+  top: 258px,
+  border[0].visible: .false,
+  fill[0].visible: .true,
+
+  glyph {
+    display: .visible
+  }
+}
+
+// The turn stopped on an error: a crash, a sign-out, a usage limit.
+export statusFailed = frame : status {
+  left: 0px,
+  top: 344px,
+  border[0].visible: .false,
+  fill[0].color: color.palette.bad,
+  fill[0].visible: .true,
+
+  glyph {
+    display: .visible,
+    contents: closeSvg
+  }
+}
+
+// A provider's mark: a plain lettered tile, not the provider's logo. Override letter.
+export providerMark = frame {
+  left: 0px,
+  top: 430px,
+  width: 18px,
+  height: 18px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: color.palette.fill-strong,
+  corner-radius: 5px,
+  children: letter,
+
+  letter = text : style.captionStrong {
+    contents: "C",
+    font-size: 10,
+    fill[0].color: color.palette.ink
+  }
+}
+
+// A project's color dot. Override fill.
+export projectDot = frame {
+  left: 0px,
+  top: 520px,
+  width: 16px,
+  height: 16px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  children: dot,
+
+  dot = frame {
+    width: 8px,
+    height: 8px,
+    fill: color.palette.tag-iris,
+    corner-radius: 2.5px
+  }
+}
+
+// A device's connection: the base is online.
+@variants(presenceAsleep, presenceOffline)
+export presence = frame {
+  left: 0px,
+  top: 608px,
+  width: 7px,
+  height: 7px,
+  fill: color.palette.ok,
+  corner-radius: len.radius.pill
+}
+
+export presenceAsleep = frame : presence {
+  left: 0px,
+  top: 687px,
+  fill[0].color: color.palette.warn
+}
+
+export presenceOffline = frame : presence {
+  left: 0px,
+  top: 766px,
+  fill[0].color: color.palette.ink-3
+}

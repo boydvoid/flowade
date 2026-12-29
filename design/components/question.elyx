@@ -1,0 +1,255 @@
+import "resources/assets/icons/check.svg" as checkSvg
+import "resources/assets/icons/chevron-left.svg" as backSvg
+import "resources/assets/icons/chevron-right.svg" as chevronSvg
+import "resources/assets/icons/enter.svg" as enterSvg
+import "resources/assets/icons/message.svg" as messageSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./controls.elyx" as controls
+import "./type.elyx" as style
+import "./status.elyx" as state
+
+// One choice. Click it, or press its number.
+@variants(optionPicked)
+export option = frame {
+  left: 0px,
+  top: 0px,
+  width: 100%,
+  min-width: 480px,
+  layout: {stack: {item-gap: 10px}},
+  corner-radius: len.radius.control,
+  padding: [len.space.s3, len.space.s4],
+  children: [key, words],
+
+  key = frame {
+    width: 20px,
+    height: 20px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    border: color.palette.line-strong,
+    corner-radius: len.radius.xs,
+    children: [number, tick],
+
+    number = text : style.caption {
+      contents: "1"
+    }
+
+    tick = asset {
+      width: 12px,
+      height: 12px,
+      display: .none,
+      fill: color.palette.on-accent,
+      contents: checkSvg
+    }
+  }
+
+  words = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    children: [label, detail],
+
+    label = text : style.bodyMedium {
+      width: 100%,
+      contents: "A folder you pick"
+    }
+
+    detail = text : style.small {
+      width: 100%,
+      contents: "Works with iCloud Drive, Dropbox, OneDrive or Syncthing. Needs no server."
+    }
+  }
+}
+
+// Picked, where several can be.
+export optionPicked = frame : option {
+  top: 80px,
+  fill[0].color: color.palette.fill,
+
+  key {
+    border[0].color: color.palette.accent,
+    fill[0].color: color.palette.accent,
+
+    number {
+      display: .none
+    }
+
+    tick {
+      display: .visible
+    }
+  }
+}
+
+// The agent has stopped to ask. The last row is always a place to type an answer.
+export question = frame {
+  left: 0px,
+  top: 180px,
+  width: 100%,
+  min-width: 560px,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: color.palette.surface,
+  border: color.palette.line-strong,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow-soft,
+      offset: point(0px, 2px),
+      blur-radius: 6px
+    }
+  },
+  corner-radius: len.radius.card,
+  padding: [len.space.s5, 14px],
+  children: [head, options, foot],
+
+  head = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    children: [flag, words, place],
+
+    flag = frame : state.statusNeedsYou {}
+
+    words = text : style.bodyStrong {
+      width: 100%,
+      contents: "Where should free Personal sync keep its files?"
+    }
+
+    place = text : style.caption {
+      display: .none,
+      contents: "1 of 3"
+    }
+  }
+
+  options = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [one, two, three, other],
+
+    one = frame : option {}
+
+    two = frame : option {
+      key {
+        number {
+          contents: "2"
+        }
+      }
+
+      words {
+        label {
+          contents: "Your own S3 bucket"
+        }
+
+        detail {
+          contents: "More reliable, and harder to set up."
+        }
+      }
+    }
+
+    three = frame : option {
+      key {
+        number {
+          contents: "3"
+        }
+      }
+
+      words {
+        label {
+          contents: "iCloud only"
+        }
+
+        detail {
+          contents: "No setup on a Mac, and nothing for Windows or Linux."
+        }
+      }
+    }
+
+    other = frame : option {
+      words {
+        label {
+          fill[0].color: color.palette.ink-2,
+          contents: "Something else…"
+        }
+
+        detail {
+          display: .none
+        }
+      }
+
+      key {
+        number {
+          contents: "4"
+        }
+      }
+    }
+  }
+
+  foot = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    children: [hint, back, skip, send],
+
+    hint = text : style.smallFaint {
+      width: 100%,
+      contents: "Press a number, or write a reply below"
+    }
+
+    back = frame : controls.buttonGhost {
+      display: .none,
+
+      glyph {
+        contents: backSvg,
+        display: .visible
+      }
+
+      label {
+        contents: "Back"
+      }
+    }
+
+    skip = frame : controls.buttonGhost {
+      label {
+        contents: "Skip"
+      }
+    }
+
+    send = frame : controls.buttonPrimary {
+      display: .none,
+
+      glyph {
+        contents: enterSvg,
+        display: .visible
+      }
+
+      label {
+        contents: "Next"
+      }
+    }
+  }
+}
+
+// Once answered it is one line, like the steps around it. Click for the whole question.
+export answered = frame {
+  left: 0px,
+  top: 560px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  children: [glyph, about, given, chevron],
+
+  glyph = asset {
+    width: 14px,
+    height: 14px,
+    fill: color.palette.ink-3,
+    contents: messageSvg
+  }
+
+  about = text : style.small {
+    contents: "Sync storage"
+  }
+
+  given = text : style.smallMedium {
+    contents: "A folder you pick"
+  }
+
+  chevron = asset {
+    width: 12px,
+    height: 12px,
+    fill: color.palette.ink-3,
+    contents: chevronSvg
+  }
+}

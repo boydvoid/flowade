@@ -1,0 +1,443 @@
+/* The window with modes (design/components/ModesWindow.html). What you are in, the thread and the mode, is joined
+   to the screen, and the project they are of is lit up to it. */
+
+.modes-window {
+  --who: light-dark(var(--project), color-mix(in srgb, var(--project) 52%, #ffffff));
+  --space: var(--chrome);
+  --body: var(--surface);
+  /* The project you are in, between what is around it and the screen. */
+  --lit: color-mix(in srgb, var(--space) 54%, var(--surface));
+  --edge: 10px;
+  display: grid;
+  grid-template: 46px minmax(0, 1fr) / 252px minmax(0, 1fr);
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: var(--space);
+  transition: background 0.25s;
+}
+/* The terminal is dark, so the screen is, and what is joined to it. A little lighter than the terminal's own black, which the window can be too. */
+.modes-window[data-mode="terminal"] {
+  --body: color-mix(in srgb, var(--terminal) 91%, #ffffff);
+}
+.modes-window[data-mode="terminal"] :is(.stage, .threads [data-current], .mode-tab[aria-selected="true"]) {
+  --ink: var(--terminal-ink);
+  --ink-2: var(--terminal-dim);
+  --ink-3: var(--terminal-dim);
+  --who: color-mix(in srgb, var(--project) 52%, #ffffff);
+  --lifted: var(--terminal-raised);
+  --surface: var(--body);
+  --line: var(--terminal-line);
+  --line-strong: var(--terminal-line);
+  --fill: #ffffff14;
+  --fill-strong: #ffffff24;
+  color-scheme: dark;
+  color: var(--ink);
+}
+
+/* Round corners where they meet the screen. */
+.modes-window :is(.threads [data-current], .mode-tab[aria-selected="true"])::before,
+.modes-window :is(.threads [data-current], .mode-tab[aria-selected="true"])::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at var(--from), transparent 13.5px, var(--body) 14px);
+  pointer-events: none;
+}
+.modes-window .threads [data-current]::before { --from: 0 0; right: 0; bottom: 100%; }
+.modes-window .threads [data-current]::after { --from: 0 100%; top: 100%; right: 0; }
+.modes-window .mode-tab[aria-selected="true"]::before { --from: 0 0; right: 100%; bottom: 0; }
+.modes-window .mode-tab[aria-selected="true"]::after { --from: 100% 0; bottom: 0; left: 100%; }
+
+/* ── The sidebar ── */
+.modes-window > .list {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1 / -1 / 2;
+  min-width: 0;
+  overflow: hidden;
+
+  &[hidden] { display: none; }
+  > header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    flex: none;
+    height: 46px;
+    padding: 0 8px;
+  }
+  > footer {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    padding: 6px 8px 10px;
+  }
+}
+.modes-window .new-thread {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  height: 34px;
+  margin: 4px 8px 6px;
+  padding: 0 10px;
+  border-radius: min(12px, calc(var(--corner-control) * 2));
+  color: var(--ink-2);
+  outline: none;
+
+  &:hover { background: var(--fill); color: var(--ink); }
+}
+.modes-window .threads {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 14px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.modes-window .project-group {
+  margin: 0 0 4px 8px;
+  padding: 2px 0;
+  border-radius: min(14px, calc(var(--corner-control) * 2.4)) 0 0 min(14px, calc(var(--corner-control) * 2.4));
+  transition: background 0.25s;
+
+  &[data-on] { background: var(--lit); }
+  &[data-on][data-open] { margin-bottom: 8px; padding-bottom: 8px; }
+}
+.modes-window .project-line {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-right: 8px;
+  padding-right: 4px;
+  border-radius: min(12px, calc(var(--corner-control) * 2));
+
+  &:hover, &:has([data-state="open"]) { background: var(--fill); }
+  &:hover > .waiting { display: none; }
+  > .does { display: none; gap: 2px; }
+  &:is(:hover, :focus-within, :has([data-state="open"])) > .does { display: flex; }
+}
+.modes-window .fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 34px;
+  padding-left: 4px;
+  color: var(--ink-3);
+  outline: none;
+
+  &:hover { color: var(--ink); }
+  > svg { transition: rotate 0.15s; }
+  &[aria-expanded="true"] > svg { rotate: 90deg; }
+}
+.modes-window .project-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding-left: 2px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  outline: none;
+
+  > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &:not([aria-current]) > :first-child { opacity: 0.75; }
+}
+.modes-window :is(.fold, .project-name, .new-thread, .mode-tab):focus-visible {
+  border-radius: var(--corner-control);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.modes-window .waiting {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--warn);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 650;
+}
+.modes-window .threads [data-row] {
+  height: 32px;
+  margin-right: 8px;
+  border-radius: min(12px, calc(var(--corner-control) * 2));
+  color: var(--ink);
+
+  > [data-lit] { display: none; }
+  [data-time] { color: var(--ink-2); }
+}
+.modes-window .threads .beginning { padding: 0 8px 0 var(--start); }
+.modes-window .threads [data-row][data-current] {
+  position: relative;
+  height: 36px;
+  margin: 2px 0;
+  padding-right: 16px;
+  border-radius: min(12px, calc(var(--corner-control) * 2)) 0 0 min(12px, calc(var(--corner-control) * 2));
+  background: var(--body);
+  font-weight: 600;
+}
+
+/* ── The modes ── */
+.modes-window > .modes {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  grid-area: 1 / 2;
+  min-width: 0;
+  padding: 0 14px 0 22px;
+
+  > [role="tablist"] { display: flex; align-items: flex-end; gap: 2px; min-width: 0; }
+  > .show-list { flex: none; margin: 0 10px 8px 64px; }
+  > .mode-add { flex: none; margin: 0 0 6px 2px; }
+}
+.modes-window .mode-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  height: 32px;
+  margin-bottom: 4px;
+  padding: 0 14px 0 12px;
+  border-radius: min(12px, calc(var(--corner-control) * 2));
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+  outline: none;
+
+  &:not([aria-selected="true"]):hover { background: var(--fill); color: var(--ink); }
+  &[aria-selected="true"] {
+    height: 38px;
+    margin-bottom: 0;
+    padding-bottom: 2px;
+    border-radius: min(14px, calc(var(--corner-control) * 2.4)) min(14px, calc(var(--corner-control) * 2.4)) 0 0;
+    background: var(--body);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  > .counts { display: flex; gap: 5px; font-size: 0.88em; font-weight: 500; font-variant-numeric: tabular-nums; }
+  > .news { width: 7px; height: 7px; border-radius: 50%; background: var(--who); }
+}
+.modes-window .branch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 34px;
+  margin: 0 0 4px auto;
+  padding-left: 12px;
+  color: var(--ink-2);
+
+  > svg { flex: none; }
+  > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ── The screen ── */
+.modes-window > .stage {
+  grid-area: 2 / 2;
+  position: relative;
+  min-width: 0;
+  margin: 0 var(--edge) var(--edge) 0;
+  border-radius: max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8)));
+  background: var(--body);
+  overflow: hidden;
+}
+.modes-window .mode {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  animation: mode-in var(--spring-time) var(--spring);
+}
+@keyframes mode-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+/* The small box is over the end of it. A design, and a file and the list of them, go on under the box. */
+.modes-window[data-mode="design"] { --over-box: 128px; }
+.modes-window[data-mode="code"] { --over-box: 100px; }
+/* What a file says of itself is at the end, clear of the box. */
+.modes-window[data-mode="code"] [data-file-foot] {
+  justify-content: flex-end;
+  border-color: transparent;
+
+  > :first-child { flex: none; }
+}
+.modes-window:is([data-mode="changes"], [data-mode="web"], [data-mode="terminal"]) .mode { padding-bottom: 86px; }
+/* A web page is drawn over everything, so there the agent has all the room its head can take. */
+.modes-window[data-mode="web"] .mode { padding-bottom: 128px; }
+.modes-window[data-mode="terminal"] :is(.mode section, .xterm, .xterm-viewport, .xterm-scrollable-element, .xterm-screen) { background: transparent !important; }
+/* It has its name in a menu (Name in stage.tsx), over where its header has it. */
+.modes-window [data-mode-name] { visibility: hidden; }
+.modes-window:is([data-mode="design"], [data-mode="note"]) [data-own-name] { visibility: hidden; }
+/* The Inbox has its name over it already, and the button that closes the projects is over the end of their header. */
+.modes-window .page [data-own-header] { display: none; }
+.modes-window .page[data-bare] header { padding-right: 46px; }
+/* Over the page and the box, the tools of a design need a ground. */
+.modes-window[data-mode="design"] [data-tools] { background: var(--lifted); box-shadow: var(--shadow-sheet); }
+.modes-window .mode [data-drag-region] { -webkit-app-region: no-drag; }
+.modes-window .mode-name {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  max-width: 46%;
+  height: 44px;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--corner-control);
+    font-weight: 600;
+    outline: none;
+  }
+  > button:is(:hover, :focus-visible, [data-state="open"]) { background: var(--fill); }
+  > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  > button > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); }
+}
+.modes-window .tree {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: clamp(180px, 22%, 260px);
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+.modes-window .page-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  height: 40px;
+  padding: 4px 10px 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+
+  > [role="tab"] {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 90px;
+    max-width: 210px;
+    height: 28px;
+    padding: 0 4px 0 9px;
+    border-radius: var(--corner-control);
+    color: var(--ink-2);
+    outline: none;
+  }
+  > [role="tab"]:is(:hover, :focus-visible) { background: var(--fill); }
+  > [role="tab"][aria-selected="true"] { background: var(--fill-strong); color: var(--ink); }
+  b { flex: 1; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  [role="tab"] > button { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--corner-xs); color: var(--ink-3); }
+  [role="tab"] > button:hover { background: var(--fill-strong); color: var(--ink); }
+}
+
+/* ── The box ── */
+[data-modes-box] {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+
+  &[hidden] { display: none; }
+  /* It is the agent of this project, so it has the project's color. */
+  [data-composer] {
+    --accent: var(--who);
+    --on-accent: light-dark(#ffffff, #14121f);
+  }
+}
+.modes-window[data-mode="terminal"] [data-composer] { --on-accent: #14121f; }
+[data-modes-box][data-small] {
+  inset: auto auto 6px 50%;
+  width: min(400px, 100% - 56px);
+  translate: -50%;
+  transition: width var(--spring-time) var(--spring);
+
+  [data-said] { display: none; }
+  [data-write]::before { display: none; }
+  [data-write] { padding-bottom: 12px; }
+}
+/* In use it is a small chat over the mode: the end of the thread, and the box at its foot. */
+[data-modes-box][data-small][data-open] {
+  bottom: 12px;
+  width: min(560px, 100% - 56px);
+  max-height: min(540px, 100% - 24px);
+  border-radius: 26px;
+  background: var(--body);
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-sheet);
+
+  [data-said] { display: flex; padding: 0 20px 4px; animation: small-chat-in 0.28s ease-out; }
+}
+@keyframes small-chat-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+.small-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 44px;
+  padding: 0 10px 0 20px;
+
+  > strong { flex: 1; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  > button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--corner-control); color: var(--ink-3); outline: none; }
+  > button:is(:hover, :focus-visible) { background: var(--fill); color: var(--ink); }
+}
+/* Only the words, until you write. The room around them is the mode's: a web page would be taken away for what is over it. */
+[data-modes-box][data-small]:not([data-open]) {
+  pointer-events: none;
+  :is([data-composer], .last-said, section) { pointer-events: auto; }
+  [data-box-extra] { display: none; }
+  [data-box-text] { max-height: 1.5em; margin-bottom: 5px; }
+}
+.last-said {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--lifted);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-sheet);
+  color: var(--ink);
+
+  > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Beside the box, clear of the page and its tools. */
+  @media (min-width: 1181px) {
+    position: absolute;
+    bottom: 28px;
+    left: calc(100% + 4px);
+    width: max-content;
+    max-width: 260px;
+  }
+}
+
+/* ── With the sidebar put away ── */
+.modes-window[data-list="hidden"] {
+  grid-template-columns: var(--edge) minmax(0, 1fr);
+
+  > .modes { grid-column: 1 / 3; }
+}
+
+@media (max-width: 1080px) {
+  .modes-window .mode-tab:not([aria-selected="true"]) > span { display: none; }
+  .modes-window .mode-tab:not([aria-selected="true"]) { padding: 0 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modes-window .mode { animation: none; }
+  [data-modes-box][data-small] { transition: none; }
+}

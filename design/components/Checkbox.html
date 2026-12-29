@@ -1,0 +1,39 @@
+<!-- One of several to include. on: true, or mixed when only some of what is under it are. -->
+<style>
+  .checkbox {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--ink-3);
+    border-radius: var(--radius-small);
+    background: var(--lifted);
+    color: var(--on-accent);
+  }
+  .checkbox .icon {
+    --size: 11px;
+    display: none;
+  }
+  .checkbox:is([aria-checked="true"], [aria-checked="mixed"]) {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .checkbox[aria-checked="true"] .icon {
+    display: block;
+  }
+  .checkbox[aria-checked="mixed"]::before {
+    content: "";
+    width: 8px;
+    height: 2px;
+    background: currentColor;
+  }
+</style>
+
+<button class="checkbox" role="checkbox" aria-checked="{on|false}" aria-label="{label}"><Icon name="check" /></button>
+
+<examples>
+  <example name="Off" width="60"><Checkbox label="Include README.md" /></example>
+  <example name="On" width="60"><Checkbox on="true" label="Include README.md" /></example>
+  <example name="Some" width="60"><Checkbox on="mixed" label="Include all" /></example>
+</examples>

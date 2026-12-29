@@ -1,0 +1,85 @@
+<!-- An open pull request in a list with those of every project. The Tile of its project goes in the of slot. number is as its host writes it, and where says who it is from and the host.
+     says is the one thing to know now, and tone colors it: ok, warn, bad or neutral. comments counts those that aren't settled. state: current (open beside it), strong (waiting for you) or hovered. -->
+<style>
+  .pull-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 34px 30px;
+    align-items: center;
+    gap: 0 12px;
+    width: 100%;
+    min-height: 50px;
+    padding: 6px 14px;
+    color: var(--ink);
+    text-align: left;
+  }
+  .pull-item + .pull-item {
+    border-top: 1px solid var(--line);
+  }
+  .pull-item:is(:hover, .hovered) {
+    background: var(--fill);
+  }
+  .pull-item.current {
+    background: var(--fill-strong);
+  }
+  .pull-item > div {
+    min-width: 0;
+  }
+  .pull-item b,
+  .pull-item p {
+    display: block;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pull-item b {
+    font-weight: 500;
+  }
+  .pull-item.strong b {
+    font-weight: 650;
+  }
+  .pull-item b small {
+    margin-left: 5px;
+    color: var(--ink-2);
+    font-size: 1em;
+    font-weight: 400;
+  }
+  .pull-item p {
+    margin-top: 1px;
+    color: var(--ink-2);
+    font-size: 0.94em;
+  }
+  .pull-item .talks {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .pull-item .talks:has(small:empty) {
+    visibility: hidden;
+  }
+  .pull-item time {
+    color: var(--ink-2);
+    font-size: 0.94em;
+    text-align: right;
+  }
+  @container (max-width: 520px) {
+    .pull-item {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .pull-item :is(.talks, time) {
+      display: none;
+    }
+  }
+</style>
+
+<button class="pull-item {state}"><slot name="of"></slot><div><b>{name}<small>{number}</small></b><p>{where}</p></div><Badge tone="{tone|neutral}">{says}</Badge><span class="talks" title="Comments to settle"><Icon name="comment" /><small>{comments}</small></span><time>{time}</time></button>
+
+<examples>
+  <example name="Waiting for you" width="720"><PullRow name="Faster note search" number="#39" where="Jonas, GitHub" says="Waiting for you" tone="warn" comments="2" time="20m" state="strong"><Tile slot="of" size="small">f</Tile></PullRow></example>
+  <example name="Its checks failed" width="720"><PullRow name="Pay with a saved card" number="!128" where="Ana, GitLab" says="Checks failed" tone="bad" time="3h"><Tile slot="of" size="small" color="green">s</Tile></PullRow></example>
+  <example name="Ready to merge" width="720"><PullRow name="Rename the release script to ship" number="#42" where="You, GitHub" says="Ready to merge" tone="ok" time="1h"><Tile slot="of" size="small">f</Tile></PullRow></example>
+  <example name="A draft, under the pointer" width="720"><PullRow name="Import from Notion" number="#17" where="Sam, git.acme.dev" says="Draft" time="4d" state="hovered"><Tile slot="of" size="small" color="blue">f</Tile></PullRow></example>
+  <example name="In a small place" width="380"><div style="container-type: inline-size"><PullRow name="Faster note search" number="#39" where="Jonas, GitHub" says="Waiting for you" tone="warn" comments="2" time="20m" state="strong"><Tile slot="of" size="small">f</Tile></PullRow></div></example>
+</examples>

@@ -1,0 +1,242 @@
+<!-- The top of the window: the project, its Areas, how the threads stand (opens the FlowBand), search, themes and a new thread.
+     Give the open Area its name: <TopBar agents="true" />. list, terminal and chat are "true" when those are showing.
+     elsewhere is how many threads wait in other projects. -->
+<style>
+  .bar {
+    /* What sits on the bar uses the bar's own colors. */
+    --ink: var(--bar-ink);
+    --ink-2: var(--bar-ink-2);
+    --ink-3: var(--bar-ink-2);
+    --fill: var(--bar-fill);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 46px;
+    padding: 0 12px 0 18px;
+    background: var(--bar);
+    color: var(--ink);
+  }
+  .bar .lights {
+    display: flex;
+    gap: 8px;
+    margin-right: 14px;
+  }
+  .bar .lights i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .bar button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .bar button:hover,
+  .bar button[aria-expanded="true"] {
+    background: var(--fill);
+  }
+  .bar .switch {
+    padding: 0 8px 0 5px;
+    font-weight: 650;
+  }
+  .bar .switch .tile {
+    width: 20px;
+    height: 20px;
+    border-radius: min(5px, var(--radius-control));
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 11px;
+  }
+  .bar .switch b {
+    display: grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--bar-warn);
+    color: var(--bar);
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+  .bar .switch b:empty {
+    display: none;
+  }
+  .bar .square[aria-pressed] {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .bar .views {
+    display: flex;
+    gap: 2px;
+  }
+  .bar nav {
+    display: flex;
+    gap: 2px;
+    margin-left: 4px;
+  }
+  .bar .place {
+    color: var(--ink-2);
+  }
+  .bar .place[aria-current] {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .bar .place b {
+    font-weight: 650;
+  }
+  .bar .threads {
+    --accent: var(--bar-ink);
+    --warn: var(--bar-warn);
+    --surface: var(--bar);
+    margin-left: auto;
+  }
+  .bar .threads b {
+    display: none;
+    font-weight: 650;
+  }
+  .bar .find {
+    width: 230px;
+    background: var(--fill);
+    color: color-mix(in srgb, var(--ink) 88%, var(--fill));
+    font-weight: 400;
+  }
+  .bar .find kbd {
+    margin-left: auto;
+    font: inherit;
+  }
+  .bar .square {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+    color: var(--ink-2);
+  }
+  .bar .start {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .bar .start:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--on-accent));
+  }
+  @media (max-width: 1360px) {
+    .bar .threads span:not(.status) {
+      display: none;
+    }
+    .bar .threads b {
+      display: inline;
+    }
+  }
+  @media (max-width: 1240px) {
+    .bar .find,
+    .bar .start {
+      gap: 0;
+      width: 28px;
+      padding: 0;
+      justify-content: center;
+      font-size: 0;
+    }
+    .bar .find kbd {
+      display: none;
+    }
+  }
+  @media (max-width: 980px) {
+    .bar {
+      gap: 3px;
+    }
+    .bar .lights {
+      margin-right: 4px;
+    }
+    .bar .switch {
+      gap: 4px;
+      font-size: 0;
+    }
+    .bar .threads {
+      padding: 0 7px;
+    }
+    /* Also in Settings. */
+    .bar .square[data-does="themes"] {
+      display: none;
+    }
+    .bar .place {
+      gap: 0;
+      padding: 0 7px;
+      font-size: 0;
+    }
+    .bar .place b {
+      margin-left: 6px;
+      font-size: 12px;
+    }
+    .bar nav {
+      margin-left: 0;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="multitrack"] .start {
+    box-shadow: inset 0 1px 0 #ffffff40, inset 0 -2px 0 #00000038, 0 1px 2px var(--shadow);
+  }
+  [data-theme="multitrack"] .start:active {
+    box-shadow: inset 0 2px 3px #00000059;
+  }
+  [data-theme="greenbar"] .bar {
+    border: solid var(--line-strong);
+    border-width: 0 1px 1px;
+  }
+  [data-theme="greenbar"] .bar .find {
+    width: 180px;
+  }
+  [data-theme="cyanotype"] .bar {
+    background: color-mix(in srgb, var(--chrome) 72%, transparent);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  [data-theme="riso"] .bar .start {
+    background: #17205c;
+    color: #ffffff;
+  }
+  [data-theme="riso"] .bar .switch .tile {
+    background: #17205c;
+    color: #ffffff;
+  }
+  [data-theme="clear"] .bar {
+    border-bottom: 2px solid var(--ink);
+  }
+  [data-theme="clear"] .bar .place[aria-current] {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+</style>
+
+<header class="bar">
+  <span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span>
+  <button class="switch" title="Switch project (⌘O)"><Tile>f</Tile>FlowADE<b title="Waiting in other projects">{elsewhere}</b><Icon name="updown" /></button>
+  <button class="square" title="Show or hide the list (⌘B)" aria-pressed="{list}"><Icon name="panel" /></button>
+  <nav>
+    <button class="place" aria-current="{inbox}"><Icon name="inbox" />Inbox<b>3</b></button>
+    <button class="place" aria-current="{agents}"><Icon name="chat" />Agents</button>
+    <button class="place" aria-current="{notes}"><Icon name="note" />Notes</button>
+    <button class="place" aria-current="{design}"><Icon name="design" />Design</button>
+    <button class="place" aria-current="{code}"><Icon name="code" />Code</button>
+  </nav>
+  <button class="threads" title="Threads: 1 needs you, 3 working" data-does="threads" aria-expanded="false"><Status is="needs-you" /><span>1 needs you, 3 working</span><b>4</b></button>
+  <button class="find"><Icon name="search" />Search<kbd>⌘K</kbd></button>
+  <span class="views">
+    <button class="square" title="New split (⌘\)"><Icon name="columns" /></button>
+    <button class="square" title="Terminal (⌃`)" aria-pressed="{terminal}"><Icon name="terminal" /></button>
+    <button class="square" title="Chat (⌘J)" data-does="chat" aria-pressed="{chat}"><Icon name="comment" /></button>
+  </span>
+  <button class="square" title="Themes" data-does="themes" aria-expanded="false"><Icon name="palette" /></button>
+  <button class="square" title="Settings"><Icon name="settings" /></button>
+  <button class="start" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
+</header>
+
+<examples>
+  <example name="Agents open" width="1180"><TopBar agents="true" /></example>
+  <example name="List, terminal and chat showing, and threads waiting in another project" width="1180"><TopBar code="true" list="true" terminal="true" chat="true" elsewhere="2" /></example>
+</examples>

@@ -1,0 +1,22 @@
+<!-- A quiet button that is only an icon. Its title says what it does. -->
+<style>
+  .icon-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-small);
+    color: var(--ink-3);
+  }
+  .icon-button:hover {
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+</style>
+
+<button class="icon-button {class}" title="{title}" data-does="{does}"><Icon name="{icon}" /></button>
+
+<examples>
+  <example name="Default"><IconButton icon="plus" title="New thread" /></example>
+</examples>

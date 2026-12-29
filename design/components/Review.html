@@ -1,0 +1,184 @@
+<!-- Changed files in one scroll, with the list of them beside it. The new side can be typed in, and what is typed is saved to the file.
+     Put ChangedRows in the files slot and DiffFiles inside. says is what they are changes since.
+     mode="pull" is for your own pull request: nothing is ticked for a commit, but it can still be typed in. mode="read" is for someone else's: you say which files you looked at. view: one or sides. Without it, there are two columns when both have room.
+     Pressing a line's number picks it, and shift adds the lines up to there. The LineAsk in it opens under them. -->
+<style>
+  .review {
+    container: review / inline-size;
+    display: grid;
+    grid-template-columns: 206px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .review > nav {
+    padding: 0 8px 8px;
+    overflow: auto;
+    border-right: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .review > nav:not(:has(.changed-row)) {
+    display: none;
+  }
+  .review:not(:has(.changed-row)) {
+    display: block;
+    overflow: auto;
+    background: var(--lifted);
+    scrollbar-width: none;
+  }
+  .review .files {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .review .view {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 38px;
+    padding: 0 8px 0 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .review .view > span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .review .view .segments {
+    padding: 1px;
+  }
+  .review:not(:has(.changed-row)) .view {
+    display: none;
+  }
+  .review .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .review .scroll > .line-ask[hidden] {
+    display: none;
+  }
+  @container piece (max-width: 660px) {
+    .review {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .review > nav {
+      display: none;
+    }
+  }
+</style>
+
+<div class="review" data-mode="{mode|edit}" data-view="{view}">
+  <nav aria-label="Changed files"><slot name="files"></slot></nav>
+  <div class="files">
+    <div class="view"><span>{says|Since the last commit}</span><IconButton icon="up" title="Change before (⇧F7)" /><IconButton icon="down" title="Next change (F7)" /><Segments label="Show as"><Segment side="one"><Icon name="rows" />One column</Segment><Segment side="sides"><Icon name="columns" />Side by side</Segment></Segments></div>
+    <div class="scroll"><slot></slot></div>
+  </div>
+</div>
+
+<script>
+for (const review of document.querySelectorAll(".review")) {
+  const scroll = review.querySelector(".scroll");
+  const files = [...review.querySelectorAll(".diff-file")];
+  const box = (el) => el?.querySelector(":scope > .checkbox, :scope > h3 > .checkbox, :scope > .take > .checkbox");
+  const set = (el, on) => box(el)?.setAttribute("aria-checked", on);
+  const edits = review.dataset.mode !== "read";
+
+  // Two columns when both can show most lines, unless the person chose.
+  const draw = () => {
+    const sides = review.dataset.view ? review.dataset.view === "sides" : scroll.clientWidth >= 780;
+    scroll.classList.toggle("sides", sides);
+    for (const s of review.querySelectorAll(".view .segment")) s.setAttribute("aria-pressed", s.dataset.side === (sides ? "sides" : "one"));
+  };
+  new ResizeObserver(draw).observe(scroll);
+  draw();
+
+  const rowOf = (file) => review.querySelector(`[data-row="${file.dataset.file}"]`);
+  const count = () => {
+    const taken = files.filter((f) => box(f).getAttribute("aria-checked") !== "false").length;
+    for (const el of review.closest(".panel")?.querySelectorAll("[data-count]") ?? []) el.textContent = `${taken} of ${files.length} files`;
+  };
+  // A file is ticked as far as its changes are.
+  const settle = (file) => {
+    const all = [...file.querySelectorAll(".change:not(.undone)")].map((c) => c.dataset.on === "true");
+    const on = all.length && all.every(Boolean) ? "true" : all.some(Boolean) ? "mixed" : "false";
+    set(file, on);
+    set(rowOf(file), on);
+    count();
+  };
+  const take = (file, on) => {
+    for (const c of file.querySelectorAll(".change")) {
+      c.dataset.on = on;
+      set(c, on);
+    }
+    set(file, on);
+    set(rowOf(file), on);
+    count();
+  };
+
+  if (edits) for (const code of review.querySelectorAll(".pair .now code")) code.setAttribute("contenteditable", "plaintext-only");
+
+  let first;
+  const ask = review.querySelector(".line-ask");
+  const pick = (pair, more) => {
+    const pairs = [...pair.closest(".diff-file").querySelectorAll(".pair")];
+    const from = more && pairs.includes(first) ? pairs.indexOf(first) : pairs.indexOf(pair);
+    const to = pairs.indexOf(pair);
+    if (!more) first = pair;
+    const [low, high] = [Math.min(from, to), Math.max(from, to)];
+    for (const p of review.querySelectorAll(".pair.picked")) p.classList.remove("picked");
+    pairs.slice(low, high + 1).forEach((p) => p.classList.add("picked"));
+    if (!ask) return;
+    const last = pairs[high].closest(".change") ?? pairs[high];
+    last.after(ask);
+    const at = (p) => p.querySelector(".now b").textContent || p.querySelector(".was b").textContent;
+    ask.querySelector(".at").textContent = low === high ? `Line ${at(pairs[low])}` : `Lines ${at(pairs[low])} to ${at(pairs[high])}`;
+    ask.hidden = false;
+  };
+
+  review.addEventListener("click", ({ target, shiftKey }) => {
+    const file = target.closest(".diff-file");
+    const change = target.closest(".change");
+    const does = target.closest("[data-does]")?.dataset.does;
+    const side = target.closest(".view .segment")?.dataset.side;
+    const row = target.closest(".changed-row");
+    if (side) {
+      review.dataset.view = side;
+      draw();
+    } else if (does === "fold") file.toggleAttribute("data-closed");
+    else if (does === "close-ask") {
+      ask.hidden = true;
+      for (const p of review.querySelectorAll(".pair.picked")) p.classList.remove("picked");
+    } else if (does === "undo" || target.closest(".back .button")) {
+      change.classList.toggle("undone", does === "undo");
+      settle(file);
+    } else if (target.closest(".seen")) {
+      const seen = target.closest(".seen").querySelector(".checkbox");
+      const on = seen.getAttribute("aria-checked") !== "true";
+      seen.setAttribute("aria-checked", on);
+      file.toggleAttribute("data-closed", on);
+    } else if (target.closest(".checkbox")) {
+      const on = target.closest(".checkbox").getAttribute("aria-checked") !== "true";
+      const theirs = file ?? files.find((f) => f.dataset.file === row?.dataset.row);
+      if (change) {
+        change.dataset.on = on;
+        set(change, on);
+        settle(file);
+      } else if (theirs) take(theirs, on);
+    } else if (row) {
+      const to = files.find((f) => f.dataset.file === row.dataset.row);
+      if (to) scroll.scrollTop += to.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+      for (const r of review.querySelectorAll(".changed-row")) r.classList.toggle("current", r === row);
+    } else if (target.closest(".pair b")) pick(target.closest(".pair"), shiftKey);
+  });
+}
+</script>
+
+<examples>
+  <example name="Side by side" width="1060"><div style="display: grid; height: 260px"><Review view="sides"><Group slot="files">From this thread</Group><ChangedRow slot="files" name="package.json" added="+2" removed="−1" state="current" /><DiffFile name="package.json" added="+2" removed="−1"><Pair n="11" m="11">  "app:build": "bun scripts/build.ts",</Pair><Change><Pair is="changed" n="12" m="12"><span slot="was">  "<mark>release</mark>": "bun scripts/<mark>release</mark>.ts",</span>  "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</Pair><Pair is="added" m="13">  "release": "bun run ship",</Pair></Change><Gap lines="16" /></DiffFile></Review></div></example>
+  <example name="One column" width="760"><div style="display: grid; height: 260px"><Review view="one"><Group slot="files">From this thread</Group><ChangedRow slot="files" name="package.json" added="+2" removed="−1" state="current" /><DiffFile name="package.json" added="+2" removed="−1"><Pair n="11" m="11">  "app:build": "bun scripts/build.ts",</Pair><Change><Pair is="changed" n="12" m="12"><span slot="was">  "<mark>release</mark>": "bun scripts/<mark>release</mark>.ts",</span>  "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</Pair><Pair is="added" m="13">  "release": "bun run ship",</Pair></Change><Gap lines="16" /></DiffFile></Review></div></example>
+</examples>

@@ -1,0 +1,511 @@
+import "resources/assets/icons/search.svg" as searchSvg
+import "resources/assets/icons/plus.svg" as plusSvg
+import "resources/assets/icons/chevron-down.svg" as chevron_downSvg
+import "resources/assets/icons/chevron-right.svg" as chevron_rightSvg
+import "resources/assets/icons/check.svg" as checkSvg
+import "resources/assets/icons/close.svg" as closeSvg
+import "resources/assets/icons/arrow-up.svg" as arrow_upSvg
+import "resources/assets/icons/inbox.svg" as inboxSvg
+import "resources/assets/icons/agents.svg" as agentsSvg
+import "resources/assets/icons/folder.svg" as folderSvg
+import "resources/assets/icons/note.svg" as noteSvg
+import "resources/assets/icons/file.svg" as fileSvg
+import "resources/assets/icons/design.svg" as designSvg
+import "resources/assets/icons/branch.svg" as branchSvg
+import "resources/assets/icons/terminal.svg" as terminalSvg
+import "resources/assets/icons/filter.svg" as filterSvg
+import "resources/assets/icons/panel-right.svg" as panel_rightSvg
+import "resources/assets/icons/lock.svg" as lockSvg
+import "resources/assets/icons/more.svg" as moreSvg
+import "resources/assets/icons/settings.svg" as settingsSvg
+import "resources/assets/icons/laptop.svg" as laptopSvg
+import "resources/assets/icons/cloud.svg" as cloudSvg
+import "resources/assets/icons/link.svg" as linkSvg
+import "resources/assets/icons/refresh.svg" as refreshSvg
+import "resources/assets/icons/download.svg" as downloadSvg
+import "resources/assets/icons/warning.svg" as warningSvg
+import "resources/assets/icons/moon.svg" as moonSvg
+import "resources/assets/icons/stop.svg" as stopSvg
+import "resources/assets/icons/pencil.svg" as pencilSvg
+import "resources/assets/icons/shield.svg" as shieldSvg
+import "resources/assets/icons/external.svg" as externalSvg
+import "resources/assets/icons/clock.svg" as clockSvg
+import "resources/assets/icons/eye.svg" as eyeSvg
+import "resources/assets/icons/commit.svg" as commitSvg
+import "resources/assets/icons/pull-request.svg" as pull_requestSvg
+import "resources/assets/icons/enter.svg" as enterSvg
+import "resources/assets/icons/cursor.svg" as cursorSvg
+import "resources/assets/icons/comment.svg" as commentSvg
+import "resources/assets/icons/play.svg" as playSvg
+import "resources/assets/icons/artifact.svg" as artifactSvg
+import "resources/assets/icons/heading.svg" as headingSvg
+import "resources/assets/icons/list.svg" as listSvg
+import "resources/assets/icons/checklist.svg" as checklistSvg
+import "resources/assets/icons/code.svg" as codeSvg
+import "resources/assets/icons/quote.svg" as quoteSvg
+import "resources/assets/icons/image.svg" as imageSvg
+import "resources/assets/icons/restart.svg" as restartSvg
+import "resources/assets/icons/sparkle.svg" as sparkleSvg
+import "resources/assets/icons/device.svg" as deviceSvg
+import "resources/assets/icons/history.svg" as historySvg
+import "resources/assets/icons/pin.svg" as pinSvg
+import "tokens/colors.elyx" as color
+
+export search = asset {
+  left: 0px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: searchSvg
+}
+
+export plus = asset {
+  left: 112px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: plusSvg
+}
+
+export chevronDown = asset {
+  left: 224px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: chevron_downSvg
+}
+
+export chevronRight = asset {
+  left: 336px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: chevron_rightSvg
+}
+
+export check = asset {
+  left: 448px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: checkSvg
+}
+
+export close = asset {
+  left: 560px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: closeSvg
+}
+
+export arrowUp = asset {
+  left: 672px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: arrow_upSvg
+}
+
+export inbox = asset {
+  left: 784px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: inboxSvg
+}
+
+export agents = asset {
+  left: 896px,
+  top: 0px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: agentsSvg
+}
+
+export folder = asset {
+  left: 0px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: folderSvg
+}
+
+export note = asset {
+  left: 112px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: noteSvg
+}
+
+export file = asset {
+  left: 224px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: fileSvg
+}
+
+export design = asset {
+  left: 336px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: designSvg
+}
+
+export branch = asset {
+  left: 448px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: branchSvg
+}
+
+export terminal = asset {
+  left: 560px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: terminalSvg
+}
+
+export filter = asset {
+  left: 672px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: filterSvg
+}
+
+export panelRight = asset {
+  left: 784px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: panel_rightSvg
+}
+
+export lock = asset {
+  left: 896px,
+  top: 72px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: lockSvg
+}
+
+export more = asset {
+  left: 0px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: moreSvg
+}
+
+export settings = asset {
+  left: 112px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: settingsSvg
+}
+
+export laptop = asset {
+  left: 224px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: laptopSvg
+}
+
+export cloud = asset {
+  left: 336px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: cloudSvg
+}
+
+export link = asset {
+  left: 448px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: linkSvg
+}
+
+export refresh = asset {
+  left: 560px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: refreshSvg
+}
+
+export download = asset {
+  left: 672px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: downloadSvg
+}
+
+export warning = asset {
+  left: 784px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: warningSvg
+}
+
+export moon = asset {
+  left: 896px,
+  top: 144px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: moonSvg
+}
+
+export stop = asset {
+  left: 0px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: stopSvg
+}
+
+export pencil = asset {
+  left: 112px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: pencilSvg
+}
+
+export shield = asset {
+  left: 224px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: shieldSvg
+}
+
+export external = asset {
+  left: 336px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: externalSvg
+}
+
+export clock = asset {
+  left: 448px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: clockSvg
+}
+
+export eye = asset {
+  left: 560px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: eyeSvg
+}
+
+export commit = asset {
+  left: 672px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: commitSvg
+}
+
+export pullRequest = asset {
+  left: 784px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: pull_requestSvg
+}
+
+export enter = asset {
+  left: 896px,
+  top: 216px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: enterSvg
+}
+
+export cursor = asset {
+  left: 0px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: cursorSvg
+}
+
+export comment = asset {
+  left: 112px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: commentSvg
+}
+
+export play = asset {
+  left: 224px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: playSvg
+}
+
+export artifact = asset {
+  left: 336px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: artifactSvg
+}
+
+export heading = asset {
+  left: 448px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: headingSvg
+}
+
+export list = asset {
+  left: 560px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: listSvg
+}
+
+export checklist = asset {
+  left: 672px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: checklistSvg
+}
+
+export code = asset {
+  left: 784px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: codeSvg
+}
+
+export quote = asset {
+  left: 896px,
+  top: 288px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: quoteSvg
+}
+
+export image = asset {
+  left: 0px,
+  top: 360px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: imageSvg
+}
+
+export restart = asset {
+  left: 112px,
+  top: 360px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: restartSvg
+}
+
+export sparkle = asset {
+  left: 224px,
+  top: 360px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: sparkleSvg
+}
+
+export device = asset {
+  left: 336px,
+  top: 360px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: deviceSvg
+}
+
+export history = asset {
+  left: 448px,
+  top: 360px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: historySvg
+}
+
+export pin = asset {
+  left: 560px,
+  top: 360px,
+  width: 16px,
+  height: 16px,
+  fill: color.palette.ink-3,
+  contents: pinSvg
+}

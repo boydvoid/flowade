@@ -1,0 +1,383 @@
+<!-- Settings, on the screen of ModesWindow. What is chosen is for every project, and a project can have its own look on top of it.
+     All of it is one file, settings.json, which can be read and changed here too. Everything applies at once.
+     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, a project's name, or file. -->
+<style>
+  .modes-settings {
+    position: absolute;
+    inset: 0;
+    container: settings / inline-size;
+  }
+  .modes-settings > .sides {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    height: 100%;
+  }
+  .modes-settings [hidden] {
+    display: none !important;
+  }
+  .modes-settings nav {
+    padding: 18px 8px 18px 14px;
+    overflow: auto;
+  }
+  .modes-settings nav h2 {
+    margin: 18px 10px 6px;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .modes-settings nav h2:first-child {
+    margin-top: 4px;
+  }
+  .modes-settings nav button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    text-align: left;
+  }
+  .modes-settings nav button:hover {
+    background: var(--fill);
+  }
+  .modes-settings nav button[aria-current] {
+    background: var(--fill-strong);
+    font-weight: 600;
+  }
+  .modes-settings nav .tile {
+    width: 18px;
+    height: 18px;
+    border-radius: min(5px, var(--radius-control));
+    font-size: 10px;
+  }
+  .modes-settings nav small {
+    margin-left: auto;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .modes-settings .pages {
+    min-width: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .modes-settings .settings-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 30px 28px 48px;
+  }
+  .modes-settings .side-by-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 32px;
+  }
+  .modes-settings .settings-page h2 {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .modes-settings .about {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .modes-settings .themes {
+    --picked: var(--accent);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 16px 14px;
+    padding: 3px;
+  }
+  .modes-settings .themes small {
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .modes-settings .segments {
+    flex-wrap: wrap;
+  }
+  .modes-settings .wells {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 10px;
+  }
+  .modes-settings .wells label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .modes-settings .wells input {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: none;
+    overflow: hidden;
+  }
+  .modes-settings .wells input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .modes-settings .wells input::-webkit-color-swatch {
+    border: 0;
+  }
+  .modes-settings .wells small {
+    display: block;
+    color: var(--ink-2);
+    font: 11.5px var(--mono);
+  }
+  .modes-settings .settings-file {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 470px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--sunken);
+    color: var(--ink);
+    font: 12.5px/1.6 var(--mono);
+    resize: none;
+    scrollbar-width: none;
+    field-sizing: content;
+    tab-size: 2;
+    white-space: pre;
+  }
+  .modes-settings .settings-file[aria-invalid="true"] {
+    border-color: var(--bad);
+  }
+  /* In a narrow window its list is on top. */
+  @container settings (width < 620px) {
+    .modes-settings > .sides {
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    }
+    .modes-settings nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 14px 12px 0;
+    }
+    .modes-settings nav :is(h2, small) {
+      display: none;
+    }
+    .modes-settings nav button {
+      width: auto;
+    }
+    .modes-settings .settings-page {
+      padding: 22px 20px 40px;
+    }
+  }
+  .modes-settings .file-state[data-wrong] {
+    color: var(--bad);
+  }
+</style>
+
+<div class="modes-settings" data-at="{at|look}"><div class="sides">
+  <nav aria-label="Settings">
+    <h2>Every project</h2>
+    <button data-page="look"><Icon name="sun" />Appearance</button>
+    <h2>One project</h2>
+    <button data-page="FlowADE"><Tile size="small">f</Tile>FlowADE<small></small></button>
+    <button data-page="Shop"><Tile size="small" color="green">s</Tile>Shop<small></small></button>
+    <button data-page="Field notes"><Tile size="small" color="blue">n</Tile>Field notes<small></small></button>
+    <h2>The file</h2>
+    <button data-page="file"><Icon name="file" />settings.json</button>
+  </nav>
+  <div class="pages">
+    <section class="settings-page" data-kind="look">
+      <Heading title="Appearance"><span class="says"></span></Heading>
+      <div class="side-by-side"><h2>Light or dark</h2><Segments label="Light or dark"><Segment side="same">Same</Segment><Segment side="system"><Icon name="auto" />System</Segment><Segment side="light"><Icon name="sun" />Light</Segment><Segment side="dark"><Icon name="moon" />Dark</Segment></Segments></div>
+      <div class="side-by-side"><h2>Theme</h2><span class="same-theme"><Button>Same as every project</Button></span></div>
+      <div class="themes" role="group" aria-label="Theme"><ThemeCard id="pure">Pure <small>Default</small></ThemeCard><ThemeCard id="tide">Tide</ThemeCard><ThemeCard id="transit">Transit</ThemeCard><ThemeCard id="multitrack">Multitrack</ThemeCard><ThemeCard id="greenbar">Greenbar</ThemeCard><ThemeCard id="cyanotype">Cyanotype</ThemeCard><ThemeCard id="riso">Riso</ThemeCard><ThemeCard id="pond">Pond</ThemeCard><ThemeCard id="folio">Folio</ThemeCard><ThemeCard id="clear">Clear</ThemeCard></div>
+      <div class="only-project side-by-side"><h2>Its own colors</h2><span class="no-colors"><Button>Use the theme’s</Button></span></div>
+      <p class="only-project about colors-about"></p>
+      <div class="only-project wells"><label><input type="color" data-color="window" /><span>Window<small></small></span></label><label><input type="color" data-color="screen" /><span>Screen<small></small></span></label><label><input type="color" data-color="text" /><span>Text<small></small></span></label><label><input type="color" data-color="accent" /><span>Accent<small></small></span></label></div>
+    </section>
+    <section class="settings-page" data-kind="file">
+      <Heading title="settings.json">Every setting is in this file. Change it here or in any editor, and FlowADE follows as soon as it is saved. Sign-ins are never in it.</Heading>
+      <textarea class="settings-file" spellcheck="false" aria-label="settings.json"></textarea>
+      <p class="about file-state" role="status"></p>
+    </section>
+  </div>
+</div></div>
+
+<script>
+for (const el of document.querySelectorAll(".modes-settings")) {
+  const root = document.documentElement;
+  const frame = el.closest(".modes-window") ?? el;
+  const one = (what) => el.querySelector(what);
+  const every = (what) => [...el.querySelectorAll(what)];
+  const NAMES = Object.fromEntries(every(".theme").map((card) => [card.dataset.id, card.textContent.replace(/Aa|Default/g, "").trim()]));
+  /** The colors a project can change, and what they are in styles.css. */
+  const COLORS = { window: "--chrome", screen: "--surface", text: "--ink", accent: "--accent" };
+  const SIDES = ["system", "light", "dark"];
+  const OK = "Saved. FlowADE uses it now.";
+
+  let settings = {
+    appearance: { theme: root.dataset.theme || "pure", mode: root.style.colorScheme || "system" },
+    agents: { box: "character", readNotes: true, useBrowser: true, deleteWithoutAsking: false },
+    editor: { wrapLines: false, minimap: false },
+    links: { openInFlowADE: true },
+    projects: { Shop: { theme: "pond" }, "Field notes": { theme: "folio", mode: "light" } },
+  };
+  let page = el.dataset.at;
+  const now = () => frame.dataset.project || "FlowADE";
+  const own = (project) => settings.projects?.[project] ?? {};
+  const isProject = () => page !== "look" && page !== "file";
+  const lookOf = (project) => ({ ...settings.appearance, ...own(project) });
+  const sideOf = (mode) => (SIDES.indexOf(mode) > 0 ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+  /** The window has the look of the project you are in. */
+  const wear = () => {
+    const { theme, mode, colors } = lookOf(now());
+    root.dataset.theme = theme;
+    root.style.colorScheme = mode === "system" ? "" : mode;
+    root.style.removeProperty("--on-accent");
+    for (const [name, variable] of Object.entries(COLORS)) {
+      root.style.removeProperty(variable);
+      if (!colors?.light?.[name] && !colors?.dark?.[name]) continue;
+      const theirs = getComputedStyle(root).getPropertyValue(variable).match(/#[0-9a-f]{6}/gi) ?? ["#888888"];
+      const [light, dark] = [colors.light?.[name] ?? theirs[0], colors.dark?.[name] ?? theirs.at(-1)];
+      root.style.setProperty(variable, `light-dark(${light}, ${dark})`);
+      if (name === "accent") root.style.setProperty("--on-accent", `light-dark(${readableOn(light)}, ${readableOn(dark)})`);
+    }
+  };
+  /** Black or white, whichever reads better on a color. */
+  const readableOn = (color) => {
+    const [r, g, b] = [1, 3, 5].map((at) => (parseInt(color.slice(at, at + 2), 16) / 255) ** 2.2);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#000000" : "#ffffff";
+  };
+  const shownColor = (name) => {
+    const both = getComputedStyle(root).getPropertyValue(COLORS[name]).match(/#[0-9a-f]{6}/gi) ?? ["#888888"];
+    return sideOf(lookOf(now()).mode) === "dark" ? both.at(-1) : both[0];
+  };
+
+  const show = () => {
+    wear();
+    const project = isProject() ? page : null;
+    const its = project ? own(project) : settings.appearance;
+    every("nav button").forEach((button) => {
+      if (button.dataset.page === page) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+      const says = button.querySelector("small");
+      if (says) says.textContent = own(button.dataset.page).theme ? NAMES[own(button.dataset.page).theme] : own(button.dataset.page).colors ? "Its own" : "";
+    });
+    every(".settings-page").forEach((section) => (section.hidden = (section.dataset.kind === "file") !== (page === "file")));
+    one(".heading h1").textContent = project ?? "Appearance";
+    const differs = !project && Object.keys(own(now())).length > 0;
+    one(".says").textContent = project
+      ? `How FlowADE looks while you are in ${project}. What you don’t choose here is the same as in every project.`
+      : `How FlowADE looks in every project, unless a project has its own.${differs ? ` You are in ${now()}, which has its own, so it stays as it is.` : ""}`;
+    every(".only-project").forEach((part) => (part.hidden = !project));
+    every(".segment").forEach((segment) => {
+      const { side } = segment.dataset;
+      segment.hidden = side === "same" && !project;
+      segment.setAttribute("aria-pressed", String(side === (its.mode ?? "same")));
+    });
+    one(".same-theme").hidden = !project || !its.theme;
+    every(".theme").forEach((card) => card.setAttribute("aria-pressed", String(card.dataset.id === (project ? lookOf(project).theme : its.theme))));
+    if (project) {
+      const side = sideOf(lookOf(project).mode);
+      one(".no-colors").hidden = !its.colors;
+      one(".colors-about").textContent = `Change a color of the theme, only in ${project}. These are for ${side}. The other side keeps its own.`;
+      every(".wells input").forEach((input) => {
+        input.value = shownColor(input.dataset.color);
+        input.nextElementSibling.querySelector("small").textContent = input.value;
+      });
+    }
+    const file = one(".settings-file");
+    if (document.activeElement !== file) {
+      file.value = JSON.stringify(settings, null, 2);
+      file.setAttribute("aria-invalid", "false");
+      one(".file-state").textContent = OK;
+      delete one(".file-state").dataset.wrong;
+    }
+  };
+  /** Changes what the page is about. Undefined goes back to what every project has. */
+  const change = (patch) => {
+    if (!isProject()) Object.assign(settings.appearance, patch);
+    else {
+      const its = { ...own(page), ...patch };
+      for (const key of Object.keys(its)) if (its[key] === undefined) delete its[key];
+      settings.projects = { ...settings.projects, [page]: its };
+      if (!Object.keys(its).length) delete settings.projects[page];
+    }
+    show();
+  };
+  const turn = (to) => {
+    page = to;
+    // A project's look is chosen while you are in it, so you see it.
+    if (isProject() && now() !== to) frame.dispatchEvent(new CustomEvent("go-to-project", { detail: to }));
+    show();
+    one(".pages").scrollTop = 0;
+  };
+
+  /** What is wrong with what was written, or nothing. */
+  const wrongIn = (read) => {
+    if (typeof read !== "object" || !read || Array.isArray(read)) return "The file has to begin with { and end with }.";
+    const looks = [["appearance", read.appearance ?? {}], ...Object.entries(read.projects ?? {})];
+    for (const [of, look] of looks) {
+      if (typeof look !== "object" || !look) return `“${of}” has to be a group, in { }.`;
+      if (look.theme !== undefined && !(look.theme in NAMES)) return `There is no theme called “${look.theme}”.`;
+      if (look.mode !== undefined && !SIDES.includes(look.mode)) return "“mode” is system, light or dark.";
+      for (const side of Object.values(look.colors ?? {}))
+        for (const color of Object.values(side ?? {})) if (!/^#[0-9a-f]{6}$/i.test(color)) return `“${color}” isn’t a color. Write it as #1b1b1f.`;
+    }
+  };
+  one(".settings-file").addEventListener("input", ({ target }) => {
+    let wrong;
+    try {
+      const read = JSON.parse(target.value);
+      wrong = wrongIn(read);
+      if (!wrong) settings = { ...read, appearance: { theme: "pure", mode: "system", ...read.appearance } };
+    } catch {
+      wrong = "This can’t be read yet. Look for a missing comma or quote.";
+    }
+    target.setAttribute("aria-invalid", String(!!wrong));
+    const state = one(".file-state");
+    state.toggleAttribute("data-wrong", !!wrong);
+    state.textContent = wrong ? `${wrong} FlowADE keeps the last settings that worked.` : OK;
+    if (!wrong) show();
+  });
+  el.addEventListener("click", ({ target }) => {
+    const button = target.closest("button");
+    if (!button) return;
+    if (button.dataset.page) turn(button.dataset.page);
+    else if (button.matches(".theme")) change({ theme: button.dataset.id });
+    else if (button.matches(".segment")) change({ mode: button.dataset.side === "same" ? undefined : button.dataset.side });
+    else if (button.closest(".same-theme")) change({ theme: undefined });
+    else if (button.closest(".no-colors")) change({ colors: undefined });
+  });
+  el.addEventListener("input", ({ target }) => {
+    if (!target.dataset.color) return;
+    const colors = own(page).colors ?? {};
+    const side = sideOf(lookOf(page).mode);
+    change({ colors: { ...colors, [side]: { ...colors[side], [target.dataset.color]: target.value } } });
+  });
+  // The window says which page to show, and which project you are in.
+  frame.addEventListener("open-settings", ({ detail }) => turn(detail));
+  new MutationObserver(() => {
+    if (isProject()) page = now();
+    show();
+  }).observe(frame, { attributes: true, attributeFilter: ["data-project"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show);
+  show();
+}
+</script>
+
+<examples>
+  <example name="For every project" width="960"><div style="position: relative; height: 640px"><ModesSettings /></div></example>
+</examples>

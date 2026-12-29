@@ -1,0 +1,47 @@
+<!doctype html>
+<html data-theme="pure">
+<title>6. Where your code is</title>
+<!-- Hosts come from the projects you added, so there is mostly nothing to set up. GitHub and GitLab use the command you are signed in with, when it is there. -->
+<style>
+  body {
+    min-height: 100vh;
+    padding: 34px 32px;
+    background: var(--surface);
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.5em;
+    font-weight: 650;
+  }
+  main > p {
+    margin: 0 0 22px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .foot {
+    display: flex;
+    justify-content: flex-start;
+  }
+</style>
+
+<main>
+  <h1>Code hosts</h1>
+  <p>Where your projects’ pull requests are. FlowADE finds the host from each project’s Git remote, and uses it as you, with only what your account may do.</p>
+  <Card title="From your projects">
+    <Setting name="GitHub" detail="alex-dev, signed in with the gh command. FlowADE and 2 more projects"><Letters slot="mark">Gh</Letters><Badge tone="ok">Connected</Badge><Button>Manage</Button></Setting>
+    <Setting name="GitLab" detail="alex, with an access token. storefront"><Letters slot="mark">Gl</Letters><Badge tone="ok">Connected</Badge><Button>Manage</Button></Setting>
+    <Setting name="Bitbucket" detail="The token ended on 24 December. billing"><Letters slot="mark">Bb</Letters><Badge tone="bad">Signed out</Badge><Button kind="primary">Sign in</Button></Setting>
+    <Setting name="git.acme.dev" detail="Looks like Forgejo. wiki"><Letters slot="mark">Fo</Letters><Badge>Not connected</Badge><Button kind="primary">Connect</Button></Setting>
+  </Card>
+  <Card title="What to tell you">
+    <Setting name="When someone wants your review" detail="It goes in your Inbox."><Switch on="true" label="When someone wants your review" /></Setting>
+    <Setting name="When yours is approved, or needs changes" detail="It goes in your Inbox, and to the thread that made it."><Switch on="true" label="When yours is approved, or needs changes" /></Setting>
+    <Setting name="Let agents approve, merge or comment" detail="Off, they can only read pull requests and prepare an answer for you."><Switch label="Let agents approve, merge or comment" /></Setting>
+  </Card>
+  <div class="foot"><Button><Icon name="plus" />Add another host</Button></div>
+</main>
+</html>

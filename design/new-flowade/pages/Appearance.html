@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<title>Appearance</title>
+<!-- Where the new window is switched on and off. Both have every theme, and changing keeps what is open. -->
+<style>
+  .window > main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings {
+    display: grid;
+    gap: 18px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 34px 24px;
+  }
+  .windows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+  }
+  .themes {
+    --picked: var(--accent);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 14px;
+  }
+  .settings h2 {
+    margin: 8px 0 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .side-by-side {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+
+<Window>
+  <TopBar />
+  <FlowBand />
+  <main>
+    <Panel class="here">
+      <Tab slot="head">Providers</Tab><Tab slot="head" on="true">Appearance</Tab><Tab slot="head">This device</Tab><Tab slot="head">Sync</Tab><Tab slot="head">Artifacts</Tab><Tab slot="head">External access</Tab><i slot="head" class="space"></i><IconButton slot="head" icon="close" title="Close settings" />
+      <div class="settings">
+        <Heading title="Appearance">How FlowADE looks on this Mac.</Heading>
+        <h2>Window</h2>
+        <div class="windows" role="group" aria-label="Window"><WindowCard is="strip" on="true" name="Workbench" detail="Designs, code, notes and the terminal side by side on one long strip, each with an agent to talk to."><Badge tone="accent">New</Badge></WindowCard><WindowCard is="bar-on-top" name="Top bar" detail="Areas across the top. Threads open over the window, and the list shows when you want it." /><WindowCard is="sidebar" name="Sidebar" detail="Areas and their lists down the left." /></div>
+        <h2>Agents</h2>
+        <div class="windows" role="group" aria-label="Agents"><WindowCard is="character" on="true" name="Character" detail="The agent sits on your panels and in the message box. It reacts as you type and speak, and shows how the work goes." /><WindowCard is="box" name="Plain" detail="The same, as buttons and marks that hold still." /></div>
+        <div class="side-by-side"><h2>Theme</h2><Segments label="Light or dark"><Segment on="true"><Icon name="auto" />System</Segment><Segment><Icon name="sun" />Light</Segment><Segment><Icon name="moon" />Dark</Segment></Segments></div>
+        <div class="themes"><ThemeCard id="pure">Pure</ThemeCard><ThemeCard id="tide">Tide</ThemeCard><ThemeCard id="transit">Transit</ThemeCard><ThemeCard id="multitrack">Multitrack</ThemeCard><ThemeCard id="greenbar">Greenbar</ThemeCard><ThemeCard id="cyanotype">Cyanotype</ThemeCard><ThemeCard id="riso">Riso</ThemeCard><ThemeCard id="pond">Pond</ThemeCard><ThemeCard id="folio">Folio</ThemeCard><ThemeCard id="clear">Clear</ThemeCard></div>
+      </div>
+    </Panel>
+  </main>
+</Window>
+
+<script>
+// One of each is chosen, here as a try-out only.
+for (const group of document.querySelectorAll(".windows, .themes"))
+  group.addEventListener("click", ({ target }) => {
+    const card = target.closest("button");
+    if (card) for (const other of group.children) other.setAttribute("aria-pressed", other === card);
+  });
+document.querySelector(`.themes [data-id="${document.documentElement.dataset.theme ?? "pure"}"]`)?.setAttribute("aria-pressed", "true");
+</script>
+</html>

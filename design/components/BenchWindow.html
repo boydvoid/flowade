@@ -1,0 +1,274 @@
+<!-- The window of the Workbench, for showing one thing on the bench. Put a Piece inside, what the chat says in the talk slot, and Write in foot.
+     list="hidden" and chat="hidden" put those away. What the list and the rack hold can be given in the lists and rack slots, and another list whole in side. kin is over what the chat says, for the threads this one belongs with. thread names the thread, is says how it stands, and picked="true" goes on the pull request you are looking at: mine or theirs. -->
+<style>
+  .bench-window {
+    --chat: 372px;
+    --gap: max(var(--panel-gap), 1px);
+    display: flex;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--chrome);
+    color: var(--ink);
+    font-size: var(--text-size);
+  }
+  .bench-window > aside {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 224px;
+    padding: 0 8px 8px;
+  }
+  .bench-window > aside > header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 46px;
+    padding-left: 8px;
+  }
+  .bench-window > aside > header .icon-button {
+    margin-left: auto;
+  }
+  .bench-window .lights {
+    display: flex;
+    flex: none;
+    gap: 8px;
+  }
+  .bench-window .lights i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .bench-window .project {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    font-weight: 650;
+  }
+  .bench-window .project .tile {
+    width: 20px;
+    height: 20px;
+    border-radius: min(5px, var(--radius-control));
+    font-size: 11px;
+  }
+  .bench-window .project .icon {
+    margin-left: auto;
+    color: var(--ink-3);
+  }
+  .bench-window .lists {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .bench-window > aside .group {
+    color: var(--ink-2);
+  }
+  .bench-window .lists hr {
+    height: 1px;
+    margin: 10px 8px 4px;
+    border: 0;
+    background: var(--line);
+  }
+  .bench-window > aside .row {
+    color: var(--ink);
+  }
+  .bench-window > aside .row time {
+    color: var(--ink-2);
+  }
+  /* What is on the bench. */
+  .bench-window .pull-row[data-picked] .name {
+    font-weight: 600;
+  }
+  .bench-window .pull-row[data-picked] .icon {
+    color: var(--accent-ink);
+  }
+  .bench-window .reviewing,
+  .bench-window[data-theirs] .working-on {
+    display: none;
+  }
+  .bench-window[data-theirs] .reviewing {
+    display: block;
+  }
+  .bench-window > aside .icon-button {
+    width: 28px;
+    height: 28px;
+    color: var(--ink-2);
+  }
+  .bench-window .tools {
+    display: flex;
+    gap: 2px;
+    flex: none;
+  }
+
+  .bench-window > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px 8px 0;
+  }
+  .bench-window .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 46px;
+    padding-left: 6px;
+  }
+  .bench-window .top > :is(.lights, .show-list) {
+    display: none;
+  }
+  .bench-window .rack {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+  .bench-window .thread-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 var(--chat);
+    min-width: 0;
+    margin-left: auto;
+    padding-left: 4px;
+  }
+  .bench-window .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bench-window .chat-button .icon {
+    transform: scaleX(-1);
+  }
+  .bench-window .floor {
+    display: flex;
+    gap: var(--gap);
+    flex: 1;
+    min-height: 0;
+  }
+  .bench-window .bench {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  .bench-window .piece > .panel > .inside {
+    display: flex;
+    flex-direction: column;
+  }
+  .bench-window .chat {
+    flex: none;
+    width: var(--chat);
+  }
+  .bench-window .chat > header {
+    display: none;
+  }
+  .bench-window .talk {
+    padding: 18px 18px 6px;
+  }
+  .bench-window .talk .event + .said-by {
+    margin-top: 14px;
+  }
+  .bench-window .chat > footer {
+    padding-top: 8px;
+  }
+
+  .bench-window:not([data-mine], [data-theirs]) .my-pulls {
+    display: none;
+  }
+  @container (max-width: 350px) {
+    .bench-window .write .under > .icon-button {
+      display: none;
+    }
+  }
+  .bench-window[data-list="hidden"] > :is(aside, .sidebar),
+  .bench-window[data-chat="hidden"] .chat {
+    display: none;
+  }
+  .bench-window[data-chat="hidden"] .thread-name {
+    flex: 0 1 auto;
+  }
+  .bench-window[data-list="hidden"] > main {
+    padding-left: 8px;
+  }
+  .bench-window[data-list="hidden"] .top > .lights {
+    display: flex;
+    margin: 0 8px;
+  }
+  .bench-window[data-list="hidden"] .top > .show-list {
+    display: grid;
+  }
+
+  /* How the themes draw it. */
+  [data-theme="cyanotype"] .bench-window {
+    background:
+      linear-gradient(var(--band-line) 1px, transparent 1px) 0 0 / 100% 20px,
+      linear-gradient(90deg, var(--band-line) 1px, transparent 1px) 0 0 / 20px 100%,
+      var(--chrome);
+  }
+  [data-theme="greenbar"] .bench-window .panel {
+    border: 1px solid var(--line-strong);
+  }
+</style>
+
+<div class="bench-window" data-list="{list}" data-chat="{chat}" data-theirs="{theirs}" data-mine="{mine}">
+  <slot name="side"><aside>
+    <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="list" title="Hide the list (⌘B)" /></header>
+    <button class="project" title="Switch project (⌘O)"><Tile>f</Tile><b>FlowADE</b><Icon name="updown" /></button>
+    <div class="lists">
+<slot name="lists">
+      <Group>Threads</Group>
+      <div class="reviewing"><Row time="now" state="current"><Status slot="mark" is="{is|done}" />Review: Faster note search</Row><Row time="5m"><Status slot="mark" is="done" />Rename release script</Row></div>
+      <div class="working-on"><Row time="now" state="current"><Status slot="mark" is="{is|done}" />Rename release script</Row></div>
+      <Row time="now"><Status slot="mark" is="working" />Design the new themes</Row>
+      <Row time="1m"><Status slot="mark" is="done" />Pairing on iPhone</Row>
+      <Row time="2h"><Status slot="mark" is="done" />Splits and tabs</Row>
+      <hr />
+      <div class="my-pulls"><Group>Pull requests</Group><div class="pull-row" data-picked="{mine}"><Row icon="pull" time="42">Rename release script</Row></div></div>
+      <Group>Waiting for your review</Group>
+      <div class="pull-row" data-picked="{theirs}"><Row icon="pull" time="39">Faster note search</Row></div>
+      <hr />
+      <Group>Designs</Group>
+      <Row icon="design">Mobile pairing</Row>
+      <Group>Files</Group>
+      <Row icon="file">package.json</Row>
+      <Group>Notes</Group>
+      <Row icon="note">Remote pairing</Row>
+      </slot>
+    </div>
+    <div class="tools"><IconButton icon="plus" title="New thread (⌘N)" /><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="palette" title="Themes" /><IconButton icon="settings" title="Settings" /></div>
+  </aside></slot>
+  <main>
+    <div class="top">
+      <span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span>
+      <IconButton class="show-list" does="list" icon="panel" title="Show the list (⌘B)" />
+      <div class="rack" role="group" aria-label="On the bench"><slot name="rack"><BenchTool at="design" name="Design" icon="design" key="⌘1" /><BenchTool at="code" name="Code" icon="code" key="⌘2" /><BenchTool at="changes" name="Changes" icon="branch" key="⌘3" on="true"><span slot="live"><slot name="live"></slot></span></BenchTool><BenchTool at="note" name="Note" icon="note" key="⌘4" /><BenchTool at="terminal" name="Terminal" icon="terminal" key="⌘5" /></slot></div>
+      <div class="thread-name"><Status is="{is|done}" /><span class="title">{thread|Rename release script}</span><IconButton class="chat-button" does="chat" icon="panel" title="Hide the chat (⌘J)" /></div>
+    </div>
+    <div class="floor">
+      <div class="bench"><slot></slot></div>
+      <Panel class="chat"><slot name="kin"></slot><div class="talk"><slot name="talk"></slot></div><footer slot="foot"><slot name="foot"><Write hint="Ask for a change, or anything" /></slot></footer></Panel>
+    </div>
+  </main>
+</div>
+
+<script>
+for (const all of document.querySelectorAll(".bench-window"))
+  all.addEventListener("click", ({ target }) => {
+    const does = target.closest("[data-does]")?.dataset.does;
+    if (does !== "list" && does !== "chat") return;
+    if (all.dataset[does]) delete all.dataset[does];
+    else all.dataset[does] = "hidden";
+  });
+</script>
+
+<examples>
+  <example name="With changes on the bench" width="1440"><BenchWindow><Piece at="changes" name="Changes" icon="branch" /></BenchWindow></example>
+</examples>

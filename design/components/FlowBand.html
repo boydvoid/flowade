@@ -1,0 +1,230 @@
+<!-- Every thread of the day beside each other, with now at the right. It lies over the window, and
+     takes no room in it. state: open shows it, and open finished also lists the threads that were put away. The threads button in the TopBar opens and closes it.
+     Escape, a click outside it and choosing a thread close it too. -->
+<style>
+  .band {
+    --ink: var(--band-ink);
+    --ink-2: var(--band-ink-2);
+    --ink-3: var(--band-ink-2);
+    --accent: var(--band-accent);
+    --warn: var(--band-warn);
+    --ok: var(--band-ok);
+    --surface: var(--band);
+    --fill: color-mix(in srgb, var(--band-ink) 12%, transparent);
+    display: none;
+    padding: 6px 10px 12px;
+    border: 1px solid var(--band-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--floating);
+    background: var(--band);
+    color: var(--ink);
+  }
+  .band.open {
+    display: block;
+  }
+  .window > .band {
+    position: absolute;
+    top: 50px;
+    right: 12px;
+    z-index: 4;
+    width: min(1180px, calc(100% - 24px));
+    max-height: calc(100% - 62px);
+    overflow: auto;
+  }
+  .band .hours {
+    display: grid;
+    grid-template-columns: 216px 1fr 196px;
+    align-items: center;
+    height: 26px;
+    color: var(--ink-2);
+    font-size: 0.88em;
+  }
+  .band .hours > :first-child {
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    color: var(--ink);
+    font-size: 1.14em;
+    font-weight: 650;
+  }
+  .band .scale {
+    position: relative;
+    height: 100%;
+  }
+  .band .scale span {
+    position: absolute;
+    top: 50%;
+    left: var(--at);
+    translate: -50% -50%;
+    font-variant-numeric: tabular-nums;
+  }
+  .band .scale span::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    width: 1px;
+    height: calc(var(--lane-height) * 6);
+    background: var(--band-line);
+  }
+  .band .scale .is-now {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .band .scale .is-now::after {
+    background: var(--ink);
+  }
+  .band .lanes {
+    position: relative;
+  }
+  .band .more-done {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .band .show-finished {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-small);
+  }
+  .band .show-finished:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .band .show-finished .icon {
+    --size: 12px;
+  }
+  .band.finished .show-finished .icon {
+    rotate: 90deg;
+  }
+  .band .put-away {
+    display: none;
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--band-line);
+  }
+  .band.finished .put-away {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    column-gap: 12px;
+  }
+  .band .put-away .row time {
+    color: var(--ink-2);
+  }
+  .band .none {
+    margin: 0;
+    padding: 18px 10px;
+    color: var(--ink-2);
+  }
+  @media (max-width: 760px) {
+    .band .hours {
+      grid-template-columns: 172px 1fr 12px;
+      grid-template-rows: 26px auto;
+      height: auto;
+    }
+    .band .scale span:nth-child(even):not(.is-now) {
+      display: none;
+    }
+    .band .more-done {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .band .hours > :first-child {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .band .scale {
+      grid-row: 2;
+      grid-column: 2;
+      height: 26px;
+    }
+    .band .scale .is-now {
+      translate: -100% -50%;
+    }
+    .band .scale .is-now::after {
+      left: 100%;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="greenbar"] .window > .band {
+    right: 26px;
+    width: min(1180px, calc(100% - 52px));
+  }
+  [data-theme="clear"] .band {
+    border: 2px solid var(--ink);
+  }
+</style>
+
+<section class="band {state}" aria-label="Threads">
+  <div class="hours">
+    <span>Threads today</span>
+    <span class="scale">
+      <span style="--at: 11.1%">10:00</span><span style="--at: 27.8%">10:30</span><span style="--at: 44.4%">11:00</span><span style="--at: 61.1%">11:30</span><span style="--at: 77.8%">12:00</span><span class="is-now" style="--at: 100%">12:40</span>
+    </span>
+    <span class="more-done"><button class="show-finished" data-does="finished"><Icon name="chevron" />9 finished</button><IconButton icon="close" title="Close (Esc)" does="close-threads" /></span>
+  </div>
+  <div class="lanes">
+    <slot>
+    <Lane name="Rename release script" state="strong {open|current}" is="needs-you" hue="1" now="Waiting 8m"><Run at="66" for="29" /><Run is="wait" at="95.6" for="4.4" /></Lane>
+    <Lane name="Design the new themes" state="{themes}" hue="2" now="Drawing Multitrack"><Run at="18" for="27" /><Run at="51" for="49" /></Lane>
+    <Lane name="Check theme contrast" hue="3" now="Measuring Folio"><Fork at="72" from="2" /><Run at="72" for="28" /></Lane>
+    <Lane name="Network pairing" state="{pairing}" hue="4" now="Editing pair.ts"><Run at="6" for="21" /><Run is="wait" at="27.6" for="9" /><Run at="37.2" for="62.8" /></Lane>
+    <Lane name="Pairing on iPhone" state="over" is="done" finish="true" hue="5" now="Finished 12:09"><Fork at="46" from="4" /><Run at="46" for="37" /></Lane>
+    <Lane name="Splits and tabs" state="over" is="done" finish="true" hue="6" now="Finished 10:48"><Run at="0" for="37.8" /></Lane>
+    </slot>
+  </div>
+  <div class="put-away">
+    <Row time="3h" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Thread picker</Row>
+    <Row time="5h" state="hovered" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Import from other apps</Row>
+    <Row time="1d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Name threads after their work</Row>
+    <Row time="1d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Folders for designs</Row>
+    <Row time="2d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Context meter</Row>
+    <Row time="2d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Terminal splits</Row>
+    <Row time="3d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Find in page</Row>
+    <Row time="4d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Artifact themes</Row>
+    <Row time="6d" quick="Move out of Finished" quickicon="history"><Status slot="mark" is="done" />Rename in menus</Row>
+  </div>
+</section>
+
+<script>
+{
+  const band = document.querySelector(".window > .band");
+  const opener = document.querySelector("[data-does=threads]");
+  if (band && opener) {
+    const show = (open) => {
+      band.classList.toggle("open", open);
+      opener.setAttribute("aria-expanded", open);
+    };
+    const close = () => {
+      show(false);
+      opener.focus();
+    };
+    show(band.classList.contains("open"));
+    opener.addEventListener("click", () => show(!band.classList.contains("open")));
+    band.addEventListener("click", ({ target }) => {
+      if (target.closest("[data-does=finished]")) band.classList.toggle("finished");
+      else if (target.closest("[data-does=close-threads]")) close();
+      // Finishing one, or its menu, leaves the threads open.
+      else if (target.closest(".lane, .put-away .row") && !target.closest(".acts, .more, .quick")) close();
+    });
+    addEventListener("pointerdown", (event) => band.contains(event.target) || opener.contains(event.target) || show(false));
+    addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !band.classList.contains("open")) return;
+      event.preventDefault();
+      close();
+    });
+  }
+}
+</script>
+
+<examples>
+  <example name="Open" width="1180"><FlowBand state="open" /></example>
+  <example name="With the finished ones" width="1180"><FlowBand state="open finished" /></example>
+  <example name="No threads" width="1180"><FlowBand state="open"><p class="none">No threads today. Start one with ⌘N.</p></FlowBand></example>
+</examples>

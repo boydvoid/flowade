@@ -1,0 +1,44 @@
+<!-- The terminal under what is open. Its Shells go inside, and share the room. TermTabs go in the tabs slot. -->
+<style>
+  .terminal {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--term-line);
+    border-radius: var(--radius-panel);
+    background: var(--term);
+  }
+  .terminal > header {
+    /* What sits on it uses its colors. */
+    --ink-2: var(--term-ink);
+    --ink-3: var(--term-dim);
+    --fill: var(--term-raised);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    height: 36px;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--term-line);
+  }
+  .terminal > header .space {
+    flex: 1;
+  }
+  .terminal > .shells {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 1px;
+    flex: 1;
+    min-height: 0;
+    background: var(--term-line);
+  }
+</style>
+
+<section class="terminal"><header><slot name="tabs"></slot><IconButton icon="plus" title="New terminal (⌃⇧`)" /><i class="space"></i><IconButton icon="columns" title="Split right (⌘D)" /><IconButton icon="rows" title="Split down (⇧⌘D)" /><IconButton icon="down" title="Hide the terminal (⌃`)" /></header><div class="shells"><slot></slot></div></section>
+
+<examples>
+  <example name="One shell" width="640"><Terminal><TermTab slot="tabs" on="true">flowade</TermTab><Shell><b>flowade main % bun test src</b><span class="green"> 31 pass</span><span class="caret"><span class="blue">flowade</span> main % </span></Shell></Terminal></example>
+  <example name="Split" width="640"><Terminal><TermTab slot="tabs" on="true" busy="true">bun</TermTab><TermTab slot="tabs">design</TermTab><Shell><b>flowade main % bun run dev</b><span class="green">  VITE ready in 78 ms</span></Shell><Shell><b>flowade main % git status --short</b><span class="red"> M src/App.tsx</span></Shell></Terminal></example>
+</examples>

@@ -1,0 +1,35 @@
+<!-- Around what is selected on a canvas, with its name. state: near is only pointed at. -->
+<style>
+  .picked-box {
+    display: block;
+    position: relative;
+    border: 2px solid var(--accent);
+    /* So it shows on a design of any color, even its own. */
+    box-shadow: 0 0 0 1px var(--surface), inset 0 0 0 1px var(--surface);
+  }
+  .picked-box > b {
+    position: absolute;
+    bottom: 100%;
+    left: -2px;
+    padding: 2px 7px;
+    border-radius: var(--radius-small) var(--radius-small) 0 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 550 11px/15px var(--font);
+    white-space: nowrap;
+    box-shadow: 0 0 0 1px var(--surface);
+  }
+  .picked-box.near {
+    border-width: 1px;
+  }
+  .picked-box.near > b {
+    display: none;
+  }
+</style>
+
+<span class="picked-box {state}"><b>{name}</b><slot></slot></span>
+
+<examples>
+  <example name="Selected" width="200"><div style="padding-top: 20px"><Picked name="Row"><Row time="4m">Network pairing</Row></Picked></div></example>
+  <example name="Pointed at" width="200"><Picked state="near" name="Row"><Row time="4m">Network pairing</Row></Picked></example>
+</examples>

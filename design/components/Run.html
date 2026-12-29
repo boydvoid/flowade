@@ -1,0 +1,104 @@
+<!-- A stretch of time on a Lane, in percent of the band. is: run (the agent worked), wait (it waited on you). -->
+<style>
+  .run {
+    position: absolute;
+    top: 50%;
+    left: var(--at);
+    width: var(--for);
+    height: var(--run-height);
+    translate: 0 -50%;
+    border-radius: var(--run-radius);
+    background: var(--hue);
+  }
+  .run.wait {
+    border: 1.5px dashed var(--band-warn);
+    background: none;
+  }
+
+  /* How the themes draw it. */
+  /* A line's stations lie over the dashes of a wait. */
+  [data-theme="transit"] .run:not(.wait) { z-index: 1; }
+  [data-theme="transit"] .run:not(.wait)::before,
+  [data-theme="transit"] .run:not(.wait)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -7px;
+    z-index: 1;
+    width: 15px;
+    height: 15px;
+    translate: 0 -50%;
+    border: 3px solid var(--band-ink);
+    border-radius: 50%;
+    background: var(--band);
+  }
+  [data-theme="transit"] .run:not(.wait)::after {
+    left: auto;
+    right: -7px;
+  }
+  [data-theme="transit"] .run.wait {
+    height: 9px;
+    border: 0;
+    background: repeating-linear-gradient(90deg, var(--hue) 0 5px, transparent 5px 9px);
+  }
+  [data-theme="multitrack"] .run:not(.wait)::before {
+    content: "";
+    position: absolute;
+    inset: 2px 3px;
+    background: #0e100f;
+    opacity: 0.62;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' preserveAspectRatio='none'%3E%3Cpath d='M1 8v4M4 6v8M7 3v14M10 5v10M13 7v6M16 4v12M19 2v16M22 6v8M25 8v4M28 9v2M31 7v6M34 4v12M37 6v8M40 3v14M43 1v18M46 5v10M49 7v6M52 9v2M55 8v4M58 5v10M61 3v14M64 6v8M67 4v12M70 7v6M73 8v4M76 6v8M79 2v16M82 4v12M85 7v6M88 5v10M91 8v4M94 9v2' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 0 50% / 96px 100% repeat-x;
+  }
+  /* Printed one character at a time. */
+  [data-theme="greenbar"] .run:not(.wait) {
+    background: repeating-linear-gradient(90deg, var(--hue) 0 5px, transparent 5px 7px);
+  }
+  [data-theme="greenbar"] .run.wait {
+    border: 0;
+    background: repeating-linear-gradient(90deg, var(--band-warn) 0 2px, transparent 2px 7px);
+  }
+  /* A run is a hatched part, measured from end to end. */
+  [data-theme="cyanotype"] .run:not(.wait) {
+    border: 1px solid var(--hue);
+    background: repeating-linear-gradient(135deg, var(--hue) 0 1px, transparent 1px 6px), var(--band);
+  }
+  [data-theme="cyanotype"] .run.wait {
+    border-width: 1px;
+  }
+  /* The second ink never quite lands on the first. */
+  [data-theme="riso"] .run:not(.wait)::before {
+    content: "";
+    position: absolute;
+    inset: 3px -3px -3px 3px;
+    background: radial-gradient(circle, light-dark(#1b2a78, #14174a) 1.1px, transparent 1.5px) 0 0 / 5px 5px;
+    opacity: 0.75;
+  }
+  [data-theme="folio"] .run:not(.wait)::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1px;
+    height: 9px;
+    translate: 0 -50%;
+    background: var(--hue);
+  }
+  [data-theme="folio"] .run.wait {
+    height: 0;
+    border-width: 0 0 2px;
+    border-style: dotted;
+  }
+  [data-theme="clear"] .run.wait {
+    border: 2.5px dashed var(--band-ink);
+  }
+  [data-theme="clear"] .lane.over .run {
+    border: 2.5px solid var(--band-ink);
+    background: none;
+  }
+</style>
+
+<i class="run {is}" style="--at: {at}%; --for: {for}%" title="{title}"></i>
+
+<examples>
+  <example name="Worked, then waited on you" width="420"><Lane name="Rename release script" is="needs-you" now="Waiting 8m"><Run at="10" for="60" /><Run is="wait" at="71" for="29" /></Lane></example>
+</examples>

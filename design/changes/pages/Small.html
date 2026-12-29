@@ -1,0 +1,15 @@
+<!doctype html>
+<html data-theme="pure">
+<title>10. A small window</title>
+<!-- With little room there is one column, and the list of files gives way first. -->
+
+<BenchWindow list="hidden">
+  <span slot="live"><span class="plus">+10</span> <span class="minus">−6</span></span>
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail><Stop on="true" is="here" count="4">Not committed</Stop><Stop>Commits</Stop><Stop>Pull request</Stop></Trail>
+    <Review><ShipRows slot="files" /><ShipFiles /><LineAsk hidden="hidden" /></Review>
+    <NextStep><Input slot="above" value="Rename the release script to ship" label="Commit message" /><IconButton slot="above" icon="agent" title="Write the message for me" /><Icon name="branch" /><span data-count="true">4 of 4 files</span><Button slot="actions">Open a pull request</Button><Button slot="actions" kind="primary">Commit</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said by="you">Rename the release script to ship.</Said><Steps says="Edited 4 files, ran 3 commands" /><Said>The script is <code>bun run ship</code> now. <code>bun run release</code> still works.</Said></template>
+</BenchWindow>
+</html>

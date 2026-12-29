@@ -1,0 +1,61 @@
+<!-- The child threads of the thread you are in, at the top of its chat. Put a Row in it for each. tally says how they stand. It folds to one line, and the plus starts another. -->
+<style>
+  .child-threads {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    flex: none;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .child-threads > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 3px 0 10px;
+    border-radius: var(--radius-control);
+    list-style: none;
+  }
+  .child-threads > summary::-webkit-details-marker {
+    display: none;
+  }
+  .child-threads > summary:hover {
+    background: var(--fill);
+  }
+  .child-threads > summary > .icon {
+    --size: 11px;
+    color: var(--ink-3);
+    transition: rotate 0.15s;
+  }
+  .child-threads[open] > summary > .icon {
+    rotate: 90deg;
+  }
+  .child-threads > summary b {
+    font-weight: 600;
+  }
+  .child-tally {
+    flex: 1;
+    overflow: hidden;
+    color: var(--ink-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .child-threads .row {
+    padding-left: 28px;
+    color: var(--ink);
+  }
+</style>
+
+<details class="child-threads" open="{open}"><summary><Icon name="chevron" /><b>Child threads</b><span class="child-tally">{tally}</span><IconButton icon="plus" does="new-child" title="New child thread" /></summary><div class="child-rows"><slot></slot></div></details>
+
+<script>
+// Its button doesn't fold it.
+for (const el of document.querySelectorAll(".child-threads > summary")) el.addEventListener("click", (event) => event.target.closest(".icon-button") && event.preventDefault());
+</script>
+
+<examples>
+  <example name="Open" width="372"><ChildThreads open="true" tally="1 of 3 done"><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ChildThreads></example>
+  <example name="Folded" width="372"><ChildThreads tally="1 of 3 done" /></example>
+</examples>

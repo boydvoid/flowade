@@ -1,0 +1,98 @@
+<!-- A design in the list of them, with its frames drawn small. icon stands in for them on what isn't a design, such as Styles.
+     does is what an agent does to it right now, such as "Editing Map". Then it is lit, the agent is on it, and the page it is on is filled in. -->
+<style>
+  .design-card {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .design-card:hover {
+    border-color: var(--ink-3);
+  }
+  .design-card > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 104px;
+    border-bottom: 1px solid var(--line);
+    background: var(--sunken);
+    color: var(--ink-2);
+  }
+  .design-card > span .icon {
+    --size: 26px;
+  }
+  .design-card > span .icon- {
+    display: none;
+  }
+  .design-card > span > i:not(.icon) {
+    width: 34px;
+    height: 58px;
+    border: 1px solid var(--line-strong);
+    border-radius: min(3px, var(--radius-small));
+    background: var(--lifted);
+  }
+  .design-card > span .icon:not(.icon-) ~ i:not(.icon) {
+    display: none;
+  }
+  .design-card .on-it,
+  .design-card .does {
+    display: none;
+  }
+  .design-card:not([data-does=""]) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 34%, transparent);
+    animation: design-card-breathes 2.4s ease-in-out infinite;
+  }
+  @keyframes design-card-breathes {
+    50% { box-shadow: 0 0 0 1px var(--accent), 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent); }
+  }
+  .design-card:not([data-does=""]) > span > i:not(.icon):nth-of-type(3) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 30%, var(--lifted));
+  }
+  .design-card:not([data-does=""]) .on-it {
+    display: block;
+    margin-left: -22px;
+    scale: 2;
+  }
+  .design-card:not([data-does=""]) .does {
+    display: block;
+    overflow: hidden;
+    color: var(--accent);
+    font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .design-card:not([data-does=""]) .is {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .design-card {
+      animation: none !important;
+    }
+  }
+  .design-card > div {
+    padding: 10px 14px;
+  }
+  .design-card strong {
+    display: block;
+    font-weight: 650;
+  }
+  .design-card small {
+    color: var(--ink-2);
+    font-size: 0.94em;
+  }
+</style>
+
+<button class="design-card" data-does="{does}"><span><Icon name="{icon}" /><i></i><i></i><i></i><b class="on-it"><Face is="working" /></b></span><div><strong>{name}</strong><small class="is">{detail}</small><small class="does">{does}</small></div></button>
+
+<examples>
+  <example name="A design" width="240"><DesignCard name="Mobile pairing" detail="3 frames, 2h ago" /></example>
+  <example name="Styles" width="240"><DesignCard icon="palette" name="Styles" detail="The tokens everything uses" /></example>
+  <example name="Components" width="240"><DesignCard icon="component" name="Components" detail="98 components" /></example>
+  <example name="An agent is on it" width="240"><DesignCard name="Launch film" detail="10 pages, 12m ago" does="Editing Map" /></example>
+</examples>

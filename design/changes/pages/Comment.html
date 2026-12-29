@@ -1,0 +1,20 @@
+<!doctype html>
+<html data-theme="pure">
+<title>5. Answer a review</title>
+<!-- What reviewers say is on the line it is about. Let Claude do it, or change the line yourself: the new side can be typed in here too. -->
+
+<BenchWindow mine="true">
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail><Stop>Not committed</Stop><Stop is="here" count="3">Commits</Stop><Stop on="true" is="bad" count="42">Pull request</Stop></Trail>
+    <PullHead name="Rename the release script to ship" number="42"><code>feat/ship</code><span>Maya asked for 1 change</span><Segment slot="views">About</Segment><Segment slot="views" on="true">Files <small>4</small></Segment></PullHead>
+    <Review mode="pull" says="Everything in the pull request">
+      <ShipRows slot="files" comments="1" />
+      <DiffFile in="scripts/" name="ship.ts" note="was release.ts" added="+3" removed="−1"><Pair n="8" m="8">const dry = process.argv.includes("--dry-run");</Pair><Pair n="9" m="9"> </Pair><Change><Pair is="changed" n="10" m="10"><span slot="was">export async function <mark>release</mark>({ sign, out }: Options) {</span>export async function <mark>ship</mark>({ sign, out }: Options) {</Pair><Pair is="added" m="11">  if (dry) console.log("Nothing will be published.");</Pair><Pair is="added" m="12"> </Pair></Change><LineTalk><Remark by="Maya" time="20m">This prints, then goes on to sign and copy it anyway. Can a dry run stop before that?</Remark><Remark by="Claude" time="now">You're right, it only skipped publishing. I can return after the build, so nothing is signed or copied.</Remark><Button slot="actions" size="small">Settle</Button><Button slot="actions" kind="primary" size="small"><Icon name="agent" />Let Claude do it</Button></LineTalk><Pair n="11" m="13">  await build(out);</Pair><Pair n="12" m="14">  if (sign) await codesign(out);</Pair></DiffFile>
+      <DiffFile name="package.json" added="+2" removed="−1"><Pair n="11" m="11">    "app:build": "bun scripts/build.ts",</Pair><Change><Pair is="changed" n="12" m="12"><span slot="was">    "<mark>release</mark>": "bun scripts/<mark>release</mark>.ts",</span>    "<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",</Pair><Pair is="added" m="13">    "release": "bun run ship",</Pair></Change><LineTalk settled="true" by="Jonas asked about the old name. Settled by you." /></DiffFile>
+      <LineAsk hidden="hidden" />
+    </Review>
+    <NextStep><span>1 comment to settle</span><Button slot="actions">Ask Maya to look again</Button><Button slot="actions" kind="primary" disabled="true">Merge into main</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Event icon="pull" tone="ok" name="Opened pull request 42"><code>feat/ship</code></Event><Said by="you">Fix the test that failed on the pull request.</Said><Steps says="Edited a file, ran 2 commands" /><Said>It expects the new words now, and all 214 tests pass.</Said><Event icon="commit" tone="ok" name="Committed and pushed"><code>c90f1e2</code></Event><Event icon="comment" name="Maya commented">on <code>ship.ts</code></Event></template>
+</BenchWindow>
+</html>

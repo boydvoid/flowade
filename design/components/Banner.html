@@ -1,0 +1,52 @@
+<!-- Something to know or fix before going on. tone: warn, bad, or info. What to do about it goes inside. -->
+<style>
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px 11px 14px;
+    border-radius: var(--radius-card);
+    background: var(--warn-soft);
+  }
+  .banner > .icon {
+    align-self: flex-start;
+    margin-top: 2px;
+    color: var(--warn);
+  }
+  .banner.bad {
+    background: var(--bad-soft);
+  }
+  .banner.bad > .icon {
+    color: var(--bad);
+  }
+  .banner.info {
+    background: var(--accent-soft);
+  }
+  .banner.info > .icon {
+    color: var(--accent-ink);
+  }
+  .banner > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .banner strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .banner p {
+    margin: 1px 0 0;
+    color: color-mix(in srgb, var(--ink) 82%, transparent);
+    line-height: 1.45;
+  }
+</style>
+
+<div class="banner {tone|warn}"><Icon name="{icon|alert}" /><div><strong>{title}</strong><p>{detail}</p></div><slot></slot></div>
+
+<examples>
+  <example name="Signed out" width="560"><Banner tone="bad" title="Claude Code signed out during this turn" detail="Nothing is lost. Sign in again and the thread picks up from the last message."><Button kind="primary">Sign in</Button></Banner></example>
+  <example name="Usage limit" width="560"><Banner title="You've reached your Claude usage limit" detail="It resets at 6:00 PM. To keep going now, switch provider: the new one is handed this conversation."><Button>Switch provider</Button></Banner></example>
+  <example name="It crashed" width="560"><Banner tone="bad" title="The Codex CLI stopped unexpectedly" detail="Exit code 1. The transcript is saved up to the last message, and no file was left half written."><Button>Restart</Button></Banner></example>
+  <example name="Model not on plan" width="560"><Banner title="This model isn't on your ChatGPT plan" detail="Pick another model for this thread, or change Codex's default model in Providers."><Button>Choose model</Button></Banner></example>
+  <example name="The Mac is asleep" width="560"><Banner icon="moon" title="Mac Studio is asleep" detail="A message you queue sends when it wakes." /></example>
+</examples>

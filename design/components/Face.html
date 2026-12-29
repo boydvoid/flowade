@@ -1,0 +1,93 @@
+<!-- Where a thread stands, as the agent's face, for lists and names. is: needs-you, working, idle, done or failed, as in Status.
+     Inside something with data-look="plain" it is a Status instead. -->
+<style>
+  .face {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+  }
+  .face > .status,
+  [data-look="plain"] .face > svg {
+    display: none;
+  }
+  [data-look="plain"] .face > .status {
+    display: grid;
+  }
+  .face > svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    overflow: visible;
+    color: var(--accent);
+  }
+  .face .face-body {
+    fill: currentColor;
+  }
+  .face .face-eyes > * {
+    fill: none;
+    stroke: var(--surface);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .face .face-eyes .open {
+    fill: var(--surface);
+    stroke: none;
+  }
+  .face .face-eyes > * {
+    display: none;
+  }
+  .face.working .open,
+  .face.needs-you .open,
+  .face.done .happy,
+  .face.failed .crossed,
+  .face.idle .shut {
+    display: block;
+  }
+  .face.needs-you > svg {
+    color: var(--warn);
+    animation: face-hop 2.6s infinite;
+  }
+  .face.done > svg {
+    color: var(--ok);
+  }
+  .face.failed > svg {
+    color: var(--bad);
+  }
+  .face.idle > svg {
+    color: var(--ink-3);
+  }
+  .face.working .face-eyes {
+    animation: face-look 3.4s infinite;
+  }
+  @keyframes face-look {
+    0%, 28% { translate: -1.3px -1px; }
+    36%, 64% { translate: 1.3px -1px; }
+    72%, 92% { translate: 0 0.6px; }
+    100% { translate: -1.3px -1px; }
+  }
+  @keyframes face-hop {
+    0%, 24%, 100% { translate: 0; }
+    6%, 18% { translate: 0 -2.5px; }
+    12% { translate: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .face > svg,
+    .face .face-eyes {
+      animation: none !important;
+    }
+  }
+</style>
+
+<span class="face {is|idle}"><Status is="{is|idle}" /><svg viewBox="0 0 16 16" aria-hidden="true"><path class="face-body" d="M8 1.6c3.6 0 6.2 2.7 6.2 6.4v3.6c0 1.8-1 2.8-2.7 2.8h-7c-1.7 0-2.7-1-2.7-2.8V8c0-3.7 2.6-6.4 6.2-6.4z" /><g class="face-eyes"><path class="open" d="M5.7 5.6c.7 0 1.2.8 1.2 1.8s-.5 1.8-1.2 1.8-1.2-.8-1.2-1.8.5-1.8 1.2-1.8zm4.6 0c.7 0 1.2.8 1.2 1.8s-.5 1.8-1.2 1.8-1.2-.8-1.2-1.8.5-1.8 1.2-1.8z" /><path class="happy" d="M4.4 8.4c.3-1.3 2-1.3 2.4 0m2.4 0c.3-1.3 2-1.3 2.4 0" /><path class="crossed" d="M4.7 6.3l2 2m0-2l-2 2m4.6-2l2 2m0-2l-2 2" /><path class="shut" d="M4.6 7.6c.5.7 1.6.7 2.1 0m2.6 0c.5.7 1.6.7 2.1 0" /></g></svg></span>
+
+<examples>
+  <example name="Needs you" width="90"><Face is="needs-you" /></example>
+  <example name="Working" width="90"><Face is="working" /></example>
+  <example name="Not started" width="90"><Face /></example>
+  <example name="Done" width="90"><Face is="done" /></example>
+  <example name="Failed" width="90"><Face is="failed" /></example>
+  <example name="In a list" width="240"><Row time="now" state="current"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row><Row time="2h"><Face slot="mark" is="done" />Splits and tabs</Row></example>
+  <example name="In a list, plain" width="240"><div data-look="plain"><Row time="now" state="current"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row><Row time="2h"><Face slot="mark" is="done" />Splits and tabs</Row></div></example>
+</examples>

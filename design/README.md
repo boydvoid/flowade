@@ -1,0 +1,78 @@
+# FlowADE design
+
+The Elyx project for FlowADE. Open this folder in Elyx, or use the `elyx` CLI from here.
+
+- `overview.elyx` places every screen on one board, plus the thread in the dark appearance.
+- `tokens/` holds colors (light, with dark values in `colors-dark.elyx`) and lengths (radius, spacing, fixed sizes).
+- `components/` holds text styles, icons, controls, status marks, the window shell, and the thread, list and settings parts.
+- `blocks/` holds larger pieces shared by several screens.
+- `components/logo.elyx` holds the mark and the logo, and `screens/brand.elyx` shows them with the app icons. The finished SVGs are in `resources/assets/logo/`.
+- `screens/` holds one file per screen. `states.elyx` and `composer-menus.elyx` hold several small examples each.
+
+## New FlowADE
+
+`new-flowade/` is a FlowADE design (HTML and CSS, not Elyx): open it from Design in the app. The Areas are across the top, and a sidebar at the left lists what the open one holds: threads, notes, designs, files, or what reached the Inbox. ⌘B hides it. A thread has no tab: choosing one in the sidebar shows it in place of the last. The thread is in the chat, which is always right of what is open (`components/ChatPanel.html`). ⌘J collapses it to a strip at the right edge, and ⇧⌘J lets it float over the window, where it collapses to its header. Both are remembered, the same in every Area. Notes, designs, files, pages and changes have tabs. A button in the top bar says how the threads stand, and opens them over the window, each as a lane over time. The app keeps the window with a sidebar too, and Appearance in Settings switches between them.
+
+Its ten themes are in `styles.css`, each light and dark. Pure is the default. Switch between them with the theme menu on a canvas, and change them in Styles. A theme gives the tokens other values, and how it draws a lane or a panel is in that component. Every theme has the same layers, darkest at the bottom in light and in dark: `--chrome` for the window, `--surface` for a panel, `--lifted` for what lies on a panel. The font is Geist in every theme, so switching never moves the text. The other fonts in `fonts/` are for the launch video, each with its license.
+
+Its screens are built from `components/`, which has the parts of the app: controls, menus and sheets, what a thread shows, and each Area's own parts. Change a part there and each screen that uses it follows.
+
+## Workbench
+
+`one-conversation/` is the window FlowADE starts with, without Areas or tabs. The chat has a fixed place at the right, with its thread's name over it, and beside it is a bench with the design, code, note and terminal you put there. ⌘J hides the chat and brings it back. Picking a thread brings it back too. Nothing moves unless you move it, and the arrangement is the same in every thread. Another thread's question comes to the chat you are in. The window is `components/Workbench.html`, with `Piece`, `BenchTool` and `FromThread`. In the app it is `src/components/bench/`, where the web has a place on the bench too. The design also selects the same part in the chat, the design and the code at once. In the app, an open design file goes to the line of what is selected on the canvas, and no more than that yet.
+
+## New sidebar
+
+`new-sidebar/` is the next sidebar of the workbench. It shows one list at a time, chosen at its top, in place of all four under each other. Design comes first: `components/DesignTree.html` puts components in folders, and the pages in a design too, as designs already could be. Things are dragged there, or picked and grouped with ⌘G, or an agent sorts them. Each part can be grouped by when things changed instead, and components by the designs that use them. Folders only change the list and never move a file: they are in the `canvas.json` of the design, or of the components, as `folders` and a `folderId` on each frame. `Sidebar` is around it, with `SideTabs`, `TreeHead` and `TreeRow`. In the app the sidebar is `src/components/bench/list.tsx`, the design list `src/components/design/tree.tsx`, and what it shows comes from `src/lib/design-tree.ts`.
+
+## Changes and pull requests
+
+`changes/` shows how work gets from your files to main, on the bench. `components/Trail.html` is that way as a line: not committed, commits, pull request, main. What it stops at is under it, and `NextStep` at the bottom always holds what to do next. `Review` is the diff editor: changed files in one scroll, in one column or side by side, with a tick on each change for what goes in the commit. The new side can be typed in, and lines you pick go to the chat with `LineAsk`. In the app it is `src/components/changes/`, with what goes in a commit in `src/lib/changes.ts`, and the host does the Git in `host/src/changes.ts` and the GitHub, through its command `gh`, in `host/src/pulls.ts`. Two things are a design only: an agent that keeps at a pull request by itself, and one that puts what it found on the lines of someone else's. In the app it says that in the chat.
+
+## Every pull request, on any host
+
+`pull-requests/` shows the open pull requests of every project in Changes, beside this thread's own (`components/PullPlaces.html`). What waits for you is first, and each `PullRow` says the one thing to know now. One opens in the screen `changes/` has, where you comment, approve, ask for changes and merge, with the rest in a menu in its `PullHead`. It is the same for GitHub, GitLab, Bitbucket, Azure DevOps, Forgejo and Gitea: only the number, the words and what the host allows differ. Hosts come from the projects' Git remotes, and are connected in Settings. The app has all of it for GitHub, through `gh`, in `src/components/changes/`: the list is `open-pulls.tsx`, one pull request is `one-pull.tsx`, and what can be done with it is `controls.tsx`. The other hosts, connecting them in Settings, and the switch that lets agents write on a host are a design only.
+
+## Speech to text
+
+`speech/` shows speaking a message instead of typing it. The microphone is beside the send button in `components/Write.html`, and ⇧⌘D presses it. The words go in the message as you say them, lighter while they may still change. The check keeps them to edit, the arrow sends them, and Escape puts the message back as it was. The agent's character comes up from behind the box with headphones on, moves with how loud you are, and takes its pencil for the last words. It doesn't come while it works, since it is in the chat then. In the app the words come from a model on the computer, and it is `Composer` in `src/components/agents/composer.tsx`.
+
+## The box is the agent
+
+`alive/` is another way to do it: the box you write in is the agent's body, instead of the agent coming up from behind it. `components/Alive.html` takes the place of `Write`, `Blob` and `Doing` in a chat, and `three/box.js` draws its body behind the text. Each key is a ripple, its head goes along with the text, your voice runs along its edge, and what you send leaves it as a drop. It has the color of the theme's cards, with its eyes and send button in the accent, and `kind="bold"` is all in the accent. In the app it is `Composer` in `src/components/agents/composer.tsx`, with its body in `src/lib/box/`. Under Appearance the person can have a plain box instead.
+
+While the agent works, the box itself rises into what it does, never an object standing on it, the same states as `components/Blob.html`: thoughts, a book, a magnifying glass, a pencil, blocks, a drop, a terminal, a world, three heads, and "!" and a check when it needs you or is done. They are the `SHAPES` in `three/box.js`, `data-is` on `Alive` picks one, and `data-doing` is the few words beside it. Typing always brings its own head back. `agent/pages/InTheBox.html` has all of them. In the app they are `src/lib/box/shapes.ts`, picked by what `src/lib/at-work.ts` says the thread does. There the last line of the chat already says it in words, so the box doesn't.
+
+## The character on every panel
+
+`character/` puts the agent on the panels themselves. Each panel's header has it in the middle: asleep when nothing is going on there, and awake with a few words while an agent works, needs you or is done. Click it and the same body grows into a chat over the panel, with its thread, a new one, or a list to pick from. You write in `Alive` there, and the face goes from the top of the chat to that box. With the plain box chosen under Appearance it is `Write`. The chat can move to the side too. It is `components/Perch.html`, drawn by `three/box.js`, with `Face` for the threads in the sidebar and `AgentBench` for the window around them. The panels are on `components/Reel.html`, one strip at full height that goes on past the sides of the window, as in Hyprland's scrolling layout. Another panel makes the strip longer and never the others smaller. Nothing moves unless you move it, so the tools at the top are its map: lit for what is in sight, with the face of an agent that is somewhere else. With `data-look="plain"` on anything around them the same things are a pill, a card and status marks, and do the same. Start with the TryIt page, which can be used. In the app the strip is `src/components/bench/pieces.tsx`, the agent on a panel `src/components/bench/perch.tsx`, and what each one shows comes from `src/lib/standing.ts`.
+
+## Command K is the agent
+
+`command-k/` makes what ⌘K opens the agent too: the box is its body, and its head is on the top edge, as in `Alive`. The head comes up as it opens, goes along with what you type, looks down at the row you reach with the arrows, and tilts when nothing matches. Typing makes the box wider, for the results and a look at the chosen one. It is `components/Jump.html`, drawn by `three/box.js`. With the plain box chosen under Appearance it has no head. In the app it is `src/components/panels/jump.tsx`, with its body in `src/lib/box/`.
+
+## Every project at once
+
+`on-a-selection/` is what you can do with something selected in a design: send it to the open chat, start a new chat, or comment. The three are in `components/Starter.html`, and `SelectBench` is the window to try them in. In the app the menu is `StartMenu` in `src/components/design/comments.tsx`, and `src/lib/sent.ts` keeps what waits in a chat.
+
+`all-projects/` takes away the project you are in. Every project you added is in the sidebar, one under the other in each list, and what is on the bench can come from any of them, with its project's tile in the header. `components/ProjectPick.html` on the box you write in says which project a new thread is for, with the branch beside it. Once a thread has started it stays in its project. The menu adds projects too, as does Add a project over the list, and ⌘O opens it. `ProjectsSidebar` takes the place of `Sidebar`, `ProjectGroup` is one project in it, and `ProjectsBench` is the window. A thread can have child threads, one level deep. `ThreadFamily` has them under their parent in the sidebar, `ChildThreads` lists them at the top of the parent's chat, and `ParentThread` is the way back from one. A child stays in its parent's project and tells it when it is done. It starts with only a `Brief` from the parent, which can be changed first, and works in the same files unless it is given its own branch in `ChildBranch`. An agent that starts several that edit gives each its own. `MergeChild` then takes the changes to the parent. The app has all of it but the child threads, which are a design only: the box's project is in `src/components/project-pick.tsx`, adding one in `src/components/add-project.tsx`, and the lists in `src/components/sidebar-list.tsx`.
+
+## Modes
+
+`modes/` is the next window, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces.
+
+Projects are separate: each has its own threads, designs, files, notes and modes, and comes back as you left it. What you are in is joined to the screen. The projects are in the sidebar with their threads under them, as in `all-projects/`. The one you are in is lit up to the screen, and the thread and the mode run into the screen itself. Picking a thread of another project goes to that project.
+
+The colors are the theme's own. The default is Pure, light or dark as the system has it. A project can have its own theme, its own light or dark, and its own window, screen, text and accent colors, and the whole window changes with the project. What a project doesn't choose is the same as in every project.
+
+Every setting is in one file, `settings.json`, in FlowADE's data folder. `appearance` is for every project, and `projects` has only what a project does differently. FlowADE reads the file again when it changes, so it can be edited in any editor. When something in it is wrong, FlowADE says what and keeps the last settings that worked. Sign-ins and keys are never in it, and neither is what is only remembered, such as which tabs are open. Settings are `components/ModesSettings.html`, on pages 12 to 14.
+
+The window is `components/ModesWindow.html`, with `ProjectGroup` and `ModeTab`. It takes the place of the workbench and of every project at once, which can still be chosen in Settings. In the app it is `src/components/modes/`, with the modes in `src/lib/modes.ts`, what each project had open in `src/lib/panels.ts`, and the settings in `src/lib/settings.ts`.
+
+## Type
+
+Type is Geist for the interface and Menlo for code. Both must be installed for renders to match.
+
+Check the project with `elyx diagnostics`, and render a screen with `elyx render screens/agents-thread.elyx -o /tmp/thread.png`. Add `--context appearance=dark` for dark.
+
+`agent/` shows an agent at work: a soft character that changes shape with what the agent does, on the canvas beside the part it is changing and in the chat. It is `components/Blob.html`, used by `AtWork` and `Doing`. On the canvas each thing it does also shows over the page, in `AtWork`, and `agent/pages/OnTheCanvas.html` has all of them. `three/blob.js` draws it with Three.js, which is beside it with its license, cut down to what the character needs. In the app the character is `src/components/blob.tsx` and `src/lib/blob/`, `src/lib/at-work.ts` follows what each agent does, and `src/components/design/agents-here.tsx` puts it on the canvas.

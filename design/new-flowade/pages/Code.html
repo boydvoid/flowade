@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<title>Code</title>
+<!-- A file open to edit, with the project's files, the terminal and the chat showing. -->
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+  .stack {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 190px;
+    gap: var(--panel-gap);
+    min-height: 0;
+  }
+</style>
+
+<Window>
+  <TopBar code="true" list="true" terminal="true" chat="true" elsewhere="2" />
+  <FlowBand />
+  <div class="places"><Segments label="In sight"><Segment>Files</Segment><Segment on="true">Editor</Segment><Segment>Chat</Segment></Segments></div>
+  <main>
+    <FileList />
+    <div class="stack here">
+      <Panel class="focused">
+        <Tab slot="head" icon="code" on="true" close="true">pair.ts</Tab><Tab slot="head" icon="code">wake.ts</Tab><IconButton slot="head" icon="plus" title="New tab (⌘T)" />
+        <CodeFile path="host / src / pair.ts" at="Line 42, column 7">
+          <Line n="38">import { randomInt } from "node:crypto";</Line><Line n="39">import type { Device } from "@shared/protocol";</Line><Line n="40"> </Line><Line n="41"><em>/** How long a code can be used. */</em></Line><Line n="42">const QR_EXPIRY_MS = 5 * 60_000;</Line><Line n="43">const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";</Line><Line n="44"> </Line><Line n="45"><em>/** A code both screens show. It works once. */</em></Line><Line n="46">export function newCode(device: Device, now = Date.now()) {</Line><Line n="47">  const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");</Line><Line n="48">  return { code, device: device.id, expiresAt: now + QR_EXPIRY_MS };</Line><Line n="49">}</Line><Line n="50"> </Line><Line n="51">export const expired = (code: { expiresAt: number }) => Date.now() > code.expiresAt;</Line>
+        </CodeFile>
+      </Panel>
+      <Terminal><TermTab slot="tabs" on="true">flowade</TermTab><Shell><b>flowade main % bun test host</b><span class="green"> 214 pass</span><span class="dim"> 0 fail</span></Shell></Terminal>
+    </div>
+    <ChatPanel>
+      <strong slot="head">New chat</strong><span slot="head" class="quiet"></span><IconButton slot="head" icon="plus" title="New chat" />
+      <Blank icon="chat" title="Ask about what's open" detail="The chat works on the focused tab, in FlowADE. Pin it to keep it on one tab." />
+      <footer slot="foot"><Write hint="Ask about this, or anything"><Chip slot="with"><Icon name="code" />pair.ts <small>focused</small></Chip></Write></footer>
+    </ChatPanel>
+  </main>
+</Window>
+</html>

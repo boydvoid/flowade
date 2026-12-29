@@ -1,0 +1,697 @@
+<!-- A project's designs and components in folders, for the Sidebar. Drag things onto a folder, or pick several with ⌘ or ⇧ click and press ⌘G. The pages in a design have folders too.
+     Each part can also be grouped by when things changed, and components by the designs that use them. Those groups keep themselves.
+     shows starts it somewhere: loose (nothing in folders yet), sorted (just sorted), menu (the ways to group), used (grouped by where they are used), picked, dragging, naming, or filter.
+     It sends tree-open with what was chosen. -->
+<style>
+  .design-tree {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+    min-height: 0;
+  }
+  .design-tree > .input {
+    flex: none;
+    height: 28px;
+    padding: 0 8px;
+    border-color: transparent;
+    background: var(--fill);
+    font-size: 12.5px;
+  }
+  .design-tree > .rows-of {
+    flex: 1;
+    min-height: 0;
+    margin-top: 6px;
+    padding-bottom: 12px;
+    overflow: hidden auto;
+    outline: none;
+    scrollbar-width: none;
+  }
+  .design-tree .none {
+    margin: 0;
+    padding: 6px 8px 6px 24px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .design-tree .offer {
+    display: grid;
+    gap: 8px;
+    margin: 2px 0 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    font-size: 12.5px;
+  }
+  .design-tree .offer p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .design-tree .offer div {
+    display: flex;
+    gap: 4px;
+  }
+  .design-tree > .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 40px;
+    margin-bottom: 6px;
+    padding: 0 6px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+  }
+  .design-tree > .bar b {
+    flex: 1;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .design-tree > .bar[hidden] {
+    display: none;
+  }
+  .design-tree > .toast {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 8px;
+    left: 0;
+    justify-content: space-between;
+    font-size: 12.5px;
+  }
+  .design-tree > .menu {
+    position: absolute;
+    z-index: 4;
+    width: 216px;
+    max-height: 340px;
+    overflow: hidden auto;
+    font-size: 12.5px;
+    scrollbar-width: none;
+  }
+  .design-tree > .dragged {
+    position: fixed;
+    z-index: 5;
+    font-size: 12.5px;
+    pointer-events: none;
+  }
+  .design-tree > .dragged b {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 11px;
+  }
+</style>
+
+<div class="design-tree" data-shows="{shows}">
+  <Input icon="search" hint="Find a design, page or component" label="Find a design, page or component" />
+  <div class="rows-of" role="tree" aria-label="Design" tabindex="0"></div>
+  <div class="bar" hidden><b></b><Button size="small" kind="primary">Group</Button><Kbd>⌘G</Kbd><IconButton icon="close" title="Pick none (Esc)" /></div>
+  <template data-of="row"><TreeRow open="false" /></template>
+  <template data-of="head"><TreeHead><IconButton icon="group" title="Group by" /><IconButton icon="folder-plus" title="New folder" /></TreeHead></template>
+  <template data-of="offer"><div class="offer"><p>146 components in one long list. An agent can sort them into folders by what they are for.</p><div><Button size="small" kind="primary">Sort them</Button><Button size="small" kind="quiet">Not now</Button></div></div></template>
+  <template data-of="menu"><Menu></Menu></template>
+  <template data-of="choice"><MenuItem icon="folder" hint=" " on="false"></MenuItem></template>
+  <template data-of="label"><MenuLabel></MenuLabel></template>
+  <template data-of="toast"><Toast action="Undo"></Toast></template>
+  <template data-of="dragged"><Dragged icon="component"></Dragged></template>
+</div>
+
+<script>
+{
+  // What is in FlowADE's own design folder. "Folder/Inner" is a folder in a folder.
+  const DESIGNS = [
+    ["Agent", "Agent at work", "1d", { "": ["What it can be", "Designing a page", "Designing a component", "Several at once"] }],
+    ["Agent", "Character on every panel", "now", {
+      "With the character": ["An agent on every panel", "Further along the strip", "One as wide as the window", "Click it, and it is the chat", "Asleep: start something", "It needs you", "The chat at the side", "Nobody at work"],
+      "Without the character": ["The panels", "The chat", "Start something"],
+    }],
+    ["Agent", "Speech to text", "3h", { "": ["Try it", "While you speak", "Every state", "The agent listens"] }],
+    ["Agent", "The box is the agent", "5h", { "": ["Try it", "Close up", "Every mood", "In every theme"] }],
+    ["Motion", "Finishing a thread", "6d", { "": ["Glide", "Fold", "Hop", "Cross off"] }],
+    ["Motion", "Launch film", "4d", { "": ["Chat", "Design", "Code", "Threads", "Notes", "Notes, linking", "Browser", "End", "Themes, not in the film", "All of it"] }],
+    ["Window", "New FlowADE", "2h", {
+      Areas: ["Threads", "Threads, with the finished ones", "Agents, with the list", "Design", "Code", "Notes", "Inbox", "Browser and terminal"],
+      "The chat": ["A thread, with other things open", "Chat, floating", "Chat, collapsed", "Chat, floating and collapsed"],
+      "Search and settings": ["Search", "Search, a design", "Settings", "Appearance", "Choose a theme"],
+      "": ["Lists", "A new tab", "Narrow"],
+    }],
+    ["Window", "Sidebar", "3w", { "": ["Sidebar"] }],
+    ["Window", "Workbench", "2d", { "": ["Everything on the bench", "Arranged another way", "Just the design", "Just the code", "A clear bench", "Another thread needs you", "A small window", "The chat put away"] }],
+    ["", "Changes and pull requests", "1d", { "": ["What changed", "Ask about the lines you picked", "Open a pull request", "What a pull request still needs", "Answer a review", "The same lines changed on main", "Merged", "Review someone else's", "When something is in the way", "A small window"] }],
+  ];
+  const COMPONENTS = {
+    Agent: "AgentBench Alive AtWork Blob Doing Perch",
+    Changes: "Boxed Change ChangedRow Changes Clash CommitBox CommitRow Diff DiffFile Gap Line LineAsk LineTalk Need NextStep Pair PullHead Review ShipFiles ShipRows Stop Trail",
+    Chat: "Ask Choice Choices Command Context Did Divided Event Forked Mention Output Picture ReleaseThread Said Session Steps Thinking Write",
+    Controls: "Button Checkbox Chip IconButton Input Kbd Labeled Segment Segments Select SizeFields Slider Switch TextArea",
+    "Design tools": "Bubble Colors DesignCard Motion Picked Pin Remark Starter Token",
+    Inbox: "Banner Update Waiting",
+    Lists: "Blank DesignList Dragged Fact FileList Finished Folder Group Heading InboxList List NotesList Row Section ThreadList TwoLines",
+    Marks: "Badge Bones Dot Face Icon Letters Meter Origin Spinner Status Tile",
+    "Menus and dialogs": "Find GroupMenu Menu MenuItem MenuLabel Result Search Sheet Toast Tooltip",
+    Notes: "Artifact Code CodeFile Page Version",
+    Settings: "Card Setting ThemeCard WindowCard",
+    Threads: "FlowBand Fork Lane Run",
+    Window: "Address AgentsWindow Area ChatPanel InUse Panel ProjectCard ProjectLine ProjectMenu ProjectOption Shell StartTile Tab TermTab Terminal TopBar Window",
+    "Window/Workbench": "BenchTool BenchWindow FromThread Piece Reel Workbench",
+    "": "Stage",
+  };
+  // Where a component is used when that is one design, or none. The others are in several.
+  const USED = {
+    "Changes and pull requests": "Banner Boxed Change ChangedRow Clash CommitRow DiffFile Gap LineAsk LineTalk Need NextStep Pair PullHead Review ShipFiles ShipRows Stop Trail",
+    "Character on every panel": "AgentBench Face Perch Reel",
+    "Launch film": "Artifact Bones Bubble Menu MenuItem Stage",
+    "New FlowADE": "Blank Card Choice Choices CodeFile DesignList FileList Heading InboxList Kbd Letters NotesList Pin Result Search Setting SizeFields StartTile Starter ThemeCard Thinking Update Version Waiting WindowCard",
+    Sidebar: "Area GroupMenu List ProjectCard ProjectMenu ProjectOption TwoLines",
+    "Not used on a page": "Code Colors Command Context DesignCard Diff Divided Dragged Find Forked Labeled Motion Output Picture ProjectLine Session Sheet Slider Toast Token Tooltip",
+  };
+  const TODAY = "WindowCard Write Alive Perch Reel AgentBench Face Piece BenchWindow Blob".split(" ");
+  const THIS_WEEK = "Workbench Icon Stage Review ChangedRow DiffFile Change LineTalk Trail PullHead ShipFiles ShipRows Clash CommitRow Boxed Need NextStep LineAsk Gap Pair".split(" ");
+  const AGES = ["Today", "This week", "Earlier"];
+  const WAYS = [["folders", "Folders", "folder"], ["used", "Where they are used", "design"], ["changed", "Last changed", "history"], ["none", "Nothing, A to Z", "rows"]];
+
+  for (const root of document.querySelectorAll(".design-tree")) {
+    const list = root.querySelector(".rows-of");
+    const find = root.querySelector(":scope > .input input");
+    const bar = root.querySelector(".bar");
+    const copy = (name) => root.querySelector(`[data-of="${name}"]`).content.firstElementChild.cloneNode(true);
+
+    // ── What there is ──
+    let folders = [];
+    let things = [];
+    let last = 0;
+    /** The folder at a path, made when it isn't there. in is the part of the list, or the design, it belongs to. */
+    const folderAt = (path, within) => {
+      let parent = null;
+      for (const name of path.split("/").filter(Boolean)) {
+        let found = folders.find((f) => f.name === name && f.in === within && f.parent === parent);
+        if (!found) folders.push((found = { id: `folder${++last}`, name, in: within, parent, open: false }));
+        parent = found.id;
+      }
+      return parent;
+    };
+    const usedIn = (name) => Object.keys(USED).find((where) => USED[where].split(" ").includes(name)) ?? "In several designs";
+    for (const [path, name, when, pages] of DESIGNS) {
+      const id = `design:${name}`;
+      const age = AGES[/now|h/.test(when) ? 0 : /d/.test(when) ? 1 : 2];
+      things.push({ id, name, in: "designs", folder: folderAt(path, "designs"), when, age, open: false });
+      for (const [group, names] of Object.entries(pages)) for (const page of names) things.push({ id: `${id}/${group}/${page}`, name: page, in: id, folder: folderAt(group, id) });
+    }
+    for (const [path, names] of Object.entries(COMPONENTS))
+      for (const name of names.split(" "))
+        things.push({ id: name, name, in: "components", folder: folderAt(path, "components"), used: usedIn(name), age: AGES[TODAY.includes(name) ? 0 : THIS_WEEK.includes(name) ? 1 : 2] });
+
+    const parts = { designs: { title: "Designs", by: "folders", open: true }, components: { title: "Components", by: "folders", open: true } };
+    const opened = new Set(["In several designs", "Today"]);
+    let current = "design:Character on every panel/Without the character/The panels";
+    let picked = new Set();
+    let from = null;
+    let naming = null;
+    let offers = false;
+    let shown = [];
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const openFolder = (id, within) => {
+      const folder = folders.find((f) => f.id === id || (f.name === id && f.in === within));
+      if (!folder) return;
+      folder.open = true;
+      openFolder(folder.parent);
+    };
+    const holds = (id) => things.filter((t) => t.folder === id).length + folders.filter((f) => f.parent === id).reduce((sum, f) => sum + holds(f.id), 0);
+
+    // ── Drawing it ──
+    const line = ({ id, kind, name, icon, depth, open, note = "", where = false }) => {
+      const row = copy("row");
+      row.dataset.kind = kind;
+      row.dataset.id = id;
+      row.style.setProperty("--depth", depth);
+      if (open === undefined) row.removeAttribute("aria-expanded");
+      else row.setAttribute("aria-expanded", open);
+      row.querySelector(":scope > .icon").className = `icon icon-${icon}`;
+      row.querySelector(".name").textContent = name;
+      row.title = name;
+      const small = row.querySelector("small");
+      small.textContent = note;
+      small.classList.toggle("where", where);
+      if (kind === "group" || where) row.querySelector(".more").remove();
+      row.classList.toggle("current", id === current);
+      row.classList.toggle("picked", picked.has(id));
+      list.append(row);
+      shown.push(id);
+      if (naming === id) {
+        const field = document.createElement("input");
+        field.value = name;
+        field.setAttribute("aria-label", "Name");
+        row.querySelector(".name").before(field);
+      }
+      return row;
+    };
+    const thing = (one, depth) => {
+      const design = one.in === "designs";
+      line({ id: one.id, kind: design ? "design" : "item", name: one.name, icon: design ? "design" : one.in === "components" ? "component" : "frame", depth, open: design ? one.open : undefined, note: one.when });
+      if (design && one.open) branch(one.id, null, depth + 1);
+    };
+    const branch = (within, parent, depth) => {
+      for (const folder of folders.filter((f) => f.in === within && f.parent === parent).sort(byName)) {
+        line({ id: folder.id, kind: "folder", name: folder.name, icon: folder.open ? "folder-open" : "folder", depth, open: folder.open, note: String(holds(folder.id)) });
+        if (!folder.open) continue;
+        branch(within, folder.id, depth + 1);
+      }
+      const own = things.filter((t) => t.in === within && t.folder === parent);
+      // Pages keep the order they have on the canvas.
+      for (const one of within.startsWith("design:") ? own : own.sort(byName)) thing(one, depth);
+    };
+    const grouped = (part, by) => {
+      const all = things.filter((t) => t.in === part).sort(byName);
+      if (by === "none") return all.forEach((one) => thing(one, 0));
+      const names = by === "changed" ? AGES : ["In several designs", ...Object.keys(USED)];
+      for (const name of names) {
+        const inside = all.filter((one) => (by === "changed" ? one.age : one.used) === name);
+        const key = `${part}:${name}`;
+        if (!inside.length) continue;
+        line({ id: key, kind: "group", name, icon: "folder", depth: 0, open: opened.has(name) !== opened.has(key), note: String(inside.length) });
+        if (opened.has(name) !== opened.has(key)) inside.forEach((one) => thing(one, 1));
+      }
+    };
+    const draw = () => {
+      const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+      const top = list.scrollTop;
+      const query = find.value.trim().toLowerCase();
+      list.replaceChildren();
+      shown = [];
+      if (query) {
+        const found = things.filter((t) => t.name.toLowerCase().includes(query)).sort((a, b) => b.name.toLowerCase().startsWith(query) - a.name.toLowerCase().startsWith(query) || byName(a, b));
+        for (const one of found) {
+          const design = one.in.startsWith("design:") ? one.in.slice(7) : "";
+          line({ id: one.id, kind: "item", name: one.name, icon: one.in === "designs" ? "design" : design ? "frame" : "component", depth: 0, note: design || (folders.find((f) => f.id === one.folder)?.name ?? ""), where: true });
+        }
+        if (!found.length) list.append(Object.assign(document.createElement("p"), { className: "none", textContent: "Nothing matches." }));
+      } else {
+        line({ id: "styles", kind: "item", name: "Styles", icon: "palette", depth: 0 }).querySelector(".more").remove();
+        for (const [part, { title, by, open }] of Object.entries(parts)) {
+          const head = copy("head");
+          head.dataset.part = part;
+          head.querySelector(".fold span").textContent = title;
+          head.querySelector(".fold small").textContent = things.filter((t) => t.in === part).length;
+          head.querySelector(".fold").setAttribute("aria-expanded", open);
+          const [group, add] = head.querySelectorAll(".icon-button");
+          group.classList.toggle("on", by !== "folders");
+          group.title = by === "folders" ? "Group by" : `Grouped by: ${WAYS.find((way) => way[0] === by)[1]}`;
+          add.hidden = by !== "folders";
+          if (add.hidden) add.style.display = "none";
+          list.append(head);
+          if (!open) continue;
+          if (part === "components" && offers) list.append(copy("offer"));
+          if (by === "folders") branch(part, null, 0);
+          else grouped(part, by);
+        }
+      }
+      bar.hidden = picked.size < 2;
+      bar.querySelector("b").textContent = `${picked.size} picked`;
+      list.scrollTop = top;
+      if (focused) rowOf(focused)?.focus({ preventScroll: true });
+      const field = list.querySelector(".tree-row input");
+      if (field) named(field);
+    };
+    const rowOf = (id) => [...list.querySelectorAll(".tree-row")].find((row) => row.dataset.id === id);
+
+    // ── Changing it, with a way back ──
+    let undo = null;
+    const change = (says, run) => {
+      const before = JSON.stringify({ folders, things, offers });
+      run();
+      draw();
+      if (says) say(says, () => ({ folders, things, offers } = JSON.parse(before)));
+    };
+    let going = 0;
+    const say = (text, back) => {
+      root.querySelector(":scope > .toast")?.remove();
+      const toast = copy("toast");
+      toast.firstChild.nodeType === 3 ? (toast.firstChild.data = text) : toast.prepend(text);
+      toast.querySelector("button").onclick = () => (back(), toast.remove(), draw());
+      root.append(toast);
+      clearTimeout(going);
+      going = setTimeout(() => toast.remove(), 6000);
+    };
+    const placeName = (id, within) => folders.find((f) => f.id === id)?.name ?? (within.startsWith("design:") ? within.slice(7) : parts[within].title);
+    const move = (ids, folder, within) => {
+      const count = ids.length;
+      const first = [...things, ...folders].find((one) => one.id === ids[0]);
+      change(`${count === 1 ? first.name : count} moved to ${placeName(folder, within)}`, () => {
+        for (const one of things) if (ids.includes(one.id)) one.folder = folder;
+        for (const one of folders) if (ids.includes(one.id)) one.parent = folder;
+        picked = new Set();
+      });
+    };
+    const makeFolder = (within, parent, ids = []) =>
+      change("", () => {
+        const id = `folder${++last}`;
+        folders.push({ id, name: "New folder", in: within, parent, open: ids.length > 0 });
+        for (const one of things) if (ids.includes(one.id)) one.folder = id;
+        openFolder(parent);
+        picked = new Set();
+        naming = id;
+      });
+    const named = (field) => {
+      const folder = folders.find((f) => f.id === naming);
+      const done = (keep) => {
+        if (naming !== folder.id) return;
+        naming = null;
+        if (keep && field.value.trim()) folder.name = field.value.trim();
+        draw();
+        rowOf(folder.id)?.scrollIntoView({ block: "nearest" });
+      };
+      field.onblur = () => done(true);
+      field.onkeydown = (event) => {
+        event.stopPropagation();
+        if (event.key === "Enter") done(true);
+        if (event.key === "Escape") done(false);
+      };
+      field.focus({ preventScroll: true });
+      field.select();
+      field.closest(".tree-row").scrollIntoView({ block: "nearest" });
+    };
+    const groupPicked = (ids = [...picked]) => {
+      const first = things.find((t) => t.id === ids[0]);
+      const same = things.filter((t) => ids.includes(t.id) && t.in === first.in);
+      const at = same.every((t) => t.folder === first.folder) ? first.folder : null;
+      if (parts[first.in]) parts[first.in].by = "folders";
+      makeFolder(first.in, at, same.map((t) => t.id));
+    };
+    /** Whether these can go in that folder: one of the same part or design, and not a folder in itself. */
+    const fits = (ids, folder, within) =>
+      ids.every((id) => {
+        const one = [...things, ...folders].find((o) => o.id === id);
+        for (let at = folder; at; at = folders.find((f) => f.id === at).parent) if (at === id) return false;
+        return one?.in === within && (one.folder === undefined ? one.parent : one.folder) !== folder;
+      });
+
+    // ── Menus ──
+    const closeMenu = () => root.querySelector(":scope > .menu")?.remove();
+    const menu = (at, title, choices) => {
+      closeMenu();
+      const box = copy("menu");
+      if (title) box.append(Object.assign(copy("label"), { textContent: title }));
+      for (const choice of choices) {
+        if (!choice) {
+          box.append(document.createElement("hr"));
+          continue;
+        }
+        const [text, icon, run, { hint = "", on = false } = {}] = choice;
+        const item = copy("choice");
+        item.querySelector(".icon").className = `icon icon-${icon}`;
+        item.querySelector("span").textContent = text;
+        item.querySelector("small").textContent = hint;
+        item.querySelector(".mark").dataset.on = on;
+        item.onclick = () => (closeMenu(), run());
+        box.append(item);
+      }
+      root.append(box);
+      const [a, b] = [root.getBoundingClientRect(), at.getBoundingClientRect()];
+      box.style.right = "0";
+      box.style.top = `${Math.max(0, Math.min(b.bottom - a.top + 2, a.height - box.offsetHeight - 8))}px`;
+    };
+    const groupMenu = (part) => {
+      const at = list.querySelector(`[data-part="${part}"] .icon-button`);
+      menu(at, `Group ${part} by`, WAYS.filter(([by]) => part === "components" || by !== "used").map(([by, name, icon]) => [name, icon, () => ((parts[part].by = by), (parts[part].open = true), (picked = new Set()), draw()), { on: parts[part].by === by }]));
+    };
+    const moveMenu = (at, ids) => {
+      const within = [...things, ...folders].find((one) => one.id === ids[0]).in;
+      const into = (parent, before) => folders.filter((f) => f.in === within && f.parent === parent).sort(byName).flatMap((f) => [[f, before + f.name], ...into(f.id, `${before}${f.name} / `)]);
+      const choices = into(null, "").filter(([f]) => fits(ids, f.id, within)).map(([f, name]) => [name, "folder", () => move(ids, f.id, within)]);
+      if (fits(ids, null, within)) choices.push(null, ["Not in a folder", "up", () => move(ids, null, within)]);
+      menu(at, "Move to", choices.length ? choices : [["New folder", "folder-plus", () => groupPicked(ids)]]);
+    };
+    const rowMenu = (row) => {
+      const { id, kind } = row.dataset;
+      if (kind === "folder") {
+        const folder = folders.find((f) => f.id === id);
+        return menu(row, "", [
+          ["Rename", "pencil", () => ((naming = id), draw())],
+          ["New folder inside", "folder-plus", () => makeFolder(folder.in, id)],
+          ["Move to…", "folder", () => moveMenu(row, [id])],
+          null,
+          ["Ungroup", "group", () =>
+            change(`${folder.name} ungrouped`, () => {
+              for (const one of things) if (one.folder === id) one.folder = folder.parent;
+              for (const one of folders) if (one.parent === id) one.parent = folder.parent;
+              folders = folders.filter((f) => f.id !== id);
+            })],
+        ]);
+      }
+      const ids = picked.has(id) ? [...picked] : [id];
+      menu(row, ids.length > 1 ? `${ids.length} picked` : "", [
+        ["Open", "external", () => choose(id)],
+        null,
+        [ids.length > 1 ? "Group into a folder" : "New folder with this", "folder-plus", () => groupPicked(ids), { hint: "⌘G" }],
+        ["Move to…", "folder", () => moveMenu(row, ids)],
+      ]);
+    };
+
+    // ── The pointer ──
+    const choose = (id) => {
+      current = from = id;
+      picked = new Set();
+      draw();
+      const one = things.find((t) => t.id === id);
+      root.dispatchEvent(new CustomEvent("tree-open", { bubbles: true, detail: one ?? { id, name: "Styles", in: "styles" } }));
+    };
+    const toggle = (row) => {
+      const { id, kind } = row.dataset;
+      if (kind === "group") opened.has(id) ? opened.delete(id) : opened.add(id);
+      else {
+        const one = (kind === "folder" ? folders : things).find((o) => o.id === id);
+        one.open = !one.open;
+      }
+      draw();
+    };
+    let dragged = false;
+    list.addEventListener("click", (event) => {
+      if (dragged) return void (dragged = false);
+      const { target } = event;
+      if (target.closest("input")) return;
+      const head = target.closest(".tree-head");
+      if (head) {
+        const { part } = head.dataset;
+        const button = target.closest(".icon-button");
+        if (!button) parts[part].open = !parts[part].open;
+        else if (button.querySelector(".icon-group")) return groupMenu(part);
+        else return (parts[part].open = true), makeFolder(part, null);
+        return draw();
+      }
+      const offer = target.closest(".offer button");
+      if (offer) return offer.matches(".primary") ? sort() : ((offers = false), draw());
+      const row = target.closest(".tree-row");
+      if (!row) return;
+      const { id, kind } = row.dataset;
+      if (target.closest(".more")) return rowMenu(row);
+      const pickable = kind === "item" || kind === "design";
+      if (pickable && id !== "styles" && (event.metaKey || event.ctrlKey)) {
+        // The one that is open counts as the first.
+        if (!picked.size && from && from !== id && rowOf(from) && things.find((t) => t.id === from)?.in === things.find((t) => t.id === id).in) picked.add(from);
+        picked.has(id) ? picked.delete(id) : picked.add(id);
+        from = id;
+        return draw();
+      }
+      if (pickable && event.shiftKey && from && shown.includes(from)) {
+        const [a, b] = [shown.indexOf(from), shown.indexOf(id)].sort((x, y) => x - y);
+        const within = things.find((t) => t.id === id)?.in;
+        picked = new Set(shown.slice(a, b + 1).filter((one) => things.some((t) => t.id === one && t.in === within)));
+        return draw();
+      }
+      if (!pickable || target.closest(".twist")) return kind === "item" ? choose(id) : toggle(row);
+      if (kind === "design") things.find((t) => t.id === id).open = true;
+      choose(id);
+    });
+    list.addEventListener("contextmenu", (event) => {
+      const row = event.target.closest(".tree-row");
+      if (!row?.querySelector(".more")) return;
+      event.preventDefault();
+      rowMenu(row);
+    });
+
+    // ── Dragging ──
+    /** Where something dropped here goes: the folder under it, the one a thing is in, or the part itself. */
+    const placeAt = (x, y) => {
+      const under = document.elementFromPoint(x, y);
+      if (!under || !list.contains(under)) return null;
+      const head = under.closest(".tree-head");
+      if (head) return { folder: null, in: head.dataset.part, row: head };
+      const row = under.closest(".tree-row");
+      const folder = folders.find((f) => f.id === row?.dataset.id);
+      if (folder) return { folder: folder.id, in: folder.in, row };
+      const one = things.find((t) => t.id === row?.dataset.id);
+      if (!one) return null;
+      return { folder: one.folder, in: one.in, row: (one.folder && rowOf(one.folder)) || list.querySelector(`[data-part="${one.in}"]`) };
+    };
+    const lift = (ids, x, y) => {
+      const first = [...things, ...folders].find((one) => one.id === ids[0]);
+      const ghost = copy("dragged");
+      ghost.querySelector(".icon").className = rowOf(ids[0]).querySelector(":scope > .icon").className;
+      ghost.append(first.name);
+      if (ids.length > 1) ghost.append(Object.assign(document.createElement("b"), { textContent: ids.length }));
+      root.append(ghost);
+      ids.forEach((id) => rowOf(id)?.classList.add("lifted"));
+      const over = (x, y) => {
+        ghost.style.left = `${x + 10}px`;
+        ghost.style.top = `${y + 8}px`;
+        list.querySelectorAll(".dropping").forEach((row) => row.classList.remove("dropping"));
+        const place = placeAt(x, y);
+        if (!place || !fits(ids, place.folder, place.in)) return null;
+        place.row?.classList.add("dropping");
+        return place;
+      };
+      over(x, y);
+      return { over, drop: () => (ghost.remove(), draw()) };
+    };
+    list.addEventListener("pointerdown", (event) => {
+      const row = event.target.closest(".tree-row");
+      dragged = false;
+      if (event.button || !row || event.target.closest("input, .more") || find.value) return;
+      const { id, kind } = row.dataset;
+      const one = [...things, ...folders].find((o) => o.id === id);
+      if (kind === "group" || !one || (parts[one.in] && parts[one.in].by !== "folders")) return;
+      const ids = picked.has(id) ? [...picked] : [id];
+      let held = null;
+      let place = null;
+      let waits = 0;
+      let pulls = 0;
+      const go = ({ clientX: x, clientY: y }) => {
+        if (!held && Math.hypot(x - event.clientX, y - event.clientY) < 5) return;
+        held ??= lift(ids, x, y);
+        dragged = true;
+        const next = held.over(x, y);
+        // A closed folder opens when you wait over it.
+        if (next?.folder !== place?.folder) {
+          clearTimeout(waits);
+          const folder = folders.find((f) => f.id === next?.folder && !f.open);
+          if (folder) waits = setTimeout(() => ((folder.open = true), draw(), ids.forEach((id) => rowOf(id)?.classList.add("lifted")), held?.over(x, y)), 700);
+        }
+        place = next;
+        // Held at an edge, the list goes on by itself.
+        const box = list.getBoundingClientRect();
+        const pull = y > box.bottom - 24 ? 7 : y < box.top + 24 ? -7 : 0;
+        clearInterval(pulls);
+        if (pull) pulls = setInterval(() => ((list.scrollTop += pull), (place = held?.over(x, y))), 16);
+      };
+      const end = (drops) => {
+        clearTimeout(waits);
+        clearInterval(pulls);
+        window.removeEventListener("pointermove", go);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("keydown", stop, true);
+        held?.drop();
+        if (drops && held && place) move(ids, place.folder, place.in);
+        held = null;
+      };
+      const up = () => end(true);
+      const stop = (key) => key.key === "Escape" && (key.stopPropagation(), end(false));
+      window.addEventListener("pointermove", go);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("keydown", stop, true);
+    });
+
+    // ── The keys ──
+    list.addEventListener("keydown", (event) => {
+      const row = document.activeElement.closest(".tree-row");
+      const rows = [...list.querySelectorAll(".tree-row")];
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      const open = row?.getAttribute("aria-expanded");
+      if (step) (rows[rows.indexOf(row) + step] ?? row ?? rows[0])?.focus();
+      else if (event.key === "Enter" && row) row.click();
+      else if (event.key === "ArrowRight" && open === "false") toggle(row);
+      else if (event.key === "ArrowLeft" && open === "true") toggle(row);
+      else return;
+      event.preventDefault();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (root.querySelector(":scope > .menu")) return closeMenu();
+        if (picked.size) return (picked = new Set()), draw();
+        if (find.value) return (find.value = ""), draw();
+      }
+      if (event.key.toLowerCase() !== "g" || !(event.metaKey || event.ctrlKey)) return;
+      const ids = picked.size ? [...picked] : things.some((t) => t.id === current) ? [current] : [];
+      if (!ids.length || !root.offsetParent) return;
+      event.preventDefault();
+      groupPicked(ids);
+    });
+    document.addEventListener("pointerdown", ({ target }) => !target.closest(".menu") && closeMenu());
+    find.addEventListener("input", draw);
+    const [group, none] = bar.querySelectorAll("button");
+    group.onclick = () => groupPicked();
+    none.onclick = () => ((picked = new Set()), draw());
+
+    // ── How it starts ──
+    const sortedFolders = Object.fromEntries(things.filter((t) => t.in === "components").map((t) => [t.id, t.folder]));
+    const made = folders.filter((f) => f.in === "components");
+    const sort = () => {
+      const homes = new Set(Object.values(sortedFolders));
+      change(`Sorted into ${made.length} folders`, () => {
+        folders = [...folders.filter((f) => f.in !== "components"), ...made.map((f) => ({ ...f, open: false }))];
+        for (const one of things) if (homes.has(sortedFolders[one.id]) && one.in === "components") one.folder = sortedFolders[one.id];
+        offers = false;
+      });
+    };
+    const unsort = () => {
+      folders = folders.filter((f) => f.in !== "components");
+      for (const one of things) if (one.in === "components") one.folder = null;
+      offers = true;
+    };
+    const { shows } = root.dataset;
+    const start = () => {
+      things.find((t) => t.id === "design:Character on every panel").open = true;
+      openFolder("Agent", "designs");
+      openFolder("Without the character", "design:Character on every panel");
+    };
+    if (!shows) start();
+    if (shows === "loose" || shows === "sorted") unsort();
+    if (shows && shows !== "filter") current = "Button";
+    if (shows === "used") parts.components.by = "used";
+    if (["picked", "dragging", "naming"].includes(shows)) unsort(), (offers = false);
+    if (shows === "picked" || shows === "dragging") {
+      // Some are in folders already, and these are next.
+      for (const name of ["Controls", "Lists", "Marks"]) {
+        const id = folderAt(name, "components");
+        for (const one of things) if (one.in === "components" && COMPONENTS[name].split(" ").includes(one.name)) one.folder = id;
+      }
+      folderAt("Agent", "components");
+      picked = new Set(["AgentBench", "Alive", "AtWork"]);
+    }
+    if (shows === "filter") find.value = "thread";
+    from = current;
+    draw();
+    if (shows === "sorted") sort();
+    if (shows === "menu") {
+      openFolder("Controls", "components");
+      draw();
+      groupMenu("components");
+    }
+    if (shows === "naming") {
+      groupPicked(["Badge", "Bones", "Dot", "Face", "Icon", "Letters"]);
+      const field = list.querySelector(".tree-row input");
+      field.value = "Marks";
+      // It is only shown here, so it doesn't take the keys.
+      field.onblur = null;
+      field.blur();
+    }
+    if (shows === "dragging") {
+      const agent = rowOf(folderAt("Agent", "components")).getBoundingClientRect();
+      const held = lift([...picked], agent.left + 90, agent.top + 14);
+      held.over(agent.left + 90, agent.top + 14);
+    }
+  }
+}
+</script>
+
+<examples>
+  <example name="In folders" width="248"><div style="height: 720px"><DesignTree /></div></example>
+  <example name="Nothing in folders yet" width="248"><div style="height: 720px"><DesignTree shows="loose" /></div></example>
+  <example name="By where they are used" width="248"><div style="height: 720px"><DesignTree shows="used" /></div></example>
+</examples>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html data-theme="pure">
+<title>3. Every state</title>
+<!-- One message from start to finish, then what else can happen. -->
+<style>
+  body { background: var(--surface); color: var(--ink); font: var(--text-size) / 1.5 var(--font); }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 40px; padding: 40px; }
+  .states section { display: grid; grid-template-rows: auto 1fr; gap: 10px; align-items: start; }
+  .states p.about { margin: 0; color: var(--ink-2); }
+  .states p.about b { display: block; color: var(--ink); font-weight: 600; }
+</style>
+
+<main class="states">
+  <section><p class="about"><b>Ready</b>The microphone is beside the send button.</p><Write hint="Ask for a change, or anything" /></section>
+  <section><p class="about"><b>Listening</b>It hears you, and there are no words yet.</p><Write voice="listening" time="0:01" hint="Ask for a change, or anything" /></section>
+  <section><p class="about"><b>Writing what you say</b>The lighter words may still change.</p><Write voice="listening" time="0:07">Make the gap between the two groups a little wider, then <i>check it</i></Write></section>
+  <section><p class="about"><b>Finishing</b>After the check, for as long as the last words take.</p><Write voice="finishing" time="0:09">Make the gap between the two groups a little wider, then check <i>it in dark.</i></Write></section>
+  <section><p class="about"><b>Yours to edit</b>Send it, change it, or speak again to add to it.</p><Write>Make the gap between the two groups a little wider, then check it in dark.</Write></section>
+  <section><p class="about"><b>While the agent works</b>The arrow sends it as the next message. The agent stays at its work in the chat.</p><Write state="busy" voice="listening" time="0:04">When that's done, run <i>the tests</i></Write></section>
+  <section><p class="about"><b>No microphone</b>macOS asks the first time. This is what a no looks like after that.</p><Write voice="blocked" hint="Ask for a change, or anything" /></section>
+</main>
+</html>

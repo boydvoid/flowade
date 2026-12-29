@@ -1,0 +1,56 @@
+<!-- Puts something on the Workbench, or takes it off. It is always in the same spot, and lit while its piece is out.
+     at is the piece it is for, on="true" lights it, and live says what changed in it. -->
+<style>
+  .bench-tool {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .bench-tool:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .bench-tool[aria-pressed="true"] {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--raised);
+  }
+  .bench-tool .live {
+    font-size: 0.92em;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .bench-tool .live:not(:has(:not(:empty))) {
+    display: none;
+  }
+  @media (max-width: 1000px) {
+    .bench-tool {
+      padding: 0 8px;
+    }
+    .bench-tool > .word {
+      display: none;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="clear"] .bench-tool[aria-pressed="true"] {
+    border: 2px solid var(--ink);
+  }
+</style>
+
+<button class="bench-tool" data-tool="{at}" aria-pressed="{on|false}" aria-label="{name}" title="{name} ({key})"><Icon name="{icon}" /><span class="word">{name}</span><span class="live"><slot name="live"></slot></span></button>
+
+<examples>
+  <example name="Off"><BenchTool name="Design" icon="design" key="⌘1" /></example>
+  <example name="On the bench"><BenchTool name="Design" icon="design" key="⌘1" on="true" /></example>
+  <example name="Off, with changes in it"><BenchTool name="Code" icon="code" key="⌘2"><span slot="live"><span class="plus">+1</span> <span class="minus">−1</span></span></BenchTool></example>
+</examples>

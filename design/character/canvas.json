@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "id": "9d43963e-73b6-41c3-bdb3-9b76a082647b",
+  "name": "Character on every panel",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. An agent on every panel",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Along.html",
+      "name": "2. Further along the strip",
+      "file": "pages/Along.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Wide.html",
+      "name": "3. One as wide as the window",
+      "file": "pages/Wide.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Chat.html",
+      "name": "4. Click it, and it is the chat",
+      "file": "pages/Chat.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Start.html",
+      "name": "5. Asleep: start something",
+      "file": "pages/Start.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Asks.html",
+      "name": "6. It needs you",
+      "file": "pages/Asks.html",
+      "x": 3120,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/AtTheSide.html",
+      "name": "7. The chat at the side",
+      "file": "pages/AtTheSide.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Quiet.html",
+      "name": "8. Nobody at work",
+      "file": "pages/Quiet.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Plain.html",
+      "name": "1. Without the character",
+      "file": "pages/Plain.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/PlainChat.html",
+      "name": "2. The chat, without the character",
+      "file": "pages/PlainChat.html",
+      "x": 1560,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/PlainStart.html",
+      "name": "3. Start something, without the character",
+      "file": "pages/PlainStart.html",
+      "x": 3120,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

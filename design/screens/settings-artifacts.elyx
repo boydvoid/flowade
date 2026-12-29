@@ -1,0 +1,1005 @@
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/controls.elyx" as controls
+import "components/type.elyx" as style
+import "components/settings.elyx" as settings
+import "components/shell.elyx" as shell
+
+// The colors in the cards and the sample belong to the artifact themes in
+// shared/themes.ts, not to FlowADE's own palette, so they are written out here.
+export settingsArtifacts = frame : shell.window {
+  doc: "Artifacts: the themes agents' artifacts are drawn in. Picking one shows it on a sample built from the real components.",
+  left: 0px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [insert(artifactsPage, after = .nil)]
+    }
+  }
+}
+
+export settingsArtifactsEdit = frame : shell.window {
+  doc: "Editing a theme of your own. The sample stays beside the fields and changes with every edit. Below 860px it moves under them.",
+  left: 1640px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [insert(editPage, after = .nil)]
+    }
+  }
+}
+
+artifactsPage = frame : settings.page {
+  scroll {
+    padding-top: len.space.s8,
+
+    content {
+      overrides: [
+        insert(intro, after = .nil),
+        insert(gallery, after = intro),
+        insert(actions, after = gallery),
+        insert(sample, after = actions)
+      ],
+      max-width: 1080px
+    }
+  }
+
+  bar {
+    @with-variant(controls.tabActive)
+    artifactsTab {}
+  }
+}
+
+editPage = frame : settings.page {
+  scroll {
+    padding-top: len.space.s8,
+
+    content {
+      overrides: [
+        insert(introEdit, after = .nil),
+        insert(editHead, after = introEdit),
+        insert(columns, after = editHead)
+      ],
+      max-width: 1080px
+    }
+  }
+
+  bar {
+    @with-variant(controls.tabActive)
+    artifactsTab {}
+  }
+}
+
+intro = frame : settings.pageIntro {
+  headline {
+    contents: "Artifacts"
+  }
+
+  summary {
+    contents: "Agents build artifacts from built-in components, drawn in the theme you pick here. Changing a theme restyles the artifacts that use it right away."
+  }
+}
+
+introEdit = frame : intro {}
+
+gallery = frame {
+  width: 100%,
+  layout: {stack: {item-gap: len.space.s5}},
+  children: [cardFlowade, cardNeutral, cardPaper, cardConsole]
+}
+
+// A theme in small: its type, main action, card and chart colors.
+themeCard = frame {
+  left: 0px,
+  top: 1100px,
+  width: 100%,
+  min-width: 160px,
+  layout: {stack: {direction: .column}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  corner-radius: len.radius.card,
+  overflow: .clip,
+  children: [look, foot],
+
+  look = frame {
+    width: 100%,
+    height: 84px,
+    layout: {stack: {direction: .column, item-gap: len.space.s4}},
+    fill: .white,
+    padding: 12px,
+    children: [top, plot],
+
+    top = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center}},
+      children: [letters, gap, save],
+
+      letters = text : style.bodyStrong {
+        contents: "Aa",
+        font-size: 17
+      }
+
+      gap = frame {
+        width: 100%,
+        height: 1px
+      }
+
+      save = frame {
+        layout: {stack: {}},
+        fill: #171717,
+        corner-radius: 4px,
+        padding: [3px, 8px],
+        children: word,
+
+        word = text : style.caption {
+          contents: "Save",
+          font-size: 10
+        }
+      }
+    }
+
+    plot = frame {
+      width: 100%,
+      height: 100%,
+      layout: {stack: {align-items: .end, item-gap: 3px}},
+      fill: .white,
+      border: #e5e5e5,
+      padding: [0px, 8px],
+      children: [b1, b2, b3, b4, b5],
+
+      b1 = frame {
+        width: 100%,
+        height: 22px,
+        fill: #cccccc
+      }
+
+      b2 = frame {
+        width: 100%,
+        height: 27px,
+        fill: #cccccc
+      }
+
+      b3 = frame {
+        width: 100%,
+        height: 17px,
+        fill: #cccccc
+      }
+
+      b4 = frame {
+        width: 100%,
+        height: 23px,
+        fill: #cccccc
+      }
+
+      b5 = frame {
+        width: 100%,
+        height: 20px,
+        fill: #cccccc
+      }
+    }
+  }
+
+  foot = frame {
+    width: 100%,
+    height: 36px,
+    layout: {stack: {align-items: .center}},
+    border: {color: color.palette.line, sides: .top},
+    padding: [0px, 12px],
+    children: [label, tag],
+
+    label = text : style.small {
+      width: 100%,
+      contents: "Theme",
+      fill[0].color: color.palette.ink
+    }
+
+    tag = frame : controls.badge {
+      display: .none,
+
+      label {
+        contents: "Default"
+      }
+    }
+  }
+}
+
+cardFlowade = frame : themeCard {
+  min-width: 0px,
+
+  look {
+    plot {
+      border[0].color: #e7e7eb,
+
+      b5 {
+        fill[0].color: #257de0
+      }
+
+      b4 {
+        fill[0].color: #f2a600
+      }
+
+      b3 {
+        fill[0].color: #00b894
+      }
+
+      b2 {
+        fill[0].color: #f47230
+      }
+
+      b1 {
+        fill[0].color: #6550e0
+      }
+
+      corner-radius: 5px
+    }
+
+    top {
+      save {
+        fill[0].color: #6550e0,
+
+        word {
+          fill[0].color: .white
+        }
+
+        corner-radius: 5px
+      }
+
+      letters {
+        fill[0].color: #1b1b1f
+      }
+    }
+  }
+
+  foot {
+    label {
+      contents: "FlowADE"
+    }
+
+    tag {
+      display: .visible
+    }
+  }
+}
+
+cardNeutral = frame : themeCard {
+  min-width: 0px,
+
+  look {
+    plot {
+      b5 {
+        fill[0].color: #ee7fac
+      }
+
+      b4 {
+        fill[0].color: #f2a600
+      }
+
+      b3 {
+        fill[0].color: #00b894
+      }
+
+      b2 {
+        fill[0].color: #f47230
+      }
+
+      b1 {
+        fill[0].color: #257de0
+      }
+
+      corner-radius: 6px
+    }
+
+    top {
+      save {
+        word {
+          fill[0].color: #fafafa
+        }
+
+        corner-radius: 6px
+      }
+
+      letters {
+        fill[0].color: #0a0a0a
+      }
+    }
+  }
+
+  foot {
+    label {
+      contents: "Neutral"
+    }
+  }
+}
+
+cardPaper = frame : themeCard {
+  min-width: 0px,
+  border[0].color: color.palette.accent,
+
+  look {
+    fill[0].color: #fbf8f1,
+
+    plot {
+      border[0].color: #e2dac9,
+      fill[0].color: #fffdf8,
+
+      b5 {
+        fill[0].color: #0f9468
+      }
+
+      b4 {
+        fill[0].color: #7a4fb0
+      }
+
+      b3 {
+        fill[0].color: #b98a12
+      }
+
+      b2 {
+        fill[0].color: #2f6fb5
+      }
+
+      b1 {
+        fill[0].color: #b4532a
+      }
+
+      corner-radius: 2px
+    }
+
+    top {
+      save {
+        fill[0].color: #a64a24,
+
+        word {
+          fill[0].color: .white
+        }
+
+        corner-radius: 2px
+      }
+
+      letters {
+        fill[0].color: #2a251d,
+        font-family: "Georgia",
+        font-style: "Bold"
+      }
+    }
+  }
+
+  foot {
+    label {
+      contents: "Paper"
+    }
+  }
+}
+
+cardConsole = frame : themeCard {
+  min-width: 0px,
+
+  look {
+    fill[0].color: #090d0a,
+
+    plot {
+      border[0].color: #233027,
+      fill[0].color: #0d120e,
+
+      b5 {
+        fill[0].color: #e24d8b
+      }
+
+      b4 {
+        fill[0].color: #338ced
+      }
+
+      b3 {
+        fill[0].color: #d28e05
+      }
+
+      b2 {
+        fill[0].color: #9887ef
+      }
+
+      b1 {
+        fill[0].color: #0aac23
+      }
+
+      corner-radius: 0px
+    }
+
+    top {
+      save {
+        fill[0].color: #3ddc7a,
+
+        word {
+          fill[0].color: #06210f
+        }
+
+        corner-radius: 0px
+      }
+
+      letters {
+        fill[0].color: #d5e5d9,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  foot {
+    label {
+      contents: "Console"
+    }
+  }
+}
+
+actions = frame {
+  width: 100%,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  children: [name, copyTheme, makeDefault],
+
+  name = text : style.bodyStrong {
+    width: 100%,
+    contents: "Paper"
+  }
+
+  copyTheme = frame : controls.button {
+    label {
+      contents: "Duplicate to edit"
+    }
+  }
+
+  makeDefault = frame : controls.buttonPrimary {
+    label {
+      contents: "Make default"
+    }
+  }
+}
+
+editHead = frame {
+  width: 100%,
+  layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+  children: [name, cancel, saveTheme],
+
+  name = text : style.bodyStrong {
+    width: 100%,
+    contents: "Edit theme"
+  }
+
+  cancel = frame : controls.button {
+    label {
+      contents: "Cancel"
+    }
+  }
+
+  saveTheme = frame : controls.buttonPrimary {
+    label {
+      contents: "Save theme"
+    }
+  }
+}
+
+columns = frame {
+  width: 100%,
+  layout: {stack: {item-gap: len.space.s6}},
+  children: [fields, sampleBeside]
+}
+
+sampleBeside = frame : sample {}
+
+fields = frame : settings.card {
+  width: 440px,
+  min-width: 440px,
+  overrides: [
+    insert(nameRow, after = .nil),
+    insert(lookRow, after = nameRow),
+    insert(fontRow, after = lookRow),
+    insert(cornerRow, after = fontRow),
+    insert(colorsHead, after = cornerRow),
+    insert(colorGrid, after = colorsHead),
+    insert(notesRow, after = colorGrid)
+  ]
+}
+
+nameRow = frame : settings.settingRow {
+  min-width: 0px,
+  overrides: [insert(nameValue, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Name"
+    }
+
+    note {
+      contents: "Shown in the theme menus."
+    }
+  }
+
+  nameValue = frame : controls.button {
+    label {
+      contents: "Paper copy"
+    }
+  }
+}
+
+lookRow = frame : settings.settingRow {
+  min-width: 0px,
+  overrides: [insert(lookValue, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Appearance"
+    }
+
+    note {
+      contents: "System follows this device."
+    }
+  }
+
+  lookValue = frame : controls.button {
+    label {
+      contents: "System"
+    }
+  }
+}
+
+fontRow = frame : settings.settingRow {
+  min-width: 0px,
+  overrides: [insert(fontValue, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Font"
+    }
+
+    note {
+      contents: "Or type an installed font's name."
+    }
+  }
+
+  fontValue = frame : controls.button {
+    label {
+      contents: "Serif"
+    }
+  }
+}
+
+cornerRow = frame : settings.settingRow {
+  min-width: 0px,
+  overrides: [insert(cornerValue, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Corners"
+    }
+
+    note {
+      contents: "A slider from 0 to 24 px."
+    }
+  }
+
+  cornerValue = frame : controls.button {
+    label {
+      contents: "4 px"
+    }
+  }
+}
+
+colorsHead = frame : settings.settingRow {
+  min-width: 0px,
+  border[0].visible: .false,
+  overrides: [insert(paste, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Colors"
+    }
+
+    note {
+      contents: "Set for light and dark. Takes any shadcn theme's CSS."
+    }
+  }
+
+  paste = frame : controls.button {
+    label {
+      contents: "Paste theme CSS"
+    }
+  }
+}
+
+colorGrid = frame {
+  width: 100%,
+  layout: {stack: {direction: .column, item-gap: len.space.s4}},
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, 14px, 14px],
+  children: [pair1, pair2, pair3, pair4, pair5],
+
+  pair1 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: len.space.s6}},
+    children: [left1, right1],
+
+    left1 = frame : colorField {
+      well {
+        fill[0].color: #fbf8f1
+      }
+
+      value {
+        contents: "#fbf8f1"
+      }
+
+      name {
+        contents: "Background"
+      }
+    }
+
+    right1 = frame : colorField {
+      well {
+        fill[0].color: #2a251d
+      }
+
+      value {
+        contents: "#2a251d"
+      }
+
+      name {
+        contents: "Text"
+      }
+    }
+  }
+
+  pair2 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: len.space.s6}},
+    children: [left2, right2],
+
+    left2 = frame : colorField {
+      well {
+        fill[0].color: #fffdf8
+      }
+
+      value {
+        contents: "#fffdf8"
+      }
+
+      name {
+        contents: "Card"
+      }
+    }
+
+    right2 = frame : colorField {
+      well {
+        fill[0].color: #a64a24
+      }
+
+      value {
+        contents: "#a64a24"
+      }
+
+      name {
+        contents: "Primary"
+      }
+    }
+  }
+
+  pair3 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: len.space.s6}},
+    children: [left3, right3],
+
+    left3 = frame : colorField {
+      well {
+        fill[0].color: #f0eadd
+      }
+
+      value {
+        contents: "#f0eadd"
+      }
+
+      name {
+        contents: "Quiet fill"
+      }
+    }
+
+    right3 = frame : colorField {
+      well {
+        fill[0].color: #6f6656
+      }
+
+      value {
+        contents: "#6f6656"
+      }
+
+      name {
+        contents: "Quiet text"
+      }
+    }
+  }
+
+  pair4 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: len.space.s6}},
+    children: [left4, right4],
+
+    left4 = frame : colorField {
+      well {
+        fill[0].color: #e2dac9
+      }
+
+      value {
+        contents: "#e2dac9"
+      }
+
+      name {
+        contents: "Border"
+      }
+    }
+
+    right4 = frame : colorField {
+      well {
+        fill[0].color: #b3261e
+      }
+
+      value {
+        contents: "#b3261e"
+      }
+
+      name {
+        contents: "Danger"
+      }
+    }
+  }
+
+  pair5 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: len.space.s6}},
+    children: [left5, right5],
+
+    left5 = frame : colorField {
+      well {
+        fill[0].color: #b4532a
+      }
+
+      value {
+        contents: "#b4532a"
+      }
+
+      name {
+        contents: "Chart 1"
+      }
+    }
+
+    right5 = frame : colorField {
+      well {
+        fill[0].color: #2f6fb5
+      }
+
+      value {
+        contents: "#2f6fb5"
+      }
+
+      name {
+        contents: "Chart 2"
+      }
+    }
+  }
+}
+
+colorField = frame {
+  left: 0px,
+  top: 1300px,
+  width: 100%,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  children: [well, name, value],
+
+  well = frame {
+    width: 20px,
+    height: 20px,
+    fill: #cccccc,
+    border: color.palette.line-strong,
+    corner-radius: 4px
+  }
+
+  name = text : style.small {
+    width: 100%,
+    contents: "Color"
+  }
+
+  value = text : style.codeSmall {
+    contents: "#cccccc"
+  }
+}
+
+notesRow = frame : settings.settingRow {
+  min-width: 0px,
+  border[0].visible: .false,
+
+  words {
+    name {
+      contents: "Style notes for agents"
+    }
+
+    note {
+      contents: "Reads like a well-set printed page: generous line height, thin rules between sections rather than boxes, few buttons."
+    }
+  }
+}
+
+// The sample, in the Paper theme.
+sample = frame {
+  width: 100%,
+  layout: {stack: {direction: .column, item-gap: 16px}},
+  fill: #fbf8f1,
+  border: color.palette.line,
+  corner-radius: len.radius.card,
+  padding: 20px,
+  children: [title, stats, chart],
+
+  title = text : style.title {
+    contents: "Launch week",
+    font-family: "Georgia",
+    font-style: "Bold",
+    fill[0].color: #2a251d
+  }
+
+  stats = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [sessions, tasks, builds],
+
+    sessions = frame : stat {
+      label {
+        contents: "Sessions"
+      }
+
+      value {
+        contents: "1,284"
+      }
+    }
+
+    tasks = frame : stat {
+      label {
+        contents: "Open tasks"
+      }
+
+      value {
+        contents: "7"
+      }
+    }
+
+    builds = frame : stat {
+      label {
+        contents: "Failed builds"
+      }
+
+      value {
+        contents: "2"
+      }
+    }
+  }
+
+  chart = frame {
+    width: 100%,
+    height: 190px,
+    layout: {stack: {align-items: .end, item-gap: 20px}},
+    fill: #fffdf8,
+    border: #e2dac9,
+    corner-radius: 5px,
+    padding: 16px,
+    children: [day1, day2, day3, day4, day5],
+
+    day1 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .end, item-gap: 2px}},
+      children: [web1, phone1],
+
+      web1 = frame {
+        width: 100%,
+        height: 84px,
+        fill: #b4532a
+      }
+
+      phone1 = frame {
+        width: 100%,
+        height: 48px,
+        fill: #2f6fb5
+      }
+    }
+
+    day2 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .end, item-gap: 2px}},
+      children: [web2, phone2],
+
+      web2 = frame {
+        width: 100%,
+        height: 116px,
+        fill: #b4532a
+      }
+
+      phone2 = frame {
+        width: 100%,
+        height: 62px,
+        fill: #2f6fb5
+      }
+    }
+
+    day3 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .end, item-gap: 2px}},
+      children: [web3, phone3],
+
+      web3 = frame {
+        width: 100%,
+        height: 98px,
+        fill: #b4532a
+      }
+
+      phone3 = frame {
+        width: 100%,
+        height: 76px,
+        fill: #2f6fb5
+      }
+    }
+
+    day4 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .end, item-gap: 2px}},
+      children: [web4, phone4],
+
+      web4 = frame {
+        width: 100%,
+        height: 142px,
+        fill: #b4532a
+      }
+
+      phone4 = frame {
+        width: 100%,
+        height: 88px,
+        fill: #2f6fb5
+      }
+    }
+
+    day5 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .end, item-gap: 2px}},
+      children: [web5, phone5],
+
+      web5 = frame {
+        width: 100%,
+        height: 126px,
+        fill: #b4532a
+      }
+
+      phone5 = frame {
+        width: 100%,
+        height: 104px,
+        fill: #2f6fb5
+      }
+    }
+  }
+}
+
+stat = frame {
+  left: 300px,
+  top: 1300px,
+  width: 100%,
+  layout: {stack: {direction: .column, item-gap: 4px}},
+  fill: #fffdf8,
+  border: #e2dac9,
+  corner-radius: 5px,
+  padding: [12px, 16px],
+  children: [label, value],
+
+  label = text : style.small {
+    contents: "Label",
+    font-family: "Georgia",
+    fill[0].color: #6f6656
+  }
+
+  value = text : style.title {
+    contents: "0",
+    font-family: "Georgia",
+    font-style: "Bold",
+    fill[0].color: #2a251d
+  }
+}

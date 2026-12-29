@@ -1,0 +1,747 @@
+/* FlowADE's colors, type and shape. The values match tokens/colors.elyx and
+   colors-dark.elyx, light first and then dark. A page follows the system. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --font: "Geist", system-ui, sans-serif;
+
+  /* The layers, darkest at the bottom in light and in dark: the window, the panels on it, and
+     what lies on a panel, such as cards, menus and buttons. Sunken is a well in a panel. */
+  --chrome: light-dark(#e2e2e4, #0f0f12);
+  --surface: light-dark(#f6f6f7, #1c1c20);
+  --lifted: light-dark(#ffffff, #28282d);
+  --sunken: light-dark(#ececee, #151518);
+  --ink: light-dark(#1b1b1f, #ededf0);
+  --ink-2: light-dark(#565660, #a2a2ad);
+  --ink-3: light-dark(#8a8a94, #797984);
+  --line: light-dark(#1b1b1f1c, #ededf01a);
+  --line-strong: light-dark(#c9c9cf, #404048);
+  /* See-through, so they show on every layer. */
+  --fill: light-dark(#1b1b1f0d, #ededf00e);
+  --fill-strong: light-dark(#1b1b1f1c, #ededf01b);
+  --accent: light-dark(#6550e0, #8e7ef5);
+  --ok: light-dark(#2b9a5d, #49be7b);
+  --warn: light-dark(#c17c0e, #dfa23b);
+  --warn-soft: light-dark(#fbf0da, #33270f);
+  --shadow: light-dark(#1b1b1f1a, #00000059);
+  --shadow-soft: light-dark(#1b1b1f0d, #00000033);
+
+  /* A project's own color, the same in both. */
+  --project-purple: #6550e0;
+  --project-green: #2b9a5d;
+  --project-blue: #2f6fd6;
+  --project-orange: #c17c0e;
+
+  --radius-small: 4px;
+  --radius-control: 6px;
+  --radius-tile: 8px;
+  --radius-card: 10px;
+
+  --raised: 0 1px 2px var(--shadow-soft);
+  --floating: 0 8px 24px var(--shadow), 0 1px 2px var(--shadow-soft);
+
+  /* For the new FlowADE (new-flowade/). The bar is the top of the window, and the band
+     holds the threads as lanes, over the window when it is open. */
+  --accent-ink: var(--accent);
+  --scrim: light-dark(#1b1b1f40, #00000080);
+  /* The terminal is dark in both. */
+  --term: light-dark(#17171b, #0e0e11);
+  --term-raised: light-dark(#2a2a31, #232329);
+  --term-line: #303037;
+  --term-ink: #e6e6ea;
+  --term-dim: #9a9aa5;
+  --term-green: #49be7b;
+  --term-yellow: #dfa23b;
+  --term-red: #f0776e;
+  --term-blue: #7dacf8;
+  --mono: Menlo, "SF Mono", Consolas, monospace;
+  --text-size: 13px;
+  --on-accent: light-dark(#ffffff, #14121f);
+  --accent-soft: light-dark(#6550e01f, #8e7ef53d);
+  --ok-soft: light-dark(#e4f4eb, #16301f);
+  --bad: light-dark(#c23a32, #ec6a61);
+  --bad-soft: light-dark(#fbe8e6, #391a18);
+  --bar: var(--chrome);
+  --bar-ink: var(--ink);
+  --bar-ink-2: var(--ink-2);
+  --bar-fill: var(--fill-strong);
+  --bar-warn: var(--warn);
+  --band: var(--lifted);
+  --band-ink: var(--ink);
+  --band-ink-2: var(--ink-2);
+  --band-line: var(--line-strong);
+  --band-accent: var(--accent);
+  --band-warn: var(--warn);
+  --band-ok: var(--ok);
+  --hue-1: #c17c0e;
+  --hue-2: #7a67ea;
+  --hue-3: #a596f5;
+  --hue-4: #2f86c9;
+  --hue-5: #74b2e0;
+  --hue-6: #8f8f9b;
+  --radius-panel: 10px;
+  --lane-height: 27px;
+  --run-height: 8px;
+  --run-radius: 4px;
+  --fork-width: 3px;
+  --panel-gap: 8px;
+  --focus-ring: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  --focus-offset: 0px;
+
+  /* Motion, as in src/lib/motion.ts: the spring for what changes size or place, over
+     --spring-time, and the ease for what appears or fades. */
+  --spring: linear(0, 0.076, 0.231, 0.397, 0.545, 0.667, 0.761, 0.832, 0.883, 0.92, 0.946, 0.964, 0.976, 0.984, 0.989, 0.993, 0.996, 0.997, 1);
+  --spring-time: 360ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-time: 180ms;
+}
+
+/* What every page starts from. */
+body {
+  background: var(--chrome);
+  color: var(--ink);
+  font: var(--text-size)/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+button,
+input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* The themes of the new FlowADE, each light and dark. How one draws a lane, a panel or a
+   button is with that component. */
+
+/* ── Tide: FlowADE's own. The threads run in deep violet water, and the work floats on top ── */
+[data-theme="tide"] {
+  --theme-name: "Tide";
+  --term: #17122e;
+  --term-raised: #332c55;
+  --term-line: #332c55;
+  --term-ink: #efecfb;
+  --term-dim: #a9a2c6;
+  --radius-small: 4px;
+  --radius-control: 7px;
+  --radius-tile: 8px;
+  --radius-card: 10px;
+  --radius-panel: 12px;
+  --lane-height: 27px;
+  --run-height: 8px;
+  --run-radius: 4px;
+  --fork-width: 3px;
+  --panel-gap: 8px;
+  --chrome: light-dark(#d9d7e2, #0d0a1b);
+  --surface: light-dark(#f3f2f8, #1d1932);
+  --lifted: light-dark(#ffffff, #2a2741);
+  --sunken: light-dark(#e8e7ec, #15122a);
+  --ink: light-dark(#1b1730, #efecfb);
+  --ink-2: light-dark(#534e69, #a9a2c6);
+  --ink-3: light-dark(#605b78, #938cb2);
+  --line: light-dark(#1b173021, #efecfb1a);
+  --line-strong: light-dark(#c2bdd1, #433d66);
+  --fill: light-dark(#1b17300d, #efecfb0e);
+  --fill-strong: light-dark(#1b17301c, #efecfb1b);
+  --accent: light-dark(#5b45d6, #a897ff);
+  --on-accent: light-dark(#ffffff, #17122e);
+  --accent-soft: light-dark(#5b45d61f, #a897ff3d);
+  --ok: light-dark(#1f724a, #62d39a);
+  --ok-soft: light-dark(#e2f4ea, #15332a);
+  --warn: light-dark(#905606, #ffb84d);
+  --warn-soft: light-dark(#fdf3dd, #36290f);
+  --bad: light-dark(#b8352e, #ff8278);
+  --bad-soft: light-dark(#fbe8e6, #3d1d24);
+  --bar: light-dark(#1f1840, #0d0a1b);
+  --bar-ink: #f3f0ff;
+  --bar-ink-2: light-dark(#b3aad6, #a9a2c6);
+  --bar-fill: light-dark(#392f66, #2b2450);
+  --bar-warn: #ffb84d;
+  --band: light-dark(#1f1840, #0d0a1b);
+  --band-ink: #f3f0ff;
+  --band-ink-2: light-dark(#b3aad6, #a9a2c6);
+  --band-line: light-dark(#3a3166, #2a2545);
+  --band-accent: #a897ff;
+  --band-warn: #ffb84d;
+  --band-ok: #62d39a;
+  --hue-1: #ffb84d;
+  --hue-2: #9d8aff;
+  --hue-3: #c9beff;
+  --hue-4: #45c4d6;
+  --hue-5: #9be3ec;
+  --hue-6: light-dark(#7a71a3, #6b6391);
+  --shadow: light-dark(#1b173026, #00000080);
+  --shadow-soft: light-dark(#1b173012, #00000040);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Transit: a line map. Every thread has its own line, and a station where it stopped ── */
+[data-theme="transit"] {
+  --theme-name: "Transit";
+  --term: #0a1220;
+  --term-raised: #22304a;
+  --term-line: #2a3a57;
+  --term-ink: #eef3fa;
+  --term-dim: #a5b2c5;
+  --radius-small: 2px;
+  --radius-control: 4px;
+  --radius-tile: 4px;
+  --radius-card: 4px;
+  --radius-panel: 4px;
+  --lane-height: 29px;
+  --run-height: 9px;
+  --run-radius: 0px;
+  --fork-width: 9px;
+  --panel-gap: 8px;
+  --chrome: light-dark(#dadcde, #08101d);
+  --surface: light-dark(#f3f4f6, #141f32);
+  --lifted: light-dark(#ffffff, #212c40);
+  --sunken: light-dark(#e7e8e9, #0e1828);
+  --ink: light-dark(#101418, #eef3fa);
+  --ink-2: light-dark(#4c545c, #a5b2c5);
+  --ink-3: light-dark(#596168, #8796ac);
+  --line: light-dark(#10141823, #eef3fa1a);
+  --line-strong: light-dark(#b9bfc5, #3a4b69);
+  --fill: light-dark(#1014180c, #eef3fa0e);
+  --fill-strong: light-dark(#1014181b, #eef3fa1b);
+  --accent: light-dark(#0a4fae, #6cb0ff);
+  --on-accent: light-dark(#ffffff, #06162b);
+  --accent-soft: light-dark(#0a4fae1f, #6cb0ff3d);
+  --ok: light-dark(#00713a, #4fcb85);
+  --ok-soft: light-dark(#dff3e7, #103326);
+  --warn: light-dark(#945801, #ffc53d);
+  --warn-soft: light-dark(#fff2cf, #38300f);
+  --bad: light-dark(#c01f2b, #ff7a80);
+  --bad-soft: light-dark(#fde7e8, #431f2a);
+  --bar: #000000;
+  --bar-ink: #ffffff;
+  --bar-ink-2: light-dark(#c3c8cd, #b5bfcc);
+  --bar-fill: light-dark(#33383d, #2c3440);
+  --bar-warn: #ffc53d;
+  --band: var(--lifted);
+  --band-ink: light-dark(#101418, #eef3fa);
+  --band-ink-2: light-dark(#4c545c, #a5b2c5);
+  --band-line: light-dark(#dde0e3, #22304a);
+  --band-accent: light-dark(#0a4fae, #6cb0ff);
+  --band-warn: light-dark(#c01f2b, #ffc53d);
+  --band-ok: light-dark(#00713a, #4fcb85);
+  --hue-1: light-dark(#d8232f, #f04452);
+  --hue-2: light-dark(#0a5bc4, #2f7de8);
+  --hue-3: light-dark(#2f9be0, #6cc1f5);
+  --hue-4: light-dark(#00843d, #22a860);
+  --hue-5: light-dark(#e59a00, #f5b82e);
+  --hue-6: light-dark(#7c8790, #8290a3);
+  --shadow: light-dark(#10141826, #00000080);
+  --shadow-soft: light-dark(#1014180f, #00000040);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Multitrack: a recorder on the desk. Threads are clips, with more in them the more the agent did ── */
+[data-theme="multitrack"] {
+  --theme-name: "Multitrack";
+  --term: #161817;
+  --term-raised: #333736;
+  --term-line: #333736;
+  --term-ink: #eff1ee;
+  --term-dim: #a9afab;
+  --radius-small: 2px;
+  --radius-control: 4px;
+  --radius-tile: 4px;
+  --radius-card: 5px;
+  --radius-panel: 5px;
+  --lane-height: 29px;
+  --run-height: 22px;
+  --run-radius: 3px;
+  --fork-width: 2px;
+  --panel-gap: 6px;
+  --chrome: light-dark(#bfc1bd, #0f1110);
+  --surface: light-dark(#e2e3e0, #202322);
+  --lifted: light-dark(#f1f2ef, #2e3130);
+  --sunken: light-dark(#d3d5d1, #171a19);
+  --ink: light-dark(#1c1e1d, #eff1ee);
+  --ink-2: light-dark(#3e4240, #a9afab);
+  --ink-3: light-dark(#4a4e4c, #979c98);
+  --line: light-dark(#1c1e1d24, #eff1ee1b);
+  --line-strong: light-dark(#a3a7a3, #4a4f4d);
+  --fill: light-dark(#1c1e1d0e, #eff1ee0e);
+  --fill-strong: light-dark(#1c1e1d1f, #eff1ee1c);
+  --accent: light-dark(#1a3bb0, #ffc531);
+  --on-accent: light-dark(#ffffff, #201800);
+  --accent-soft: light-dark(#1a3bb01f, #ffc5313d);
+  --ok: light-dark(#1a5836, #63d08f);
+  --ok-soft: light-dark(#d2e9da, #1b3527);
+  --warn: light-dark(#6d4408, #ffc531);
+  --warn-soft: light-dark(#f6e8c4, #3a2f12);
+  --bad: light-dark(#8f271f, #ff8571);
+  --bad-soft: light-dark(#f5dad6, #40221d);
+  --bar: light-dark(#bfc1bd, #0e100f);
+  --bar-ink: light-dark(#1c1e1d, #eff1ee);
+  --bar-ink-2: light-dark(#3e4240, #a9afab);
+  --bar-fill: light-dark(#1c1e1d1f, #eff1ee1c);
+  --band: light-dark(#262928, #0e100f);
+  --band-ink: #eff1ee;
+  --band-ink-2: #a9afab;
+  --band-line: light-dark(#3b3f3d, #2a2e2c);
+  --band-accent: #8fa8ff;
+  --band-warn: #ffc531;
+  --band-ok: #63d08f;
+  --hue-1: #ffc531;
+  --hue-2: #ef7d57;
+  --hue-3: #f3a98d;
+  --hue-4: #5fb3e6;
+  --hue-5: #a3d3f0;
+  --hue-6: #8d9490;
+  --shadow: light-dark(#1c1e1d33, #00000080);
+  --shadow-soft: light-dark(#1c1e1d1f, #00000059);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Greenbar: printed on continuous paper, or glowing on the screen that replaced it ── */
+[data-theme="greenbar"] {
+  --theme-name: "Greenbar";
+  --term: #0a1810;
+  --term-raised: #143a22;
+  --term-line: #1b3b27;
+  --term-ink: #b5f5c5;
+  --term-dim: #79bd8b;
+  --radius-small: 0px;
+  --radius-control: 0px;
+  --radius-tile: 0px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
+  --lane-height: 26px;
+  --run-height: 12px;
+  --run-radius: 0px;
+  --fork-width: 1px;
+  --panel-gap: 0px;
+  --chrome: light-dark(#dcdfd9, #040d08);
+  --surface: light-dark(#f3f5f2, #101f16);
+  --lifted: light-dark(#fdfefb, #1c2b22);
+  --sunken: light-dark(#e3ecdf, #06180e);
+  --ink: light-dark(#17251a, #b5f5c5);
+  --ink-2: light-dark(#47594b, #79bd8b);
+  --ink-3: light-dark(#556759, #69a87a);
+  --line: light-dark(#17251a3a, #b5f5c528);
+  --line-strong: light-dark(#8aa58b, #2c5c3e);
+  --fill: light-dark(#17251a0d, #b5f5c50e);
+  --fill-strong: light-dark(#17251a1d, #b5f5c51c);
+  --accent: light-dark(#17653a, #7bf09b);
+  --on-accent: light-dark(#ffffff, #04140a);
+  --accent-soft: light-dark(#17653a1f, #7bf09b3d);
+  --ok: light-dark(#17653a, #7bf09b);
+  --ok-soft: light-dark(#d3ebd2, #0f3520);
+  --warn: light-dark(#8a5000, #ffca5c);
+  --warn-soft: light-dark(#fbf0cf, #2e290f);
+  --bad: light-dark(#ab2b23, #ff9180);
+  --bad-soft: light-dark(#f9dfda, #38201a);
+  --bar: light-dark(#dcdfd9, #040d08);
+  --bar-ink: light-dark(#17251a, #b5f5c5);
+  --bar-ink-2: light-dark(#47594b, #79bd8b);
+  --bar-fill: light-dark(#17251a1d, #b5f5c51c);
+  --band: var(--lifted);
+  --band-ink: light-dark(#17251a, #b5f5c5);
+  --band-ink-2: light-dark(#47594b, #79bd8b);
+  --band-line: light-dark(#bfd3bd, #1b3b27);
+  --band-accent: light-dark(#17653a, #7bf09b);
+  --band-warn: light-dark(#a8321f, #ffca5c);
+  --band-ok: light-dark(#17653a, #7bf09b);
+  --hue-1: light-dark(#a8321f, #ffca5c);
+  --hue-2: light-dark(#17653a, #7bf09b);
+  --hue-3: light-dark(#4d9168, #4db26c);
+  --hue-4: light-dark(#24506f, #7bf09b);
+  --hue-5: light-dark(#6187a3, #4db26c);
+  --hue-6: light-dark(#7f8f82, #3c7a50);
+  --shadow: light-dark(#17251a1f, #00000080);
+  --shadow-soft: light-dark(#17251a00, #00000000);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Cyanotype: a drawing being worked on. Everything is a line, and only what matters is filled in ── */
+[data-theme="cyanotype"] {
+  --theme-name: "Cyanotype";
+  --term: #0c3065;
+  --term-raised: #1d5099;
+  --term-line: #3365a8;
+  --term-ink: #f0f6ff;
+  --term-dim: #a9c5ea;
+  --radius-small: 0px;
+  --radius-control: 0px;
+  --radius-tile: 0px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
+  --lane-height: 28px;
+  --run-height: 14px;
+  --run-radius: 0px;
+  --fork-width: 1px;
+  --panel-gap: 10px;
+  --chrome: light-dark(#d0d8e0, #022e6b);
+  --surface: light-dark(#ecf1f5, #104187);
+  --lifted: light-dark(#f9fcff, #215198);
+  --sunken: light-dark(#dfe6ed, #083879);
+  --ink: light-dark(#123a78, #f0f6ff);
+  --ink-2: light-dark(#2e5185, #cedff6);
+  --ink-3: light-dark(#3f5e8f, #adc8eb);
+  --line: light-dark(#123a783d, #f0f6ff2d);
+  --line-strong: light-dark(#7f9fc7, #6d97cf);
+  --fill: light-dark(#123a780f, #f0f6ff14);
+  --fill-strong: light-dark(#123a7821, #f0f6ff26);
+  --accent: light-dark(#164fa8, #f0f6ff);
+  --on-accent: light-dark(#ffffff, #0f3a78);
+  --accent-soft: light-dark(#164fa81f, #f0f6ff3d);
+  --ok: light-dark(#0c6a5c, #a5f0d3);
+  --ok-soft: light-dark(#d3ebe6, #175c86);
+  --warn: light-dark(#93500a, #ffdf8a);
+  --warn-soft: light-dark(#f7ecd6, #2f5583);
+  --bad: light-dark(#b02c3b, #ffc2bd);
+  --bad-soft: light-dark(#f7dfe2, #44508a);
+  --bar: light-dark(#d0d8e0, #022e6b);
+  --bar-ink: light-dark(#123a78, #f0f6ff);
+  --bar-ink-2: light-dark(#2e5185, #cedff6);
+  --bar-fill: light-dark(#123a7821, #f0f6ff26);
+  --band: var(--lifted);
+  --band-ink: light-dark(#123a78, #f0f6ff);
+  --band-ink-2: light-dark(#2e5185, #cedff6);
+  --band-line: light-dark(#b9cce2, #2f61a4);
+  --band-accent: light-dark(#164fa8, #f0f6ff);
+  --band-warn: light-dark(#a63d12, #ffdf8a);
+  --band-ok: light-dark(#0c6a5c, #a5f0d3);
+  --hue-1: light-dark(#a63d12, #ffdf8a);
+  --hue-2: light-dark(#164fa8, #f0f6ff);
+  --hue-3: light-dark(#4a7cc7, #bcd3f2);
+  --hue-4: light-dark(#164fa8, #f0f6ff);
+  --hue-5: light-dark(#4a7cc7, #bcd3f2);
+  --hue-6: light-dark(#7f9fc7, #8db0df);
+  --shadow: light-dark(#123a7826, #06204a80);
+  --shadow-soft: light-dark(#123a7800, #06204a00);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Riso: two fluorescent inks and a yellow, printed slightly out of line ── */
+[data-theme="riso"] {
+  --theme-name: "Riso";
+  --term: #17184a;
+  --term-raised: #30357c;
+  --term-line: #30357c;
+  --term-ink: #fff4fb;
+  --term-dim: #b4b8ea;
+  --radius-small: 3px;
+  --radius-control: 5px;
+  --radius-tile: 6px;
+  --radius-card: 7px;
+  --radius-panel: 3px;
+  --lane-height: 29px;
+  --run-height: 13px;
+  --run-radius: 0px;
+  --fork-width: 4px;
+  --panel-gap: 10px;
+  --chrome: light-dark(#d9dde0, #111345);
+  --surface: light-dark(#f2f4f5, #1e2261);
+  --lifted: light-dark(#fcfdfd, #2a3172);
+  --sunken: light-dark(#e5e8eb, #181a53);
+  --ink: light-dark(#1b2a78, #fff4fb);
+  --ink-2: light-dark(#44508d, #bfc2ee);
+  --ink-3: light-dark(#535e96, #a5a9e0);
+  --line: light-dark(#1b2a782d, #fff4fb1d);
+  --line-strong: light-dark(#1b2a78, #ff6fb9);
+  --fill: light-dark(#1b2a780e, #fff4fb10);
+  --fill-strong: light-dark(#1b2a781f, #fff4fb1e);
+  --accent: light-dark(#1b2a78, #ff7dc0);
+  --on-accent: light-dark(#ffffff, #17103d);
+  --accent-soft: light-dark(#1b2a781f, #ff7dc03d);
+  --ok: light-dark(#00695f, #63e6c4);
+  --ok-soft: light-dark(#d0f0e8, #1b4a6b);
+  --warn: light-dark(#b3105f, #ffe34a);
+  --warn-soft: light-dark(#fff3a6, #3e3a5a);
+  --bad: light-dark(#c0143c, #ff9aa8);
+  --bad-soft: light-dark(#ffdfe7, #52275f);
+  --bar: #ff6fb9;
+  --bar-ink: light-dark(#17205c, #17103d);
+  --bar-ink-2: light-dark(#35265f, #35194f);
+  --bar-fill: #ff9fd0;
+  --bar-warn: #17205c;
+  --band: var(--lifted);
+  --band-ink: light-dark(#1b2a78, #fff4fb);
+  --band-ink-2: light-dark(#44508d, #bfc2ee);
+  --band-line: light-dark(#d3d9e6, #30357c);
+  --band-accent: light-dark(#1b2a78, #ff7dc0);
+  --band-warn: light-dark(#b3105f, #ffe34a);
+  --band-ok: light-dark(#00695f, #63e6c4);
+  --hue-1: light-dark(#ffdf1f, #ffe34a);
+  --hue-2: #ff57b0;
+  --hue-3: #ff57b0;
+  --hue-4: light-dark(#2aa7e0, #2fb4ee);
+  --hue-5: light-dark(#2aa7e0, #2fb4ee);
+  --hue-6: light-dark(#a9b2d6, #686eb8);
+  --shadow: light-dark(#1b2a7833, #0a0c3080);
+  --shadow-soft: light-dark(#1b2a7800, #0a0c3000);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Pond: soft, round and unhurried, for long days ── */
+[data-theme="pond"] {
+  --theme-name: "Pond";
+  --term: #12332b;
+  --term-raised: #24443c;
+  --term-line: #24443c;
+  --term-ink: #e4f3ed;
+  --term-dim: #9fc2b5;
+  --radius-small: 8px;
+  --radius-control: 14px;
+  --radius-tile: 10px;
+  --radius-card: 18px;
+  --radius-panel: 22px;
+  --lane-height: 30px;
+  --run-height: 14px;
+  --run-radius: 7px;
+  --fork-width: 4px;
+  --panel-gap: 12px;
+  --chrome: light-dark(#c8dcd5, #081c17);
+  --surface: light-dark(#e9f4f0, #16302a);
+  --lifted: light-dark(#fafefc, #243e38);
+  --sunken: light-dark(#dfe9e5, #0f2620);
+  --ink: light-dark(#17352d, #e4f3ed);
+  --ink-2: light-dark(#36564d, #a4c4b8);
+  --ink-3: light-dark(#466459, #8baea1);
+  --line: light-dark(#17352d20, #e4f3ed1d);
+  --line-strong: light-dark(#abc4ba, #3a5f55);
+  --fill: light-dark(#17352d0e, #e4f3ed10);
+  --fill-strong: light-dark(#17352d20, #e4f3ed1e);
+  --accent: light-dark(#17695a, #8fdcc3);
+  --on-accent: light-dark(#ffffff, #0b2a22);
+  --accent-soft: light-dark(#17695a1f, #8fdcc33d);
+  --ok: light-dark(#226e3e, #93d99b);
+  --ok-soft: light-dark(#dbf0de, #1e4430);
+  --warn: light-dark(#8e5202, #f7c56b);
+  --warn-soft: light-dark(#fdf0d3, #40361d);
+  --bad: light-dark(#a63c47, #ffa3ac);
+  --bad-soft: light-dark(#fae3e5, #46292e);
+  --bar: light-dark(#c8dcd5, #081c17);
+  --bar-ink: light-dark(#17352d, #e4f3ed);
+  --bar-ink-2: light-dark(#36564d, #a4c4b8);
+  --bar-fill: light-dark(#17352d20, #e4f3ed1e);
+  --band: var(--lifted);
+  --band-ink: light-dark(#17352d, #e4f3ed);
+  --band-ink-2: light-dark(#36564d, #a4c4b8);
+  --band-line: light-dark(#b8d3c9, #24443c);
+  --band-accent: light-dark(#17695a, #8fdcc3);
+  --band-warn: light-dark(#8a4600, #f7c56b);
+  --band-ok: light-dark(#1d6838, #93d99b);
+  --hue-1: light-dark(#e9a23b, #f0b14e);
+  --hue-2: #e58aa8;
+  --hue-3: #f0b6c8;
+  --hue-4: light-dark(#4f9f86, #5bb498);
+  --hue-5: light-dark(#8bc5b1, #9ad3bf);
+  --hue-6: light-dark(#9db8ae, #567a6e);
+  --shadow: light-dark(#17352d26, #00000066);
+  --shadow-soft: light-dark(#17352d14, #00000033);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Folio: set like a book, for people who read more than they click ── */
+[data-theme="folio"] {
+  --theme-name: "Folio";
+  --term: #20272a;
+  --term-raised: #374146;
+  --term-line: #374146;
+  --term-ink: #ebe8e1;
+  --term-dim: #a4aaa8;
+  --radius-small: 2px;
+  --radius-control: 3px;
+  --radius-tile: 3px;
+  --radius-card: 3px;
+  --radius-panel: 2px;
+  --lane-height: 27px;
+  --run-height: 2px;
+  --run-radius: 0px;
+  --fork-width: 1px;
+  --panel-gap: 14px;
+  --chrome: light-dark(#d0d7da, #111619);
+  --surface: light-dark(#eef2f4, #21282b);
+  --lifted: light-dark(#fcfdfd, #2f3639);
+  --sunken: light-dark(#e3e6e7, #191f22);
+  --ink: light-dark(#1e272b, #ebe8e1);
+  --ink-2: light-dark(#445157, #b0b5b3);
+  --ink-3: light-dark(#525f64, #979e9d);
+  --line: light-dark(#1e272b21, #ebe8e11d);
+  --line-strong: light-dark(#b3bec3, #4a555a);
+  --fill: light-dark(#1e272b0e, #ebe8e110);
+  --fill-strong: light-dark(#1e272b1e, #ebe8e11e);
+  --accent: light-dark(#7a1f3a, #eba3b6);
+  --on-accent: light-dark(#ffffff, #2b0f19);
+  --accent-soft: light-dark(#7a1f3a1f, #eba3b63d);
+  --ok: light-dark(#2b6249, #93cdac);
+  --ok-soft: light-dark(#dfeee5, #21392f);
+  --warn: light-dark(#85500c, #e5bd7c);
+  --warn-soft: light-dark(#f6eddb, #3a3223);
+  --bad: light-dark(#a32a2a, #f0a097);
+  --bad-soft: light-dark(#f6e1df, #43292a);
+  --bar: light-dark(#d0d7da, #111619);
+  --bar-ink: light-dark(#1e272b, #ebe8e1);
+  --bar-ink-2: light-dark(#445157, #b0b5b3);
+  --bar-fill: light-dark(#1e272b1e, #ebe8e11e);
+  --band: var(--lifted);
+  --band-ink: light-dark(#1e272b, #ebe8e1);
+  --band-ink-2: light-dark(#445157, #b0b5b3);
+  --band-line: light-dark(#bdc7cb, #30393d);
+  --band-accent: light-dark(#7a1f3a, #eba3b6);
+  --band-warn: light-dark(#7a1f3a, #eba3b6);
+  --band-ok: light-dark(#25573f, #93cdac);
+  --hue-1: light-dark(#7a1f3a, #eba3b6);
+  --hue-2: light-dark(#1e272b, #ebe8e1);
+  --hue-3: light-dark(#59676d, #a4aaa8);
+  --hue-4: light-dark(#1e272b, #ebe8e1);
+  --hue-5: light-dark(#59676d, #a4aaa8);
+  --hue-6: light-dark(#84929a, #69757a);
+  --shadow: light-dark(#1e272b26, #00000066);
+  --shadow-soft: light-dark(#1e272b14, #00000033);
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+/* ── Clear: the most contrast there is. Shape says what color says, so neither is needed alone ── */
+[data-theme="clear"] {
+  --theme-name: "Clear";
+  --term: #000000;
+  --term-raised: #404040;
+  --term-line: #8c8c8c;
+  --term-ink: #ffffff;
+  --term-dim: #dedede;
+  --radius-small: 3px;
+  --radius-control: 6px;
+  --radius-tile: 6px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --lane-height: 30px;
+  --run-height: 12px;
+  --run-radius: 2px;
+  --fork-width: 3px;
+  --panel-gap: 10px;
+  --chrome: light-dark(#dddddd, #000000);
+  --surface: light-dark(#f5f5f5, #181818);
+  --lifted: light-dark(#ffffff, #262626);
+  --sunken: light-dark(#ebebeb, #0e0e0e);
+  --ink: light-dark(#000000, #ffffff);
+  --ink-2: light-dark(#2b2b2b, #dedede);
+  --ink-3: light-dark(#3d3d3d, #c8c8c8);
+  --line: light-dark(#000000, #ffffff);
+  --line-strong: light-dark(#000000, #ffffff);
+  --fill: light-dark(#0000000b, #ffffff0c);
+  --fill-strong: light-dark(#00000019, #ffffff18);
+  --accent: light-dark(#0000b3, #ffe600);
+  --on-accent: light-dark(#ffffff, #000000);
+  --accent-soft: light-dark(#0000b31f, #ffe6003d);
+  --ok: light-dark(#004d1f, #7dffa8);
+  --ok-soft: light-dark(#d9f5e2, #003d18);
+  --warn: light-dark(#7a2e00, #ffd24d);
+  --warn-soft: light-dark(#fff0c2, #3d2e00);
+  --bad: light-dark(#8f0000, #ffb0a8);
+  --bad-soft: light-dark(#ffe3e0, #520000);
+  --bar: light-dark(#dddddd, #000000);
+  --bar-ink: light-dark(#000000, #ffffff);
+  --bar-ink-2: light-dark(#2b2b2b, #dedede);
+  --bar-fill: light-dark(#00000019, #ffffff18);
+  --band: var(--lifted);
+  --band-ink: light-dark(#000000, #ffffff);
+  --band-ink-2: light-dark(#2b2b2b, #dedede);
+  --band-line: light-dark(#8c8c8c, #7a7a7a);
+  --band-accent: light-dark(#0000b3, #ffe600);
+  --band-warn: light-dark(#7a2e00, #ffd24d);
+  --band-ok: light-dark(#004d1f, #7dffa8);
+  --hue-1: light-dark(#000000, #ffffff);
+  --hue-2: light-dark(#000000, #ffffff);
+  --hue-3: light-dark(#000000, #ffffff);
+  --hue-4: light-dark(#000000, #ffffff);
+  --hue-5: light-dark(#000000, #ffffff);
+  --hue-6: light-dark(#000000, #ffffff);
+  --shadow: light-dark(#00000033, #000000);
+  --shadow-soft: #00000000;
+  --focus-ring: 3px solid var(--accent);
+  --focus-offset: 2px;
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}
+
+[data-theme="pure"] {
+  --theme-name: "Pure";
+  --term: #000000;
+  --term-raised: #262626;
+  --term-line: #2b2b2b;
+  --term-ink: #ffffff;
+  --term-dim: #ababab;
+  --radius-small: 4px;
+  --radius-control: 6px;
+  --radius-tile: 8px;
+  --radius-card: 10px;
+  --radius-panel: 10px;
+  --lane-height: 30px;
+  --run-height: 12px;
+  --run-radius: 2px;
+  --fork-width: 3px;
+  --panel-gap: 10px;
+  --chrome: light-dark(#e2e2e2, #000000);
+  --surface: light-dark(#f6f6f6, #181818);
+  --lifted: light-dark(#ffffff, #262626);
+  --sunken: light-dark(#ececec, #0e0e0e);
+  --ink: light-dark(#000000, #ffffff);
+  --ink-2: light-dark(#525252, #ababab);
+  --ink-3: light-dark(#656565, #8f8f8f);
+  --line: light-dark(#00000020, #ffffff29);
+  --line-strong: light-dark(#bdbdbd, #4a4a4a);
+  --fill: light-dark(#0000000b, #ffffff0c);
+  --fill-strong: light-dark(#00000019, #ffffff18);
+  --accent: light-dark(#000000, #ffffff);
+  --on-accent: light-dark(#ffffff, #000000);
+  --accent-soft: light-dark(#0000001f, #ffffff3d);
+  --ok: light-dark(#157a42, #4fce85);
+  --ok-soft: light-dark(#e3f5ea, #0a2817);
+  --warn: light-dark(#8f5600, #e8ae45);
+  --warn-soft: light-dark(#fdf1d8, #2c2006);
+  --bad: light-dark(#c0271f, #ff7a70);
+  --bad-soft: light-dark(#fde8e6, #35100d);
+  --bar: light-dark(#e2e2e2, #000000);
+  --bar-ink: light-dark(#000000, #ffffff);
+  --bar-ink-2: light-dark(#525252, #ababab);
+  --bar-fill: light-dark(#00000019, #ffffff18);
+  --band: var(--lifted);
+  --band-ink: light-dark(#000000, #ffffff);
+  --band-ink-2: light-dark(#525252, #ababab);
+  --band-line: light-dark(#bdbdbd, #4a4a4a);
+  --band-accent: light-dark(#000000, #ffffff);
+  --band-warn: light-dark(#8f5600, #e8ae45);
+  --band-ok: light-dark(#157a42, #4fce85);
+  --hue-1: light-dark(#000000, #ffffff);
+  --hue-2: light-dark(#555555, #b0b0b0);
+  --hue-3: light-dark(#9c9c9c, #6e6e6e);
+  --hue-4: light-dark(#333333, #d6d6d6);
+  --hue-5: light-dark(#7a7a7a, #8c8c8c);
+  --hue-6: light-dark(#b8b8b8, #666666);
+  --shadow: light-dark(#0000001f, #000000);
+  --shadow-soft: #00000000;
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+  --floating: 0 12px 32px var(--shadow), 0 1px 2px var(--shadow-soft);
+  --project-green: #237f4d;
+}

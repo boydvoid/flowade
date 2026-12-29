@@ -1,0 +1,29 @@
+<!doctype html>
+<html data-theme="pure">
+<title>4. The agent listens</title>
+<!-- The box close up, over and over: the agent comes up with its headphones on, writes down the last words, and goes. Click the microphone to do it yourself. -->
+<style>
+  body { background: var(--surface); color: var(--ink); font: var(--text-size) / 1.5 var(--font); }
+  .close-up { display: flex; align-items: flex-end; box-sizing: border-box; height: 100vh; padding: 56px; }
+  .close-up > .write { flex: 1; zoom: 2; }
+</style>
+
+<main class="close-up"><Write says="Make the gap a little wider, then check it in dark." hint="Ask for a change, or anything" /></main>
+
+<script type="module">
+  const write = document.querySelector(".write");
+  const mic = write.querySelector(".mic");
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let mine = true;
+  addEventListener("pointerdown", () => (mine = false), { once: true });
+  addEventListener("keydown", () => (mine = false), { once: true });
+  while (mine) {
+    write.querySelector("p").textContent = "";
+    for (const ms of [1400, 5200]) {
+      await wait(ms);
+      if (mine) mic.click();
+    }
+    await wait(3400);
+  }
+</script>
+</html>

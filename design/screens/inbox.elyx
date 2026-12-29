@@ -1,0 +1,168 @@
+import "components/shell.elyx" as shell
+import "tokens/lengths.elyx" as len
+import "components/controls.elyx" as controls
+import "components/type.elyx" as style
+import "components/status.elyx" as state
+import "components/thread.elyx" as thread
+import "components/lists.elyx" as rows
+
+export inbox = frame : shell.window {
+  doc: "Inbox: every thread that is waiting on you, across projects, answered in place.",
+  left: 0px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [insert(inboxPage, after = .nil)]
+    }
+  }
+
+  side {
+    ::shell.sidebar.personalNav {
+      @with-variant(shell.navRowActive)
+      inboxRow {}
+    }
+  }
+}
+
+inboxPage = frame {
+  width: 100%,
+  height: 100%,
+  layout: {stack: {direction: .column}},
+  children: [inboxBar, waiting, finishedHead, finished],
+
+  inboxBar = frame : shell.toolbar {
+    overrides: [insert(waitingCount, after = shell.toolbar.heading)],
+
+    heading {
+      contents: "Inbox"
+    }
+
+    waitingCount = text : style.small {
+      contents: "2 waiting"
+    }
+  }
+
+  waiting = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [approvalItem, questionItem],
+
+    // An approval: the command is shown in full and Return allows it once.
+    approvalItem = frame : rows.inboxItem {
+      actions {
+        overrides: [insert(deny, after = .nil), insert(allow, after = deny)]
+      }
+
+      deny = frame : controls.button {
+        label {
+          contents: "Deny"
+        }
+      }
+
+      allow = frame : controls.buttonPrimary {
+        label {
+          contents: "Allow once"
+        }
+      }
+    }
+
+    // A question: it opens the thread with the composer focused.
+    questionItem = frame : rows.inboxItem {
+      words {
+        title {
+          contents: "Port the Connect screen"
+        }
+
+        ask {
+          contents: "Should the provider list refresh when the window gets focus, or only on Rescan?",
+          font-size: 12,
+          font-family: "Geist"
+        }
+      }
+
+      time {
+        contents: "12m"
+      }
+
+      actions {
+        overrides: [insert(answer, after = .nil)]
+      }
+
+      answer = frame : controls.button {
+        label {
+          contents: "Reply"
+        }
+      }
+    }
+  }
+
+  finishedHead = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    padding: [len.space.s7, len.space.s6, len.space.s3],
+    children: [finishedTitle, finishedCount],
+
+    finishedTitle = text : style.captionStrong {
+      contents: "Finished since you last looked"
+    }
+
+    finishedCount = text : style.caption {
+      contents: "3"
+    }
+  }
+
+  finished = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [0px, len.space.s3],
+    children: [schemaDone, codexDone, tagDone],
+
+    schemaDone = frame : thread.threadRow {
+      time {
+        contents: "2h"
+      }
+
+      title {
+        contents: "SQLite schema, first pass · 2 files changed, not committed"
+      }
+
+      @with-variant(state.statusDone)
+      status {}
+    }
+
+    codexDone = frame : thread.threadRow {
+      time {
+        contents: "5h"
+      }
+
+      provider {
+        contents: "Codex"
+      }
+
+      title {
+        contents: "Codex app-server adapter · committed to feat/agent-host"
+      }
+
+      @with-variant(state.statusDone)
+      status {}
+    }
+
+    tagDone = frame : thread.threadRow {
+      time {
+        contents: "1d"
+      }
+
+      provider {
+        contents: "Gemini"
+      }
+
+      title {
+        contents: "Fix tag rename on cards · stopped: Gemini CLI needs an update"
+      }
+
+      @with-variant(state.statusFailed)
+      status {}
+    }
+  }
+}

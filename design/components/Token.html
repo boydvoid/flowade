@@ -1,0 +1,37 @@
+<!-- A style everything shares: its name, its values, and how many places use it. A color shows itself, light and then dark. -->
+<style>
+  .token {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 60px 24px;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    border-top: 1px solid var(--line);
+  }
+  .token code {
+    font: 0.92em var(--mono);
+  }
+  .token > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .token > span > i {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-small);
+    outline: 1px solid var(--line-strong);
+    background: var(--c);
+  }
+  .token small {
+    color: var(--ink-2);
+    font-size: 0.92em;
+    text-align: right;
+  }
+</style>
+
+<div class="token"><code>{name}</code><span><i style="--c: {light}"></i><code>{light}</code></span><span><i style="--c: {dark}"></i><code>{dark}</code></span><small>{uses}</small><IconButton icon="more" title="More" /></div>
+
+<examples>
+  <example name="A color" width="620"><Token name="accent" light="#5b45d6" dark="#a897ff" uses="31 uses" /></example>
+</examples>

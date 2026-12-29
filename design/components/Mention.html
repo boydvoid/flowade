@@ -1,0 +1,27 @@
+<!-- A link in a note or message to a thread, note or design. -->
+<style>
+  .mention {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 7px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    line-height: 1.5;
+    vertical-align: baseline;
+  }
+  .mention:hover {
+    background: var(--fill-strong);
+  }
+  .mention .icon {
+    color: var(--ink-2);
+  }
+</style>
+
+<span class="mention" role="link" tabindex="0"><Icon name="{icon|note}" /><slot></slot></span>
+
+<examples>
+  <example name="A thread" width="160"><Mention icon="chat">Network pairing</Mention></example>
+  <example name="A note" width="140"><Mention>Build plan</Mention></example>
+  <example name="A design" width="140"><Mention icon="design">Sidebar</Mention></example>
+</examples>

@@ -1,0 +1,23 @@
+<!-- Something is on its way. It takes the color of the text around it. -->
+<style>
+  .spinner {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+</style>
+
+<span class="spinner" role="status" aria-label="Loading"></span>
+
+<examples>
+  <example name="Default" width="80"><Spinner /></example>
+</examples>

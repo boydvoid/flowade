@@ -1,0 +1,157 @@
+import "tokens/lengths.elyx" as len
+import "tokens/colors.elyx" as color
+import "components/controls.elyx" as controls
+import "components/lists.elyx" as rows
+import "components/question.elyx" as ask
+
+export questionOne = frame : ask.question {
+  doc: "One question: picking a choice answers it straight away.",
+  left: 0px,
+  top: 0px,
+  width: 640px
+}
+
+export questionSeveral = frame : ask.question {
+  doc: "Several at once: the card steps through them, and the last one sends every answer. Here more than one can be picked.",
+  left: 0px,
+  top: 420px,
+  width: 640px,
+
+  foot {
+    hint {
+      contents: "Pick any that apply"
+    }
+
+    send {
+      display: .visible
+    }
+
+    back {
+      display: .visible
+    }
+  }
+
+  options {
+    @with-variant(ask.optionPicked)
+    three {
+      words {
+        detail {
+          contents: "Titles and status. Transcripts stay on their device."
+        }
+
+        label {
+          contents: "Thread list"
+        }
+      }
+    }
+
+    two {
+      words {
+        detail {
+          contents: "Names, colors and folders."
+        }
+
+        label {
+          contents: "Projects"
+        }
+      }
+    }
+
+    @with-variant(ask.optionPicked)
+    one {
+      words {
+        detail {
+          contents: "Every note and its history."
+        }
+
+        label {
+          contents: "Notes"
+        }
+      }
+    }
+  }
+
+  head {
+    place {
+      contents: "2 of 3",
+      display: .visible
+    }
+
+    words {
+      contents: "Which of these should sync?"
+    }
+  }
+}
+
+export questionAnswered = frame : ask.answered {
+  doc: "Answered: one line, like the tool calls around it.",
+  left: 0px,
+  top: 860px
+}
+
+export questionInbox = frame {
+  doc: "In the Inbox: the same choices under the row, so the thread needn't be opened.",
+  left: 0px,
+  top: 1040px,
+  width: 960px,
+  layout: {stack: {direction: .column}},
+  fill: color.palette.surface,
+  border: color.palette.line,
+  children: [item, choices],
+
+  item = frame : rows.inboxItem {
+    border[0].sides: .nil,
+    border[0].visible: .false,
+
+    words {
+      ask {
+        contents: "Where should free Personal sync keep its files?",
+        font-size: 12,
+        font-family: "Geist"
+      }
+
+      title {
+        contents: "Plan Personal sync"
+      }
+    }
+  }
+
+  choices = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    padding: [0px, len.space.s6, len.space.s5, 34px],
+    children: [first, second, foot],
+
+    first = frame : ask.option {}
+
+    second = frame : ask.option {
+      key {
+        number {
+          contents: "2"
+        }
+      }
+
+      words {
+        label {
+          contents: "Your own S3 bucket"
+        }
+
+        detail {
+          contents: "More reliable, and harder to set up."
+        }
+      }
+    }
+
+    foot = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .end, align-items: .center}},
+      children: skip,
+
+      skip = frame : controls.buttonGhost {
+        label {
+          contents: "Skip"
+        }
+      }
+    }
+  }
+}

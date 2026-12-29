@@ -1,0 +1,53 @@
+<!doctype html>
+<html data-theme="pure">
+<title>7. Merged</title>
+<!-- The line reaches main. What is left over is tidied up in one press. -->
+<style>
+  .after {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 6px;
+    flex: 1;
+    min-height: 0;
+    padding: 24px;
+    background: var(--lifted);
+    text-align: center;
+  }
+  .after h3 {
+    margin: 0;
+    font-size: 1.25em;
+    font-weight: 650;
+  }
+  .after p {
+    max-width: 380px;
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .after .left {
+    display: grid;
+    gap: 10px;
+    text-align: left;
+  }
+  .after label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+</style>
+
+<BenchWindow mine="true">
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail merged="true"><Stop>Not committed</Stop><Stop is="ok" count="4">Commits</Stop><Stop on="true" is="ok" count="42">Pull request</Stop></Trail>
+    <PullHead name="Rename the release script to ship" number="42" state="Merged" tone="accent"><span>by you just now</span><Segment slot="views" on="true">About</Segment><Segment slot="views">Files <small>4</small></Segment></PullHead>
+    <div class="after">
+      <h3>It's in main</h3>
+      <p>4 commits became one, <code>f41b7aa</code>. This thread is done with its branch.</p>
+      <div class="left"><label><Checkbox on="true" label="Delete the branch" />Delete the branch <code>feat/ship</code></label><label><Checkbox on="true" label="Remove the worktree" />Remove its worktree</label><label><Checkbox on="true" label="Finish the thread" />Finish the thread</label></div>
+    </div>
+    <NextStep><span>Nothing is waiting</span><Button slot="actions" kind="quiet">Undo with a new pull request</Button><Button slot="actions" kind="primary">Tidy up</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said>A dry run stops after the build now. I answered Maya on the pull request.</Said><Event icon="commit" tone="ok" name="Committed and pushed"><code>0d3c5b8</code></Event><Event icon="check" tone="ok" name="Maya approved it" /><Event icon="pull" tone="ok" name="Merged pull request 42">into <code>main</code></Event></template>
+</BenchWindow>
+</html>

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "59d42185-706f-41af-8b25-7cb9c56f36c7",
+  "name": "Workbench",
+  "frames": [
+    {
+      "id": "pages/Together.html",
+      "name": "1. Everything on the bench",
+      "file": "pages/Together.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Arranged.html",
+      "name": "2. Arranged another way",
+      "file": "pages/Arranged.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/FocusDesign.html",
+      "name": "3. Just the design",
+      "file": "pages/FocusDesign.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/FocusCode.html",
+      "name": "4. Just the code",
+      "file": "pages/FocusCode.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Talk.html",
+      "name": "5. A clear bench",
+      "file": "pages/Talk.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Answer.html",
+      "name": "6. Another thread needs you",
+      "file": "pages/Answer.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Narrow.html",
+      "name": "7. A small window",
+      "file": "pages/Narrow.html",
+      "x": 0,
+      "y": 3060,
+      "width": 860,
+      "height": 900
+    },
+    {
+      "id": "pages/ChatAway.html",
+      "name": "8. The chat put away",
+      "file": "pages/ChatAway.html",
+      "x": 1560,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

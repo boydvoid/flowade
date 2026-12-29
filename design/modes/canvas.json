@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": "cd566a61-8f4d-4ced-849c-73c57a4170e9",
+  "name": "Modes",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Design.html",
+      "name": "2. Design has the whole screen",
+      "file": "pages/Design.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Writing.html",
+      "name": "3. Writing about what is picked",
+      "file": "pages/Writing.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Shop.html",
+      "name": "4. Another project",
+      "file": "pages/Shop.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Asks.html",
+      "name": "5. It needs you",
+      "file": "pages/Asks.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/New.html",
+      "name": "6. A new thread",
+      "file": "pages/New.html",
+      "x": 3120,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Add.html",
+      "name": "7. A project’s modes",
+      "file": "pages/Add.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Terminal.html",
+      "name": "8. In the terminal",
+      "file": "pages/Terminal.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Away.html",
+      "name": "9. The sidebar put away",
+      "file": "pages/Away.html",
+      "x": 3120,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Light.html",
+      "name": "10. In light",
+      "file": "pages/Light.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Dark.html",
+      "name": "11. In dark",
+      "file": "pages/Dark.html",
+      "x": 1560,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Look.html",
+      "name": "12. How every project looks",
+      "file": "pages/Look.html",
+      "x": 3120,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/ProjectLook.html",
+      "name": "13. How one project looks",
+      "file": "pages/ProjectLook.html",
+      "x": 0,
+      "y": 4080,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/SettingsFile.html",
+      "name": "14. Settings in a file",
+      "file": "pages/SettingsFile.html",
+      "x": 1560,
+      "y": 4080,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

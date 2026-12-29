@@ -1,0 +1,41 @@
+<!-- Something added that can be taken away again: a filter, or what a chat is looking at. -->
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 24px;
+    padding: 0 4px 0 8px;
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.94em;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .chip small {
+    font-size: 1em;
+    font-weight: 400;
+  }
+  .chip button {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-small);
+  }
+  .chip button:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .chip button .icon {
+    --size: 11px;
+  }
+</style>
+
+<span class="chip"><slot></slot><button title="Remove"><Icon name="close" /></button></span>
+
+<examples>
+  <example name="A filter" width="140"><Chip>Last 7 days</Chip></example>
+  <example name="What a chat looks at" width="220"><Chip><Icon name="note" />Remote pairing <small>focused</small></Chip></example>
+</examples>

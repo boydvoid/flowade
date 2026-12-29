@@ -1,0 +1,64 @@
+<!-- A changed file in the list beside a Review. Its tick is the same as the one on the file. on: true, mixed or false. state: current. comments counts those not settled. -->
+<style>
+  .changed-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .changed-row:hover {
+    background: var(--fill);
+  }
+  .changed-row.current {
+    background: var(--fill-strong);
+  }
+  .changed-row > .checkbox {
+    width: 14px;
+    height: 14px;
+  }
+  .changed-row > button:not(.checkbox) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .changed-row > small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.88em;
+    font-variant-numeric: tabular-nums;
+  }
+  .changed-row .plus {
+    color: var(--ok);
+  }
+  .changed-row .minus {
+    margin-left: 1px;
+    color: var(--bad);
+  }
+  .changed-row > .talks {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .changed-row > .talks .icon {
+    --size: 11px;
+  }
+  .changed-row > .talks:has(b:empty) {
+    display: none;
+  }
+  .review:not([data-mode="edit"]) .changed-row > .checkbox {
+    display: none;
+  }
+</style>
+
+<div class="changed-row {state}" data-row="{name}"><Checkbox on="{on|true}" label="Commit {name}" /><button title="{in}{name}">{name}</button><small class="talks"><Icon name="comment" /><b>{comments}</b></small><small><span class="plus">{added}</span><span class="minus">{removed}</span></small></div>
+
+<examples>
+  <example name="Default" width="210"><ChangedRow name="package.json" added="+2" removed="−1" /></example>
+  <example name="In sight, some of it left out" width="210"><ChangedRow name="install.ts" added="+3" removed="−3" on="mixed" state="current" /></example>
+  <example name="With comments" width="210"><ChangedRow name="ship.ts" added="+6" removed="−2" comments="1" /></example>
+</examples>

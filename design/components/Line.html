@@ -1,0 +1,43 @@
+<!-- A line of code in a change. is: added, removed, or neither. n is its number. -->
+<style>
+  .line {
+    display: grid;
+    grid-template-columns: 34px 12px 1fr;
+    gap: 6px;
+    height: 22px;
+    padding-right: 12px;
+    font: 0.92em/22px var(--mono);
+    white-space: pre;
+  }
+  .line > :first-child {
+    color: var(--ink-2);
+    text-align: right;
+  }
+  .line.added {
+    background: var(--ok-soft);
+  }
+  .line.added i {
+    color: var(--ok);
+  }
+  .line.added i::before {
+    content: "+";
+  }
+  .line.removed {
+    background: var(--bad-soft);
+  }
+  .line.removed i {
+    color: var(--bad);
+  }
+  .line.removed i::before {
+    content: "−";
+  }
+  .line i {
+    font-style: normal;
+  }
+</style>
+
+<div class="line {is}"><span>{n}</span><i></i><span><slot></slot></span></div>
+
+<examples>
+  <example name="In a change" width="420"><Line n="8">"dev": "vite",</Line><Line n="9" is="removed">"release": "bun scripts/release.ts",</Line><Line n="9" is="added">"ship": "bun scripts/ship.ts",</Line></example>
+</examples>

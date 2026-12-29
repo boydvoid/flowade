@@ -1,0 +1,64 @@
+<!-- What people and agents said about a line, under it. Put Remarks inside, and buttons in actions. from says who can see it when that isn't everyone. settled="true" folds it to one line, and reply="no" is for one nobody has seen yet. -->
+<style>
+  .line-talk {
+    margin: 6px 14px 8px 46px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .line-talk > .from {
+    padding: 7px 12px 0;
+    color: var(--ink-2);
+    font-size: 0.94em;
+  }
+  .line-talk > .from:empty {
+    display: none;
+  }
+  .line-talk > .said {
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .line-talk > footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 8px;
+  }
+  .line-talk > footer > .input {
+    flex: 1;
+    width: auto;
+    height: 26px;
+  }
+  .line-talk[data-reply="no"] > footer {
+    justify-content: flex-end;
+  }
+  .line-talk[data-reply="no"] > footer > .input {
+    display: none;
+  }
+  .line-talk > .done {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    color: var(--ink-2);
+  }
+  .line-talk > .done .icon {
+    color: var(--ok);
+  }
+  .line-talk[data-settled] > :not(.done) {
+    display: none;
+  }
+  .line-talk[data-settled] > .done {
+    display: flex;
+  }
+</style>
+
+<section class="line-talk" data-settled="{settled}" data-reply="{reply}"><div class="from">{from}</div><div class="said"><slot></slot></div><footer><Input hint="Reply" label="Reply" /><slot name="actions"></slot></footer><div class="done"><Icon name="check" />{by|Settled}<IconButton icon="unfold" title="Show it" /></div></section>
+
+<examples>
+  <example name="Waiting for you" width="560"><LineTalk><Remark by="Maya" time="20m">Does this still work for people who run the old name?</Remark><Button slot="actions" size="small">Settle</Button><Button slot="actions" kind="primary" size="small"><Icon name="agent" />Let Claude do it</Button></LineTalk></example>
+  <example name="Only you see it" width="560"><LineTalk from="From Claude. Only you can see it."><Remark by="Claude">This reads every note again on each key press.</Remark><Button slot="actions" kind="quiet" size="small">Dismiss</Button><Button slot="actions" kind="primary" size="small">Add to your review</Button></LineTalk></example>
+  <example name="Settled" width="560"><LineTalk settled="true" by="Settled by Maya" /></example>
+</examples>

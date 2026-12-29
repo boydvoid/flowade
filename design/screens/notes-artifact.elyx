@@ -1,0 +1,288 @@
+import "resources/assets/icons/stop.svg" as stopSvg
+import "blocks/note-list.elyx" as lists
+import "components/icons.elyx" as glyphs
+import "tokens/colors.elyx" as color
+import "components/shell.elyx" as shell
+import "tokens/lengths.elyx" as len
+import "components/controls.elyx" as controls
+import "components/type.elyx" as style
+import "components/status.elyx" as state
+import "components/notes.elyx" as notes
+import "components/thread.elyx" as thread
+
+export notesArtifact = frame : shell.window {
+  doc: "An agent building an artifact the person asked for from the slash menu. The details panel is closed, so the page takes the width.",
+  left: 0px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [insert(list, after = .nil), insert(editor, after = list)]
+    }
+  }
+
+  side {
+    personalNav {
+      @with-variant(shell.navRowActive)
+      notesRow {}
+    }
+  }
+}
+
+list = frame : lists.noteList {
+  rows {
+    @with-variant(notes.noteRowSelected)
+    ledgerNote {
+      head {
+        time {
+          contents: "now"
+        }
+      }
+    }
+
+    @with-variant(notes.noteRow)
+    syncNote {}
+  }
+}
+
+editor = frame {
+  width: 100%,
+  height: 100%,
+  layout: {stack: {direction: .column}},
+  children: [editorBar, page],
+
+  editorBar = frame : shell.toolbar {
+    padding-left: len.space.s7,
+    overrides: [
+      insert(dot, after = .nil),
+      insert(project, after = dot),
+      insert(crumb, after = project),
+      insert(saved, after = shell.toolbar.heading),
+      insert(more, after = saved),
+      insert(toggle, after = more)
+    ],
+
+    heading {
+      contents: "Ledger import edge cases"
+    }
+
+    dot = frame : state.projectDot {
+      dot {
+        fill[0].color: color.palette.tag-amber
+      }
+    }
+
+    project = text : style.bodyMuted {
+      contents: "aledger"
+    }
+
+    crumb = asset : glyphs.chevronRight {
+      width: 12px,
+      height: 12px
+    }
+
+    saved = text : style.caption {
+      contents: "Saved"
+    }
+
+    more = asset : glyphs.more {}
+
+    toggle = asset : glyphs.panelRight {}
+  }
+
+  page = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .center}},
+    overflow: .clip,
+    padding: [40px, 40px, 0px],
+    children: column,
+
+    column = frame {
+      width: 100%,
+      max-width: 620px,
+      layout: {stack: {direction: .column, item-gap: 14px}},
+      children: [heading, intro, cases, seenHeadingRow, building],
+
+      heading = text : notes.noteTitle {
+        width: 100%,
+        contents: "Ledger import edge cases"
+      }
+
+      intro = text : notes.noteText {
+        width: 100%,
+        contents: "Bank exports disagree on almost everything. These are the rows the parser has to get right before the import ships."
+      }
+
+      cases = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: len.space.s2}},
+        children: [splitCase, refundCase, pendingCase],
+
+        splitCase = frame : notes.bullet {
+          words {
+            contents: "Split transactions that share one reference"
+          }
+        }
+
+        refundCase = frame : notes.bullet {
+          words {
+            contents: "Refunds posted as positive debits"
+          }
+        }
+
+        pendingCase = frame : notes.bullet {
+          words {
+            contents: "Pending rows that change amount when they settle"
+          }
+        }
+      }
+
+      seenHeadingRow = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        padding: [len.space.s3, 0px, 0px],
+        children: seenHeading,
+
+        seenHeading = text : notes.noteHeading {
+          width: 100%,
+          contents: "Seen so far"
+        }
+      }
+
+      // The agent writes the artifact as code, runs it in the sandbox, and swaps the preview in when it renders. The note stays editable while it works.
+      building = frame : notes.artifact {
+        border[0].color: color.palette.accent,
+
+        head {
+          overrides: [insert(stopButton, after = notes.artifact.head.room)],
+
+          ask {
+            display: .none
+          }
+
+          open {
+            display: .none
+          }
+
+          name {
+            contents: "New artifact"
+          }
+
+          origin {
+            contents: "Claude · Opus"
+          }
+        }
+
+        stage {
+          fill[0].color: color.palette.surface,
+          overrides: [insert(work, after = .nil)]
+        }
+
+        stopButton = frame : controls.chip {
+          label {
+            fill[0].color: color.palette.ink-2,
+            contents: "Stop"
+          }
+
+          chevron {
+            display: .none
+          }
+
+          glyph {
+            contents: stopSvg,
+            display: .visible
+          }
+        }
+
+        work = frame {
+          width: 100%,
+          layout: {stack: {direction: .column, item-gap: len.space.s5}},
+          children: [request, steps, preview],
+
+          request = frame : thread.userMessage {
+            min-width: 0px,
+
+            bubble {
+              words {
+                contents: "A table of every edge case above, with a real row from each bank's export and what the parser does with it today."
+              }
+            }
+          }
+
+          steps = frame {
+            width: 100%,
+            layout: {stack: {direction: .column}},
+            children: [readStep, wroteStep, runStep],
+
+            readStep = frame : thread.toolRow {
+              target {
+                contents: "fixtures/banks/*.csv"
+              }
+
+              meta {
+                contents: "6 files"
+              }
+            }
+
+            wroteStep = frame : thread.toolRow {
+              action {
+                contents: "Wrote"
+              }
+
+              target {
+                contents: "edge-cases.tsx"
+              }
+
+              meta {
+                contents: "+96"
+              }
+            }
+
+            runStep = frame {
+              height: 24px,
+              layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+              children: [runMark, runText],
+
+              runMark = frame : state.statusRunning {}
+
+              runText = text : style.small {
+                contents: "Running it against the parser"
+              }
+            }
+          }
+
+          preview = frame {
+            width: 100%,
+            layout: {stack: {direction: .column, item-gap: len.space.s3}},
+            fill: color.palette.sunken,
+            corner-radius: len.radius.control,
+            padding: len.space.s5,
+            children: [barA, barB, barC],
+
+            barA = frame {
+              width: 100%,
+              height: 10px,
+              fill: color.palette.fill-strong,
+              corner-radius: len.radius.xs
+            }
+
+            barB = frame {
+              width: 80%,
+              height: 10px,
+              fill: color.palette.fill-strong,
+              corner-radius: len.radius.xs
+            }
+
+            barC = frame {
+              width: 60%,
+              height: 10px,
+              fill: color.palette.fill-strong,
+              corner-radius: len.radius.xs
+            }
+          }
+        }
+      }
+    }
+  }
+}

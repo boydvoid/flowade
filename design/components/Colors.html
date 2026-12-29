@@ -1,0 +1,24 @@
+<!-- The colors a project can have. -->
+<style>
+  .colors {
+    display: flex;
+    gap: 10px;
+    padding: 4px;
+  }
+  .colors button {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .colors button[aria-pressed="true"] {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+</style>
+
+<div class="colors"><button style="--c: #6550e0" aria-pressed="true" title="Purple"></button><button style="--c: #2f6fd6" title="Blue"></button><button style="--c: #2b9a5d" title="Green"></button><button style="--c: #c17c0e" title="Amber"></button><button style="--c: #d0423a" title="Red"></button><button style="--c: #8a8a94" title="Gray"></button></div>
+
+<examples>
+  <example name="Default" width="220"><Colors /></example>
+</examples>

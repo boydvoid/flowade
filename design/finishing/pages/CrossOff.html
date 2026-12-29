@@ -1,0 +1,195 @@
+<title>Cross off</title>
+<!-- The title is crossed off and stays a moment, like on a paper list, and then folds away. -->
+<style>
+    body {
+      display: flex;
+      gap: 32px;
+      padding: 20px 24px;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      margin-bottom: 8px;
+      color: var(--ink-3);
+      font-size: 11px;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      width: 240px;
+      height: 336px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: var(--chrome);
+    }
+    .threads {
+      flex: 1;
+      min-height: 0;
+      padding: 2px 8px;
+      overflow: hidden;
+    }
+
+    /* Time zero is the click on the tick. */
+    .side {
+      --click: 500ms;
+    }
+    .quick {
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-small);
+      color: var(--ink-2);
+      animation: press 160ms var(--ease) calc(var(--click) - 80ms) both;
+    }
+    @keyframes press {
+      50% {
+        background: var(--fill-strong);
+        scale: 0.85;
+      }
+    }
+
+    /* The gap it leaves closes, and the open section makes room for it. */
+    .leaving,
+    .arriving {
+      overflow: hidden;
+    }
+    .leaving {
+      animation: close var(--spring-time) var(--spring) calc(var(--click) + var(--gap)) both;
+    }
+    .arriving {
+      animation: open var(--spring-time) var(--spring) calc(var(--click) + var(--gap)) both;
+    }
+    @keyframes close {
+      from {
+        height: 28px;
+      }
+      to {
+        height: 0;
+      }
+    }
+    @keyframes open {
+      from {
+        height: 0;
+      }
+      to {
+        height: 28px;
+      }
+    }
+
+    /* The count changes as it gets there. */
+    .count {
+      display: inline-grid;
+      overflow: hidden;
+    }
+    .count > * {
+      grid-area: 1 / 1;
+    }
+    .count .was {
+      animation: count-out var(--ease-time) var(--ease) calc(var(--click) + var(--lands)) both;
+    }
+    .count .now {
+      animation: count-in var(--ease-time) var(--ease) calc(var(--click) + var(--lands)) both;
+    }
+    @keyframes count-out {
+      to {
+        translate: 0 -100%;
+        opacity: 0;
+      }
+    }
+    @keyframes count-in {
+      from {
+        translate: 0 100%;
+        opacity: 0;
+      }
+    }
+
+    .side {
+      /* When the gap starts to close, and when it has arrived, after the click. */
+      --gap: 660ms;
+      --lands: 740ms;
+    }
+
+    .leaving .name {
+      flex: 0 1 auto;
+      background: linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat;
+      animation: cross 240ms var(--ease) var(--click) both;
+    }
+    .leaving .quick {
+      margin-left: auto;
+      animation: fade 140ms var(--ease) var(--click) both;
+    }
+    .leaving .row {
+      animation: fade 140ms var(--ease) calc(var(--click) + 620ms) both;
+    }
+    .arriving > * {
+      animation: appear var(--ease-time) var(--ease) calc(var(--click) + 740ms) both;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes cross {
+      to {
+        background-size: 100% 1px;
+        color: var(--ink-3);
+      }
+    }
+    @keyframes fade {
+      to {
+        opacity: 0;
+      }
+    }
+    /* The closed section lights up as it takes it in. */
+    .side:not(.is-open) .finished-head {
+      animation: take-in 420ms var(--ease) calc(var(--click) + var(--lands) - 60ms) both;
+    }
+    @keyframes take-in {
+      30% {
+        background: var(--fill-strong);
+        color: var(--ink);
+      }
+    }
+</style>
+
+  <figure>
+    <figcaption>Section closed</figcaption>
+    <div class="side">
+      <div class="threads">
+        <Group>Working</Group>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing</Row>
+        <Group>Done</Group>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs</Row>
+        <div class="leaving"><Row state="hovered"><Status slot="mark" is="done" />Thread picker<span slot="end" class="quick"><Icon name="check" /></span></Row></div>
+        <Row time="5h"><Status slot="mark" is="done" />Notes in folders</Row>
+      </div>
+      <Finished>
+        <span slot="count" class="count"><span class="was">2</span><span class="now">3</span></span>
+      </Finished>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>Section open</figcaption>
+    <div class="side is-open">
+      <div class="threads">
+        <Group>Working</Group>
+        <Row time="4m"><Status slot="mark" is="working" />Network pairing</Row>
+        <Group>Done</Group>
+        <Row time="1h"><Status slot="mark" is="done" />Splits and tabs</Row>
+        <div class="leaving"><Row state="hovered"><Status slot="mark" is="done" />Thread picker<span slot="end" class="quick"><Icon name="check" /></span></Row></div>
+        <Row time="5h"><Status slot="mark" is="done" />Notes in folders</Row>
+      </div>
+      <Finished state="open">
+        <span slot="count" class="count"><span class="was">2</span><span class="now">3</span></span>
+        <div class="arriving"><Row time="3h"><Status slot="mark" is="done" />Thread picker</Row></div>
+        <Row time="1d"><Status slot="mark" is="done" />Usage page</Row>
+        <Row time="2d"><Status slot="mark" is="done" />Import from other apps</Row>
+      </Finished>
+    </div>
+  </figure>
+

@@ -1,0 +1,66 @@
+<!-- One thing an agent did. The file or command goes inside, and added and removed count its lines. state: running or failed. -->
+<style>
+  .did {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 25px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .did + .said-by,
+  .steps + .said-by {
+    margin-top: 12px;
+  }
+  .did .icon {
+    color: var(--ink-3);
+  }
+  .did code {
+    overflow: hidden;
+    color: var(--ink);
+    font: 0.92em var(--mono);
+    text-overflow: ellipsis;
+  }
+  .did.running::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .did.failed .icon {
+    color: var(--bad);
+  }
+  .did.failed::after {
+    content: "Failed";
+    color: var(--bad);
+    font-size: 0.92em;
+  }
+  .plus {
+    color: var(--ok);
+    font-variant-numeric: tabular-nums;
+  }
+  .minus {
+    color: var(--bad);
+    font-variant-numeric: tabular-nums;
+  }
+  .did :is(.plus, .minus):empty {
+    display: none;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+</style>
+
+<div class="did {state}"><Icon name="{icon|file}" />{what}<code><slot></slot></code><span class="plus">{added}</span><span class="minus">{removed}</span></div>
+
+<examples>
+  <example name="Read" width="320"><Did what="Read">package.json</Did></example>
+  <example name="Edited" width="320"><Did what="Edited" added="+2" removed="−1">package.json</Did></example>
+  <example name="Running" width="320"><Did icon="terminal" what="Running" state="running">bun test src</Did></example>
+  <example name="Failed" width="320"><Did icon="terminal" what="Ran" state="failed">bun test importer</Did></example>
+  <example name="Searched the web" width="320"><Did icon="globe" what="Read a page">bun.sh/docs</Did></example>
+</examples>

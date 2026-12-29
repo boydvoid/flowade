@@ -1,0 +1,22 @@
+<!-- A project's notes, for the list at the left of the window, with the open one's History under them. -->
+<style>
+  .notes-list {
+    padding: 4px 8px 8px;
+  }
+</style>
+
+<Panel class="{state}">
+  <strong slot="head" style="flex: 1">Notes</strong><IconButton slot="head" icon="search" title="Filter" /><IconButton slot="head" icon="folder-plus" title="New folder" /><IconButton slot="head" icon="plus" title="New note" />
+  <div class="notes-list">
+    <Group>Pinned</Group><Row icon="pin" time="1h">Build plan</Row>
+    <Group>Folders</Group>
+    <Folder name="Specs" open><Row state="current" time="now">Remote pairing</Row><Row time="2d">Design export</Row></Folder>
+    <Folder name="Archive"><Row time="3w">First sync idea</Row></Folder>
+    <Group>Not in a folder</Group><Row time="5d">Sync pricing</Row>
+  </div>
+  <Section slot="foot" title="History"><Version by="Claude" time="now">Added By account</Version><Version by="You" time="2h">Edited By code</Version></Section>
+</Panel>
+
+<examples>
+  <example name="Default" width="240"><NotesList /></example>
+</examples>

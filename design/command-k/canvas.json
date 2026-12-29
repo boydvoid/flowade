@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "daeb6ed8-a720-4931-af05-f19ea6e16456",
+  "name": "Command K is the agent",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Found.html",
+      "name": "2. What it found",
+      "file": "pages/Found.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Nothing.html",
+      "name": "3. Nothing matches",
+      "file": "pages/Nothing.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Plain.html",
+      "name": "4. Without the character",
+      "file": "pages/Plain.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

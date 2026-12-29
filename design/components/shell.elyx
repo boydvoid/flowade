@@ -1,0 +1,433 @@
+import "./icons.elyx" as glyphs
+import "resources/assets/icons/search.svg" as searchSvg
+import "resources/assets/icons/inbox.svg" as inboxSvg
+import "resources/assets/icons/folder.svg" as folderSvg
+import "resources/assets/icons/note.svg" as noteSvg
+import "resources/assets/icons/design.svg" as designSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "./controls.elyx" as controls
+import "./type.elyx" as style
+import "./status.elyx" as state
+
+export trafficLights = frame {
+  left: 0px,
+  top: 0px,
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  children: [closeLight, minimizeLight, zoomLight],
+
+  closeLight = frame {
+    width: 12px,
+    height: 12px,
+    fill: #ff5f57,
+    corner-radius: len.radius.pill
+  }
+
+  minimizeLight = frame {
+    width: 12px,
+    height: 12px,
+    fill: #febc2e,
+    corner-radius: len.radius.pill
+  }
+
+  zoomLight = frame {
+    width: 12px,
+    height: 12px,
+    fill: #28c840,
+    corner-radius: len.radius.pill
+  }
+}
+
+@variants(navRowActive)
+export navRow = frame {
+  left: 0px,
+  top: 84px,
+  width: 100%,
+  height: len.size.row,
+  min-width: 216px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  fill: {color: color.palette.fill-strong, visible: .false},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s4],
+  children: [glyph, label, count],
+
+  glyph = asset : glyphs.agents {}
+
+  label = text : style.bodyMedium {
+    width: 100%,
+    contents: "Agents",
+    fill[0].color: color.palette.ink-2
+  }
+
+  count = text : style.caption {
+    display: .none,
+    contents: "2"
+  }
+}
+
+export navRowActive = frame : navRow {
+  left: 0px,
+  top: 186px,
+  fill[0].visible: .true,
+
+  glyph {
+    fill[0].color: color.palette.ink
+  }
+
+  label {
+    fill[0].color: color.palette.ink
+  }
+}
+
+export projectRow = frame {
+  left: 0px,
+  top: 288px,
+  width: 100%,
+  height: len.size.row,
+  min-width: 216px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  corner-radius: len.radius.control,
+  padding: [0px, len.space.s4],
+  children: [dot, label, count],
+
+  dot = frame : state.projectDot {}
+
+  label = text : style.body {
+    width: 100%,
+    contents: "flowade",
+    fill[0].color: color.palette.ink-2
+  }
+
+  count = text : style.caption {
+    contents: "4"
+  }
+}
+
+export sidebar = frame {
+  left: 484px,
+  top: 0px,
+  width: len.size.sidebar,
+  height: 100%,
+  min-height: 640px,
+  layout: {stack: {direction: .column}},
+  children: [titlebar, compose, personalNav, workspaceNav, projects, gap, host],
+
+  titlebar = frame {
+    width: 100%,
+    height: len.size.toolbar,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, len.space.s5, 0px, len.space.s6],
+    children: [lights, collapse],
+
+    lights = frame : trafficLights {}
+
+    collapse = asset : glyphs.panelRight {
+      transform: [-1, 0, 16, 0, 1, 0]
+    }
+  }
+
+  compose = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+    padding: [len.space.s2, len.space.s4, len.space.s4],
+    children: [newThread, find],
+
+    // The one action that is always available.
+    newThread = frame {
+      width: 100%,
+      height: len.size.control,
+      layout: {stack: {align-items: .center, item-gap: len.space.s3}},
+      fill: color.palette.surface,
+      border: color.palette.line,
+      shadow: {
+        drop-shadow: {
+          color: color.palette.shadow-soft,
+          offset: point(0px, 1px),
+          blur-radius: 2px
+        }
+      },
+      corner-radius: len.radius.control,
+      padding: [0px, len.space.s3, 0px, len.space.s4],
+      children: [plus, newLabel, shortcut],
+
+      plus = asset : glyphs.plus {
+        width: 14px,
+        height: 14px,
+        fill[0].color: color.palette.ink
+      }
+
+      newLabel = text : style.bodyMedium {
+        width: 100%,
+        contents: "New thread"
+      }
+
+      shortcut = frame : controls.kbd {
+        fill[0].visible: .false,
+
+        key {
+          fill[0].color: color.palette.ink-3,
+          contents: "⌘N"
+        }
+      }
+    }
+
+    find = frame : controls.iconButton {
+      glyph {
+        contents: searchSvg
+      }
+    }
+  }
+
+  personalNav = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [0px, len.space.s4],
+    children: [personalLabel, inboxRow, agentsRow, notesRow],
+
+    inboxRow = frame : navRow {
+      glyph {
+        contents: inboxSvg
+      }
+
+      label {
+        contents: "Inbox"
+      }
+
+      count {
+        display: .visible
+      }
+    }
+
+    agentsRow = frame : navRow {}
+
+    notesRow = frame : navRow {
+      glyph {
+        contents: noteSvg
+      }
+
+      label {
+        contents: "Notes"
+      }
+    }
+  }
+
+  projectsRow = frame : navRow {
+    glyph {
+      contents: folderSvg
+    }
+
+    label {
+      contents: "Projects"
+    }
+  }
+
+  designRow = frame : navRow {
+    glyph {
+      contents: designSvg
+    }
+
+    label {
+      contents: "Design"
+    }
+  }
+
+  projects = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [len.space.s7, len.space.s4, 0px],
+    children: [
+      projectsLabel,
+      flowadeProject,
+      flowikiProject,
+      aledgerProject,
+      dotfilesProject
+    ],
+
+    projectsLabel = frame {
+      width: 100%,
+      height: 24px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, len.space.s4],
+      children: projectsHeading,
+
+      projectsHeading = text : style.caption {
+        contents: "Projects",
+        font-style: "Medium"
+      }
+    }
+
+    flowadeProject = frame : projectRow {}
+
+    flowikiProject = frame : projectRow {
+      dot {
+        dot {
+          fill[0].color: color.palette.tag-moss
+        }
+      }
+
+      label {
+        contents: "flowiki-v2"
+      }
+
+      count {
+        contents: "3"
+      }
+    }
+
+    aledgerProject = frame : projectRow {
+      dot {
+        dot {
+          fill[0].color: color.palette.tag-amber
+        }
+      }
+
+      label {
+        contents: "aledger"
+      }
+
+      count {
+        contents: "1"
+      }
+    }
+
+    dotfilesProject = frame : projectRow {
+      dot {
+        dot {
+          fill[0].color: color.palette.tag-slate
+        }
+      }
+
+      count {
+        display: .none
+      }
+
+      label {
+        contents: "dotfiles"
+      }
+    }
+  }
+
+  gap = frame {
+    width: 100%,
+    height: 100%
+  }
+
+  // The machine the agents run on, and the way into settings.
+  host = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    padding: [0px, len.space.s5, 0px, len.space.s6],
+    children: [hostPresence, hostName, hostDetail, settings],
+
+    hostPresence = frame : state.presence {}
+
+    hostName = text : style.smallMedium {
+      contents: "This Mac"
+    }
+
+    hostDetail = text : style.caption {
+      width: 100%,
+      contents: "Synced just now"
+    }
+
+    settings = asset : glyphs.settings {}
+  }
+
+  workspaceNav = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 1px}},
+    padding: [len.space.s7, len.space.s4, 0px],
+    children: [workspaceLabel, projectsRow, designRow],
+
+    workspaceLabel = frame {
+      width: 100%,
+      height: 24px,
+      layout: {stack: {align-items: .center}},
+      padding: [0px, len.space.s4],
+      children: workspaceHeading,
+
+      workspaceHeading = text : style.caption {
+        contents: "Workspace",
+        font-style: "Medium"
+      }
+    }
+  }
+
+  personalLabel = frame {
+    width: 100%,
+    height: 24px,
+    layout: {stack: {align-items: .center}},
+    padding: [0px, len.space.s4],
+    children: personalHeading,
+
+    personalHeading = text : style.caption {
+      contents: "Personal",
+      font-style: "Medium"
+    }
+  }
+}
+
+export window = frame {
+  left: 876px,
+  top: 0px,
+  width: 1440px,
+  height: 900px,
+  layout: {stack: {}},
+  fill: color.palette.chrome,
+  border: color.palette.line-strong,
+  shadow: {
+    drop-shadow: {
+      color: color.palette.shadow,
+      offset: point(0px, 24px),
+      blur-radius: 60px
+    }
+  },
+  corner-radius: len.radius.window,
+  overflow: .clip,
+  children: [side, stage],
+
+  side = frame : sidebar {}
+
+  stage = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {}},
+    padding: [len.space.s4, len.space.s4, len.space.s4, 0px],
+    children: panel,
+
+    panel = frame {
+      width: 100%,
+      height: 100%,
+      layout: {stack: {}},
+      fill: color.palette.surface,
+      border: color.palette.line,
+      shadow: {
+        drop-shadow: {
+          color: color.palette.shadow-soft,
+          offset: point(0px, 1px),
+          blur-radius: 3px
+        }
+      },
+      corner-radius: len.radius.panel,
+      overflow: .clip
+    }
+  }
+}
+
+export toolbar = frame {
+  left: 2604px,
+  top: 0px,
+  width: 100%,
+  height: len.size.toolbar,
+  min-width: 240px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  border: {color: color.palette.line, sides: .bottom},
+  padding: [0px, len.space.s5, 0px, len.space.s6],
+  children: heading,
+
+  heading = text : style.bodyStrong {
+    width: 100%,
+    contents: "Agents"
+  }
+}

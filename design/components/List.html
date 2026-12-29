@@ -1,0 +1,83 @@
+<!-- What an Area holds. Its buttons go in the actions slot. -->
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .list header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 30px;
+    padding: 0 12px 0 16px;
+  }
+  .list h2 {
+    flex: 1;
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .filter {
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    font-size: 12px;
+    outline: none;
+  }
+  .rows {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 8px 8px;
+  }
+  .empty {
+    margin: 0;
+    padding: 12px 8px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+</style>
+
+<section class="list" data-area="{area}" hidden="{hidden}">
+  <header><slot name="title"><h2>{title}</h2></slot><slot name="actions"></slot></header>
+  <div class="rows"><slot></slot></div>
+</section>
+
+<examples>
+  <example name="With rows" width="240">
+    <List title="Notes">
+      <IconButton slot="actions" icon="search" title="Filter" /><IconButton slot="actions" icon="plus" title="New note" />
+      <Group>Pinned</Group>
+      <Row icon="pin" time="1h">Build plan</Row>
+      <Group>Not in a folder</Group>
+      <Row time="5d">Sync pricing</Row>
+    </List>
+  </example>
+  <example name="Filtering" width="240">
+    <List>
+      <input slot="title" class="filter" value="pr" aria-label="Filter" /><IconButton slot="actions" icon="close" title="Stop filtering" /><IconButton slot="actions" icon="plus" title="New note" />
+      <Row time="5d">Sync pricing</Row>
+    </List>
+  </example>
+  <example name="Nothing matches" width="240">
+    <List>
+      <input slot="title" class="filter" value="zebra" aria-label="Filter" /><IconButton slot="actions" icon="close" title="Stop filtering" /><IconButton slot="actions" icon="plus" title="New note" />
+      <p class="empty">No notes match.</p>
+    </List>
+  </example>
+  <example name="Empty" width="240">
+    <List title="Threads">
+      <IconButton slot="actions" icon="search" title="Filter" /><IconButton slot="actions" icon="plus" title="New thread (⌘N)" />
+      <p class="empty">No threads yet. Start one with +.</p>
+    </List>
+  </example>
+</examples>

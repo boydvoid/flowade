@@ -1,0 +1,20 @@
+<!-- Unread, or continued in another app. -->
+<style>
+  .dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .dot.read {
+    background: var(--line-strong);
+  }
+</style>
+
+<span class="dot {state}" title="{title}"></span>
+
+<examples>
+  <example name="Unread" width="80"><Dot /></example>
+  <example name="Read" width="80"><Dot state="read" /></example>
+</examples>

@@ -1,0 +1,854 @@
+<!-- The window with modes in place of panels: one has the whole screen, and the box to write in, which is the agent, stays in every one of them.
+     A project has its own threads, designs, files, notes and modes. Changing it changes everything, and each comes back as you left it.
+     The projects are in the sidebar, each with its threads, and the one you are in is lit up to the screen. The thread and the mode you are in are joined to the screen itself.
+     Pressing a project's name goes to it, as you left it, and its arrow folds it.
+     project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, adding="true" shows the modes that can be added, and is="new" begins a new thread.
+     The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. -->
+<style>
+  .modes-window {
+    --who: light-dark(var(--project), color-mix(in srgb, var(--project) 52%, #ffffff));
+    /* The project you are in, between what is around it and the screen. */
+    --lit: color-mix(in srgb, var(--space) 54%, var(--body));
+    --space: var(--chrome);
+    --body: var(--surface);
+    --list-wide: 252px;
+    --edge: 10px;
+    display: grid;
+    grid-template: 46px minmax(0, 1fr) / var(--list-wide) minmax(0, 1fr);
+    position: relative;
+    height: 100vh;
+    min-height: 560px;
+    overflow: clip;
+    background: var(--space);
+    transition: background 0.25s;
+    color: var(--ink);
+    font-size: var(--text-size);
+  }
+  .modes-window[data-project="FlowADE"] { --project: var(--project-purple); }
+  .modes-window[data-project="Shop"] { --project: var(--project-green); }
+  .modes-window[data-project="Field notes"] { --project: var(--project-blue); }
+  /* The terminal is dark, so all of it is. */
+  .modes-window[data-mode="terminal"] {
+    /* A little lighter than the terminal's own black, which the window can be too. */
+    --body: color-mix(in srgb, var(--term) 91%, #ffffff);
+  }
+  .modes-window[data-mode="terminal"] :is(.stage, .threads .row.current, .mode-tab[aria-current]) {
+    --ink: var(--term-ink);
+    --ink-2: var(--term-dim);
+    --ink-3: var(--term-dim);
+    --who: color-mix(in srgb, var(--project) 52%, #ffffff);
+    --lifted: var(--term-raised);
+    --line-strong: var(--term-line);
+    --fill: #ffffff14;
+    color: var(--term-ink);
+  }
+  .modes-window > * {
+    position: relative;
+  }
+  .modes-window [hidden] {
+    display: none !important;
+  }
+
+  .modes-window .lights {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 46px;
+    margin-right: auto;
+  }
+  .modes-window .lights i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  /* What you are in runs into what it belongs to, with round corners where they meet. */
+  .modes-window :is(.threads .row.current, .mode-tab)::before,
+  .modes-window :is(.threads .row.current, .mode-tab)::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at var(--from), transparent 13.5px, var(--joins) 14px);
+    pointer-events: none;
+  }
+  .modes-window .mode-tab:not([aria-current])::before,
+  .modes-window .mode-tab:not([aria-current])::after {
+    display: none;
+  }
+  .modes-window .threads .row.current,
+  .modes-window .mode-tab {
+    --joins: var(--body);
+  }
+  .modes-window .threads .row.current,
+  .modes-window .mode-tab[aria-current] {
+    background: var(--joins);
+  }
+  .modes-window .threads .row.current::before {
+    --from: 0 0;
+    right: 0;
+    bottom: 100%;
+  }
+  .modes-window .threads .row.current::after {
+    --from: 0 100%;
+    top: 100%;
+    right: 0;
+  }
+  .modes-window .mode-tab::before {
+    --from: 0 0;
+    right: 100%;
+    bottom: 0;
+  }
+  .modes-window .mode-tab::after {
+    --from: 100% 0;
+    bottom: 0;
+    left: 100%;
+  }
+
+  /* The sidebar. */
+  .modes-window > .list {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1 / -1 / 2;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .modes-window .list > header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    height: 46px;
+    padding: 0 8px 0 16px;
+  }
+  .modes-window .list .icon-button {
+    color: var(--ink-2);
+  }
+  .modes-window .new-thread {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: none;
+    height: 34px;
+    margin: 4px 8px 6px;
+    padding: 0 10px;
+    border-radius: 12px;
+    color: var(--ink-2);
+  }
+  .modes-window .new-thread:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .modes-window .threads {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 0 14px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .modes-window .project-group {
+    margin: 0 0 4px 8px;
+    padding: 2px 0;
+    border-radius: 14px 0 0 14px;
+    transition: background 0.25s;
+  }
+  .modes-window .project-group > summary {
+    position: static;
+    height: 34px;
+    margin-right: 8px;
+    border-radius: 12px;
+    background: none;
+  }
+  .modes-window .project-group > summary:hover {
+    background: var(--fill);
+  }
+  .modes-window .project-group > summary > .icon-chevron {
+    box-sizing: content-box;
+    margin-left: -4px;
+    padding: 5px;
+    mask-clip: content-box;
+    mask-origin: content-box;
+    background-clip: content-box;
+  }
+  .modes-window .project-group:not([data-on]) > summary .tile {
+    opacity: 0.75;
+  }
+  /* How many of its threads need you, while it is folded. */
+  .modes-window .project-group > summary > .waiting {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--warn);
+    color: var(--surface);
+    font-size: 11px;
+    font-weight: 650;
+  }
+  .modes-window .project-group > summary > .waiting::before {
+    display: none;
+  }
+  .modes-window .project-group:is([open], :hover) > summary > .waiting,
+  .modes-window .project-group > summary > .waiting:empty {
+    display: none;
+  }
+  /* The project you are in. */
+  .modes-window .project-group[data-on] {
+    padding-bottom: 8px;
+    background: var(--lit);
+  }
+  .modes-window .project-group[data-on][open] {
+    margin-bottom: 8px;
+  }
+  .modes-window .threads .row {
+    width: calc(100% - 8px);
+    height: 32px;
+    margin: 0 8px 0 0;
+    padding: 0 8px 0 9px;
+    border-radius: 12px;
+    color: var(--ink);
+  }
+  .modes-window .threads .row time {
+    color: var(--ink-2);
+  }
+  .modes-window .threads .kid {
+    padding-left: 28px;
+  }
+  .modes-window .threads .row.current {
+    position: relative;
+    width: 100%;
+    height: 36px;
+    margin: 2px 0;
+    padding-right: 16px;
+    border-radius: 12px 0 0 12px;
+    font-weight: 600;
+  }
+
+  .modes-window .list > footer {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    padding: 6px 8px 10px;
+  }
+  .modes-window .list > footer .icon-button:nth-child(2) {
+    margin-left: auto;
+  }
+
+  /* The modes, over the screen. */
+  .modes-window > .modes {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    grid-area: 1 / 2;
+    min-width: 0;
+    padding: 0 14px 0 22px;
+  }
+  .modes-window .modes > .mode-tab {
+    height: 38px;
+    padding-bottom: 2px;
+    border-radius: 14px 14px 0 0;
+  }
+  .modes-window .modes > .mode-tab:not([aria-current]) {
+    height: 32px;
+    margin-bottom: 4px;
+    padding-bottom: 0;
+    border-radius: 12px;
+  }
+  .modes-window .modes > .mode-add {
+    margin-bottom: 4px;
+  }
+  .modes-window .mode-add {
+    position: relative;
+  }
+  .modes-window .mode-add > .icon-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 12px;
+    color: var(--ink-2);
+  }
+  .modes-window .mode-add > .menu {
+    position: absolute;
+    z-index: 5;
+    top: 38px;
+    left: 0;
+    width: 230px;
+  }
+  .modes-window .modes > .right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    margin: 0 0 4px auto;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .modes-window .modes > .show-list {
+    display: none;
+    margin-bottom: 8px;
+  }
+
+  /* The screen. */
+  .modes-window > .stage {
+    grid-area: 2 / 2;
+    min-width: 0;
+    margin: 0 var(--edge) var(--edge) 0;
+    border-radius: 18px;
+    background: var(--body);
+    overflow: hidden;
+  }
+  .modes-window .mode {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    animation: mode-in var(--spring-time) var(--spring);
+  }
+  @keyframes mode-in {
+    from { opacity: 0; translate: 0 10px; }
+  }
+  .modes-window .mode > .head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 48px;
+    padding: 0 14px 0 20px;
+    color: var(--ink-2);
+  }
+  .modes-window .mode > .head > .select {
+    margin-left: -8px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .modes-window .mode > .head > .gap-between {
+    flex: 1;
+  }
+  .modes-window .board {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 92px;
+    background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px;
+    mask: linear-gradient(transparent, #000 40px);
+  }
+  .modes-window .with-files {
+    display: grid;
+    grid-template-columns: 212px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    padding: 0 10px;
+  }
+  /* The files and the text go on under the box, and their ends can be scrolled out from under it. */
+  .modes-window .with-files > nav {
+    padding: 0 8px 100px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .modes-window .with-files > nav .row.current {
+    background: var(--fill-strong);
+  }
+  .modes-window .with-files > .text {
+    padding: 4px 0 100px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .modes-window .written {
+    flex: 1;
+    width: min(680px, 100% - 60px);
+    margin: 0 auto;
+    padding: 26px 0 100px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .modes-window .changes-in {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    margin: 0 12px 88px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    container: piece / inline-size;
+  }
+  .modes-window .mode > .trail {
+    height: 52px;
+    padding: 0 20px 0 12px;
+    border: 0;
+  }
+  .modes-window .shell {
+    flex: 1;
+    padding: 4px 22px 100px;
+    background: none;
+    font-size: 12.5px;
+  }
+  .modes-window .site {
+    flex: 1;
+    min-height: 0;
+    margin: 0 14px 92px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 16px;
+    background: var(--sunken);
+  }
+
+  /* The thread. */
+  .modes-window .talk {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    flex: 1;
+    min-height: 0;
+    width: min(720px, 100% - 56px);
+    margin: 0 auto;
+    padding: 26px 0 188px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .modes-window .talk > * {
+    flex: none;
+  }
+  .modes-window .hello {
+    margin: auto 0;
+  }
+  .modes-window .hello strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .modes-window .hello p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 1.1em;
+    line-height: 1.55;
+  }
+
+  /* The box is there in every mode. Outside the thread it is small until you write in it. */
+  .modes-window .box {
+    position: absolute;
+    z-index: 3;
+    bottom: 20px;
+    left: 50%;
+    width: min(720px, 100% - 56px);
+    translate: -50%;
+    transition: width var(--spring-time) var(--spring);
+  }
+  .modes-window .box .alive {
+    --body: light-dark(var(--lifted), color-mix(in srgb, var(--lifted) 90%, #ffffff));
+    --face: var(--who);
+    --go: var(--who);
+    --on-go: light-dark(#ffffff, #14121f);
+    margin-top: 0;
+  }
+  .modes-window .box .alive:focus-within {
+    --edge: var(--who);
+  }
+  .modes-window:not([data-mode="thread"]) .box {
+    width: min(560px, 100% - 56px);
+  }
+  .modes-window .box > .last-said {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 44px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--lifted) 88%, transparent);
+    box-shadow: var(--floating);
+    color: var(--ink-2);
+  }
+  .modes-window .box > .last-said span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .modes-window .box > .last-said:hover {
+    color: var(--ink);
+  }
+  /* While you write in another mode the box is a small chat: the end of the thread, and the box at its foot. */
+  .modes-window .box > .small-chat {
+    display: none;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .modes-window[data-open]:not([data-mode="thread"]) .box {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    bottom: 12px;
+    max-height: min(520px, 100% - 24px);
+    padding: 0 12px 12px;
+    border-radius: 26px;
+    background: var(--body);
+    box-shadow: 0 0 0 1px var(--line-strong), var(--floating);
+  }
+  .modes-window[data-open]:not([data-mode="thread"]) .box > .small-chat {
+    display: flex;
+    animation: small-chat-in 0.28s var(--ease, ease-out);
+  }
+  @keyframes small-chat-in {
+    from { opacity: 0; translate: 0 10px; }
+  }
+  .modes-window .small-chat > header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 44px;
+    margin: 0 -4px 0 8px;
+  }
+  .modes-window .small-chat > header strong {
+    flex: 1;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .modes-window .small-talk {
+    min-height: 0;
+    padding: 0 8px 4px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  /* Room for its head, whatever that is. */
+  .modes-window[data-open]:not([data-mode="thread"]) .box .alive {
+    flex: none;
+    margin-top: 62px;
+  }
+  /* It answered while you were in another mode: beside the box, clear of the page and its tools. */
+  .modes-window[data-told]:not([data-mode="thread"], [data-open]) .box > .last-said {
+    position: absolute;
+    bottom: 18px;
+    left: calc(100% + 14px);
+    display: flex;
+    width: max-content;
+    max-width: 260px;
+    margin: 0;
+    color: var(--ink);
+  }
+  .modes-window:not([data-mode="thread"]):not([data-open]) .box {
+    width: min(400px, 100% - 56px);
+  }
+  .modes-window:not([data-mode="thread"]):not([data-open]) .box .alive-on {
+    padding: 22px 18px 20px 20px;
+  }
+  .modes-window:not([data-mode="thread"]):not([data-open]) .box :is(.alive-under, .alive-with) {
+    display: none;
+  }
+  .modes-window:not([data-mode="thread"]):not([data-open]) .box .alive-text {
+    margin: 0;
+    max-height: 1.5em;
+  }
+  .modes-window[data-mode="thread"] .box .alive-with {
+    display: none;
+  }
+
+  /* Settings are not a mode of a project, so there is nothing to ask for. */
+  .modes-window[data-mode="settings"] .box {
+    display: none;
+  }
+
+  /* The sidebar put away. */
+  .modes-window[data-list="hidden"] {
+    grid-template-columns: 10px minmax(0, 1fr);
+  }
+  .modes-window[data-list="hidden"] .list {
+    display: none;
+  }
+  .modes-window[data-list="hidden"] > .modes {
+    grid-column: 1 / 3;
+    padding-left: 14px;
+  }
+  .modes-window[data-list="hidden"] .modes > .show-list {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-right: 10px;
+  }
+  .modes-window .show-list .lights {
+    height: 24px;
+    padding: 0 6px 0 0;
+  }
+</style>
+
+<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-settings="{settings}">
+  <nav class="list" aria-label="Projects and their threads">
+    <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="panel" does="hide" title="Hide the sidebar (⌘B)" /></header>
+    <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
+    <div class="threads">
+      <ProjectGroup name="FlowADE" letter="f" open="true" waiting="1"><Row time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row><Row time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row><Row time="2h"><Face slot="mark" is="done" />Write up pairing</Row><Row time="2d"><Face slot="mark" is="failed" />Sign the Windows build</Row></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row time="now"><Face slot="mark" is="working" />Checkout on small screens</Row><Row time="3h"><Face slot="mark" is="done" />Show what is in stock</Row><Row time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row time="1h" state="strong"><Face slot="mark" is="needs-you" />Sync over cellular</Row><Row time="3d"><Face slot="mark" is="done" />Offline maps</Row></ProjectGroup>
+    </div>
+    <footer><IconButton icon="folder-plus" title="Add a project" /><IconButton icon="inbox" title="Inbox, from every project" /><IconButton icon="settings" does="settings" title="Settings (⌘,)" /></footer>
+  </nav>
+  <div class="modes" role="tablist" aria-label="Modes">
+    <span class="show-list"><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="show" title="Show the sidebar (⌘B)" /></span>
+    <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="+128" removed="−46" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
+    <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
+    <span class="right"><Icon name="branch" /><span class="branch"></span></span>
+  </div>
+  <main class="stage">
+    <div class="mode" data-mode="thread" data-of="*"><div class="talk"></div></div>
+
+    <div class="mode" data-mode="design" data-of="FlowADE"><div class="head"><Select kind="quiet" title="The designs of this project">Mobile pairing</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Scan" of="scan" /><PhoneScreen name="Compare" of="compare"><Picked name="Code" /></PhoneScreen></div></div>
+    <div class="mode" data-mode="design" data-of="Shop"><div class="head"><Select kind="quiet" title="The designs of this project">Checkout</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Cart" of="cart" /><PhoneScreen name="Pay" of="pay" /></div></div>
+
+    <div class="mode" data-mode="code" data-of="FlowADE"><div class="head"><Select kind="quiet" title="The files of this project (⌘P)">pair.ts</Select><span>host / src / remote</span><span class="gap-between"></span><IconButton icon="search" title="Find in it (⌘F)" /><IconButton icon="more" title="More" /></div><div class="with-files"><nav><Folder name="host" open="true"><Folder name="src" open="true"><Folder name="remote" open="true"><Row icon="file">devices.ts</Row><Row icon="file" state="current">pair.ts</Row></Folder><Row icon="file">notes.ts</Row></Folder></Folder><Folder name="src" /><Row icon="file">package.json</Row></nav><div class="text"><Line n="38"><em>import</em> &#123; randomCode &#125; <em>from</em> "./code";</Line><Line n="39"></Line><Line n="40"><em>/** How long a code can be used. */</em></Line><Line n="41"><em>const</em> LASTS = 2 * 60_000;</Line><Line n="42"></Line><Line n="43"><em>export function</em> begin(mac: Device) &#123;</Line><Line n="44">  <em>const</em> code = randomCode(6);</Line><Line n="45">  waiting.set(code, &#123; mac, until: Date.now() + LASTS &#125;);</Line><Line n="46">  <em>return</em> code;</Line><Line n="47">&#125;</Line><Line n="48"></Line><Line n="49"><em>/** Both screens show it, with a gap in the middle. */</em></Line><Line n="50"><em>export const</em> shown = (code: string) => `$&#123;code.slice(0, 3)&#125; $&#123;code.slice(3)&#125;`;</Line></div></div></div>
+    <div class="mode" data-mode="code" data-of="Shop"><div class="head"><Select kind="quiet" title="The files of this project (⌘P)">Checkout.tsx</Select><span>app</span><span class="gap-between"></span><IconButton icon="search" title="Find in it (⌘F)" /><IconButton icon="more" title="More" /></div><div class="with-files"><nav><Folder name="app" open="true"><Row icon="file">Cart.tsx</Row><Row icon="file" state="current">Checkout.tsx</Row></Folder><Folder name="server" /><Row icon="file">package.json</Row></nav><div class="text"><Line n="1"><em>import</em> &#123; useCart &#125; <em>from</em> "./Cart";</Line><Line n="2"></Line><Line n="3"><em>export function</em> Checkout() &#123;</Line><Line n="4">  <em>const</em> &#123; items, total &#125; = useCart();</Line><Line n="5">  <em>return</em> (</Line><Line n="6">    &lt;Page title="Checkout"></Line><Line n="7">      &lt;Items of=&#123;items&#125; /></Line><Line n="8">      &lt;PayButton amount=&#123;total&#125; /></Line><Line n="9">    &lt;/Page></Line><Line n="10">  );</Line><Line n="11">&#125;</Line></div></div></div>
+
+    <div class="mode" data-mode="changes" data-of="FlowADE"><Trail><Stop on="true" is="here" count="4">Not committed</Stop><Stop>Commits</Stop><Stop>Pull request</Stop></Trail><div class="changes-in"><Review><ShipRows slot="files" /><ShipFiles /></Review></div></div>
+    <div class="mode" data-mode="notes" data-of="FlowADE"><div class="head"><Select kind="quiet" title="The notes of this project">Remote pairing</Select><span class="gap-between"></span><IconButton icon="history" title="Versions" /><IconButton icon="more" title="More" /></div><div class="written"><Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul></Page></div></div>
+    <div class="mode" data-mode="notes" data-of="Field notes"><div class="head"><Select kind="quiet" title="The notes of this project">Beta feedback</Select><span class="gap-between"></span><IconButton icon="history" title="Versions" /><IconButton icon="more" title="More" /></div><div class="written"><Page><h1>Beta feedback</h1><p>What eleven people said after two weeks outside with it.</p><h2>Asked for most</h2><ul><li>Say how much is waiting to sync.</li><li>Keep photos for Wi-Fi.</li><li>A map that works with no signal at all.</li></ul></Page></div></div>
+    <div class="mode" data-mode="web" data-of="*"><div class="head"><IconButton icon="back" title="Back" /><IconButton icon="forward" title="Forward" /><IconButton icon="reload" title="Load again" /><span>localhost:3000/checkout</span><span class="gap-between"></span><IconButton icon="external" title="Open in your browser" /></div><div class="site"><PhoneScreen name="" of="pay" /></div></div>
+    <div class="mode" data-mode="terminal" data-of="*"><div class="head"><Select kind="quiet" title="The terminals of this project">bun run dev</Select><span class="gap-between"></span><IconButton icon="plus" title="New terminal" /></div><Shell><b>$ bun run dev</b><span class="green">  ready in 78 ms</span><span class="dim">  http://localhost:3000</span><span> </span><span class="dim">  21:40:02</span><span>  GET /checkout 200 in 14 ms</span><span class="dim">  21:40:09</span><span>  POST /pay 200 in 212 ms</span><span class="caret"></span></Shell></div>
+    <div class="mode" data-mode="settings" data-of="*"><ModesSettings at="{settings|look}" /></div>
+    <div class="mode empty-mode" data-mode="any" data-of=""><div style="margin: auto; padding-bottom: 80px"><Blank icon="agent" title="Nothing here yet" detail="Ask for something below, and it shows here." /></div></div>
+
+    <div class="box"><section class="small-chat" aria-label="The thread"><header><strong></strong><IconButton icon="external" does="thread" title="Go to the thread (⌘1)" /></header><div class="small-talk"></div></section><button class="last-said" title="Open the chat"><Icon name="chat" /><span></span></button><Alive hint="Ask for a change, or anything"><Chip slot="with"><Icon name="component" /><span>Code</span></Chip></Alive></div>
+  </main>
+  <div class="talks" hidden>
+    <div data-talk="Pairing on iPhone"><Said by="you">Let people pair an iPhone with their Mac.</Said><Steps says="Read 6 files, changed a design" /><Said>Both screens are in Mobile pairing now: scanning the code, and comparing the six characters.</Said><Said by="you">Make the characters easier to compare.</Said><Did icon="design" what="Changed">Compare, in Mobile pairing</Did><Said>I put a gap in the middle, so it’s two groups of three. I’m doing the same in the code now.</Said></div>
+    <div data-talk="Rename release script"><Said by="you">Rename the release script to ship.</Said><Did icon="branch" what="Changed" added="+10" removed="−6">4 files</Did><Said>It’s renamed. I’d like to try it once, without publishing anything.</Said><Ask where="In ~/Github/flowade">bun run ship --dry-run</Ask></div>
+    <div data-talk="Checkout on small screens"><Said by="you">The pay button is off the screen on a small phone.</Said><Steps says="Read 3 files, tried it at 320 pixels" /><Said>It was under the fold because the list of items doesn’t scroll by itself. I’m giving the list its own scroll, so the button stays in sight.</Said></div>
+    <div data-talk="Sync over cellular"><Said by="you">Sync only on Wi-Fi, unless I say so.</Said><Said>Notes wait for Wi-Fi now, and there is a switch in Settings.</Said><Choices asks="Should photos wait for Wi-Fi too when cellular is on?" hint="Press a number, or write a reply below"><Choice key="1" name="Yes, only notes use cellular" best="Recommended">Photos are most of what is sent.</Choice><Choice key="2" name="No, sync everything" /></Choices></div>
+    <div data-talk="Scan the code"><Said by="you">Read the code on the Mac with the phone’s camera.</Said><Did icon="code" what="Wrote" added="+84">scan.ts</Did><Said>It finds the code and reads it in under a second.</Said></div>
+    <div data-talk="*"><Said by="you"></Said><Said>That’s done.</Said></div>
+    <div data-talk="new"><div class="hello"><strong>What should I do?</strong><p></p></div></div>
+  </div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".modes-window")) {
+  const one = (what) => el.querySelector(what);
+  const every = (what) => [...el.querySelectorAll(what)];
+  const [alive, text, talk, box] = [one(".alive"), one(".alive-text"), one(".talk"), one(".box")];
+  const MOODS = { working: "think", "needs-you": "ask", done: "done", failed: "failed", idle: "rest" };
+  /** What each project has, and where you were in it. */
+  const PROJECTS = {
+    FlowADE: { modes: ["thread", "design", "code", "changes", "notes"], mode: "thread", thread: "Pairing on iPhone", news: ["design"], branch: "main" },
+    Shop: { modes: ["thread", "design", "web", "terminal"], mode: "thread", thread: "Checkout on small screens", news: ["web"], branch: "checkout" },
+    "Field notes": { modes: ["thread", "notes"], mode: "thread", thread: "Sync over cellular", news: [], branch: "main" },
+  };
+  const LABELS = { thread: "Thread", design: "Design", code: "Code", changes: "Changes", notes: "Notes", web: "Web", terminal: "Terminal" };
+  let name = el.dataset.project;
+  const project = () => PROJECTS[name];
+  const nameOf = (row) => row.querySelector(".name").textContent.trim();
+  const group = () => one(`.project-group[data-project="${name}"]`);
+  const rows = () => [...group().querySelectorAll(".row")];
+
+  /** Outside the thread the box is small until you write. */
+  const small = one(".small-talk");
+  const grow = (on) => {
+    const was = el.hasAttribute("data-open");
+    el.toggleAttribute("data-open", on);
+    if (on) delete el.dataset.told;
+    if (on && !was) small.scrollTop = small.scrollHeight;
+  };
+  // The small chat has what the thread has, and stays at its end.
+  const same = () => {
+    small.replaceChildren(...talk.cloneNode(true).childNodes);
+    one(".small-chat strong").textContent = project().thread;
+    small.scrollTop = small.scrollHeight;
+  };
+  new MutationObserver(same).observe(talk, { childList: true });
+  let inSettings = false;
+  const show = () => {
+    const { modes, news } = project();
+    const mode = inSettings ? "settings" : project().mode;
+    el.dataset.mode = mode;
+    every(".mode-tab").forEach((tab) => {
+      const at = tab.dataset.mode;
+      tab.hidden = !modes.includes(at);
+      tab.toggleAttribute("data-new", news.includes(at));
+      if (at === mode) tab.setAttribute("aria-current", "true");
+      else tab.removeAttribute("aria-current");
+      tab.title = `${LABELS[at]} (⌘${modes.indexOf(at) + 1})`;
+    });
+    const all = every(".mode");
+    const shown = all.find((one) => one.dataset.mode === mode && ["*", name].includes(one.dataset.of)) ?? one(".empty-mode");
+    all.forEach((one) => (one.hidden = one !== shown));
+    every(".mode-add .menu-item").forEach((item) => (item.hidden = modes.includes(item.textContent.trim().toLowerCase())));
+    one(".mode-add").hidden = modes.length === 7;
+    text.dataset.hint = project().thread === "New thread" ? "Ask for anything" : mode === "thread" ? "Reply, or ask for something else" : "Ask for a change, or say what you think";
+    const chip = one(".box .chip");
+    chip.hidden = !(mode === "design" && name === "FlowADE");
+  };
+  const go = (mode) => {
+    if (!project().modes.includes(mode)) return;
+    inSettings = false;
+    if (mode === "thread") delete el.dataset.told;
+    project().mode = mode;
+    project().news = project().news.filter((at) => at !== mode);
+    show();
+  };
+  const said = () => [...talk.querySelectorAll(".said-by")].at(-1)?.textContent.trim();
+  const open = (thread) => {
+    delete el.dataset.told;
+    project().thread = thread;
+    const row = rows().find((row) => nameOf(row) === thread) ?? rows()[0];
+    every(".threads .row.current").forEach((other) => other.classList.remove("current"));
+    row.classList.add("current");
+    const stands = [...row.querySelector(".face").classList].find((word) => word in MOODS);
+    alive.dataset.is = MOODS[stands] ?? "rest";
+    const its = row.talk ?? one(`.talks [data-talk="${CSS.escape(thread)}"]`) ?? one('.talks [data-talk="*"]');
+    talk.replaceChildren(...its.cloneNode(true).childNodes);
+    const asked = talk.querySelector(".said-by.you");
+    if (asked && !asked.textContent.trim()) asked.textContent = `${thread}.`;
+    const hello = talk.querySelector(".hello p");
+    if (hello) hello.textContent = `I’m in ${name}, and only there. Its designs, files and notes are what I can see.`;
+    one(".last-said span").textContent = said() ?? "";
+    one(".last-said").hidden = !said();
+  };
+  const enter = (to) => {
+    name = to;
+    el.dataset.project = to;
+    one(".branch").textContent = project().branch;
+    every(".project-group").forEach((one) => one.toggleAttribute("data-on", one.dataset.project === to));
+    group().open = true;
+    open(project().thread);
+    show();
+  };
+  const begin = () => {
+    inSettings = false;
+    let row = rows().find((row) => nameOf(row) === "New thread");
+    if (!row) {
+      row = rows()[0].cloneNode(true);
+      row.classList.remove("current", "strong");
+      row.querySelector(".name").textContent = "New thread";
+      row.querySelector("time").textContent = "";
+      row.querySelector(".face").className = "face idle";
+      row.talk = one('.talks [data-talk="new"]');
+      group().querySelector("summary").after(row);
+    }
+    project().mode = "thread";
+    open("New thread");
+    show();
+    text.focus({ preventScroll: true });
+  };
+  /** Settings, on a page of their own: "look" for every project, or a project's name. */
+  const openSettings = (page) => {
+    inSettings = true;
+    show();
+    el.dispatchEvent(new CustomEvent("open-settings", { detail: page }));
+  };
+  el.addEventListener("go-to-project", ({ detail }) => enter(detail));
+  every('.project-group [data-does="menu"]').forEach((button) => (button.title = `The look of ${button.closest(".project-group").dataset.project}`));
+  const list = (on) => (on ? delete el.dataset.list : (el.dataset.list = "hidden"));
+  const menu = one(".mode-add .menu");
+
+  el.addEventListener("click", ({ target }) => {
+    const tab = target.closest(".mode-tab");
+    const row = target.closest(".threads .row");
+    const does = target.closest(".icon-button")?.dataset.does;
+    if (does !== "add" && !target.closest(".mode-add .menu")) menu.hidden = true;
+    if (tab) return go(tab.dataset.mode);
+    const its = target.closest(".project-group");
+    if (row) {
+      const thread = nameOf(row);
+      inSettings = false;
+      if (its.dataset.project !== name) enter(its.dataset.project);
+      open(thread);
+      return show();
+    }
+    if (does === "menu") return openSettings(its.dataset.project);
+    if (does === "settings") return inSettings ? go(project().mode) : openSettings("look");
+    if (does === "new") {
+      enter(its.dataset.project);
+      return begin();
+    }
+    if (target.closest(".new-thread")) return begin();
+    if (target.closest(".last-said")) return text.focus({ preventScroll: true });
+    if (does === "thread") return go("thread");
+    if (does === "show") return list(true);
+    if (does === "hide") return list(false);
+    if (does === "add") return (menu.hidden = !menu.hidden);
+    const added = target.closest(".mode-add .menu-item");
+    if (!added) return;
+    menu.hidden = true;
+    const mode = added.textContent.trim().toLowerCase();
+    project().modes.push(mode);
+    go(mode);
+  });
+  // The arrow folds a project. The rest of its line goes to it.
+  every(".project-group > summary").forEach((line) =>
+    line.addEventListener("click", (event) => {
+      if (event.target.closest(".icon-chevron, .icon-button")) return;
+      event.preventDefault();
+      inSettings = false;
+      show();
+      if (line.parentElement.dataset.project !== name) enter(line.parentElement.dataset.project);
+      else line.parentElement.open = true;
+    }),
+  );
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape") return (kept = false), document.activeElement?.blur(), settle();
+    if (!event.metaKey) return;
+    const at = project().modes[Number(event.key) - 1];
+    if (at) go(at);
+    else if (event.key === "b") list(el.dataset.list === "hidden");
+    else if (event.key === "n") begin();
+    else if (event.key === ",") inSettings ? go(project().mode) : openSettings("look");
+    else return;
+    event.preventDefault();
+  });
+  // What is pressed in the box keeps it open.
+  box.addEventListener("pointerdown", (event) => event.target.closest(".alive") && !event.target.closest(".alive-text") && document.activeElement === text && event.preventDefault());
+  // A press in the chat keeps it, and one beside it puts it away.
+  let kept = false;
+  document.addEventListener("pointerdown", ({ target }) => ((kept = box.contains(target) && el.hasAttribute("data-open")), settle()));
+  const settle = () => setTimeout(() => grow(kept || el.hasAttribute("data-writing") || document.activeElement === text || /listen|finish/.test(alive.dataset.is)), 0);
+  text.addEventListener("focus", settle);
+  text.addEventListener("blur", settle);
+  new MutationObserver(settle).observe(alive, { attributes: true, attributeFilter: ["data-is"] });
+
+  el.addEventListener("say", ({ detail }) => {
+    const row = one(".threads .row.current");
+    if (project().thread === "New thread") {
+      talk.replaceChildren();
+      row.querySelector(".name").textContent = project().thread = detail.length > 34 ? `${detail.slice(0, 34).trim()}…` : detail;
+      row.querySelector("time").textContent = "now";
+    }
+    const put = (by, says) => {
+      const bubble = one(`.talks .said-by${by === "you" ? ".you" : ":not(.you)"}`).cloneNode();
+      bubble.textContent = says;
+      talk.append(bubble);
+      row.talk = talk.cloneNode(true);
+    };
+    put("you", detail);
+    row.querySelector(".face").className = "face working";
+    alive.dataset.is = "think";
+    setTimeout(() => {
+      if (!row.classList.contains("current")) return;
+      put("agent", "Done. Have a look.");
+      row.querySelector(".face").className = "face done";
+      alive.dataset.is = "done";
+      one(".last-said span").textContent = said();
+      one(".last-said").hidden = false;
+      if (!el.hasAttribute("data-open")) el.dataset.told = "";
+    }, 4200);
+  });
+
+  const { mode, thread, begins, writing, adding } = el.dataset;
+  if (mode === "settings") inSettings = true;
+  else if (mode) project().mode = mode;
+  if (mode && !inSettings && !project().modes.includes(mode)) project().modes.push(mode);
+  if (thread) project().thread = thread;
+  menu.hidden = !adding;
+  if (writing === undefined || writing === "") delete el.dataset.writing;
+  enter(name);
+  if (begins === "new") begin();
+  settle();
+}
+</script>
+
+<examples>
+  <example name="In a thread" width="1440"><ModesWindow /></example>
+</examples>

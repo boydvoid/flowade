@@ -1,0 +1,32 @@
+<!-- How big a page is. Type it, or pick a common size from the arrow, which fills in both. A Menu goes in menu while it is open. -->
+<style>
+  .size-fields {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    color: var(--ink-3);
+  }
+  .size-fields .input {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0 7px;
+  }
+  .size-fields .menu {
+    position: absolute;
+    top: 30px;
+    right: 0;
+    z-index: 3;
+    width: 200px;
+  }
+</style>
+
+<div class="size-fields"><Input value="{width}" label="Width" />×<Input value="{height}" label="Height" /><IconButton icon="down" title="Common sizes" /><slot name="menu"></slot></div>
+
+<examples>
+  <example name="In a design" width="260"><Fact name="Size"><SizeFields width="256" height="760" /></Fact></example>
+  <example name="Picking a common size" width="260"><div style="height: 180px"><Fact name="Size"><SizeFields width="390" height="844"><Menu slot="menu"><MenuItem on="true" hint="390 × 844">Phone</MenuItem><MenuItem hint="820 × 1180">Tablet</MenuItem><MenuItem hint="1280 × 800">Laptop</MenuItem><MenuItem hint="1920 × 1080">Desktop</MenuItem></Menu></SizeFields></Fact></div></example>
+</examples>

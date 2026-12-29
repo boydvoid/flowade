@@ -1,0 +1,34 @@
+<!-- A titled part of a pull request with a box around what is in it. What applies to all of it goes in the actions slot. -->
+<style>
+  .boxed > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    margin: 0 0 8px;
+  }
+  .boxed h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 1em;
+    font-weight: 650;
+  }
+  .boxed > header label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+  }
+  .boxed > .in {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+</style>
+
+<section class="boxed"><header><h3>{name}</h3><slot name="actions"></slot></header><div class="in"><slot></slot></div></section>
+
+<examples>
+  <example name="Default" width="620"><Boxed name="Before it can merge"><label slot="actions">Let Claude keep at it<Switch on="true" label="Let Claude keep at it" /></label><Need is="ok" name="Typecheck" says="Passed in 41s" /><Need name="Build for Mac" says="Running for 2m" /></Boxed></example>
+</examples>

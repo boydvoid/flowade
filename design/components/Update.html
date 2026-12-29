@@ -1,0 +1,39 @@
+<!-- Something that ended, in the Inbox. what is how it ended. state: read. -->
+<style>
+  .update {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+  .update:hover {
+    background: var(--fill);
+  }
+  .update strong {
+    font-weight: 600;
+  }
+  .update.read strong {
+    font-weight: 400;
+  }
+  .update span:nth-of-type(2) {
+    flex: 1;
+    overflow: hidden;
+    color: var(--ink-2);
+    text-overflow: ellipsis;
+  }
+  .update small {
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+</style>
+
+<button class="update {state}"><Status is="{is|done}" /><strong>{name}</strong><span><slot></slot></span><small>{time}</small></button>
+
+<examples>
+  <example name="New" width="640"><Update name="Splits and tabs" time="2h">4 files changed, not committed</Update></example>
+  <example name="Read" width="640"><Update state="read" name="Thread picker" time="5h">Committed to main</Update></example>
+  <example name="Failed" width="640"><Update is="failed" name="Fix tag rename" time="1d">Stopped, Gemini CLI needs an update</Update></example>
+</examples>

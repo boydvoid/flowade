@@ -1,0 +1,30 @@
+<!doctype html>
+<html data-theme="pure">
+<title>6. The same lines changed on main</title>
+<!-- Claude puts the two together, and you say whether it is right. Until you finish, the branch can go back to how it was. -->
+<style>
+  .review .banner {
+    margin: 14px;
+  }
+</style>
+
+<BenchWindow mine="true">
+  <Piece at="changes" name="Changes" icon="branch">
+    <Trail behind="3 behind"><Stop>Not committed</Stop><Stop is="here" count="3">Commits</Stop><Stop on="true" is="bad" count="42">Pull request</Stop></Trail>
+    <Review mode="pull" view="one">
+      <Banner tone="info" icon="agent" title="2 places changed on main too" detail="Claude put each one together. Check them, change what isn't right, then finish."></Banner>
+      <DiffFile name="package.json" note="1 place">
+        <Pair n="11" m="11">    "app:build": "bun scripts/build.ts",</Pair>
+        <Clash theirs="Maya, yesterday" ours="this thread" by="keeps your name and Maya's option"><span slot="main">"release": "bun scripts/release.ts <mark>--notarize</mark>",</span><span slot="yours">"<mark>ship</mark>": "bun scripts/<mark>ship</mark>.ts",
+"release": "bun run ship",</span>"ship": "bun scripts/ship.ts --notarize",
+"release": "bun run ship",</Clash>
+      </DiffFile>
+      <DiffFile name="README.md" note="1 place">
+        <Clash theirs="Maya, yesterday" ours="this thread" by="keeps both"><span slot="main">`bun run release` builds, signs <mark>and notarizes</mark> it.</span><span slot="yours">`bun run <mark>ship</mark>` builds and signs it.</span>`bun run ship` builds, signs and notarizes it.</Clash>
+      </DiffFile>
+    </Review>
+    <NextStep><span>2 places to check</span><Button slot="actions" kind="quiet">Stop and go back</Button><Button slot="actions" kind="primary" disabled="true">Finish updating</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Event icon="commit" tone="ok" name="Committed and pushed"><code>c90f1e2</code></Event><Said by="you">Update from main.</Said><Steps says="Read 3 commits and 2 files" /><Said>Maya added notarizing to the release script while it was being renamed. I kept both: the new name, with <code>--notarize</code>. Nothing else was in the way.</Said></template>
+</BenchWindow>
+</html>

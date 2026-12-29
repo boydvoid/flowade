@@ -1,0 +1,65 @@
+<!doctype html>
+<html data-theme="pure">
+<title>4. Approved, and merging it</title>
+<!-- After you approve, the bottom has the next step. While a check still runs you can merge it as soon as that passes. -->
+<style>
+  .about-it {
+    flex: 1;
+    min-height: 0;
+    padding: 18px;
+    overflow: auto;
+    background: var(--surface);
+    scrollbar-width: none;
+  }
+  .about-it > div {
+    display: grid;
+    gap: 22px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .about-it .text {
+    padding: 12px 14px;
+    line-height: 1.55;
+  }
+  .about-it .remark {
+    padding: 11px 14px;
+  }
+  .about-it .remark + .remark {
+    border-top: 1px solid var(--line);
+  }
+  .way-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 40px;
+    padding: 0 10px 0 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .way-back small {
+    margin-left: auto;
+    font-size: 0.94em;
+  }
+</style>
+
+<BenchWindow list="hidden" thread="Morning round">
+  <Piece at="changes" name="Changes" icon="branch">
+    <div class="way-back"><IconButton icon="back" title="All open pull requests (Esc)" /><Tile size="small">f</Tile><span>FlowADE, on GitHub</span><small>1 of 3 waiting for you</small><IconButton icon="up" title="The one before (K)" /><IconButton icon="down" title="Next one (J)" /></div>
+    <PullHead name="Faster note search" number="#39"><code>faster-search</code><span>from Jonas, 20m ago</span><Segment slot="views" on="true">About</Segment><Segment slot="views">Files <small>3</small></Segment><IconButton slot="controls" icon="more" title="What you can do with it" /></PullHead>
+    <div class="about-it"><div>
+      <Boxed name="Before it can merge">
+        <Need name="Build for Mac" says="running for 2m" />
+        <Need is="ok" name="You" says="approved it just now"><Button slot="actions" kind="quiet" size="small">Take it back</Button></Need>
+        <Need is="ok" name="Tests" says="passed in 1m" />
+        <Need is="ok" name="Maya" says="approved it" />
+      </Boxed>
+      <Boxed name="What it does"><div class="text">Search keeps each note in memory once it is read, and looks for all the words instead of any of them. It is about six times faster with 4,000 notes.</div></Boxed>
+      <Boxed name="Said about it"><Remark by="Maya" time="2h">Much better with my notes. Approved.</Remark><Remark by="Jonas" time="1h">I left the old ranking as it was. That can be the next one.</Remark><Remark by="You" time="now">Works well with my notes too.</Remark></Boxed>
+      <Boxed name="2 commits"><CommitRow by="Jonas" id="51d0c2e" time="3h">Keep notes in memory while searching</CommitRow><CommitRow by="Jonas" id="9ab41f7" time="1h">Look for all the words</CommitRow></Boxed>
+    </div></div>
+    <NextStep><Input slot="above" hint="Write a comment" label="Write a comment" /><span>1 check to go</span><Select slot="actions">Squash into one commit</Select><Button slot="actions" kind="quiet">Comment</Button><Button slot="actions" kind="primary">Merge when it passes</Button></NextStep>
+  </Piece>
+  <template slot="talk"><Said by="you">What is waiting for me?</Said><Said>Three pull requests. Jonas and Ana want your review, and Maya asked for changes on yours.</Said></template>
+</BenchWindow>
+</html>

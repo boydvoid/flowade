@@ -1,0 +1,249 @@
+import "resources/assets/icons/brain.svg" as brainSvg
+import "resources/assets/icons/chevron-right.svg" as chevronRightSvg
+import "resources/assets/icons/chevron-down.svg" as chevronDownSvg
+import "resources/assets/icons/terminal.svg" as terminalSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/type.elyx" as style
+import "components/thread.elyx" as thread
+
+// What the agent thinks, and that it's still working. Claude's thinking and Codex's reasoning both show as one quiet row between the steps they led to.
+export thinkingDone = frame {
+  doc: "After a turn: each stretch of thinking folds into one row with how long it took. Click to read it.",
+  left: 0px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askOne, thoughtOne, readOne, answerOne],
+
+  askOne = frame : ask {}
+
+  thoughtOne = frame : thought {}
+
+  readOne = frame : thread.toolRow {
+    target {
+      contents: "src/import/importer.ts"
+    }
+  }
+
+  answerOne = text : style.prose {
+    width: 100%,
+    contents: "Rows with a comma inside a quoted payee were split in two. The parser now reads quoted fields whole, and the bank's export imports cleanly."
+  }
+}
+
+export thinkingOpen = frame {
+  doc: "The same row opened. The thinking reads as plain, muted text under a rule; click the row again to fold it.",
+  left: 0px,
+  top: 360px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askTwo, thoughtTwo, readTwo],
+
+  askTwo = frame : ask {}
+
+  thoughtTwo = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: len.space.s3}},
+    children: [openHead, openIndent],
+
+    openHead = frame : thought {
+      chevron {
+        contents: chevronDownSvg
+      }
+    }
+
+    openIndent = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      padding: [0px, 0px, 0px, 6px],
+      children: openBody,
+
+      openBody = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        border: {color: color.palette.line-strong, sides: .left},
+        padding: [0px, 0px, 0px, 14px],
+        children: reasoning,
+
+        reasoning = text : style.small {
+          width: 100%,
+          contents: "The failing row has a payee in quotes with a comma inside it. If the importer splits on commas before it looks at quotes, that row would come out with one column too many, which matches the error. I should read how importer.ts parses a line before changing anything.",
+          line-height: 1.55,
+          fill[0].color: color.palette.ink-2
+        }
+      }
+    }
+  }
+
+  readTwo = frame : thread.toolRow {
+    target {
+      contents: "src/import/importer.ts"
+    }
+  }
+}
+
+export thinkingLive = frame {
+  doc: "During a turn: while the agent thinks, the row says so, counts up, and shows its latest line. It folds into Thought for … when the next step starts.",
+  left: 0px,
+  top: 720px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askThree, thoughtThree, readThree, liveThought],
+
+  askThree = frame : ask {}
+
+  thoughtThree = frame : thought {
+    words {
+      contents: "Thought for 6s"
+    }
+  }
+
+  readThree = frame : thread.toolRow {
+    target {
+      contents: "src/import/importer.ts"
+    }
+  }
+
+  liveThought = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: len.space.s2}},
+    children: [liveHead, liveIndent],
+
+    liveHead = frame : thought {
+      glyph {
+        fill[0].color: color.palette.accent
+      }
+
+      words {
+        fill[0].color: color.palette.accent,
+        contents: "Thinking"
+      }
+
+      chevron {
+        display: .none
+      }
+
+      took {
+        display: .visible
+      }
+    }
+
+    liveIndent = frame {
+      width: 100%,
+      layout: {stack: {}},
+      padding: [0px, 0px, 0px, 22px],
+      children: liveLine,
+
+      liveLine = text : style.small {
+        width: 100%,
+        contents: "Quoted fields are read by splitQuoted, but parseRow never calls it…",
+        fill[0].color: color.palette.ink-3
+      }
+    }
+  }
+}
+
+export workingLive = frame {
+  doc: "During a turn, between steps: the last line of the transcript says the agent is still working and for how long, so a quiet stretch never looks stuck.",
+  left: 0px,
+  top: 1080px,
+  width: 640px,
+  layout: {stack: {direction: .column, item-gap: len.space.s5}},
+  children: [askFour, readFour, ranFour, working],
+
+  askFour = frame : ask {}
+
+  readFour = frame : thread.toolRow {
+    target {
+      contents: "src/import/importer.ts"
+    }
+  }
+
+  ranFour = frame : thread.toolRow {
+    glyph {
+      contents: terminalSvg
+    }
+
+    action {
+      contents: "Ran"
+    }
+
+    target {
+      contents: "bun test importer"
+    }
+
+    meta {
+      contents: "4 passed"
+    }
+  }
+
+  working = frame {
+    height: 24px,
+    layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+    children: [pulse, label, elapsed],
+
+    // Pulses while the turn runs.
+    pulse = frame {
+      width: 7px,
+      height: 7px,
+      fill: color.palette.accent,
+      corner-radius: len.radius.pill
+    }
+
+    label = text : style.small {
+      contents: "Working",
+      fill[0].color: color.palette.ink-2
+    }
+
+    elapsed = text : style.caption {
+      contents: "1m 04s",
+      fill[0].color: color.palette.ink-3
+    }
+  }
+}
+
+ask = frame : thread.userMessage {
+  left: 0px,
+  top: 1600px,
+
+  bubble {
+    words {
+      contents: "The bank import fails on the March export. Can you fix it?"
+    }
+  }
+}
+
+// One stretch of thinking, folded.
+thought = frame {
+  left: 0px,
+  top: 1500px,
+  height: 24px,
+  layout: {stack: {align-items: .center, item-gap: len.space.s4}},
+  children: [glyph, words, took, chevron],
+
+  glyph = asset {
+    width: 14px,
+    height: 14px,
+    fill: color.palette.ink-3,
+    contents: brainSvg
+  }
+
+  words = text : style.small {
+    contents: "Thought for 14s",
+    fill[0].color: color.palette.ink-3
+  }
+
+  took = text : style.caption {
+    display: .none,
+    contents: "8s",
+    fill[0].color: color.palette.ink-3
+  }
+
+  chevron = asset {
+    width: 12px,
+    height: 12px,
+    fill: color.palette.ink-3,
+    contents: chevronRightSvg
+  }
+}

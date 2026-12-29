@@ -1,0 +1,354 @@
+import "resources/assets/icons/heading.svg" as headingSvg
+import "resources/assets/icons/list.svg" as listSvg
+import "resources/assets/icons/checklist.svg" as checklistSvg
+import "resources/assets/icons/code.svg" as codeSvg
+import "resources/assets/icons/image.svg" as imageSvg
+import "resources/assets/icons/artifact.svg" as artifactSvg
+import "resources/assets/icons/agents.svg" as agentsSvg
+import "resources/assets/icons/design.svg" as designSvg
+import "resources/assets/icons/note.svg" as noteSvg
+import "blocks/note-list.elyx" as lists
+import "components/icons.elyx" as glyphs
+import "tokens/colors.elyx" as color
+import "components/shell.elyx" as shell
+import "tokens/lengths.elyx" as len
+import "components/controls.elyx" as controls
+import "components/type.elyx" as style
+import "components/status.elyx" as state
+import "components/notes.elyx" as notes
+
+export notesSlash = frame : shell.window {
+  doc: "The slash menu on an empty line. Blocks come first, then the agent-made ones, then links.",
+  left: 0px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [insert(list, after = .nil), insert(editor, after = list)]
+    }
+  }
+
+  side {
+    personalNav {
+      @with-variant(shell.navRowActive)
+      notesRow {}
+    }
+  }
+}
+
+list = frame : lists.noteList {
+  rows {
+    @with-variant(notes.noteRowSelected)
+    ledgerNote {
+      head {
+        time {
+          contents: "now"
+        }
+      }
+    }
+
+    @with-variant(notes.noteRow)
+    syncNote {}
+  }
+}
+
+editor = frame {
+  width: 100%,
+  height: 100%,
+  layout: {stack: {direction: .column}},
+  children: [editorBar, page],
+
+  editorBar = frame : shell.toolbar {
+    padding-left: len.space.s7,
+    overrides: [
+      insert(dot, after = .nil),
+      insert(project, after = dot),
+      insert(crumb, after = project),
+      insert(saved, after = shell.toolbar.heading),
+      insert(more, after = saved),
+      insert(toggle, after = more)
+    ],
+
+    heading {
+      contents: "Ledger import edge cases"
+    }
+
+    dot = frame : state.projectDot {
+      dot {
+        fill[0].color: color.palette.tag-amber
+      }
+    }
+
+    project = text : style.bodyMuted {
+      contents: "aledger"
+    }
+
+    crumb = asset : glyphs.chevronRight {
+      width: 12px,
+      height: 12px
+    }
+
+    saved = text : style.caption {
+      contents: "Editing"
+    }
+
+    more = asset : glyphs.more {}
+
+    toggle = asset : glyphs.panelRight {}
+  }
+
+  page = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .center}},
+    overflow: .clip,
+    padding: [40px, 40px, 0px],
+    children: column,
+
+    column = frame {
+      width: 100%,
+      max-width: 620px,
+      layout: {stack: {direction: .column, item-gap: 14px}},
+      children: [heading, intro, cases, seenHeadingRow, slashLine, slashMenu],
+
+      heading = text : notes.noteTitle {
+        width: 100%,
+        contents: "Ledger import edge cases"
+      }
+
+      intro = text : notes.noteText {
+        width: 100%,
+        contents: "Bank exports disagree on almost everything. These are the rows the parser has to get right before the import ships."
+      }
+
+      cases = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: len.space.s2}},
+        children: [splitCase, refundCase, pendingCase],
+
+        splitCase = frame : notes.bullet {
+          words {
+            contents: "Split transactions that share one reference"
+          }
+        }
+
+        refundCase = frame : notes.bullet {
+          words {
+            contents: "Refunds posted as positive debits"
+          }
+        }
+
+        pendingCase = frame : notes.bullet {
+          words {
+            contents: "Pending rows that change amount when they settle"
+          }
+        }
+      }
+
+      seenHeadingRow = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        padding: [len.space.s3, 0px, 0px],
+        children: seenHeading,
+
+        seenHeading = text : notes.noteHeading {
+          width: 100%,
+          contents: "Seen so far"
+        }
+      }
+
+      // The line being typed. Only a slash, so the menu shows everything.
+      slashLine = frame {
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 1px}},
+        children: [slashText, caret],
+
+        slashText = text : notes.noteText {
+          contents: "/"
+        }
+
+        caret = frame {
+          width: 1.5px,
+          height: 18px,
+          fill: color.palette.accent
+        }
+      }
+
+      // Typing filters it. Markdown shortcuts still work without it: #, -, [], ``` and >.
+      slashMenu = frame : controls.menu {
+        width: 300px,
+        overrides: [
+          insert(blockLabel, after = .nil),
+          insert(headingItem, after = blockLabel),
+          insert(listItem, after = headingItem),
+          insert(taskItem, after = listItem),
+          insert(codeItem, after = taskItem),
+          insert(imageItem, after = codeItem),
+          insert(firstRule, after = imageItem),
+          insert(agentLabel, after = firstRule),
+          insert(artifactItem, after = agentLabel),
+          insert(secondRule, after = artifactItem),
+          insert(linkLabel, after = secondRule),
+          insert(threadItem, after = linkLabel),
+          insert(noteItem, after = threadItem),
+          insert(designItem, after = noteItem)
+        ],
+
+        blockLabel = frame : controls.menuLabel {
+          label {
+            contents: "Blocks"
+          }
+        }
+
+        headingItem = frame : controls.menuItem {
+          glyph {
+            contents: headingSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Heading"
+          }
+
+          hint {
+            contents: "##",
+            display: .visible
+          }
+        }
+
+        listItem = frame : controls.menuItem {
+          glyph {
+            contents: listSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "List"
+          }
+
+          hint {
+            contents: "-",
+            display: .visible
+          }
+        }
+
+        taskItem = frame : controls.menuItem {
+          glyph {
+            contents: checklistSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Task"
+          }
+
+          hint {
+            contents: "[ ]",
+            display: .visible
+          }
+        }
+
+        codeItem = frame : controls.menuItem {
+          glyph {
+            contents: codeSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Code"
+          }
+
+          hint {
+            contents: "```",
+            display: .visible
+          }
+        }
+
+        imageItem = frame : controls.menuItem {
+          glyph {
+            contents: imageSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Image or file"
+          }
+        }
+
+        firstRule = frame : controls.menuDivider {}
+
+        agentLabel = frame : controls.menuLabel {
+          label {
+            contents: "Ask an agent"
+          }
+        }
+
+        // Describe it, and an agent builds it as real code in the note.
+        artifactItem = frame : controls.menuItem {
+          fill[0].visible: .true,
+
+          glyph {
+            fill[0].color: color.palette.accent,
+            contents: artifactSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Artifact"
+          }
+
+          hint {
+            contents: "A live view, chart or tool",
+            display: .visible
+          }
+        }
+
+        secondRule = frame : controls.menuDivider {}
+
+        linkLabel = frame : controls.menuLabel {
+          label {
+            contents: "Link"
+          }
+        }
+
+        threadItem = frame : controls.menuItem {
+          glyph {
+            contents: agentsSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Thread"
+          }
+
+          hint {
+            contents: "@",
+            display: .visible
+          }
+        }
+
+        noteItem = frame : controls.menuItem {
+          glyph {
+            contents: noteSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Note"
+          }
+        }
+
+        designItem = frame : controls.menuItem {
+          glyph {
+            contents: designSvg,
+            display: .visible
+          }
+
+          label {
+            contents: "Design frame"
+          }
+        }
+      }
+    }
+  }
+}

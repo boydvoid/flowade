@@ -1,0 +1,404 @@
+<!-- Where you write to a thread. hint is what it says while empty. What it looks at, and images, go in the with slot. state: busy while the agent works.
+     The microphone beside the send button types what you say. voice: listening, finishing while the last words are written, or blocked when macOS
+     doesn't let FlowADE use the microphone. Words that may still change go in an <i>. says is what a click on the microphone hears in a design. -->
+<style>
+  .write {
+    container-type: inline-size;
+    padding: 11px 10px 9px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--raised);
+  }
+  .write .with {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px -4px;
+  }
+  .write .with:empty {
+    display: none;
+  }
+  /* The branch is beside the project then. */
+  .write:has(.project-pick) .under > [title="Branch"] {
+    display: none;
+  }
+  .write p {
+    margin: 0 0 12px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .write p.hint {
+    color: var(--ink-3);
+  }
+  .write p:empty {
+    display: none;
+  }
+  .write .under {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -6px;
+  }
+  .write .under .meter {
+    margin-left: auto;
+  }
+  .write .go {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-left: 4px;
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .write .go .icon {
+    --size: 15px;
+  }
+  .write .go .icon-stop,
+  .write.busy .go .icon-send {
+    display: none;
+  }
+  .write.busy .go .icon-stop {
+    --size: 13px;
+    display: block;
+  }
+
+  /* Speaking. The wave takes the place of the pickers, and the two buttons at the right stay where they are. */
+  .write p i {
+    color: var(--ink-3);
+    font-style: normal;
+  }
+  .write p:not(:empty) ~ .hint,
+  .write p.hears,
+  .write[data-voice="listening"] p.hint:not(.hears) {
+    display: none;
+  }
+  .write[data-voice="listening"] p:first-of-type:empty ~ .hears {
+    display: block;
+  }
+  .write .mic {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .write .mic:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .write .mic .icon {
+    --size: 15px;
+  }
+  .write .mic :is(.icon-check, .icon-mic-off, .spinner),
+  .write .voice,
+  .write .no-mic {
+    display: none;
+  }
+  .write .mic + .go {
+    margin-left: 0;
+  }
+  .write:is([data-voice="listening"], [data-voice="finishing"]) .under {
+    margin-left: -8px;
+  }
+  .write:is([data-voice="listening"], [data-voice="finishing"]) .under > :not(.voice, .mic, .go),
+  .write:is([data-voice="listening"], [data-voice="finishing"], [data-voice="blocked"]) .mic .icon-mic {
+    display: none;
+  }
+  .write:is([data-voice="listening"], [data-voice="finishing"]) .voice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+  }
+  .write[data-voice="listening"] .mic,
+  .write[data-voice="finishing"] .mic {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .write[data-voice="listening"] .mic .icon-check,
+  .write[data-voice="blocked"] .mic .icon-mic-off,
+  .write[data-voice="finishing"] .mic .spinner {
+    display: block;
+  }
+  /* What you say can be sent while the agent works, so the button sends. */
+  .write.busy[data-voice="listening"] .go .icon-send {
+    display: block;
+  }
+  .write.busy[data-voice="listening"] .go .icon-stop {
+    display: none;
+  }
+  .write .wave {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    overflow: hidden;
+    color: var(--accent-ink);
+    mask: linear-gradient(90deg, transparent, black 48px);
+  }
+  .write .wave b {
+    flex: none;
+    width: 2px;
+    height: calc(2px + 18px * var(--loud, 0));
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .write[data-voice="finishing"] .wave {
+    color: var(--ink-3);
+  }
+  .write .voice time {
+    min-width: 30px;
+    margin-right: 4px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .write[data-voice="blocked"] .no-mic {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--ink-2);
+    font-size: 0.94em;
+  }
+  .write .no-mic button {
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* The agent comes up from behind the box to listen, and goes back when you are done. The box makes room, so it covers
+     nothing in the chat. While it works it is in the chat already, so it doesn't come. */
+  .write {
+    position: relative;
+    transition: margin-top 0.32s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  .write:not(.busy):is([data-voice="listening"], [data-voice="finishing"]) {
+    margin-top: 46px;
+  }
+  .write .peek {
+    position: absolute;
+    bottom: 100%;
+    left: 10px;
+    width: 96px;
+    height: 64px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .write .peek .blob {
+    position: absolute;
+    top: 10px;
+    left: 4px;
+    display: none;
+    translate: 0 64px;
+    transition:
+      color 0.45s,
+      translate 0.26s cubic-bezier(0.5, 0, 0.9, 0.5),
+      display 0.26s allow-discrete;
+  }
+  .write:not(.busy):is([data-voice="listening"], [data-voice="finishing"]) .peek .blob {
+    display: block;
+    translate: 0 0;
+    transition-duration: 0.45s, 0.55s, 0.55s;
+    transition-timing-function: ease, cubic-bezier(0.3, 1.5, 0.5, 1), ease;
+  }
+  @starting-style {
+    .write:not(.busy):is([data-voice="listening"], [data-voice="finishing"]) .peek .blob {
+      translate: 0 64px;
+    }
+  }
+
+  /* Branch and effort give way first when there is little room. */
+  @container (max-width: 520px) {
+    .write .select:nth-of-type(n + 3) {
+      display: none;
+    }
+  }
+  /* Then the provider's name, and the number beside the context's ring. */
+  @container (max-width: 390px) {
+    .write .select b {
+      display: none;
+    }
+  }
+  @container (max-width: 335px) {
+    .write .meter {
+      gap: 0;
+      font-size: 0;
+    }
+  }
+
+  /* How the themes draw it. */
+  [data-theme="multitrack"] .write button {
+    box-shadow: inset 0 1px 0 #ffffff40, inset 0 -2px 0 #00000038, 0 1px 2px var(--shadow);
+  }
+  [data-theme="multitrack"] .write button:active {
+    box-shadow: inset 0 2px 3px #00000059;
+  }
+  [data-theme="multitrack"] .write .no-mic button {
+    box-shadow: none;
+  }
+  [data-theme="pond"] .write button {
+    border-radius: 50%;
+  }
+  [data-theme="clear"] .write {
+    border-width: 2px;
+  }
+</style>
+
+<div class="write {state}" data-voice="{voice}" data-says="{says}">
+  <div class="peek" aria-hidden="true"><Blob size="84px" /></div>
+  <div class="with"><slot name="with"></slot></div>
+  <p><slot></slot></p>
+  <p class="hint">{hint}</p>
+  <p class="hint hears">Listening</p>
+  <p class="no-mic" role="status">FlowADE isn't allowed to use the microphone. <button>Open System Settings</button></p>
+  <div class="under"><div class="voice"><IconButton class="drop" icon="close" title="Discard what you said (esc)" /><span class="wave" aria-hidden="true"></span><time>{time|0:00}</time></div><Select kind="quiet" title="Provider and model"><b>Claude</b> Opus 5.6</Select><Select kind="quiet" title="What the agent may do">Can edit</Select><Select kind="quiet" title="Branch"><Icon name="branch" />main</Select><Select kind="quiet" title="Effort for the next message (⇧⌘E)"><Icon name="brain" />High</Select><Meter at="{full|38}" /><IconButton icon="image" title="Attach images" /><button class="mic" title="Dictate (⇧⌘D)"><Icon name="mic" /><Icon name="mic-off" /><Icon name="check" /><Spinner /></button><button class="go" title="Send"><Icon name="send" /><Icon name="stop" /></button></div>
+</div>
+
+<script>
+for (const write of document.querySelectorAll(".write")) {
+  const one = (what) => write.querySelector(what);
+  const text = one("p");
+  const mic = one(".mic");
+  const clock = one(".voice time");
+  const agent = one(".peek .blob");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // How loud it was, the latest at the right. A stand-in for the microphone.
+  const loud = Array(160).fill(0);
+  const bars = loud.map(() => one(".wave").appendChild(document.createElement("b")));
+  let tick = 0;
+  const hear = () => {
+    tick++;
+    const talks = Math.sin(tick / 9) + Math.sin(tick / 23) > -0.7;
+    loud.push(talks ? 0.12 + 0.88 * Math.abs(Math.sin(tick * 1.7) * Math.sin(tick / 3.1)) : 0.03);
+    loud.shift();
+  };
+  const draw = () => {
+    bars.forEach((bar, i) => bar.style.setProperty("--loud", loud[i].toFixed(2)));
+    agent.dataset.loud = (loud.slice(-3).reduce((sum, one) => sum + one) / 3).toFixed(2);
+  };
+  for (let i = 0; i < 160; i++) hear();
+  draw();
+
+  let before = "";
+  let words = [];
+  let said = 0;
+  let since = 0;
+  let talking;
+  let ending;
+  const is = (state) => {
+    if (state) write.dataset.voice = state;
+    else delete write.dataset.voice;
+    mic.title = state === "listening" ? "Done (⇧⌘D)" : "Dictate (⇧⌘D)";
+    mic.setAttribute("aria-label", state === "listening" ? "Done" : "Dictate");
+    mic.setAttribute("aria-pressed", state === "listening");
+    // It has headphones on to listen, then takes its pencil for the last words.
+    agent.dataset.is = { listening: "listen", finishing: "draw" }[state] ?? "rest";
+  };
+  // The last words may still change, so they are lighter.
+  const put = (sure) => {
+    const now = words.slice(0, said);
+    const settled = sure ? now.length : Math.max(0, now.length - 2);
+    const start = [before, ...now.slice(0, settled)].filter(Boolean).join(" ");
+    text.textContent = start;
+    if (settled === now.length) return;
+    const rest = document.createElement("i");
+    rest.textContent = (start ? " " : "") + now.slice(settled).join(" ");
+    text.append(rest);
+  };
+  const listen = () => {
+    before = text.textContent.trim();
+    words = (write.dataset.says || "Make the gap between the two groups a little wider, then check it in dark.").split(" ");
+    said = 0;
+    since = Date.now();
+    loud.fill(0);
+    clock.textContent = "0:00";
+    is("listening");
+    clearInterval(talking);
+    talking = setInterval(() => {
+      const time = Date.now() - since;
+      clock.textContent = `${Math.floor(time / 60000)}:${String(Math.floor(time / 1000) % 60).padStart(2, "0")}`;
+      const next = Math.min(words.length, Math.max(0, Math.floor((time - 700) / 280)));
+      if (next === said) return;
+      said = next;
+      put(false);
+    }, 80);
+  };
+  const stop = () => {
+    clearInterval(talking);
+    clearTimeout(ending);
+  };
+  const finish = () => {
+    stop();
+    is("finishing");
+    ending = setTimeout(() => {
+      if (words.length) put(true);
+      else text.textContent = text.textContent;
+      is();
+    }, 1400);
+  };
+  const discard = () => {
+    stop();
+    text.textContent = before;
+    is();
+  };
+  const listening = () => write.dataset.voice === "listening";
+
+  setInterval(() => {
+    if (!listening() || calm) return;
+    hear();
+    draw();
+  }, 70);
+  write.addEventListener("click", ({ target }) => {
+    if (target.closest(".drop")) discard();
+    else if (target.closest(".mic")) listening() ? finish() : write.dataset.voice !== "finishing" && listen();
+    // Sending takes every word heard so far.
+    else if (target.closest(".go") && write.dataset.voice) {
+      stop();
+      text.textContent = text.textContent;
+      is();
+    }
+  });
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && listening()) {
+        event.stopImmediatePropagation();
+        discard();
+      } else if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "d" && [...document.querySelectorAll(".write")].find((one) => one.checkVisibility({ visibilityProperty: true })) === write) {
+        event.preventDefault();
+        mic.click();
+      }
+    },
+    true,
+  );
+  is(write.dataset.voice);
+}
+</script>
+
+<examples>
+  <example name="Empty" width="580"><Write hint="Reply, or press Return to allow" /></example>
+  <example name="With what it looks at" width="580"><Write hint="Ask about Remote pairing, or anything"><Chip slot="with"><Icon name="note" />Remote pairing <small>focused</small></Chip><IconButton slot="with" icon="plus" title="Add another open panel" /></Write></example>
+  <example name="Images, and a message" width="580"><Write><Picture slot="with" size="small" /><Picture slot="with" size="small" />The badge overlaps the name in both of these.</Write></example>
+  <example name="While the agent works" width="580"><Write state="busy" full="91" hint="Write the next message" /></example>
+  <example name="Listening" width="580"><Write voice="listening" time="0:01" hint="Ask for a change, or anything" /></example>
+  <example name="Writing what you say" width="580"><Write voice="listening" time="0:07">Make the gap between the two groups a little wider, then <i>check it</i></Write></example>
+  <example name="Finishing the last words" width="580"><Write voice="finishing" time="0:09">Make the gap between the two groups a little wider, then check <i>it in dark.</i></Write></example>
+  <example name="Speaking while the agent works" width="580"><Write state="busy" voice="listening" time="0:04">When that's done, run <i>the tests</i></Write></example>
+  <example name="Not allowed to use the microphone" width="580"><Write voice="blocked" hint="Ask for a change, or anything" /></example>
+  <example name="In a narrow chat" width="320"><Write hint="Ask for a change, or anything" /></example>
+  <example name="Speaking in a narrow chat" width="320"><Write voice="listening" time="0:07">Make the gap between the two groups <i>a little</i></Write></example>
+</examples>

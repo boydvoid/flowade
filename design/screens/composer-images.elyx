@@ -1,0 +1,178 @@
+import "resources/assets/samples/shot-error.svg" as shotErrorSvg
+import "resources/assets/samples/shot-table.svg" as shotTableSvg
+import "resources/assets/icons/close.svg" as closeSvg
+import "resources/assets/icons/paperclip.svg" as paperclipSvg
+import "tokens/colors.elyx" as color
+import "tokens/lengths.elyx" as len
+import "components/thread.elyx" as thread
+
+// Images in a message: paste them (⌘V), drop them on the composer, or pick them with the paperclip. They go to the agent with the text and stay in the transcript.
+export pastedImages = frame {
+  doc: "Two screenshots pasted into the composer. Hovering one shows its remove button; clicking one opens it full size.",
+  left: 0px,
+  top: 0px,
+  width: 640px,
+  layout: {stack: {direction: .column}},
+  children: pasteComposer,
+
+  pasteComposer = frame : thread.composer {
+    overrides: [insert(tray, after = .nil)],
+
+    entry {
+      draft {
+        fill[0].color: color.palette.ink,
+        contents: "The import fails on this row. Here's the error and the export it came from."
+      }
+    }
+
+    bar {
+      overrides: [insert(attach, after = .nil)]
+    }
+  }
+}
+
+export droppingImages = frame {
+  doc: "Files dragged over the composer. Only images are taken; anything else is refused with a line under the composer.",
+  left: 0px,
+  top: 260px,
+  width: 640px,
+  layout: {stack: {direction: .column}},
+  children: dropComposer,
+
+  dropComposer = frame : thread.composer {
+    border[0].color: color.palette.accent,
+    border[0].dash: [5px, 4px],
+    fill[0].color: color.palette.accent-soft,
+
+    entry {
+      draft {
+        fill[0].color: color.palette.accent,
+        contents: "Drop images to attach them"
+      }
+    }
+  }
+}
+
+export sentImages = frame {
+  doc: "The sent message keeps its images above the text. Clicking one opens it full size.",
+  left: 0px,
+  top: 460px,
+  width: 640px,
+  layout: {stack: {direction: .column}},
+  children: sentMessage,
+
+  sentMessage = frame : thread.userMessage {
+    bubble {
+      layout.stack.direction: .column,
+      layout.stack.item-gap: len.space.s4,
+      overrides: [insert(sentPics, after = .nil)],
+
+      words {
+        contents: "The import fails on this row. Here's the error and the export it came from."
+      }
+    }
+  }
+}
+
+// The images waiting to be sent, above the text.
+tray = frame {
+  width: 100%,
+  layout: {stack: {item-gap: len.space.s4}},
+  padding: [len.space.s5, 14px, 0px],
+  children: [first, second],
+
+  first = frame : thumb {}
+
+  // Hovered: the remove button shows.
+  second = frame : thumb {
+    pic {
+      contents: shotTableSvg
+    }
+
+    remove {
+      display: .visible
+    }
+  }
+}
+
+thumb = frame {
+  left: 0px,
+  top: 800px,
+  width: 88px,
+  height: 56px,
+  border: color.palette.line,
+  corner-radius: len.radius.control,
+  overflow: .clip,
+  children: [pic, remove],
+
+  pic = asset {
+    left: 0px,
+    top: 0px,
+    width: 88px,
+    height: 56px,
+    contents: shotErrorSvg
+  }
+
+  remove = frame {
+    top: 4px,
+    right: 4px,
+    width: 18px,
+    height: 18px,
+    display: .none,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: color.palette.ink,
+    corner-radius: len.radius.pill,
+    children: x,
+
+    x = asset {
+      width: 10px,
+      height: 10px,
+      fill: color.palette.surface,
+      contents: closeSvg
+    }
+  }
+}
+
+// Picks images from disk. Sits first in the composer's bar.
+attach = frame {
+  left: 200px,
+  top: 800px,
+  width: 26px,
+  height: 26px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  corner-radius: len.radius.control,
+  children: clip,
+
+  clip = asset {
+    width: 15px,
+    height: 15px,
+    fill: color.palette.ink-2,
+    contents: paperclipSvg
+  }
+}
+
+sentPics = frame {
+  layout: {stack: {item-gap: len.space.s3}},
+  children: [sentOne, sentTwo],
+
+  sentOne = frame : thumb {
+    width: 136px,
+    height: 85px,
+
+    pic {
+      width: 136px,
+      height: 85px
+    }
+  }
+
+  sentTwo = frame : thumb {
+    width: 136px,
+    height: 85px,
+
+    pic {
+      width: 136px,
+      height: 85px,
+      contents: shotTableSvg
+    }
+  }
+}

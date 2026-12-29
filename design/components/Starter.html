@@ -1,0 +1,96 @@
+<!-- Beside what is selected on a canvas: send it to the chat that is open, start a new chat about it, or comment on it.
+     chat names the open chat. state: none when no chat is open, so a new one comes first.
+     A click gives a "start" event, with send, new-chat or comment in detail. -->
+<style>
+  .starter {
+    display: grid;
+    gap: 1px;
+    width: 224px;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+    font: var(--text-size)/1.35 var(--font);
+  }
+  .starter button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 30px;
+    padding: 4px 6px 4px 9px;
+    border-radius: var(--radius-control);
+    text-align: left;
+  }
+  .starter button > .icon {
+    color: var(--ink-3);
+  }
+  .starter button > span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .starter button b {
+    font-weight: 550;
+  }
+  .starter small {
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.9em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .starter kbd {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    border-radius: var(--radius-small);
+    background: var(--fill);
+    color: var(--ink-2);
+    font: 0.86em var(--mono);
+  }
+  .starter button:hover,
+  .starter button.hover {
+    background: var(--fill-strong);
+  }
+  /* The one that is most likely wanted. */
+  .starter:not(.none) [data-start="send"],
+  .starter.none [data-start="new-chat"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .starter:not(.none) [data-start="send"]:hover,
+  .starter.none [data-start="new-chat"]:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  }
+  .starter:not(.none) [data-start="send"] :is(.icon, small),
+  .starter.none [data-start="new-chat"] .icon {
+    color: inherit;
+  }
+  .starter:not(.none) [data-start="send"] kbd,
+  .starter.none [data-start="new-chat"] kbd {
+    background: color-mix(in srgb, var(--on-accent) 20%, transparent);
+    color: inherit;
+  }
+  .starter.none [data-start="send"] {
+    display: none;
+  }
+</style>
+
+<div class="starter {state}" role="group" aria-label="What to do with the selection"><button data-start="send"><Icon name="send" /><span><b>Send to open chat</b><small>{chat|Pairing on iPhone}</small></span><kbd>/</kbd></button><button data-start="new-chat"><Icon name="plus" /><span><b>Start a new chat</b></span><kbd>N</kbd></button><button data-start="comment"><Icon name="comment" /><span><b>Comment</b></span><kbd>C</kbd></button></div>
+
+<script>
+for (const el of document.querySelectorAll(".starter"))
+  el.addEventListener("click", ({ target }) => {
+    const button = target.closest("button");
+    if (button) el.dispatchEvent(new CustomEvent("start", { bubbles: true, detail: button.dataset.start }));
+  });
+</script>
+
+<examples>
+  <example name="With a chat open" width="240"><Starter chat="Pairing on iPhone" /></example>
+  <example name="A chat with a long name" width="240"><Starter chat="Compare the codes on a small phone and in dark" /></example>
+  <example name="No chat open" width="240"><Starter state="none" /></example>
+</examples>

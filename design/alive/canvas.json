@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "1c699506-70f2-4216-95ec-6caf3b4398cf",
+  "name": "The box is the agent",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/CloseUp.html",
+      "name": "2. Close up",
+      "file": "pages/CloseUp.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1240,
+      "height": 560
+    },
+    {
+      "id": "pages/Moods.html",
+      "name": "3. Every mood",
+      "file": "pages/Moods.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1240,
+      "height": 960
+    },
+    {
+      "id": "pages/Themes.html",
+      "name": "4. In every theme",
+      "file": "pages/Themes.html",
+      "x": 1360,
+      "y": 1020,
+      "width": 1240,
+      "height": 1080
+    }
+  ]
+}

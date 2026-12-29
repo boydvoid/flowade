@@ -1,0 +1,21 @@
+<!-- The whole window with a thread open. Every theme shows this one, so they can be compared.
+     threads: open shows the threads over it. float and closed are the ChatPanel's. -->
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+</style>
+
+<Window>
+  <TopBar agents="true" list="true" chat="true" />
+  <FlowBand state="{threads}" />
+  <div class="places"><Segments label="In sight"><Segment>List</Segment><Segment>Changes</Segment><Segment on="true">Thread</Segment></Segments></div>
+  <main><ThreadList /><Changes /><ReleaseThread float="{float}" closed="{closed}" /></main>
+</Window>
+
+<examples>
+  <example name="Default" width="1180"><AgentsWindow /></example>
+  <example name="Threads open" width="1180"><AgentsWindow threads="open" /></example>
+  <example name="Chat collapsed" width="1180"><AgentsWindow closed="true" /></example>
+  <example name="Chat floating" width="1180"><AgentsWindow float="true" /></example>
+</examples>

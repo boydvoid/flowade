@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<title>A thread, with other things open</title>
+<!-- A thread chosen while a note and a design are open. It comes to the chat, and what is open stays as it is.
+     The thread has no tab. -->
+<style>
+  .window > main {
+    grid-template-columns: 252px minmax(0, 1fr) var(--chat);
+  }
+</style>
+
+<Window>
+  <TopBar agents="true" list="true" chat="true" />
+  <FlowBand />
+  <div class="places"><Segments label="In sight"><Segment>List</Segment><Segment>Note</Segment><Segment on="true">Thread</Segment></Segments></div>
+  <main>
+    <ThreadList release="strong" pairing="current" />
+    <Panel>
+      <Tab slot="head" icon="note" on="true" close="true">Remote pairing</Tab><Tab slot="head" icon="design">Mobile pairing</Tab><IconButton slot="head" icon="plus" title="New tab (⌘T)" />
+      <Page>
+        <h1>Remote pairing</h1>
+        <p>A phone pairs with a Mac by its QR code, or by signing in to the same account on both.</p>
+        <h2>By code</h2>
+        <ul><li>The Mac shows a code that works once and lasts 5 minutes.</li><li>Both screens show the same six characters, and the Mac asks once.</li></ul>
+      </Page>
+    </Panel>
+    <ChatPanel class="here">
+      <Status slot="head" is="working" /><strong slot="head">Network pairing</strong><span slot="head" class="quiet"></span><IconButton slot="head" icon="more" title="More" />
+      <Said by="you">Check that pairing works from the web page too.</Said>
+      <Steps says="Read 3 files, ran a command" />
+      <Said>The page shows the code, but it doesn't count down. I'm checking whether the timer starts when the tab is in the background.</Said>
+      <Thinking live="live" says="Thinking" time="8s" />
+      <footer slot="foot"><Write state="busy" full="64" hint="Write the next message" /></footer>
+    </ChatPanel>
+  </main>
+</Window>
+</html>

@@ -1,0 +1,229 @@
+import "components/controls.elyx" as controls
+import "tokens/lengths.elyx" as len
+import "components/settings.elyx" as settings
+import "components/shell.elyx" as shell
+
+export settingsExternal = frame : shell.window {
+  doc: "External access: the local MCP server that lets your agent CLIs read and change FlowADE's own content.",
+  left: 0px,
+  top: 0px,
+
+  stage {
+    panel {
+      overrides: [insert(externalPage, after = .nil)]
+    }
+  }
+}
+
+externalPage = frame : settings.page {
+  scroll {
+    padding-top: len.space.s8,
+
+    content {
+      overrides: [
+        insert(intro, after = .nil),
+        insert(server, after = intro),
+        insert(rightsHead, after = server),
+        insert(rights, after = rightsHead),
+        insert(clientsHead, after = rights),
+        insert(clients, after = clientsHead)
+      ]
+    }
+  }
+
+  bar {
+    @with-variant(controls.tabActive)
+    externalTab {}
+  }
+}
+
+intro = frame : settings.pageIntro {
+  headline {
+    contents: "External access"
+  }
+
+  summary {
+    contents: "Agents can read and change your projects and notes through a local MCP server. It reads the same database file the app does, so nothing leaves this Mac."
+  }
+}
+
+server = frame : settings.card {
+  overrides: [
+    insert(serverRow, after = .nil),
+    insert(commandRow, after = serverRow)
+  ]
+}
+
+serverRow = frame : settings.settingRow {
+  overrides: [insert(serverSwitch, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Local MCP server"
+    }
+
+    note {
+      contents: "Runs inside the agent host while FlowADE is open. Threads started here get it automatically."
+    }
+  }
+
+  serverSwitch = frame : controls.switchOn {}
+}
+
+commandRow = frame : settings.settingRow {
+  border[0].visible: .false,
+  overrides: [insert(copyCommand, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "flowade mcp --stdio",
+      font-size: 12,
+      font-family: "Menlo",
+      font-style: "Regular"
+    }
+
+    note {
+      contents: "Add this command to a CLI you run outside FlowADE."
+    }
+  }
+
+  copyCommand = frame : controls.button {
+    label {
+      contents: "Copy"
+    }
+  }
+}
+
+rightsHead = frame : settings.sectionHead {
+  heading {
+    contents: "What agents may do"
+  }
+}
+
+rights = frame : settings.card {
+  overrides: [
+    insert(readRight, after = .nil),
+    insert(writeRight, after = readRight),
+    insert(linkRight, after = writeRight),
+    insert(deleteRight, after = linkRight)
+  ]
+}
+
+readRight = frame : settings.settingRow {
+  overrides: [insert(readSwitch, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Read projects and notes"
+    }
+
+    note {
+      contents: "Search, list and open."
+    }
+  }
+
+  readSwitch = frame : controls.switchOn {}
+}
+
+writeRight = frame : settings.settingRow {
+  overrides: [insert(writeSwitch, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Create and edit notes"
+    }
+
+    note {
+      contents: "Each edit is kept in the note's history, so it can be undone."
+    }
+  }
+
+  writeSwitch = frame : controls.switchOn {}
+}
+
+linkRight = frame : settings.settingRow {
+  overrides: [insert(linkSwitch, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Link a thread to a note or design"
+    }
+
+    note {
+      contents: "The link shows in the thread's details and on the note."
+    }
+  }
+
+  linkSwitch = frame : controls.switchOn {}
+}
+
+deleteRight = frame : settings.settingRow {
+  border[0].visible: .false,
+  overrides: [insert(deleteSwitch, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Delete without asking"
+    }
+
+    note {
+      contents: "While this is off, every deletion waits for your approval in the thread."
+    }
+  }
+
+  deleteSwitch = frame : controls.switch {}
+}
+
+clientsHead = frame : settings.sectionHead {
+  heading {
+    contents: "Using it now"
+  }
+}
+
+clients = frame : settings.card {
+  overrides: [
+    insert(claudeClient, after = .nil),
+    insert(codexClient, after = claudeClient)
+  ]
+}
+
+claudeClient = frame : settings.settingRow {
+  overrides: [insert(claudeState, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Claude Code"
+    }
+
+    note {
+      contents: "2 threads"
+    }
+  }
+
+  claudeState = frame : controls.badgeAccent {
+    label {
+      contents: "Active"
+    }
+  }
+}
+
+codexClient = frame : settings.settingRow {
+  border[0].visible: .false,
+  overrides: [insert(codexState, after = settings.settingRow.words)],
+
+  words {
+    name {
+      contents: "Codex"
+    }
+
+    note {
+      contents: "1 thread, idle"
+    }
+  }
+
+  codexState = frame : controls.badge {
+    label {
+      contents: "Idle"
+    }
+  }
+}

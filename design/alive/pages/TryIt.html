@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<title>1. Try it</title>
+<!-- Type in the box, delete, send, or press the microphone. The agent here only pretends to work: it takes a few seconds and answers. -->
+
+<BenchWindow list="hidden">
+  <Piece at="note" name="Remote pairing" icon="note">
+    <Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul></Page>
+  </Piece>
+  <template slot="talk"><Said by="you">Rename the release script to ship.</Said><Did icon="pencil" what="Edited" added="+1" removed="−1">package.json</Did><Said>It's <code>bun run ship</code> now.</Said></template>
+  <Alive slot="foot" says="Now add a step to the note for when the two codes don't match" hint="Ask for a change, or anything" />
+</BenchWindow>
+
+<script type="module">
+  const box = document.querySelector(".alive");
+  const talk = document.querySelector(".talk");
+  const inside = talk.closest(".inside");
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let turn = 0;
+  const say = (by, says) => {
+    const line = document.createElement("div");
+    line.className = `said-by ${by}`;
+    line.textContent = says;
+    talk.append(line);
+    // Yours grows from the drop the box let go of.
+    if (by === "you") line.animate([{ scale: 0.2, opacity: 0, translate: "0 40px" }, { scale: 1, opacity: 1, translate: "0 0" }], { duration: 380, easing: "cubic-bezier(0.3, 1.4, 0.5, 1)" });
+    line.style.transformOrigin = "100% 100%";
+    inside.scrollTop = inside.scrollHeight;
+  };
+  // What it is told to be waits while you speak.
+  const be = async (state, mine) => {
+    while (mine === turn && /listen|finish/.test(box.dataset.is)) await wait(200);
+    if (mine === turn) box.alive.is(state);
+  };
+  box.addEventListener("say", async ({ detail }) => {
+    const mine = ++turn;
+    say("you", detail);
+    await wait(500);
+    await be("work", mine);
+    await wait(4200);
+    if (mine !== turn) return;
+    say("agent", "Done. This is a design, so nothing really changed.");
+    await be("done", mine);
+    await wait(2200);
+    await be("rest", mine);
+  });
+  box.addEventListener("halt", () => be("rest", ++turn));
+</script>
+</html>

@@ -1,0 +1,70 @@
+<!-- Starts a part of a list and folds it. It stays at the top while what is under it scrolls. Its buttons go inside, and show while the pointer is over it. state: hovered. -->
+<style>
+  .tree-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    flex: none;
+    height: 32px;
+    margin-top: 6px;
+    padding: 2px 2px 0 8px;
+    background: var(--chrome);
+  }
+  .tree-head > .fold {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    border-radius: var(--radius-small);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .tree-head > .fold small {
+    color: var(--ink-3);
+    font-size: 1em;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .tree-head > .fold .icon {
+    --size: 11px;
+    color: var(--ink-3);
+    opacity: 0;
+  }
+  .tree-head > .fold[aria-expanded="true"] .icon {
+    rotate: 90deg;
+  }
+  .tree-head:is(:hover, .hovered) > .fold .icon,
+  .tree-head > .fold:is(:focus-visible, [aria-expanded="false"]) .icon {
+    opacity: 1;
+  }
+  .tree-head > .icon-button {
+    opacity: 0;
+  }
+  .tree-head:is(:hover, .hovered, :focus-within) > .icon-button,
+  .tree-head > .icon-button.on {
+    opacity: 1;
+  }
+  /* Grouped some other way than by folder. */
+  .tree-head > .icon-button.on {
+    color: var(--accent-ink);
+  }
+  .tree-head.dropping {
+    border-radius: var(--radius-control);
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--chrome);
+  }
+</style>
+
+<header class="tree-head {state}" data-part="{part}"><button class="fold" aria-expanded="{open|true}"><span>{title}</span><small>{count}</small><Icon name="chevron" /></button><slot></slot></header>
+
+<examples>
+  <example name="Default" width="248"><TreeHead title="Components" count="146"><IconButton icon="group" title="Group by" /><IconButton icon="folder-plus" title="New folder" /></TreeHead></example>
+  <example name="Hovered" width="248"><TreeHead title="Components" count="146" state="hovered"><IconButton icon="group" title="Group by" /><IconButton icon="folder-plus" title="New folder" /></TreeHead></example>
+  <example name="Grouped by where they are used" width="248"><TreeHead title="Components" count="146"><IconButton icon="group" class="on" title="Grouped by where they are used" /><IconButton icon="folder-plus" title="New folder" /></TreeHead></example>
+  <example name="Folded" width="248"><TreeHead title="Components" count="146" open="false" /></example>
+</examples>

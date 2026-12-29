@@ -1,0 +1,51 @@
+<!-- The top of a pull request: its name, number, where it stands and who it is from. state: Draft, Open, Merged or Closed, and tone colors it. on: about or files, for what is under it. host is where it lives, and what can be done to it goes in the controls slot. -->
+<style>
+  .pull-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding: 12px 12px 12px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pull-head > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .pull-head h2 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 1.25em;
+    font-weight: 650;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pull-head h2 small {
+    margin-left: 5px;
+    color: var(--ink-2);
+    font-size: 1em;
+    font-weight: 400;
+  }
+  .pull-head p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 0;
+    overflow: hidden;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .pull-head code {
+    font: 0.94em var(--mono);
+  }
+</style>
+
+<header class="pull-head"><div><h2>{name}<small>{number}</small></h2><p><Badge tone="{tone|ok}">{state|Open}</Badge><slot></slot></p></div><Segments label="Show"><slot name="views"></slot></Segments><slot name="controls"></slot><IconButton icon="external" title="Open on {host|GitHub}" /></header>
+
+<examples>
+  <example name="Yours" width="760"><PullHead name="Rename the release script to ship" number="42"><code>feat/ship</code><span>opened 1h ago</span><Segment slot="views" on="true">About</Segment><Segment slot="views">Files <small>4</small></Segment></PullHead></example>
+  <example name="Someone else's" width="760"><PullHead name="Faster note search" number="39"><span>Jonas wants your review</span><Segment slot="views">About</Segment><Segment slot="views" on="true">Files <small>3</small></Segment></PullHead></example>
+  <example name="Merged" width="760"><PullHead name="Rename the release script to ship" number="42" state="Merged" tone="accent"><span>merged by you just now</span><Segment slot="views" on="true">About</Segment></PullHead></example>
+  <example name="On GitLab, with its menu" width="760"><PullHead name="Pay with a saved card" number="!128" host="GitLab"><span>Ana wants your review</span><Segment slot="views" on="true">About</Segment><Segment slot="views">Files <small>6</small></Segment><IconButton slot="controls" icon="more" title="What you can do with it" /></PullHead></example>
+</examples>

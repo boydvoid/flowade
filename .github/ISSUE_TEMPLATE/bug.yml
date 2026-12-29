@@ -1,0 +1,35 @@
+name: Something is wrong
+description: FlowADE does something it shouldn't, or doesn't do something it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected. A picture helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FlowADE's version or commit, and your system
+      placeholder: 0.14.0, macOS 26, Apple silicon
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: The agent, if there is one
+      placeholder: Claude Code 2.1
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The [ui] and [host] lines from the app:dev terminal. Take out keys, names and paths you don't want to be public.
+      render: text
