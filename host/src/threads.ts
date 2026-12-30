@@ -23,6 +23,7 @@ import { canCompact, canFinish, elsewhereApp, tokenCount } from "../../shared/pr
 import { isWaiting, settled } from "./adapters/questions";
 import type { Adapter, AdapterEvent, McpLaunch, Session } from "./adapters/types";
 import { forAgent } from "./attachments";
+import { changedBy, designsNamed } from "./design/touched";
 import { addWorktree, branches } from "./git";
 import type { Inbox } from "./inbox";
 import { existsSync, mkdirSync } from "node:fs";
@@ -60,6 +61,8 @@ type Live = {
   /** The agent's last finished text this turn, to tell whether it ended on a question. */
   lastText: string | null;
   question: string | null;
+  /** Commands that run, with when they began and the design files they name. */
+  commands: Map<string, { at: number; files: string[] }>;
   /** Its last step, such as "Edited pair.ts". */
   doing: string | null;
   /** Asked for during a turn, for when it ends. */
@@ -951,6 +954,7 @@ export class Engine {
       running: false,
       problem: null,
       lastText: null,
+      commands: new Map(),
       doing: null,
       question: null,
       compactNext: null,
@@ -1011,7 +1015,7 @@ export class Engine {
           if (item.state === "waiting") live.asked.set(item.id, item);
           else live.asked.delete(item.id);
         }
-        this.add(id, item);
+        this.add(id, item.type === "tool" && item.kind === "run" ? this.withFiles(id, live, item) : item);
         this.refreshStatus(id, live);
         return;
       }
@@ -1038,6 +1042,7 @@ export class Engine {
         return;
       case "turnEnded": {
         live.running = false;
+        live.commands.clear();
         live.pending.clear();
         live.asked.clear();
         this.flushTexts(id, live);
@@ -1102,6 +1107,23 @@ export class Engine {
         }
         return;
     }
+  }
+
+  /** A command with the files it is on, which it doesn't say itself. */
+  private withFiles(id: string, live: Live, item: ItemOf<"tool">): ItemOf<"tool"> {
+    const cwd = this.deps.store.thread(id)?.cwd;
+    if (!item.target || !cwd) return item;
+    const begun = live.commands.get(item.id);
+    if (item.status === "running") {
+      const files = begun?.files ?? designsNamed(item.target, cwd);
+      if (!begun) live.commands.set(item.id, { at: Date.now(), files });
+      return files.length ? { ...item, files } : item;
+    }
+    live.commands.delete(item.id);
+    if (!begun) return item;
+    const alone = ![...this.live].some(([other, one]) => other !== id && one.running && this.deps.store.thread(other)?.cwd === cwd);
+    const files = changedBy(item.target, cwd, begun.at, alone);
+    return files.length ? { ...item, files } : item;
   }
 
   /** Saves streamed text and thinking that never got a final item, so nothing shown is lost. */

@@ -14,7 +14,7 @@ export type AdapterEvent =
   /** Append streamed text to a `text` or `thinking` item that was already added. */
   | { type: "delta"; id: string; text: string }
   /** A step the agent has begun to write. Only says what comes, and its item follows. */
-  | { type: "step"; kind: ToolKind; target: string | null }
+  | { type: "step"; kind: ToolKind; target: string | null; files?: string[] }
   /** The provider's own session id, once known. Stored so the thread can resume. */
   | { type: "session"; sessionId: string }
   | { type: "turnStarted" }

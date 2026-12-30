@@ -603,6 +603,8 @@ export const Item = z.discriminatedUnion("type", [
     diff: FileDiff.nullable(),
     /** The end of the tool's output, trimmed for display. */
     output: z.string().nullable(),
+    /** For a command, whole paths: the design files it names while it runs, and then the files it changed. */
+    files: z.array(z.string()).optional(),
   }),
   z.object({
     type: z.literal("approval"),
@@ -660,8 +662,8 @@ export const ThreadEvent = z.discriminatedUnion("type", [
   z.object({ type: z.literal("item"), item: Item }),
   z.object({ type: z.literal("delta"), id: z.string(), text: z.string() }),
   z.object({ type: z.literal("thread"), thread: Thread }),
-  /** A step the agent is still writing, such as an edit. Its item comes once it is written. */
-  z.object({ type: z.literal("step"), kind: ToolKind, target: z.string().nullable() }),
+  /** A step the agent is still writing, such as an edit. Its item comes once it is written. `files` are the design files a command names so far. */
+  z.object({ type: z.literal("step"), kind: ToolKind, target: z.string().nullable(), files: z.array(z.string()).optional() }),
 ]);
 export type ThreadEvent = z.infer<typeof ThreadEvent>;
 

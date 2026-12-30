@@ -17,7 +17,7 @@ export type OnDesign = {
   status: ThreadStatus | "failed";
   hue: number | null;
   root: string;
-  /** The design it is on and the page or component of it, or neither for the styles. */
+  /** The design it is on and the page or component of it, or neither for the styles. A page that isn't there yet is only in `says`. */
   canvas: Canvas | null;
   frame: CanvasFrame | null;
   /** Such as "Editing Map", and which design that is in. */
@@ -30,6 +30,8 @@ export type OnDesign = {
 const STATUS: Partial<Record<Work["is"], OnDesign["status"]>> = { ask: "needsYou", done: "done", failed: "failed" };
 /** What is done to the file itself, so it can be said in one. */
 const TO_IT = /^(draw|layout|read)$/;
+/** What it does for it. Which page it is on says more than that it thinks or runs a command. */
+const FOR_IT = /^(think|run|search|web|team)$/;
 
 /** The agents on the designs of a project, the one that began first first. */
 export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id" | "title" | "cwd">[], canvases: Canvas[], projectId: string | null): OnDesign[] {
@@ -38,7 +40,7 @@ export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id
     .flatMap(([id, work]): Omit<OnDesign, "hue">[] => {
       const thread = threads.find((one) => one.id === id);
       const target = work.target && (work.target.startsWith("/") ? work.target : `${thread?.cwd}/${work.target}`);
-      const file = target?.endsWith("/design/styles.css") ? target : (work.file ?? work.page);
+      const file = target?.endsWith("/design/styles.css") ? target : (work.file ?? work.page ?? work.styles);
       if (!file) return [];
       const cut = file.lastIndexOf("/design/");
       const [root, path] = [file.slice(0, cut), file.slice(cut + 1)];
@@ -46,10 +48,11 @@ export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id
       const one = { id, title: thread?.title ?? "", is: work.is, status: STATUS[work.is] ?? ("running" as const), root, path };
       if (path === "design/styles.css") return mine.length ? [{ ...one, canvas: null, frame: null, says: work.says, where: "Styles" }] : [];
       for (const canvas of mine) {
-        const frame = canvas.frames.find((f) => `design/${canvas.slug}/${f.file}` === path);
-        if (!frame) continue;
+        if (!path.startsWith(`design/${canvas.slug}/`)) continue;
+        const frame = canvas.frames.find((f) => `design/${canvas.slug}/${f.file}` === path) ?? null;
+        const name = frame?.name ?? path.slice(path.lastIndexOf("/") + 1).replace(/\.html$/, "");
         const place = canvas.kind === "components" ? "Components" : canvas.name;
-        return [{ ...one, canvas, frame, ...(TO_IT.test(work.is) ? { says: `${work.says} ${frame.name}`, where: place } : { says: work.says, where: `${frame.name} in ${place}` }) }];
+        return [{ ...one, canvas, frame, ...(TO_IT.test(work.is) || FOR_IT.test(work.is) ? { says: `${TO_IT.test(work.is) ? work.says : "Working on"} ${name}`, where: place } : { says: work.says, where: `${name} in ${place}` }) }];
       }
       return [];
     });
@@ -64,4 +67,5 @@ export function useOnDesigns(projectId: string | null): OnDesign[] {
 }
 
 /** Where a click on it goes. */
-export const placeOf = (one: OnDesign, canvases: Canvas[]) => designPlace(canvases, one.root, one.path);
+export const placeOf = (one: OnDesign, canvases: Canvas[]) =>
+  one.canvas && !one.frame ? { content: { kind: "canvas" as const, id: one.canvas.id } } : designPlace(canvases, one.root, one.path);

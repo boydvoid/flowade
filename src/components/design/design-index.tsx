@@ -21,7 +21,9 @@ const GRID = "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start
 
 /** The designs of one project, or of every one that has some. */
 export function DesignIndex() {
-  const canvases = useCanvases();
+  // A design an agent just made shows up, with the agent on it.
+  const canvases = useCanvases(true);
+  useDesignFolders(true);
   const last = useProjectId();
   const only = usePanels((s) => s.project);
   const projects = useInOrder().filter((p) => (!only || p.id === only) && canvases.data?.some((c) => c.projectId === p.id));
@@ -200,7 +202,7 @@ const [AGENT, CLEAR] = [44, 24];
 function Sketch({ canvas, agents }: { canvas: Canvas; agents: OnDesign[] }) {
   const { width, height } = SKETCH;
   const view = fit(canvas.frames, SKETCH, 20);
-  const first = agents[0]?.frame;
+  const first = agents.find((one) => one.frame)?.frame;
   // A long design doesn't all fit, so the page that is worked on is brought in.
   if (first) {
     const box = toScreen(view, first);
@@ -217,7 +219,8 @@ function Sketch({ canvas, agents }: { canvas: Canvas; agents: OnDesign[] }) {
         ))}
       </svg>
       {agents.map((one, i) => {
-        const box = toScreen(view, one.frame!);
+        // A page that isn't there yet has no place, so the agent is in the middle.
+        const box = one.frame ? toScreen(view, one.frame) : { x: width / 2, y: height / 2, width: 0, height: 0 };
         const keep = (at: number, room: number) => `${(Math.max(CLEAR, Math.min(room - CLEAR, at)) / room) * 100}%`;
         return (
           <span key={one.id} className="absolute -translate-1/2 drop-shadow-md" style={{ left: keep(box.x + box.width + i * 12, width), top: keep(box.y + box.height / 2, height) }}>

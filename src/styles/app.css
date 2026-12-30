@@ -616,7 +616,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 [data-agent-tone] .face:is([data-is="running"], [data-is="done"]) { color: var(--agent); }
 .agent-chip {
   display: flex;
-  flex: 0 1 auto;
+  flex: 0 9 auto;
   align-items: center;
   gap: 7px;
   min-width: 28px;
@@ -635,7 +635,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
   &:focus-visible { box-shadow: 0 0 0 2px var(--agent); }
   &:not(:has(strong)) { padding-right: 6px; }
   > strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
-  > span:last-child:not(.face) { overflow: hidden; flex: 0 2 auto; color: var(--ink-2); text-overflow: ellipsis; }
+  > span:last-child:not(.face) { overflow: hidden; flex: 0 99 auto; color: var(--ink-2); text-overflow: ellipsis; }
 }
 .design-worked {
   border-color: var(--agent) !important;

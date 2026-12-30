@@ -9,7 +9,7 @@ const canvases = [
   { id: "parts", projectId: "p", root: "/app", slug: "components", name: "Components", kind: "components", frames: [frame("Button", "")] },
 ] as unknown as Canvas[];
 const threads = [{ id: "a", title: "One", cwd: "/app" }, { id: "b", title: "Two", cwd: "/app" }];
-const work = (over: Partial<Work>): Work => ({ is: "draw", says: "Editing", target: null, file: null, page: null, spot: null, begun: [], at: null, before: null, turn: 1, ...over });
+const work = (over: Partial<Work>): Work => ({ is: "draw", says: "Editing", target: null, file: null, page: null, spot: null, styles: null, begun: [], at: null, before: null, turn: 1, ...over });
 const on = (works: Record<string, Work>, project: string | null = "p") => onDesigns(works, threads, canvases, project);
 
 test("a page it edits", () => {
@@ -21,13 +21,22 @@ test("a component, and not the page that uses it", () => {
 test("something else while it is on a page", () => {
   expect(on({ a: work({ is: "ask", says: "Needs you", file: "/app/design/launch/pages/Map.html" }) })).toMatchObject([{ says: "Needs you", where: "Map in Launch film", status: "needsYou" }]);
 });
+test("a page it is on while it thinks or runs a command", () => {
+  for (const is of ["think", "run"] as const) expect(on({ a: work({ is, says: "Thinking", file: "/app/design/launch/pages/Map.html" }) })).toMatchObject([{ says: "Working on Map", where: "Launch film" }]);
+});
 test("the styles, from where the thread works", () => {
   expect(on({ a: work({ is: "paint", says: "Changing styles", target: "design/styles.css" }) })).toMatchObject([{ where: "Styles", canvas: null, path: "design/styles.css" }]);
 });
-test("code, another project and a page that isn't there yet are nowhere", () => {
+test("the styles, while it thinks about them", () => {
+  expect(on({ a: work({ is: "think", says: "Thinking", styles: "/app/design/styles.css" }) })).toMatchObject([{ says: "Thinking", where: "Styles", canvas: null }]);
+});
+test("a page that isn't there yet is on its design", () => {
+  expect(on({ a: work({ is: "layout", says: "Laying out", file: "/app/design/launch/pages/New.html" }) })).toMatchObject([{ says: "Laying out New", where: "Launch film", canvas: { id: "film" }, frame: null }]);
+});
+test("code, another project and a design that isn't there are nowhere", () => {
   expect(on({ a: work({ target: "src/app.ts" }) })).toEqual([]);
   expect(on({ a: work({ file: "/app/design/launch/pages/Map.html" }) }, "other")).toEqual([]);
-  expect(on({ a: work({ file: "/app/design/launch/pages/New.html" }) })).toEqual([]);
+  expect(on({ a: work({ file: "/app/design/other/pages/New.html" }) })).toEqual([]);
 });
 test("two have a color each, in the order they began", () => {
   const both = on({ b: work({ file: "/app/design/launch/pages/Map.html", turn: 2 }), a: work({ file: "/app/design/components/Button.html" }) });

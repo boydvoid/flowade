@@ -17,6 +17,8 @@ export type Work = {
   file: string | null;
   page: string | null;
   spot: Spot | null;
+  /** The styles, while they are what it is on. A whole path. */
+  styles: string | null;
   /** The steps it began, so the end of an earlier one doesn't look like a new one. */
   begun: string[];
   /** The kind of panel its work belongs on: the last one it changed something for, and the one before a command. */
@@ -28,6 +30,7 @@ export type Work = {
 
 const PAGE = /\/design\/[^/]+\/pages\/[^/]+\.html$/;
 const COMPONENT = /\/design\/components\/[^/]+\.html$/;
+const STYLES = /\/design\/styles\.css$/;
 
 /** One line of a rule, or of what is around it, rather than of markup or a script. */
 const isStyle = (line: string) => /^\s*(--)?[\w-]+\s*:[^;]*;?\s*$|^\s*[^<>;(){}]*(\([^)]*\)[^<>;(){}]*)*\{\s*([\w-]+\s*:.*)?\}?\s*$|^\s*\}?\s*$/.test(line);
@@ -70,7 +73,7 @@ const LOOKS: Record<ToolKind, [Shape, string]> = {
   other: ["think", "Working"],
 };
 
-type Begun = { kind: ToolKind; target: string | null; title?: string; diff?: FileDiff | null };
+type Begun = { kind: ToolKind; target: string | null; title?: string; diff?: FileDiff | null; files?: string[] };
 
 /** A step's shape and words. */
 export function lookOf({ kind, target, diff }: Begun): [Shape, string] {
@@ -81,7 +84,7 @@ export function lookOf({ kind, target, diff }: Begun): [Shape, string] {
 }
 
 let turns = 0;
-const starting = (): Work => ({ is: "think", says: "Working", target: null, file: null, page: null, spot: null, begun: [], at: null, before: null, turn: ++turns });
+const starting = (): Work => ({ is: "think", says: "Working", target: null, file: null, page: null, spot: null, styles: null, begun: [], at: null, before: null, turn: ++turns });
 
 /** FlowADE's own tools for notes, which have a title and not a file. */
 const isNote = ({ title }: Begun) => /^(Read|Created|Edited|Deleted|Listed) (a )?notes?$/.test(title ?? "");
@@ -106,28 +109,47 @@ function placed({ at, before }: Work, step: Begun): Pick<Work, "at" | "before"> 
   return { at: to, before: at === "terminal" ? before : at };
 }
 
+/** On the last of these files, which a command names or changed. */
+function onFiles(work: Work, files: string[]): Work {
+  return files.reduce((next, file) => {
+    if (PAGE.test(file)) return { ...next, file, page: file, spot: null, styles: null };
+    if (COMPONENT.test(file)) return { ...next, file, spot: null, styles: null };
+    if (STYLES.test(file)) return { ...next, styles: file };
+    return file.includes("/design/") ? next : { ...next, file: null, page: null, spot: null, styles: null };
+  }, work);
+}
+
+/** What a command changed is known once it has run. What the agent does by then stays as it is. */
+function ran(work: Work, files: string[]): Work {
+  return { ...onFiles(work, files), at: files.at(-1)!.includes("/design/") ? "design" : "code" };
+}
+
 function begin(work: Work, step: Begun, cwd: string): Work {
   const [is, says] = lookOf(step);
   const next: Work = { ...work, is, says, target: step.target, ...placed(work, step) };
   if (isNote(step)) return next;
+  if (step.files) return onFiles(next, step.files);
   const named = step.diff?.path ?? (/^(read|edit|write)$/.test(step.kind) ? step.target : null);
   if (!named) return next;
   const file = named.startsWith("/") ? named : `${cwd}/${named}`;
+  if (STYLES.test(file)) return { ...next, styles: file };
   if (PAGE.test(file)) next.page = file;
   if (PAGE.test(file) || COMPONENT.test(file)) {
     const spot = step.diff ? changeIn(step.diff).spot : null;
-    return { ...next, file, spot: spot ?? (file === work.file ? work.spot : null) };
+    return { ...next, file, styles: null, spot: spot ?? (file === work.file ? work.spot : null) };
   }
   // Its work moved on to something else. Reading that, or changing the styles, is still for the design.
-  if (step.kind !== "read" && !file.includes("/design/")) return { ...next, file: null, page: null, spot: null };
+  if (step.kind !== "read" && !file.includes("/design/")) return { ...next, file: null, page: null, spot: null, styles: null };
   return next;
 }
 
 /** What an item in the thread changes about it. */
 export function afterItem(work: Work, item: Item, cwd: string): Work {
   if (item.type === "tool") {
-    if (work.begun.includes(item.id)) return work;
-    return { ...begin(work, item, cwd), begun: [...work.begun.slice(-40), item.id] };
+    const changed = item.status !== "running" && item.kind === "run" && item.files?.length ? item.files : null;
+    if (work.begun.includes(item.id)) return changed ? ran(work, changed) : work;
+    const next = { ...begin(work, item, cwd), begun: [...work.begun.slice(-40), item.id] };
+    return changed ? ran(next, changed) : next;
   }
   if (item.type === "thinking") return item.startedAt && !item.endedAt ? { ...work, is: "think", says: "Thinking", target: null } : work;
   // It begins to write a message.

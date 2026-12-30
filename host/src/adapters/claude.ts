@@ -22,6 +22,7 @@ import {
 } from "@anthropic-ai/claude-agent-sdk";
 import type { Attachment, Decision, Effort, FileDiff, FoundSession, Item, ItemOf, Mode, Model, NoticeKind, ThreadContext } from "../../../shared/protocol";
 import { fromStrings, lineOf, tail } from "./diff";
+import { designsWritten } from "../design/touched";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
 import { THREAD_INSTRUCTIONS } from "./instructions";
 import { safetyReason } from "./safety";
@@ -368,7 +369,7 @@ class ClaudeSession implements Session {
   /** Thinking blocks streaming in the current message, by block index. */
   private thinking = new Map<number, { id: string; text: string; startedAt: string }>();
   /** Tools being written in the current message, by block index, until the file they are for is known. */
-  private writing = new Map<number, { name: string; json: string }>();
+  private writing = new Map<number, { name: string; json: string; at?: string }>();
   /** Messages whose thinking was streamed, so the whole message doesn't add it again. */
   private thoughtIn = new Set<string>();
   private currentMessage: string | null = null;
@@ -698,7 +699,7 @@ class ClaudeSession implements Session {
         const step = describeTool(block.name, {}, this.cwd);
         if (!step) return;
         this.emit({ type: "step", kind: step.kind, target: null });
-        if (/^(read|edit|write)$/.test(step.kind)) this.writing.set(index, { name: block.name, json: "" });
+        if (/^(read|edit|write|run)$/.test(step.kind)) this.writing.set(index, { name: block.name, json: "" });
         return;
       }
       if (block.type !== "text" || !this.currentMessage) return;
@@ -720,7 +721,17 @@ class ClaudeSession implements Session {
       }
       const writing = this.writing.get(index);
       if (delta.type === "input_json_delta" && writing) {
+        const from = writing.json.length;
         writing.json += delta.partial_json ?? "";
+        if (writing.name === "Bash") {
+          // A command can write whole pages, so it says which one it is at as it goes.
+          if (!/\.(html|css)\W/.test(writing.json.slice(Math.max(0, from - 6)))) return;
+          const files = designsWritten(writing.json, this.cwd);
+          if (!files.length || files.at(-1) === writing.at) return;
+          writing.at = files.at(-1);
+          this.emit({ type: "step", kind: "run", target: null, files });
+          return;
+        }
         const file = writtenFile(writing.json);
         const step = file && describeTool(writing.name, { file_path: file }, this.cwd);
         // The file comes first, and what goes in it can be long.

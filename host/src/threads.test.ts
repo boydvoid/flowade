@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { methods } from "../../shared/protocol";
@@ -118,6 +118,24 @@ describe("threads", () => {
     expect(fake.sessions[0]!.sent).toEqual(["Fix the build\nIt fails on CI"]);
     expect(fake.sessions[0]!.options.cwd).toBe(dir);
     expect(store.items(thread.id)[0]).toMatchObject({ type: "user", text: "Fix the build\nIt fails on CI" });
+  });
+
+  test("a command says which design files it is on, and then which it changed", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const thread = await newThread(engine);
+    mkdirSync(join(dir, "design", "components"), { recursive: true });
+    const command = (status: "running" | "done") =>
+      fake.emit({ type: "item", item: { type: "tool", id: "c", kind: "run", title: "Ran", target: "cat > design/components/A.html; sh more.sh", status, diff: null, output: null } });
+    const files = () => store.items(thread.id).findLast((item) => item.type === "tool")?.files?.map((file) => file.slice(dir.length + 1));
+    command("running");
+    expect(files()).toEqual(["design/components/A.html"]);
+    await Bun.sleep(5);
+    writeFileSync(join(dir, "design/components/A.html"), "a");
+    await Bun.sleep(5);
+    writeFileSync(join(dir, "design/components/B.html"), "b");
+    command("done");
+    expect(files()).toEqual(["design/components/A.html", "design/components/B.html"]);
   });
 
   test("a chat about a design keeps its pin, and resolving it isn't activity", async () => {

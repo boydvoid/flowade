@@ -833,8 +833,8 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
       <div className="flex min-w-0 flex-1 flex-col">
         <header data-drag-region className="flex h-[44px] shrink-0 items-center gap-1 border-b border-line pr-2 pl-4">
           <span data-own-name data-mode-name className="mr-1.5 size-2 shrink-0 rounded-[2px]" style={{ background: projectColor(project?.color) }} />
-          <span data-own-name data-mode-name className="min-w-0 flex-1 truncate font-semibold">{component ? placed[0]!.name : canvas.name}</span>
-          {!playing && <AgentChips projectId={canvas.projectId} room={width - (details ? 270 : 0) < 820 ? "none" : "one"} />}
+          <span data-own-name data-mode-name className="min-w-0 flex-auto truncate pr-6 font-semibold">{component ? placed[0]!.name : canvas.name}</span>
+          {!playing && <AgentChips projectId={canvas.projectId} canvasId={canvas.id} room={width - (details ? 270 : 0) < 820 ? "none" : "one"} />}
           {!playing && (
             <Menu
               align="right"
