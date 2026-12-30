@@ -376,16 +376,3 @@ export function ago(iso: string, now = Date.now()): string {
 
 /** The same inside a sentence: "opened 5m ago". */
 export const longAgo = (iso: string) => ago(iso).replace(/\d+\w$/, "$& ago").replace("now", "just now");
-
-/** Every file a thread changed, with its line counts summed. */
-export function changedFiles(items: Item[]) {
-  const files = new Map<string, { path: string; added: number; removed: number }>();
-  for (const item of items) {
-    if (item.type !== "tool" || !item.diff || item.status === "failed") continue;
-    const entry = files.get(item.diff.path) ?? { path: item.diff.path, added: 0, removed: 0 };
-    entry.added += item.diff.added;
-    entry.removed += item.diff.removed;
-    files.set(item.diff.path, entry);
-  }
-  return [...files.values()];
-}

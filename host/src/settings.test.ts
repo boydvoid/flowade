@@ -26,16 +26,16 @@ test("what was set before there was a file goes into it, with what the window ha
 });
 
 test("the default is FlowADE's own light and dark theme", () => {
-  expect(open().get().appearance).toMatchObject({ theme: "pure", mode: "system", window: "modes" });
+  expect(open().get().appearance).toMatchObject({ theme: "pure", mode: "system" });
 });
 
 test("a change made in the file counts, and what isn't known is kept", () => {
   open().set({});
-  writeFileSync(file(), JSON.stringify({ appearance: { theme: "folio", later: 1 }, mine: { a: 1 } }));
+  writeFileSync(file(), JSON.stringify({ appearance: { theme: "folio", window: "bench", later: 1 }, mine: { a: 1 } }));
   const settings = open();
   expect(settings.get().appearance).toMatchObject({ theme: "folio", mode: "system" });
   settings.set({ links: { openInFlowADE: false } });
-  expect(read()).toMatchObject({ appearance: { theme: "folio", later: 1 }, mine: { a: 1 }, links: { openInFlowADE: false } });
+  expect(read()).toMatchObject({ appearance: { theme: "folio", window: "bench", later: 1 }, mine: { a: 1 }, links: { openInFlowADE: false } });
 });
 
 test("with a mistake the last settings stay, and nothing writes over the file", () => {

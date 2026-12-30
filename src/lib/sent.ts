@@ -3,7 +3,6 @@
 // box until the next message goes, which is about it.
 import { create } from "zustand";
 import type { Canvas } from "@shared/protocol";
-import { useBench } from "./bench";
 import { DESIGN_FORMAT, hitName, pickedIn, pickedText, type Hit, type Selection } from "./designs";
 import { usePanels } from "./panels";
 import { useThreads } from "./threads";
@@ -14,26 +13,14 @@ type State = { byChat: Record<string, Sent[]>; /** The box that gets the keyboar
 
 export const useSent = create<State>(() => ({ byChat: {}, asked: null }));
 
-type Panels = Pick<ReturnType<typeof usePanels.getState>, "bench" | "chat" | "panes" | "panels" | "focused">;
-
-/** The chat the person has open: the one over a panel, the one at the side, or a thread in a split. */
-export function openChatIn({ bench, chat, panes, panels }: Panels, talk: { threadId: string | null } | null): string | null {
-  if (bench && talk) return talk.threadId ?? "new";
-  if (chat.open) return chat.threadId ?? "new";
-  if (bench) return null;
-  for (const pane of panes) {
-    const content = panels.find((p) => p.key === pane.active)?.content;
-    if (content?.kind === "thread") return content.id ?? "new";
-  }
-  return null;
-}
+/** The chat the person has open, as its message box is known. */
+export const openChat = () => usePanels.getState().chat.threadId ?? "new";
 
 /** That chat, with its name. */
-export function useOpenChat(): { id: string; title: string } | null {
-  const talk = useBench((s) => s.talk);
-  const id = usePanels((s) => openChatIn(s, talk));
+export function useOpenChat(): { id: string; title: string } {
+  const id = usePanels((s) => s.chat.threadId ?? "new");
   const threads = useThreads().data;
-  return id ? { id, title: threads?.find((t) => t.id === id)?.title ?? "New chat" } : null;
+  return { id, title: threads?.find((t) => t.id === id)?.title ?? "New chat" };
 }
 
 const keyOf = (canvas: Canvas, frameId: string, path: string | null) => `${canvas.id}/${frameId}/${path ?? ""}`;
@@ -68,7 +55,6 @@ export function putIn(chat: string, parts: Sent[]) {
   // Sent again, it is as it is now.
   setChat(chat, [...has.filter((one) => !parts.some((part) => part.key === one.key)), ...parts]);
   useSent.setState(({ asked }) => ({ asked: { chat, n: (asked?.n ?? 0) + 1 } }));
-  if (useBench.getState().talk?.view === "list") useBench.setState(({ talk }) => ({ talk: talk && { ...talk, view: "chat" } }));
 }
 
 export const takeOut = (chat: string, key: string) => setChat(chat, (useSent.getState().byChat[chat] ?? []).filter((one) => one.key !== key));

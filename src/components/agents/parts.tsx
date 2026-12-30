@@ -11,7 +11,7 @@ export function StatusMark({ status }: { status: Status }) {
   return useAppearance((s) => s.box) === "character" ? <Face is={status} /> : <Mark status={status} />;
 }
 
-/** The agent's face (design/components/Face.html). How it moves is in src/styles/perch.css. */
+/** The agent's face (design/components/Face.html). How it moves is in src/styles/face.css. */
 function Face({ is }: { is: Status }) {
   return (
     <span className="face" data-is={is}>

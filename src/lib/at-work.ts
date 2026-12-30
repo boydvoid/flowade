@@ -2,7 +2,7 @@
 // (components/blob.tsx), and the page or component of a design it is on.
 import { create } from "zustand";
 import type { FileDiff, Item, Thread, ThreadEvent, ToolKind } from "@shared/protocol";
-import type { Piece } from "./bench";
+import type { Piece } from "./places";
 import type { Shape } from "./blob/shapes";
 
 /** The part of a file that changed: the line, what the rule that changed is for, or what that rule says now when that is all there is to go by. */
@@ -104,12 +104,6 @@ function placed({ at, before }: Work, step: Begun): Pick<Work, "at" | "before"> 
   // From a command it goes back to where it was, unless that was all it did.
   if (at === "terminal" && before && step.kind === "read") return { at: before, before };
   return { at: to, before: at === "terminal" ? before : at };
-}
-
-/** The panel an agent is on. A command only takes it to a terminal that is there, as it runs in a shell of its own. */
-export function pieceOf(work: Work | null | undefined, strip: Piece[]): Piece | null {
-  if (!work) return null;
-  return work.at === "terminal" && !strip.includes("terminal") ? work.before : work.at;
 }
 
 function begin(work: Work, step: Begun, cwd: string): Work {

@@ -1,25 +1,25 @@
-// The sidebar of the window with modes: every project with its threads. The one you are in is lit, and its thread is
+// The sidebar: every project with its threads. The one you are in is lit, and its thread is
 // joined to the screen. A project's name goes to it, and its arrow folds it.
 import { useEffect, useRef } from "react";
 import { ChevronRight, FolderPlus, Inbox, MessageSquarePlus, Palette, PanelLeft, Plus, Search, Settings, type LucideIcon } from "lucide-react";
 import { ADD_WAYS, useAddProject, useFresh } from "@/components/add-project";
 import { StatusMark } from "@/components/agents/parts";
-import { ToolButton } from "@/components/bench/list";
 import { ItemMenu, MoreButton, type MenuEntry } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
 import { useProjectMenu, useRenaming } from "@/components/menus";
 import { useJump } from "@/components/panels/jump";
 import { projectName, ProjectTile, useWaiting, useWaitingByProject } from "@/components/project-pick";
 import { Finished, Groups, useTick, type GroupProps } from "@/components/sidebar-list";
-import { useBench } from "@/lib/bench";
 import { useCanvases } from "@/lib/designs";
 import { enterProject } from "@/lib/modes";
 import { useNotes } from "@/lib/notes";
 import { usePanels } from "@/lib/panels";
+import { usePlaces } from "@/lib/places";
 import { useApp } from "@/lib/store";
 import { useThreads } from "@/lib/threads";
 import { useWindow } from "@/lib/window";
 import { PERSONAL_PROJECT } from "@shared/protocol";
+import { ToolButton } from "./tool-button";
 
 export function ModesList({ shown }: { shown: boolean }) {
   const setList = useWindow((s) => s.setList);
@@ -31,7 +31,7 @@ export function ModesList({ shown }: { shown: boolean }) {
   // A thread is named in the list, so that shows.
   const naming = useRenaming((s) => s.key);
   useEffect(() => {
-    if (naming?.startsWith("thread:") && !useWindow.getState().list) setList(true);
+    if (naming && !useWindow.getState().list) setList(true);
   }, [naming, setList]);
   // What is in no project has a place here too, as there is no other list of it.
   const loose = (id: string) => id === current || Boolean(notes?.some((n) => (n.projectId ?? PERSONAL_PROJECT) === id) || canvases?.some((c) => c.projectId === id));
@@ -48,15 +48,15 @@ export function ModesList({ shown }: { shown: boolean }) {
         New thread
       </button>
       <div className="threads" data-list>
-        <Groups area="agents" query="" panel={false} Group={ModeGroup} always={loose} />
+        <Groups Group={ModeGroup} always={loose} />
       </div>
-      <Finished query="" plain />
+      <Finished />
       <Footer />
     </nav>
   );
 }
 
-function ModeGroup({ project, open, hidden, onOpen, children }: GroupProps) {
+function ModeGroup({ project, open, onOpen, children }: GroupProps) {
   const newThread = useApp((s) => s.newThread);
   const openSettings = useApp((s) => s.openSettings);
   const projectMenu = useProjectMenu();
@@ -64,7 +64,7 @@ function ModeGroup({ project, open, hidden, onOpen, children }: GroupProps) {
   const waiting = useWaitingByProject()[project.id] ?? 0;
   const on = usePanels((s) => s.project === project.id);
   const begins = usePanels((s) => s.chat.threadId === null) && on;
-  const page = useBench((s) => s.page);
+  const page = usePlaces((s) => s.page);
   const fresh = useFresh((s) => s.id === project.id);
   const section = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -77,7 +77,7 @@ function ModeGroup({ project, open, hidden, onOpen, children }: GroupProps) {
   };
   const menu = (): MenuEntry[] => [...projectMenu(project, count), "-", project.id !== PERSONAL_PROJECT && { label: "Its look", icon: Palette, onSelect: () => openSettings(`project:${project.id}`) }];
   return (
-    <section ref={section} hidden={hidden} aria-label={name} className="project-group" data-on={on || undefined} data-open={open || undefined}>
+    <section ref={section} aria-label={name} className="project-group" data-on={on || undefined} data-open={open || undefined}>
       <ItemMenu entries={menu}>
         <div className={`project-line group/project ${fresh ? "project-fresh" : ""}`}>
           <button type="button" className="fold" aria-expanded={open} title={open ? `Fold ${name}` : `Unfold ${name}`} onClick={() => onOpen(!open)}>
@@ -139,7 +139,7 @@ function Footer() {
 /** Closes Settings when they are what is on the screen. Returns whether they were. */
 export function closeSettings(): boolean {
   const { panels, panes, close } = usePanels.getState();
-  const page = useBench.getState().page && panels.find((p) => p.key === panes.find((pane) => pane.id === "page")?.active);
+  const page = usePlaces.getState().page && panels.find((p) => p.key === panes.find((pane) => pane.id === "page")?.active);
   if (!page || page.content.kind !== "settings") return false;
   close(page.key);
   return true;

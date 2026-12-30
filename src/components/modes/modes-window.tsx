@@ -1,11 +1,11 @@
-// The window with modes (design/components/ModesWindow.html): one mode of a project has the whole screen, and the box
+// The window (design/components/ModesWindow.html): one mode of a project has the whole screen, and the box
 // to write in, which is the agent, stays in every one of them. A project has its own threads, designs, files, notes
 // and modes, and comes back as it was left. What you are in is joined to the screen: src/styles/modes.css.
-import { useEscape } from "@/components/bench/bench-window";
-import { useFolderSource } from "@/components/terminal/dock";
+import { useEffect } from "react";
+import { useFolderSource } from "@/components/terminal/panel";
 import { useFollowNews, useMode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
-import { useHomes } from "@/lib/standing";
+import { usePlaces } from "@/lib/places";
 import { projectColor, useProjects } from "@/lib/threads";
 import { useWindow } from "@/lib/window";
 import { ModesList } from "./list";
@@ -17,7 +17,6 @@ export function ModesWindow() {
   const mode = useMode();
   const project = usePanels((s) => s.project);
   const color = projectColor(useProjects().data?.find((p) => p.id === project)?.color);
-  useHomes();
   useFollowNews();
   // New terminals open where the thread works, also while there is none to see.
   useFolderSource();
@@ -29,4 +28,27 @@ export function ModesWindow() {
       <Stage />
     </div>
   );
+}
+
+const TYPING = "input, textarea, select, [contenteditable=true], .xterm";
+const OVER = "[role=dialog], [role=alertdialog], [role=menu], [data-menu]";
+
+/** Esc closes Settings and the like. */
+function useEscape() {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target as Element | null;
+      const typing = target?.closest?.(TYPING) && !target.closest("[data-composer]");
+      if (typing || document.querySelector(OVER)) return;
+      // After whatever else listens, such as a menu that closes first.
+      setTimeout(() => {
+        const { panes, close } = usePanels.getState();
+        const open = !event.defaultPrevented && usePlaces.getState().page && panes.find((p) => p.id === "page");
+        if (open) close(open.active);
+      });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 }

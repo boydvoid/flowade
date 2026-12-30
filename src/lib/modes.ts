@@ -1,14 +1,14 @@
 // The modes of a project (design/components/ModesWindow.html): its thread, and one place at a time for its designs,
-// code, changes, notes, web pages and terminals. What each shows is in ./panels, and which one it is in ./bench.
+// code, changes, notes, web pages and terminals. What each shows is in ./panels, and which one it is in ./places.
 import { useEffect, useMemo } from "react";
 import { create } from "zustand";
 import type { Project } from "@shared/protocol";
 import { useDescribe } from "@/components/panels/describe";
 import { useAtWork } from "./at-work";
-import { strip, useBench, useStrip, type Piece } from "./bench";
 import { useCanvases } from "./designs";
 import { useNotes } from "./notes";
 import { asks, usePanels, type PanelContent } from "./panels";
+import { placesOn, usePlaces, usePlacesOn, type Piece } from "./places";
 import { focusShell } from "./terminal-sessions";
 import { useTerminals } from "./terminals";
 import { useProjects, useThreads } from "./threads";
@@ -18,18 +18,18 @@ export type Mode = "thread" | Piece;
 
 /** The modes of the project the person is in, from left to right. */
 export function useModes(): Mode[] {
-  const pieces = useStrip();
+  const pieces = usePlacesOn();
   return useMemo(() => ["thread", ...pieces], [pieces]);
 }
-export const modesNow = (): Mode[] => ["thread", ...strip(useBench.getState())];
+export const modesNow = (): Mode[] => ["thread", ...placesOn(usePlaces.getState())];
 
 /** The one on the screen. Null while that has Settings or the like. */
-export const useMode = (): Mode | null => useBench((s) => (s.page ? null : (s.at ?? "thread")));
+export const useMode = (): Mode | null => usePlaces((s) => (s.page ? null : (s.at ?? "thread")));
 
 /** Goes to a mode, and adds it to the project when it isn't there. */
 export function goMode(mode: Mode) {
   if (mode === "thread") {
-    useBench.setState({ page: false, at: null });
+    usePlaces.setState({ page: false, at: null });
     focusBox();
     return;
   }
@@ -37,13 +37,13 @@ export function goMode(mode: Mode) {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   if (mode !== "terminal") usePanels.getState().fill(mode);
   else if (!useTerminals.getState().tabs.length) useTerminals.getState().add();
-  useBench.getState().go(mode);
+  usePlaces.getState().go(mode);
   if (mode === "terminal") focusShell();
 }
 
 /** Goes to the mode beside this one. */
 export function stepMode(by: -1 | 1) {
-  const { at, page } = useBench.getState();
+  const { at, page } = usePlaces.getState();
   if (page) return;
   const all = modesNow();
   const next = all[all.indexOf(at ?? "thread") + by];
@@ -57,7 +57,7 @@ export function focusBox() {
 
 /** Goes to a project, as it was left. */
 export function enterProject(id: string) {
-  useBench.setState({ page: false });
+  usePlaces.setState({ page: false });
   usePanels.getState().setProject(id);
 }
 
@@ -72,15 +72,14 @@ export function useOwners() {
   const notes = useNotes();
   const canvases = useCanvases();
   asks.project = (content: PanelContent) => {
-    const id = describe({ key: "", content, pane: "", openedBy: null }).projectId ?? (content.kind === "changes" && content.root ? projectOfRoot(content.root, projects.data ?? []) : null);
+    const id = describe({ key: "", content, pane: "" }).projectId ?? (content.kind === "changes" && content.root ? projectOfRoot(content.root, projects.data ?? []) : null);
     return projects.data?.some((p) => p.id === id) ? id : null;
   };
-  const modes = useBench((s) => s.modes);
   const project = usePanels((s) => s.project);
   const ready = projects.isSuccess && threads.isSuccess && notes.isSuccess && canvases.isSuccess && project !== null;
   useEffect(() => {
-    if (modes && ready) usePanels.getState().sort();
-  }, [modes, ready]);
+    if (ready) usePanels.getState().sort();
+  }, [ready]);
   // The look goes by the project's name, as that is what the file has.
   const name = projects.data?.find((p) => p.id === project)?.name;
   useEffect(() => {
@@ -98,13 +97,13 @@ const MAKES = /^(draw|layout|paint|run|web)$/;
 export function useFollowNews() {
   useEffect(() => {
     const seen = () => {
-      const { at, page } = useBench.getState();
+      const { at, page } = usePlaces.getState();
       const { project } = usePanels.getState();
       const news = project ? useNews.getState()[project] : undefined;
       if (project && at && !page && news?.includes(at)) useNews.setState({ [project]: news.filter((one) => one !== at) });
     };
     const look = () => {
-      const { at, page, on } = useBench.getState();
+      const { at, page, on } = usePlaces.getState();
       const { project, rooms } = usePanels.getState();
       for (const [id, work] of Object.entries(useAtWork.getState().byThread)) {
         const owner = asks.project({ kind: "thread", id });
@@ -117,7 +116,7 @@ export function useFollowNews() {
         if (!known.includes(work.at)) useNews.setState({ [owner]: [...known, work.at] });
       }
     };
-    const stops = [useAtWork.subscribe(look), useBench.subscribe(seen), usePanels.subscribe((now, before) => now.project !== before.project && seen())];
+    const stops = [useAtWork.subscribe(look), usePlaces.subscribe(seen), usePanels.subscribe((now, before) => now.project !== before.project && seen())];
     return () => stops.forEach((stop) => stop());
   }, []);
 }

@@ -95,7 +95,7 @@ export const usedCount = (canvas: Canvas, frame: CanvasFrame) => {
 };
 
 // In FlowADE, since a browser can't put a page's components in.
-const openPlace = (root: string, place: Place) => openFile({ root, path: `design/${place.file}`, line: place.line }, { mode: "beside" });
+const openPlace = (root: string, place: Place) => openFile({ root, path: `design/${place.file}`, line: place.line });
 
 /** Goes to a page on its canvas, or to a component. */
 function useShow(root: string) {
@@ -104,7 +104,7 @@ function useShow(root: string) {
     const place = designPlace(canvases, root, `design/${file}`);
     if (!place) return openPlace(root, { file, line: 1 });
     place.select();
-    usePanels.getState().open(place.content, { mode: "tab" });
+    usePanels.getState().open(place.content);
   };
 }
 

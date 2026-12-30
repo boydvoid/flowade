@@ -4,8 +4,10 @@ import { useMemo } from "react";
 import type { Canvas, CanvasFrame, Thread, ThreadStatus } from "@shared/protocol";
 import { useAtWork, type Work } from "./at-work";
 import { designPlace, useCanvases } from "./designs";
-import { HUES } from "./standing";
 import { useThreads } from "./threads";
+
+/** Thread colors, the one closest to "needs you" last. */
+export const HUES = [4, 2, 5, 3, 6, 1];
 
 export type OnDesign = {
   /** Its thread. */

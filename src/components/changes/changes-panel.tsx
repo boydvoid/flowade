@@ -1,4 +1,4 @@
-// The Changes on the bench (design/changes): how work gets from your files to main. The line at the top is that
+// The Changes (design/changes): how work gets from your files to main. The line at the top is that
 // way, what it stops at is under it, and the bottom always holds the next step.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, FileCode, GitBranch, RotateCcw, TriangleAlert } from "lucide-react";
@@ -6,11 +6,10 @@ import { AgentIcon } from "@/components/agent-icon";
 import { ProjectTile, projectName, useInOrder } from "@/components/project-pick";
 import { Button, Spinner } from "@/components/ui";
 import { askConfirm, toast } from "@/components/overlays";
-import { useBench } from "@/lib/bench";
 import { atKey, branchFrom, firstStop, forgetChoices, leftToDo, picksOf, takeChange, takeFile, useChanges, useChangesAt, useDiff, useDo, usePull, useTaken, type Stop } from "@/lib/changes";
 import { openFile } from "@/lib/files";
 import { hostCall } from "@/lib/host";
-import { useOnlyProject, usePanels, type PanelContent } from "@/lib/panels";
+import { usePanels, type PanelContent } from "@/lib/panels";
 import { useThreads } from "@/lib/threads";
 import type { ChangedFile, Changes, ChangesAt, Commit, PullRequest } from "@shared/protocol";
 import { AskLines, useAsk } from "./ask";
@@ -24,9 +23,8 @@ import { Review } from "./review";
 type Content = Extract<PanelContent, { kind: "changes" }>;
 
 export function ChangesPanel({ content }: { content: Content }) {
-  const talk = useBench((s) => s.talk?.threadId);
   const chat = usePanels((s) => s.chat.threadId);
-  const threadId = content.threadId ?? (content.root ? null : (talk ?? chat));
+  const threadId = content.threadId ?? (content.root ? null : chat);
   const threads = useThreads();
   const thread = threads.data?.find((t) => t.id === threadId);
   const at = useChangesAt(content);
@@ -44,7 +42,7 @@ export function ChangesPanel({ content }: { content: Content }) {
 /** Without a thread in the chat: the projects, to look at the changes of one. */
 function PickPlace() {
   const open = usePanels((s) => s.open);
-  const only = useOnlyProject();
+  const only = usePanels((s) => s.project);
   const folders = useInOrder().filter((project) => !only || project.id === only).flatMap((project) => project.folders.map((root) => ({ project, root })));
   if (!folders.length) return <Nothing title="Nothing has changed" detail="What you or an agent changes shows here." />;
   return (

@@ -1,6 +1,6 @@
 // What a panel is, in words: its tab label and icon, and the line the chat sends the
 // agent about it.
-import { Code, FileCode, FileText, Folder, Frame, GitBranch, Globe, Hash, Inbox, MessageSquare, Palette, Plus, Settings, type LucideIcon } from "lucide-react";
+import { Code, FileCode, FileText, Folder, Frame, GitBranch, Globe, Hash, Inbox, MessageSquare, Palette, Settings, type LucideIcon } from "lucide-react";
 import type { Canvas, Note, Project, Thread } from "@shared/protocol";
 import { canvasText, designIcon, stylesText, viewKey, useCanvases, useSelections, type Selection } from "@/lib/designs";
 import { siteOf } from "@/lib/address";
@@ -97,8 +97,6 @@ function describe(
         text: `${what}${where ? ` in ${where}` : ""}. Use git${content.pull ? " and gh" : ""} in that folder to see them.`,
       };
     }
-    case "agents":
-      return { icon: MessageSquare, label: "Agents", projectId: null, text: "the list of agent threads." };
     case "notes":
       return { icon: FileText, label: "Notes", projectId: null, text: "the list of notes. The FlowADE list_notes tool lists them." };
     case "inbox":
@@ -131,8 +129,6 @@ function describe(
       return { icon: Folder, label: "Import", projectId: null, text: null };
     case "settings":
       return { icon: Settings, label: "Settings", projectId: null, text: null };
-    case "start":
-      return { icon: Plus, label: "New tab", projectId: null, text: null };
   }
 }
 

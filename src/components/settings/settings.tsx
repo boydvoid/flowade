@@ -3,7 +3,7 @@ import { Cloud, FileText, Laptop, Link, Palette, Plug, SunMoon, type LucideIcon 
 import { PERSONAL_PROJECT } from "@shared/protocol";
 import { version } from "../../../package.json";
 import { ProjectTile, useInOrder } from "@/components/project-pick";
-import { THEMES, useAppearance } from "@/lib/appearance";
+import { THEMES } from "@/lib/appearance";
 import { chromiumVersion } from "@/lib/native";
 import { useSettings } from "@/lib/settings";
 import { useApp, type SettingsTab } from "@/lib/store";
@@ -23,11 +23,10 @@ const tabs: { id: SettingsTab; label: string; icon: LucideIcon }[] = [
   { id: "sync", label: "Sync", icon: Cloud },
 ];
 
-/** Settings (design/components/ModesSettings.html): their pages at the left, or on top in a narrow panel. The look of a project is in the window with modes only, as the others show every project at once. */
+/** Settings (design/components/ModesSettings.html): their pages at the left, or on top in a narrow panel. */
 export function Settings({ tab }: { tab: SettingsTab }) {
   const openSettings = useApp((s) => s.openSettings);
   const projects = useInOrder().filter((p) => p.id !== PERSONAL_PROJECT);
-  const modes = useAppearance((s) => s.window === "modes");
   const looks = useSettings((s) => s.settings.projects);
   const wrong = useSettings((s) => Boolean(s.file?.error));
   const its = (name: string) => {
@@ -58,8 +57,8 @@ export function Settings({ tab }: { tab: SettingsTab }) {
         >
           {title("Every project")}
           {tabs.map(({ id, label, icon: Icon }) => page(id, <Icon size={15} strokeWidth={1.75} />, label))}
-          {modes && projects.length > 0 && title("One project")}
-          {modes && projects.map((project) => page(`project:${project.id}`, <ProjectTile project={project} />, project.name, its(project.name)))}
+          {projects.length > 0 && title("One project")}
+          {projects.map((project) => page(`project:${project.id}`, <ProjectTile project={project} />, project.name, its(project.name)))}
           {title("The file")}
           {page("file", <FileText size={15} strokeWidth={1.75} />, "settings.json", wrong && <span title="There is a mistake in it" className="block size-1.5 rounded-full bg-bad" />)}
           <span className="mt-auto px-2.5 pt-5 text-[11.5px] leading-[1.5] text-ink-3 select-text @max-[640px]/settings:hidden">

@@ -1,13 +1,13 @@
-// Run with `bun test src/lib`. A window with modes: each project keeps what is open in it, and its modes.
+// Run with `bun test src/lib`. Each project keeps what is open in it, and its modes.
 import { afterAll, beforeEach, expect, test } from "bun:test";
 const store = new Map<string, string>();
 (globalThis as any).window = globalThis; (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
-const { asks, tabsOf, usePanels } = await import("./panels");
-const { strip, useBench } = await import("./bench");
+const { asks, begin, tabsOf, usePanels } = await import("./panels");
+const { placesOn, usePlaces } = await import("./places");
 const { useTerminals } = await import("./terminals");
 
 const s = () => usePanels.getState();
-const bench = () => useBench.getState();
+const places = () => usePlaces.getState();
 /** What a place shows, by its id or its kind. */
 const shows = (place: string) => {
   const key = s().panes.find((p) => p.id === place)?.active;
@@ -18,55 +18,54 @@ const shows = (place: string) => {
 const ownerOf = (content: any) => (typeof content.id === "string" && /^[ab]-/.test(content.id) ? content.id[0] : null);
 
 const asked = asks.project;
-// The other tests have the same stores, and a window without modes.
+// The other tests have the same stores.
 afterAll(() => {
-  s().setBench(false);
   asks.project = asked;
   usePanels.setState({ ...usePanels.getInitialState() });
-  useBench.setState({ ...useBench.getInitialState() });
+  usePlaces.setState({ ...usePlaces.getInitialState() });
   useTerminals.setState({ ...useTerminals.getInitialState() });
 });
 beforeEach(() => {
   asks.project = ownerOf;
-  usePanels.setState({ bench: false, project: null, rooms: {}, panels: [], panes: [], focused: null, chat: { ...s().chat, threadId: null, pinned: null, extra: [] } });
-  useBench.setState({ on: [], modes: false, page: false, at: null, used: true, strip: true });
+  usePanels.setState({ project: null, rooms: {}, panels: [], panes: [], focused: null, chat: { threadId: null, pinned: null, extra: [] } });
+  usePlaces.setState({ on: [], page: false, at: null });
   useTerminals.setState({ open: false, tabs: [], active: null });
   s().setProject("a");
-  s().setBench(true, true);
+  begin();
 });
 
 test("a project begins in its thread, with the modes everyone has", () => {
-  expect(bench().at).toBeNull();
-  expect(strip(bench())).toEqual(["design", "code", "changes", "note"]);
+  expect(places().at).toBeNull();
+  expect(placesOn(places())).toEqual(["design", "code", "changes", "note"]);
 });
 
 test("each project comes back as it was left", () => {
   s().open({ kind: "canvas", id: "a-home" });
   s().open({ kind: "thread", id: "a-thread" });
-  bench().go("design");
+  places().go("design");
   s().setProject("b");
-  expect(bench().at).toBeNull();
+  expect(places().at).toBeNull();
   expect(shows("design")).toBeUndefined();
   expect(s().chat.threadId).toBeNull();
   s().open({ kind: "canvas", id: "b-shop" });
-  bench().drop("note");
+  places().drop("note");
   s().setProject("a");
-  expect([bench().at, shows("design"), s().chat.threadId]).toEqual(["design", "a-home", "a-thread"]);
-  expect(strip(bench())).toContain("note");
+  expect([places().at, shows("design"), s().chat.threadId]).toEqual(["design", "a-home", "a-thread"]);
+  expect(placesOn(places())).toContain("note");
   s().setProject("b");
   expect(shows("design")).toBe("b-shop");
-  expect(strip(bench())).not.toContain("note");
+  expect(placesOn(places())).not.toContain("note");
 });
 
 test("opening something of another project goes to that project", () => {
   s().open({ kind: "canvas", id: "b-shop" });
-  expect([s().project, shows("design"), bench().at]).toEqual(["b", "b-shop", "design"]);
+  expect([s().project, shows("design"), places().at]).toEqual(["b", "b-shop", "design"]);
   s().setProject("a");
   expect(shows("design")).toBeUndefined();
 });
 
 test("a project has terminals of its own", () => {
-  bench().go("terminal");
+  places().go("terminal");
   useTerminals.getState().add();
   const mine = useTerminals.getState().tabs;
   expect(mine.length).toBe(1);
@@ -78,32 +77,31 @@ test("a project has terminals of its own", () => {
 
 test("a mode that goes away leaves the thread, and still has what it showed", () => {
   s().open({ kind: "canvas", id: "a-home" });
-  bench().go("design");
-  bench().drop("design");
-  expect(bench().at).toBeNull();
-  expect(strip(bench())).not.toContain("design");
-  bench().go("design");
+  places().go("design");
+  places().drop("design");
+  expect(places().at).toBeNull();
+  expect(placesOn(places())).not.toContain("design");
+  places().go("design");
   expect(shows("design")).toBe("a-home");
 });
 
-test("what was open before modes goes to the project it is of", () => {
-  s().setBench(true, false);
+test("what is open goes to the project it is of", () => {
+  // Before the projects are known, it is all in one.
+  asks.project = () => null;
   s().open({ kind: "canvas", id: "b-shop" });
   s().open({ kind: "note", id: "a-note" });
-  s().setBench(true, true);
-  s().sort();
+  asks.project = ownerOf;
+  begin();
   expect([s().project, shows("note"), shows("design")]).toEqual(["a", "a-note", undefined]);
   s().setProject("b");
   expect(shows("design")).toBe("b-shop");
 });
 
-test("the windows from before have everything at once, and nothing is lost", () => {
-  s().open({ kind: "canvas", id: "a-home" });
-  s().open({ kind: "note", id: "b-note" });
-  s().setBench(false);
-  const ids = s().panels.map((p) => (p.content as any).id);
-  expect(ids).toContain("a-home");
-  expect(ids).toContain("b-note");
+test("the window starts in the thread, with a mode for what is open", () => {
+  s().open({ kind: "browser", id: "1", url: "a", title: "" });
+  begin();
+  expect(places().at).toBeNull();
+  expect(placesOn(places())).toEqual(["design", "code", "changes", "note", "web"]);
 });
 
 test("a deleted project leaves nothing behind", () => {

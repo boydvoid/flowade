@@ -1,5 +1,5 @@
 // Work done on a thread's session in its own app (Claude Code, Codex), brought into
-// FlowADE: the mark on a thread row, the line the new messages start under, and the
+// FlowADE: the line the new messages start under, and the
 // notice for a copied session whose original kept going.
 import { Download, GitBranch } from "lucide-react";
 import { motion } from "motion/react";
@@ -8,22 +8,6 @@ import { Button } from "@/components/ui";
 import { ease } from "@/lib/motion";
 import { ago, useOriginActions } from "@/lib/threads";
 import { useApp } from "@/lib/store";
-
-/** On a thread row: work done in the session's own app came in since the thread was last opened. */
-export function ElsewhereTag({ providerId }: { providerId: string }) {
-  return (
-    <motion.span
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={ease}
-      title={`Continued in ${elsewhereApp(providerId)}. Open it to see what was done there.`}
-      className="flex h-[18px] shrink-0 items-center gap-1 rounded-full bg-accent-soft pr-[7px] pl-1.5 text-[11px] font-semibold text-accent"
-    >
-      <span className="size-1.5 rounded-full bg-accent" />
-      {elsewhereApp(providerId)}
-    </motion.span>
-  );
-}
 
 /** Where the messages brought in from the session's own app start. */
 export function ContinuedDivider({ item }: { item: ItemOf<"notice"> }) {
@@ -93,7 +77,7 @@ export function ForkNotice({ thread, projectName }: { thread: Thread; projectNam
           variant="primary"
           disabled={importOriginal.isPending}
           onClick={() =>
-            importOriginal.mutate(undefined, { onSuccess: ({ thread: made }) => openThread(made.id, { mode: "beside" }) })
+            importOriginal.mutate(undefined, { onSuccess: ({ thread: made }) => openThread(made.id) })
           }
         >
           {importOriginal.isPending ? "Importing…" : "Import the original as a new thread"}

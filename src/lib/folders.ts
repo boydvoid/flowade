@@ -1,4 +1,4 @@
-// Folders for notes: the queries, and which are open in the sidebar. Also the tree that folders
+// Folders for notes: the queries, and which are open in the lists. Also the tree that folders
 // form, which designs (lib/designs.ts) use too.
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
@@ -28,18 +28,6 @@ export function useCreateFolder() {
   });
 }
 
-export function useSetFolder() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (p: Params<"folders.set">) => hostCall("folders.set", p),
-    onSuccess: (folder) => upsertFolder(client, folder),
-  });
-}
-
-export function useDeleteFolder() {
-  return useMutation({ mutationFn: (id: string) => hostCall("folders.delete", { id }) });
-}
-
 /** Applies a host event about folders. True when it was one. */
 export function handleFolderEvent(client: QueryClient, method: string | undefined, params: unknown): boolean {
   if (method !== "folders.changed") return false;
@@ -61,39 +49,6 @@ export function folderRows<F extends AnyFolder>(folders: F[], projectId: string 
     }
   };
   walk(null, 0);
-  return out;
-}
-
-/**
- * What the sidebar lists: the folders with what's in the open ones, and what is in no folder.
- * Each folder's own items come after the folders in it, as in a file tree.
- */
-export function folderTree<F extends AnyFolder, T extends { folderId: string | null }>(
-  folders: F[],
-  projectId: string | null,
-  open: (id: string) => boolean,
-  items: T[],
-): { branches: (FolderRow<F> | { item: T; depth: number })[]; loose: T[] } {
-  const rows = folderRows(folders, projectId, open);
-  const known = new Set(folders.map((f) => f.id));
-  const branches: (FolderRow<F> | { item: T; depth: number })[] = [];
-  const walk = (parentId: string | null, depth: number) => {
-    for (const { folder } of rows.filter((r) => r.folder.parentId === parentId)) {
-      branches.push({ folder, depth });
-      if (!open(folder.id)) continue;
-      walk(folder.id, depth + 1);
-      for (const item of items) if (item.folderId === folder.id) branches.push({ item, depth: depth + 1 });
-    }
-  };
-  walk(null, 0);
-  return { branches, loose: items.filter((i) => !i.folderId || !known.has(i.folderId)) };
-}
-
-/** A folder and every folder inside it. */
-export function withInside(folders: AnyFolder[], id: string): Set<string> {
-  const out = new Set([id]);
-  // Sets visit what's added while looping, so this reaches every depth.
-  for (const at of out) for (const f of folders) if (f.parentId === at) out.add(f.id);
   return out;
 }
 

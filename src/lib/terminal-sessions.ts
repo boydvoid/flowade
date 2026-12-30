@@ -1,6 +1,6 @@
-// The shells behind the terminal dock. Each has an xterm that outlives the component
-// showing it, so hiding the dock or changing a split never loses
-// output. The dock's actions are here too, since they work on both the layout and shells.
+// The shells behind the terminal. Each has an xterm that outlives the component
+// showing it, so leaving the terminal or changing a split never loses
+// output. The actions are here too, since they work on both the layout and shells.
 import { onColorsChange } from "./appearance";
 import { openWeb } from "./browser";
 import { Channel, invoke } from "./native";
@@ -10,8 +10,7 @@ import { Terminal, type ITheme } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { create } from "zustand";
 import { askConfirm } from "@/components/overlays";
-import { useBench } from "./bench";
-import { usePanels } from "./panels";
+import { usePlaces } from "./places";
 import { shellBeside, type SplitDirection, type Step } from "./terminal-layout";
 import { frontTab, useTerminals } from "./terminals";
 
@@ -21,7 +20,7 @@ export type ShellInfo = { cwd: string | null; running: string | null };
 type Session = {
   term: Terminal;
   fit: FitAddon;
-  /** Moved between the dock's panes, with the terminal inside. */
+  /** Moved between panes, with the terminal inside. */
   element: HTMLDivElement;
   cwd: string | null;
   /** The running shell. Null before it starts and after it ends. */
@@ -42,13 +41,13 @@ const sessions = new Map<string, Session>();
 /** Where each shell is and what it's running, by shell. */
 export const useShellInfo = create<Record<string, ShellInfo>>(() => ({}));
 
-/** Marks the dock, so keys know when a shell has the keyboard. */
-export const DOCK_ATTR = "data-terminal-dock";
+/** Marks the terminal, so keys know when a shell has the keyboard. */
+export const TERMINAL_ATTR = "data-terminal";
 
 /** A page that just loaded shows none of the shells it had before, so they are closed first. */
 const ready = invoke("terminal_reset").catch(() => {});
 
-/** Where a new terminal opens. The dock sets it, since it knows the threads and projects. */
+/** Where a new terminal opens. The window sets it, since it knows the threads and projects. */
 let folderNow: () => string | null = () => null;
 export function setFolderSource(source: () => string | null) {
   folderNow = source;
@@ -230,20 +229,19 @@ export async function refreshInfo(shells: string[]): Promise<ShellInfo[]> {
   return found.filter((info) => info !== null);
 }
 
-// ── The dock's actions ──
+// ── The terminal's actions ──
 
-/** What had the keyboard before the dock took it. */
+/** What had the keyboard before a shell took it. */
 let before: HTMLElement | null = null;
 
-export function dockHasFocus(): boolean {
-  return Boolean(document.activeElement?.closest(`[${DOCK_ATTR}]`));
+export function terminalHasFocus(): boolean {
+  return Boolean(document.activeElement?.closest(`[${TERMINAL_ATTR}]`));
 }
 
 /** Gives the keyboard to the front terminal's active shell, once it's on screen. */
 export function focusShell() {
-  // On the bench it may be out of sight.
-  if (usePanels.getState().bench && useTerminals.getState().open) useBench.getState().go("terminal");
-  if (!dockHasFocus() && document.activeElement instanceof HTMLElement) before = document.activeElement;
+  if (useTerminals.getState().open) usePlaces.getState().go("terminal");
+  if (!terminalHasFocus() && document.activeElement instanceof HTMLElement) before = document.activeElement;
   requestAnimationFrame(() => {
     const tab = frontTab(useTerminals.getState());
     if (tab && useTerminals.getState().open) sessions.get(tab.active)?.term.focus();
@@ -251,16 +249,15 @@ export function focusShell() {
 }
 
 function hide() {
-  if (usePanels.getState().bench) useBench.getState().hide("terminal");
-  else useTerminals.getState().setOpen(false);
-  if (dockHasFocus()) (document.activeElement as HTMLElement).blur();
+  usePlaces.getState().hide("terminal");
+  if (terminalHasFocus()) (document.activeElement as HTMLElement).blur();
   if (before?.isConnected) before.focus();
 }
 
-/** Opens the dock, moves the keyboard to it, or closes it when it has the keyboard already. */
-export function toggleDock({ focusFirst = true } = {}) {
+/** Goes to the terminal, or back to the thread when it has the keyboard already. */
+function toggleTerminal() {
   const state = useTerminals.getState();
-  if (state.open && (!focusFirst || dockHasFocus())) return hide();
+  if (terminalHasFocus()) return hide();
   if (!state.tabs.length) state.add();
   state.setOpen(true);
   focusShell();
@@ -285,8 +282,8 @@ export async function splitTerminal(direction: SplitDirection, shell?: string) {
   focusShell();
 }
 
-/** Ends shells and takes them out of the dock, without asking. */
-function drop(shells: string[], focused = dockHasFocus()) {
+/** Ends shells and takes them out of the window, without asking. */
+function drop(shells: string[], focused = terminalHasFocus()) {
   for (const id of shells) {
     const session = sessions.get(id);
     if (!session) continue;
@@ -299,16 +296,14 @@ function drop(shells: string[], focused = dockHasFocus()) {
   useShellInfo.setState((s) => Object.fromEntries(Object.entries(s).filter(([id]) => !shells.includes(id))), true);
   useTerminals.getState().remove(shells);
   if (!focused) return;
-  // As a mode it stays, and the thread comes back.
-  const { open, tabs } = useTerminals.getState();
-  if (open && !tabs.length) useBench.getState().hide("terminal");
-  else if (open) focusShell();
-  else if (before?.isConnected) before.focus();
+  // The mode stays, and the thread comes back.
+  if (useTerminals.getState().tabs.length) focusShell();
+  else hide();
 }
 
 /** Closes shells, asking first when one is running something. */
 export async function closeShells(shells: string[]) {
-  const focused = dockHasFocus();
+  const focused = terminalHasFocus();
   const infos = await refreshInfo(shells).catch(() => []);
   const running = [...new Set(infos.flatMap((info) => (info.running ? [info.running] : [])))];
   if (!running.length) return drop(shells, focused);
@@ -323,7 +318,7 @@ export async function closeShells(shells: string[]) {
 const ARROWS: Record<string, Step> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
 /**
- * The terminal's keys. ⌃` opens, focuses and hides the dock and ⌃⇧` adds a terminal, from
+ * The terminal's keys. ⌃` goes to the terminal and back, and ⌃⇧` adds a terminal, from
  * anywhere. The rest work while a shell has the keyboard: ⌘D and ⇧⌘D split, ⌥⌘ and an
  * arrow moves between shells, ⌘T adds a terminal, ⇧⌘[ and ⇧⌘] switch terminals, ⌘W closes
  * the shell and ⌘K clears it. Returns whether it took the key.
@@ -332,10 +327,10 @@ export function terminalKey(event: KeyboardEvent): boolean {
   if (isToggleKey(event)) {
     if (event.repeat) return true;
     if (event.shiftKey) newTerminal();
-    else toggleDock();
+    else toggleTerminal();
     return true;
   }
-  if (!dockHasFocus()) return false;
+  if (!terminalHasFocus()) return false;
   const state = useTerminals.getState();
   const tab = frontTab(state);
   if (!tab) return false;
@@ -350,8 +345,8 @@ export function terminalKey(event: KeyboardEvent): boolean {
   const arrow = ARROWS[event.key];
   if (event.altKey) {
     if (!arrow || event.shiftKey) return false;
-    // Past the last shell on that side the key is the bench's.
-    if (usePanels.getState().bench && !shellBeside(tab.root, tab.active, arrow)) return false;
+    // Past the last shell on that side the key goes to the mode beside.
+    if (!shellBeside(tab.root, tab.active, arrow)) return false;
     state.move(arrow);
     focusShell();
     return true;

@@ -1,10 +1,10 @@
-// Dragging a note, design or folder in the sidebar into a folder. It follows the pointer rather
+// Dragging files and folders in the list of files into a folder. It follows the pointer rather
 // than using HTML drag and drop, which the window's own file drop can take over.
 import { createPortal } from "react-dom";
-import { File, FileText, Folder, Frame, type LucideIcon } from "lucide-react";
+import { File, Folder, type LucideIcon } from "lucide-react";
 import { create } from "zustand";
 
-type Dragged = { kind: "note" | "design" | "folder" | "file"; id: string; label: string; icon?: LucideIcon; /** How many are dragged at once. */ count?: number };
+type Dragged = { kind: "folder" | "file"; id: string; label: string; icon?: LucideIcon; /** How many are dragged at once. */ count?: number };
 
 /** Marks a place to drop: a folder's id, or "" for the top of the project. */
 export const DROP_ATTR = "data-folder-drop";
@@ -80,7 +80,7 @@ export function pressToDrag(
 export function DragLabel() {
   const { item, x, y } = useFolderDrag();
   if (!item) return null;
-  const Icon = item.icon ?? { note: FileText, design: Frame, folder: Folder, file: File }[item.kind];
+  const Icon = item.icon ?? { folder: Folder, file: File }[item.kind];
   return createPortal(
     <div
       style={{ transform: `translate(${x + 10}px, ${y + 8}px)` }}

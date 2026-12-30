@@ -21,21 +21,6 @@
     background: var(--fill);
     font: 0.9em var(--mono);
   }
-
-  /* How the themes draw it. */
-  [data-theme="cyanotype"] .said-by.you {
-    border: 1px solid var(--line-strong);
-    background: none;
-  }
-  [data-theme="folio"] .said-by.you {
-    max-width: none;
-    margin-left: 0;
-    padding: 0 0 0 14px;
-    border-left: 2px solid var(--accent);
-    border-radius: 0;
-    background: none;
-    font-weight: 600;
-  }
 </style>
 
 <div class="said-by {by|agent}"><slot></slot></div>

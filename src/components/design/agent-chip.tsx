@@ -16,7 +16,7 @@ export function AgentChips({ projectId, room = "all" }: { projectId: string | nu
       if (!place) return;
       // Only brought into view: picking it would offer to send it to a chat.
       if (one.canvas?.kind === "pages") useBringIn.setState({ canvasId: one.canvas.id, frameId: one.frame!.id });
-      usePanels.getState().open(place.content, { mode: "here" });
+      usePanels.getState().open(place.content);
     };
     const name = `${one.says} · ${one.where}`;
     return (

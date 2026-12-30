@@ -13,7 +13,7 @@ import { Blob, toneOf } from "@/components/blob";
 import { useOnDesigns, type OnDesign } from "@/lib/design-work";
 import { designIcon, useCanvases, useCreateCanvas, useDesignFolders } from "@/lib/designs";
 import { folderLabel, folderRows, useClosedFolders } from "@/lib/folders";
-import { useOnlyProject, usePanels, useProjectId } from "@/lib/panels";
+import { usePanels, useProjectId } from "@/lib/panels";
 import { ago, useProjects } from "@/lib/threads";
 import { fit, toScreen } from "@/lib/viewport";
 
@@ -23,7 +23,7 @@ const GRID = "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start
 export function DesignIndex() {
   const canvases = useCanvases();
   const last = useProjectId();
-  const only = useOnlyProject();
+  const only = usePanels((s) => s.project);
   const projects = useInOrder().filter((p) => (!only || p.id === only) && canvases.data?.some((c) => c.projectId === p.id));
   if (canvases.isLoading) return null;
   return (
@@ -77,10 +77,10 @@ function ProjectDesigns({ project }: { project: Project }) {
   const card = (canvas: Canvas) => {
     const here = agents.filter((one) => one.canvas?.id === canvas.id);
     return (
-    <ItemMenu key={canvas.id} entries={() => menu(canvas, { rename: false })}>
+    <ItemMenu key={canvas.id} entries={() => menu(canvas)}>
       <button
         type="button"
-        onClick={() => open({ kind: "canvas", id: canvas.id }, { mode: "here" })}
+        onClick={() => open({ kind: "canvas", id: canvas.id })}
         {...workedOn(here)}
       >
         <Sketch canvas={canvas} agents={here} />
@@ -116,15 +116,15 @@ function ProjectDesigns({ project }: { project: Project }) {
                   agents={agents.filter((one) => !one.canvas && one.root === canvas.root)}
                   detail={`The tokens everything${where(canvas)} uses`}
                   menu={() => stylesMenu(canvas.root)}
-                  onOpen={() => open({ kind: "styles", root: canvas.root }, { mode: "here" })}
+                  onOpen={() => open({ kind: "styles", root: canvas.root })}
                 />
                 <Shared
                   icon={Component}
                   title="Components"
                   agents={agents.filter((one) => one.canvas?.id === canvas.id)}
                   detail={`${canvas.frames.length === 1 ? "1 component" : `${canvas.frames.length} components`}${where(canvas)}`}
-                  menu={() => menu(canvas, { rename: false })}
-                  onOpen={() => open({ kind: "canvas", id: canvas.id }, { mode: "here" })}
+                  menu={() => menu(canvas)}
+                  onOpen={() => open({ kind: "canvas", id: canvas.id })}
                 />
               </Fragment>
             ))}
@@ -255,7 +255,7 @@ export function NewDesignSheet({ projectId, folder, onClose }: { projectId: stri
     if (!canvas) return;
     onClose();
     if (folder) useClosedFolders.getState().setOpen(folder.id, true);
-    usePanels.getState().open({ kind: "canvas", id: canvas.id }, { mode: "tab" });
+    usePanels.getState().open({ kind: "canvas", id: canvas.id });
   };
 
   return (

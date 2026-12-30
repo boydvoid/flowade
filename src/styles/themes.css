@@ -1,14 +1,10 @@
 /* The app's themes, with the values of the ones in design/styles.css. Each gives the tokens
    in app.css another value, light and then dark. <html data-theme> has the chosen one
    (src/lib/appearance.ts), and a card in Settings has its own, which shows it there.
-   The fonts are the same in every one. */
+   A theme only gives colors: fonts, corners and sizes are the same in every one
+   (themes.test.ts checks it). */
 
 [data-theme="tide"] {
-  --corner-xs: 4px;
-  --corner-control: 7px;
-  --corner-card: 10px;
-  --corner-panel: 12px;
-  --corner-sheet: 14px;
   --chrome: #d9d7e2;
   --surface: #f3f2f8;
   --lifted: #ffffff;
@@ -36,6 +32,12 @@
   --terminal-line: #332c55;
   --shadow: #1b173026;
   --shadow-soft: #1b173012;
+  --hue-1: #ffb84d;
+  --hue-2: #9d8aff;
+  --hue-3: #c9beff;
+  --hue-4: #45c4d6;
+  --hue-5: #9be3ec;
+  --hue-6: light-dark(#7a71a3, #6b6391);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="tide"] {
@@ -65,11 +67,6 @@
 }
 
 [data-theme="transit"] {
-  --corner-xs: 2px;
-  --corner-control: 4px;
-  --corner-card: 4px;
-  --corner-panel: 4px;
-  --corner-sheet: 8px;
   --chrome: #dadcde;
   --surface: #f3f4f6;
   --lifted: #ffffff;
@@ -97,6 +94,12 @@
   --terminal-line: #2a3a57;
   --shadow: #10141826;
   --shadow-soft: #1014180f;
+  --hue-1: light-dark(#d8232f, #f04452);
+  --hue-2: light-dark(#0a5bc4, #2f7de8);
+  --hue-3: light-dark(#2f9be0, #6cc1f5);
+  --hue-4: light-dark(#00843d, #22a860);
+  --hue-5: light-dark(#e59a00, #f5b82e);
+  --hue-6: light-dark(#7c8790, #8290a3);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="transit"] {
@@ -126,11 +129,6 @@
 }
 
 [data-theme="multitrack"] {
-  --corner-xs: 2px;
-  --corner-control: 4px;
-  --corner-card: 5px;
-  --corner-panel: 5px;
-  --corner-sheet: 9px;
   --chrome: #bfc1bd;
   --surface: #e2e3e0;
   --lifted: #f1f2ef;
@@ -158,6 +156,12 @@
   --terminal-line: #333736;
   --shadow: #1c1e1d33;
   --shadow-soft: #1c1e1d1f;
+  --hue-1: #ffc531;
+  --hue-2: #ef7d57;
+  --hue-3: #f3a98d;
+  --hue-4: #5fb3e6;
+  --hue-5: #a3d3f0;
+  --hue-6: #8d9490;
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="multitrack"] {
@@ -187,11 +191,6 @@
 }
 
 [data-theme="greenbar"] {
-  --corner-xs: 0px;
-  --corner-control: 0px;
-  --corner-card: 0px;
-  --corner-panel: 0px;
-  --corner-sheet: 0px;
   --chrome: #dcdfd9;
   --surface: #f3f5f2;
   --lifted: #fdfefb;
@@ -219,6 +218,12 @@
   --terminal-line: #1b3b27;
   --shadow: #17251a1f;
   --shadow-soft: #17251a00;
+  --hue-1: light-dark(#a8321f, #ffca5c);
+  --hue-2: light-dark(#17653a, #7bf09b);
+  --hue-3: light-dark(#4d9168, #4db26c);
+  --hue-4: light-dark(#24506f, #7bf09b);
+  --hue-5: light-dark(#6187a3, #4db26c);
+  --hue-6: light-dark(#7f8f82, #3c7a50);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="greenbar"] {
@@ -248,11 +253,6 @@
 }
 
 [data-theme="cyanotype"] {
-  --corner-xs: 0px;
-  --corner-control: 0px;
-  --corner-card: 0px;
-  --corner-panel: 0px;
-  --corner-sheet: 0px;
   --chrome: #d0d8e0;
   --surface: #ecf1f5;
   --lifted: #f9fcff;
@@ -280,6 +280,12 @@
   --terminal-line: #3365a8;
   --shadow: #123a7826;
   --shadow-soft: #123a7800;
+  --hue-1: light-dark(#a63d12, #ffdf8a);
+  --hue-2: light-dark(#164fa8, #f0f6ff);
+  --hue-3: light-dark(#4a7cc7, #bcd3f2);
+  --hue-4: light-dark(#164fa8, #f0f6ff);
+  --hue-5: light-dark(#4a7cc7, #bcd3f2);
+  --hue-6: light-dark(#7f9fc7, #8db0df);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="cyanotype"] {
@@ -309,11 +315,6 @@
 }
 
 [data-theme="riso"] {
-  --corner-xs: 3px;
-  --corner-control: 5px;
-  --corner-card: 7px;
-  --corner-panel: 3px;
-  --corner-sheet: 11px;
   --chrome: #d9dde0;
   --surface: #f2f4f5;
   --lifted: #fcfdfd;
@@ -341,6 +342,12 @@
   --terminal-line: #30357c;
   --shadow: #1b2a7833;
   --shadow-soft: #1b2a7800;
+  --hue-1: light-dark(#ffdf1f, #ffe34a);
+  --hue-2: #ff57b0;
+  --hue-3: #ff57b0;
+  --hue-4: light-dark(#2aa7e0, #2fb4ee);
+  --hue-5: light-dark(#2aa7e0, #2fb4ee);
+  --hue-6: light-dark(#a9b2d6, #686eb8);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="riso"] {
@@ -370,11 +377,6 @@
 }
 
 [data-theme="pond"] {
-  --corner-xs: 8px;
-  --corner-control: 14px;
-  --corner-card: 18px;
-  --corner-panel: 22px;
-  --corner-sheet: 22px;
   --chrome: #c8dcd5;
   --surface: #e9f4f0;
   --lifted: #fafefc;
@@ -402,6 +404,12 @@
   --terminal-line: #24443c;
   --shadow: #17352d26;
   --shadow-soft: #17352d14;
+  --hue-1: light-dark(#e9a23b, #f0b14e);
+  --hue-2: #e58aa8;
+  --hue-3: #f0b6c8;
+  --hue-4: light-dark(#4f9f86, #5bb498);
+  --hue-5: light-dark(#8bc5b1, #9ad3bf);
+  --hue-6: light-dark(#9db8ae, #567a6e);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="pond"] {
@@ -431,11 +439,6 @@
 }
 
 [data-theme="folio"] {
-  --corner-xs: 2px;
-  --corner-control: 3px;
-  --corner-card: 3px;
-  --corner-panel: 2px;
-  --corner-sheet: 7px;
   --chrome: #d0d7da;
   --surface: #eef2f4;
   --lifted: #fcfdfd;
@@ -463,6 +466,12 @@
   --terminal-line: #374146;
   --shadow: #1e272b26;
   --shadow-soft: #1e272b14;
+  --hue-1: light-dark(#7a1f3a, #eba3b6);
+  --hue-2: light-dark(#1e272b, #ebe8e1);
+  --hue-3: light-dark(#59676d, #a4aaa8);
+  --hue-4: light-dark(#1e272b, #ebe8e1);
+  --hue-5: light-dark(#59676d, #a4aaa8);
+  --hue-6: light-dark(#84929a, #69757a);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="folio"] {
@@ -492,11 +501,6 @@
 }
 
 [data-theme="clear"] {
-  --corner-xs: 3px;
-  --corner-control: 6px;
-  --corner-card: 8px;
-  --corner-panel: 8px;
-  --corner-sheet: 12px;
   --chrome: #dddddd;
   --surface: #f5f5f5;
   --lifted: #ffffff;
@@ -524,6 +528,12 @@
   --terminal-line: #8c8c8c;
   --shadow: #00000033;
   --shadow-soft: #00000000;
+  --hue-1: light-dark(#000000, #ffffff);
+  --hue-2: light-dark(#000000, #ffffff);
+  --hue-3: light-dark(#000000, #ffffff);
+  --hue-4: light-dark(#000000, #ffffff);
+  --hue-5: light-dark(#000000, #ffffff);
+  --hue-6: light-dark(#000000, #ffffff);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="clear"] {
@@ -552,11 +562,6 @@
 }
 
 [data-theme="pure"] {
-  --corner-xs: 4px;
-  --corner-control: 6px;
-  --corner-card: 10px;
-  --corner-panel: 10px;
-  --corner-sheet: 14px;
   --chrome: #e2e2e2;
   --surface: #f6f6f6;
   --lifted: #ffffff;
@@ -584,6 +589,12 @@
   --terminal-line: #2b2b2b;
   --shadow: #0000001f;
   --shadow-soft: #00000000;
+  --hue-1: light-dark(#000000, #ffffff);
+  --hue-2: light-dark(#555555, #b0b0b0);
+  --hue-3: light-dark(#9c9c9c, #6e6e6e);
+  --hue-4: light-dark(#333333, #d6d6d6);
+  --hue-5: light-dark(#7a7a7a, #8c8c8c);
+  --hue-6: light-dark(#b8b8b8, #666666);
 }
 @media (prefers-color-scheme: dark) {
   [data-theme="pure"] {

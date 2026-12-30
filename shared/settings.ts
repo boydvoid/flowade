@@ -24,10 +24,6 @@ export const ProjectLook = z.looseObject({
 });
 export type ProjectLook = z.infer<typeof ProjectLook>;
 
-/** Which window FlowADE has: one with modes, or one of those before it. */
-export const WindowKind = z.enum(["modes", "bench", "bar", "sidebar"]);
-export type WindowKind = z.infer<typeof WindowKind>;
-
 /** What agents may do through External access. */
 export const ExternalSettings = z.object({
   /** The local MCP server. Off: threads don't get it and outside CLIs are refused. */
@@ -47,7 +43,6 @@ export type ExternalSettings = z.infer<typeof ExternalSettings>;
 const Appearance = z.looseObject({
   theme: ThemeId.default("pure"),
   mode: LightOrDark.default("system"),
-  window: WindowKind.default("modes"),
   /** Where you write to an agent: the agent itself, or a plain box. */
   agents: z.enum(["character", "plain"]).default("character"),
 });

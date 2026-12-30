@@ -48,9 +48,9 @@ export async function openLink(href: string, projectId: string | null) {
     const place = designPlace(canvases, file.root, file.path);
     if (place) {
       place.select();
-      usePanels.getState().open(place.content, { mode: "tab" });
+      usePanels.getState().open(place.content);
     } else if (NOT_TEXT.test(file.path)) await hostCall("system.open", { path: `${file.root}/${file.path}`, in: "app" });
-    else openFile({ ...file, line: target.line ?? undefined }, { mode: "beside" });
+    else openFile({ ...file, line: target.line ?? undefined });
   } catch (failure) {
     toast(failure instanceof Error ? failure.message : String(failure));
   }

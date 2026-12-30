@@ -72,12 +72,6 @@ export function useArrange() {
   });
 }
 
-/** Has a small model put what is in no folder in one. */
-export function useSortCanvas() {
-  const client = useQueryClient();
-  return useMutation({ mutationFn: (id: string) => hostCall("design.sort", { id }), onSuccess: (canvas) => put(client, canvas) });
-}
-
 const stylesKey = (projectId: string | null, root: string) => ["design-styles", projectId, root] as const;
 
 /** A folder's tokens. Kept fresh while they are open, since agents and git change the file too. */
@@ -155,14 +149,6 @@ export function useCreateCanvas() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (p: Params<"design.create">) => hostCall("design.create", p),
-    onSuccess: (canvas) => put(client, canvas),
-  });
-}
-
-export function useRenameCanvas() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (p: Params<"design.rename">) => hostCall("design.rename", p),
     onSuccess: (canvas) => put(client, canvas),
   });
 }

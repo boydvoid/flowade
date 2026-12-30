@@ -1,9 +1,7 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "@fontsource-variable/geist";
 @import "./themes.css";
-@import "./window.css";
-@import "./perch.css";
+@import "./face.css";
 @import "./modes.css";
 @import "./changes.css";
 
@@ -15,7 +13,7 @@
   /* Geist for the interface, Menlo for code (design/README.md). */
   --sans: "Geist Variable", "Geist", system-ui, sans-serif;
   --mono: Menlo, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
-  /* design/tokens/lengths.elyx */
+  /* design/tokens/lengths.elyx. The same in every theme, which only gives colors. */
   --corner-xs: 4px;
   --corner-control: 6px;
   --corner-card: 10px;
@@ -59,6 +57,13 @@
   --terminal-blue: #6ea2f7;
   --terminal-magenta: #b08cf2;
   --terminal-cyan: #4fbfc9;
+  /* The agents and projects of a window, each in its own color. */
+  --hue-1: #c17c0e;
+  --hue-2: #7a67ea;
+  --hue-3: #a596f5;
+  --hue-4: #2f86c9;
+  --hue-5: #74b2e0;
+  --hue-6: #8f8f9b;
   --scrim: #1b1b1f33;
   --shadow: #1b1b1f1a;
   --shadow-soft: #1b1b1f0d;
@@ -133,36 +138,6 @@
   --shadow-panel: 0 1px 3px var(--shadow-soft);
   --shadow-sheet: 0 8px 24px var(--shadow), 0 1px 2px var(--shadow-soft);
 
-  /*
-   * shadcn/ui's names, pointed at FlowADE's tokens so its components look like the rest
-   * of the app in both appearances. FlowADE's own accent (the purple) keeps its name;
-   * shadcn's "accent" hover fill is renamed to fill in the copied components.
-   */
-  --color-background: var(--lifted);
-  --color-foreground: var(--ink);
-  --color-card: var(--lifted);
-  --color-card-foreground: var(--ink);
-  --color-popover: var(--lifted);
-  --color-popover-foreground: var(--ink);
-  --color-primary: var(--accent);
-  --color-primary-foreground: var(--on-accent);
-  --color-secondary: var(--fill);
-  --color-secondary-foreground: var(--ink);
-  --color-muted: var(--fill);
-  --color-muted-foreground: var(--ink-2);
-  --color-accent-foreground: var(--ink);
-  --color-destructive: var(--bad);
-  --color-border: var(--line);
-  --color-input: var(--line-strong);
-  --color-ring: var(--accent);
-  --color-sidebar: var(--chrome);
-  --color-sidebar-foreground: var(--ink-2);
-  --color-sidebar-primary: var(--accent);
-  --color-sidebar-primary-foreground: var(--on-accent);
-  --color-sidebar-accent: var(--fill);
-  --color-sidebar-accent-foreground: var(--ink);
-  --color-sidebar-border: var(--line);
-  --color-sidebar-ring: var(--accent);
 }
 
 html,
@@ -410,26 +385,6 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 .agent-on > .part.on {
   opacity: 1;
 }
-.agent-on > .agent {
-  position: absolute;
-  left: 100%;
-  translate: -50% -50%;
-  border-radius: 50%;
-  outline: none;
-  pointer-events: auto;
-  cursor: pointer;
-  filter: drop-shadow(0 3px 5px #00000038);
-  transition: top 0.6s cubic-bezier(0.3, 1.35, 0.5, 1);
-  animation: agent-in 0.35s ease-out;
-}
-.agent-on > .agent:focus-visible {
-  box-shadow: 0 0 0 2px var(--agent);
-}
-@keyframes agent-in {
-  from {
-    scale: 0;
-  }
-}
 /* What it does, over the page and cut off at its corners. */
 .agent-on .over {
   position: absolute;
@@ -452,7 +407,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
   50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--agent) 60%, transparent), 0 0 26px 3px color-mix(in srgb, var(--agent) 38%, transparent); }
 }
 
-/* Reading: a light goes down the page and back up, and the agent goes with it. */
+/* Reading: a light goes down the page and back up. */
 .agent-on .read-light {
   top: 0;
   right: 0;
@@ -471,9 +426,6 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 .agent-on[data-is="read"] .read-light {
   opacity: 1;
   transition: opacity 0.35s, top 1.5s ease-in-out;
-}
-.agent-on[data-is="read"] .agent {
-  transition: top 1.5s ease-in-out, scale 0.35s var(--ease, ease-out);
 }
 
 /* Searching: a glass over one part after the other. */
@@ -568,7 +520,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
   72% { right: 0; opacity: 1; }
   100% { right: 0; opacity: 0; }
 }
-/* Painting: color runs over it from where the agent sits. */
+/* Painting: color runs over it from its right edge. */
 .agent-on[data-is="paint"] .part > span {
   background: var(--over);
   animation: agent-paint-part 2s 0.35s cubic-bezier(0.3, 0, 0.3, 1) infinite both;
@@ -586,24 +538,6 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 }
 .agent-on[data-is="team"] .edge::before {
   background: repeating-conic-gradient(from var(--round-it), transparent 0 72deg, var(--agent) 114deg, transparent 120deg) border-box;
-}
-
-/* On the web: rings leave the agent. */
-.agent-on .agent::before,
-.agent-on .agent::after {
-  content: "";
-  position: absolute;
-  inset: 12%;
-  border: 1.5px solid var(--agent);
-  border-radius: 50%;
-  opacity: 0;
-}
-.agent-on[data-is="web"] .agent::before { animation: agent-ring-out 2.2s ease-out infinite; }
-.agent-on[data-is="web"] .agent::after { animation: agent-ring-out 2.2s 1.1s ease-out infinite; }
-@keyframes agent-ring-out {
-  0% { scale: 0.8; opacity: 0; }
-  15% { opacity: 0.8; }
-  100% { scale: 2.6; opacity: 0; }
 }
 
 /* Needing you: the edge calls, as often as the agent hops. */
@@ -657,7 +591,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
     animation: none;
     background: var(--agent) border-box;
   }
-  .agent-on > :is(.part, .agent) {
+  .agent-on > .part {
     transition: none;
     animation: none;
   }
@@ -675,7 +609,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 }
 
 /* ── Where an agent is, on the screens that list designs (design/components/AgentChip.html, DesignCard.html) ── */
-/* In the window with modes it has the project's color, as its box does. */
+/* It has the project's color, as its box does. */
 .modes-window [data-agent-tone] {
   --accent: var(--who);
   --on-accent: light-dark(#ffffff, #14121f);

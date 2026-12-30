@@ -1,16 +1,16 @@
 // The modes of the project, over the screen (design/components/ModeTab.html). The one you are in is joined to the
 // screen under it. A dot says that an agent did something in another one, and Changes has how much isn't committed.
 import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareTerminal, X, type LucideIcon } from "lucide-react";
-import { ToolButton } from "@/components/bench/list";
 import { BranchMenu } from "@/components/branch-menu";
 import { ItemMenu } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
-import { PIECES, useBench, type Piece } from "@/lib/bench";
 import { linesIn, short, useChanges, useChangesAt } from "@/lib/changes";
 import { goMode, useMode, useModes, useNews, type Mode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
+import { PIECES, usePlaces, type Piece } from "@/lib/places";
 import { useThreads } from "@/lib/threads";
 import { useWindow } from "@/lib/window";
+import { ToolButton } from "./tool-button";
 
 export const MODES: Record<Mode, { name: string; icon: LucideIcon }> = {
   thread: { name: "Thread", icon: MessageSquare },
@@ -69,7 +69,7 @@ export function ModeTabs() {
           );
           if (id === "thread") return tab;
           return (
-            <ItemMenu key={id} entries={() => [{ label: `Remove ${name} from this project`, icon: X, onSelect: () => useBench.getState().drop(id) }]}>
+            <ItemMenu key={id} entries={() => [{ label: `Remove ${name} from this project`, icon: X, onSelect: () => usePlaces.getState().drop(id) }]}>
               {tab}
             </ItemMenu>
           );

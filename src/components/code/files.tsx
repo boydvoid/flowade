@@ -1,10 +1,10 @@
 // A project's files in the sidebar, under its name. A click looks at a file, a double-click keeps it open,
 // and rows can be dragged into folders.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, Columns2, Copy, ExternalLink, File, FileImage, FilePlus, Folder, FolderOpen, FolderPlus, Pencil, SquareTerminal, Trash2 } from "lucide-react";
+import { ChevronRight, Copy, ExternalLink, File, FileImage, FilePlus, Folder, FolderOpen, FolderPlus, Pencil, SquareTerminal, Trash2 } from "lucide-react";
 import { create } from "zustand";
 import type { FileMark } from "@shared/protocol";
-import { DROP_ATTR, pressToDrag, useFolderDrag } from "@/components/folder-drag";
+import { DragLabel, DROP_ATTR, pressToDrag, useFolderDrag } from "@/components/folder-drag";
 import { ItemMenu, MoreButton, useFocusAfterMenu, type MenuEntry } from "@/components/item-menu";
 import { toast } from "@/components/overlays";
 import { createFile, deleteFile, moveFile, openFile, useFound, useListing, useMarks, useOpenFolders, useProjectFolders, useUnsaved } from "@/lib/files";
@@ -119,7 +119,7 @@ export function Files({ query, onList }: { query: string; onList: (items: PanelC
 
   // The file in the focused tab is brought into view, out of whatever is closed around it.
   const current = usePanels((s) => {
-    const front = s.bench ? s.panes.find((p) => p.id === "code")?.active : s.focused;
+    const front = s.panes.find((p) => p.id === "code")?.active;
     const content = s.panels.find((p) => p.key === front)?.content;
     return content?.kind === "file" ? fileKey(content.root, content.path) : null;
   });
@@ -135,10 +135,10 @@ export function Files({ query, onList }: { query: string; onList: (items: PanelC
   const currentAt = indexOf(current);
   useLayoutEffect(() => show(currentAt), [current, currentAt < 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pick = (row: TreeRow, how: { keep?: boolean; split?: boolean } = {}) => {
+  const pick = (row: TreeRow, how: { keep?: boolean } = {}) => {
     useCursor.setState({ key: row.key });
     if (row.folder) openFolder(row.root, row.path, !row.open);
-    else openFile(row, { keep: how.keep ?? false, mode: how.split ? "split" : "tab" });
+    else openFile(row, { keep: how.keep ?? false });
   };
 
   const onKey = (event: React.KeyboardEvent) => {
@@ -153,7 +153,7 @@ export function Files({ query, onList }: { query: string; onList: (items: PanelC
     };
     if (event.metaKey) {
       if (event.key === "Backspace" && row?.path) deleteFile(row.root, row.path, row.folder);
-      else if (event.key === "Enter" && row && !row.folder) pick(row, { split: true });
+      else if (event.key === "Enter" && row && !row.folder) pick(row);
       else return;
     } else if (event.key === "ArrowDown") go(at + 1);
     else if (event.key === "ArrowUp") go(Math.max(0, at - 1));
@@ -175,6 +175,7 @@ export function Files({ query, onList }: { query: string; onList: (items: PanelC
   const overTop = useFolderDrag((s) => s.over !== null && s.over === top);
   return (
     <>
+      <DragLabel />
       <div
         ref={list}
         role="tree"
@@ -249,13 +250,13 @@ function FileRow({
   changed: boolean;
   /** The folder it is in, when the rows aren't a tree. */
   where: string | null;
-  onPick: (row: TreeRow, how?: { keep?: boolean; split?: boolean }) => void;
+  onPick: (row: TreeRow, how?: { keep?: boolean }) => void;
 }) {
   const { key, root, path, name, folder, open, ignored } = row;
   const renaming = useNaming((s) => s.renaming === key);
   const unsaved = useUnsaved((s) => Boolean(s.keys[key]));
   const over = useFolderDrag((s) => folder && s.over === key);
-  const entries = () => rowMenu(row, () => onPick(row, { split: true }));
+  const entries = () => rowMenu(row);
   const Icon = folder ? (open ? FolderOpen : Folder) : /\.(png|jpe?g|gif|webp|avif|ico|svg|bmp)$/i.test(name) ? FileImage : File;
   const shown = mark && MARKS[mark];
 
@@ -288,7 +289,7 @@ function FileRow({
         {...{ [DROP_ATTR]: folder ? key : fileKey(root, parentOf(path)) }}
         style={style}
         onPointerDown={drag}
-        onClick={(event) => !renaming && onPick(row, { split: event.metaKey })}
+        onClick={() => !renaming && onPick(row)}
         onDoubleClick={() => !renaming && !folder && onPick(row, { keep: true })}
         className={`group/row absolute inset-x-0 flex cursor-default items-center gap-1.5 rounded-control pr-2 text-[12.5px] ${
           over ? "bg-accent/15 text-ink" : current ? "bg-fill-strong text-ink" : "text-ink-2 hover:bg-fill data-[state=open]:bg-fill"
@@ -327,13 +328,12 @@ function FileRow({
   );
 }
 
-function rowMenu({ root, path, folder, key }: TreeRow, split: () => void): MenuEntry[] {
+function rowMenu({ root, path, folder, key }: TreeRow): MenuEntry[] {
   const inside = { root, folder: folder ? path : parentOf(path) };
   const full = path ? `${root}/${path}` : root;
   const copy = (text: string) => void navigator.clipboard.writeText(text).then(() => toast("Copied"));
   const outside = (where: "finder" | "terminal" | "app") => void hostCall("system.open", { path: full, in: where }).catch(failed);
   return [
-    !folder && { label: "Open in a new split", icon: Columns2, shortcut: "⌘↵", onSelect: split },
     !folder && { label: "Open in its app", icon: ExternalLink, onSelect: () => outside("app") },
     "-",
     { label: "New file", icon: FilePlus, onSelect: () => startNew([root], "file", inside) },

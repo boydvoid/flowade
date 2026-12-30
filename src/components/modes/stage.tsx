@@ -1,4 +1,4 @@
-// The screen of the window with modes: what the mode shows, and the box over it. Settings, the Inbox and the like
+// The screen: what the mode shows, and the box over it. Settings, the Inbox and the like
 // have it to themselves until they are closed.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, FilePlus, FileText, FolderPlus, Frame, Globe, Palette, Plus, Search, X } from "lucide-react";
@@ -8,14 +8,14 @@ import { Files, startNew } from "@/components/code/files";
 import { MoreButton, type MenuEntry } from "@/components/item-menu";
 import { newDesign } from "@/components/overlays";
 import { useDescribe } from "@/components/panels/describe";
-import { contentKey, PanelBody } from "@/components/panels/splits";
-import { openFromList } from "@/components/sidebar-list";
-import { TerminalPanel } from "@/components/terminal/dock";
-import type { Piece, Tool } from "@/lib/bench";
+import { contentKey, PanelBody } from "@/components/panels/body";
+import { TerminalPanel } from "@/components/terminal/panel";
 import { designIcon, useCanvases } from "@/lib/designs";
+import { openFile } from "@/lib/files";
 import { useMode } from "@/lib/modes";
 import { useCreateNote, useNotes } from "@/lib/notes";
 import { PanelKeyContext, ProjectContext, tabsOf, usePanels, type Panel, type PanelContent } from "@/lib/panels";
+import type { Piece, Tool } from "@/lib/places";
 import { useProjects } from "@/lib/threads";
 import { ModesBox } from "./box";
 
@@ -135,7 +135,7 @@ function Tree() {
   if (!project?.folders.length) return null;
   return (
     <nav className="tree" aria-label="Files">
-      <TreeHead project={project} query={query} onQuery={setQuery} onEnter={() => query && first.current && openFromList(first.current)} />
+      <TreeHead project={project} query={query} onQuery={setQuery} onEnter={() => query && first.current?.kind === "file" && openFile(first.current, { keep: false })} />
       <div data-list className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 [scrollbar-width:none]" style={{ "--start": "24px" } as React.CSSProperties}>
         <ProjectContext.Provider value={project.id}>
           <div data-groups className="pb-[max(8px,var(--over-box,0px))]">

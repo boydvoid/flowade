@@ -156,7 +156,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
     if (!el) return;
     const watcher = new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = el;
-      // Out of sight, behind what has the bench to itself.
+      // Out of sight, behind what has the screen to itself.
       if (!width || !height) return;
       const last = lastRoom.current;
       lastRoom.current = { width, height };
@@ -866,7 +866,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
               trigger={({ toggle }) => <Picker onClick={toggle}>{Math.round(at.zoom * 100)}%</Picker>}
             />
           )}
-          <MoreButton entries={() => (component ? componentMenu(canvas, placed[0]!) : menu(canvas, { rename: false }))} className="flex" />
+          <MoreButton entries={() => (component ? componentMenu(canvas, placed[0]!) : menu(canvas))} className="flex" />
           <button
             type="button"
             title={details ? "Hide details" : "Show details"}
@@ -945,7 +945,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
                   );
                 })}
                 {surface.current && (
-                  <AgentsHere agents={agents} view={at} room={{ width: surface.current.clientWidth, height: surface.current.clientHeight }} loaded={loaded} find={changed} />
+                  <AgentsHere agents={agents} view={at} loaded={loaded} find={changed} />
                 )}
                 {hover && !panning && <Outline box={outline(hover.frameId, hover.hit.box)} label={null} />}
                 {pickedIn(selection).map(({ frameId, hit }) => (

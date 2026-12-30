@@ -205,17 +205,6 @@
   .bench-window[data-list="hidden"] .top > .show-list {
     display: grid;
   }
-
-  /* How the themes draw it. */
-  [data-theme="cyanotype"] .bench-window {
-    background:
-      linear-gradient(var(--band-line) 1px, transparent 1px) 0 0 / 100% 20px,
-      linear-gradient(90deg, var(--band-line) 1px, transparent 1px) 0 0 / 20px 100%,
-      var(--chrome);
-  }
-  [data-theme="greenbar"] .bench-window .panel {
-    border: 1px solid var(--line-strong);
-  }
 </style>
 
 <div class="bench-window" data-list="{list}" data-chat="{chat}" data-theirs="{theirs}" data-mine="{mine}">

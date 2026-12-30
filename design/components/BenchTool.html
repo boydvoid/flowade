@@ -40,11 +40,6 @@
       display: none;
     }
   }
-
-  /* How the themes draw it. */
-  [data-theme="clear"] .bench-tool[aria-pressed="true"] {
-    border: 2px solid var(--ink);
-  }
 </style>
 
 <button class="bench-tool" data-tool="{at}" aria-pressed="{on|false}" aria-label="{name}" title="{name} ({key})"><Icon name="{icon}" /><span class="word">{name}</span><span class="live"><slot name="live"></slot></span></button>

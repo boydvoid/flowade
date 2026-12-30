@@ -37,7 +37,7 @@ import {
 } from "@/lib/notes";
 import { folderLabel, folderRows, useFolders } from "@/lib/folders";
 import { useApp } from "@/lib/store";
-import { useOnlyProject, usePanelKey, usePanels, useOpenIds, useProjectId } from "@/lib/panels";
+import { usePanelKey, usePanels, useOpenNote, useProjectId } from "@/lib/panels";
 import { ago, projectColor, useProjects, useThreads } from "@/lib/threads";
 import { ItemMenu } from "@/components/item-menu";
 import { useNoteMenu } from "@/components/menus";
@@ -103,7 +103,7 @@ export function NoteList() {
   const noteMenu = useNoteMenu();
   const notes = useNotes();
   const openNote = useApp((s) => s.openNote);
-  const openIds = useOpenIds("note");
+  const openNow = useOpenNote();
   const folders = useFolders();
   const { make, pending } = useNewNote();
   const [searching, setSearching] = useState(false);
@@ -115,7 +115,7 @@ export function NoteList() {
   }, []);
 
   const q = query.trim().toLowerCase();
-  const only = useOnlyProject();
+  const only = usePanels((s) => s.project);
   const visible = sorted(notes.data ?? []).filter(
     (n) => (!only || (n.projectId ?? PERSONAL_PROJECT) === only) && (!q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q)),
   );
@@ -187,12 +187,12 @@ export function NoteList() {
                 const line = preview(note);
                 const folder = folderLabel(folders.data ?? [], note.folderId);
                 return (
-                  <ItemMenu key={note.id} entries={() => noteMenu(note, { rename: false })}>
+                  <ItemMenu key={note.id} entries={() => noteMenu(note)}>
                   <button
                     type="button"
-                    onClick={(event) => openNote(note.id, { mode: event.metaKey ? "split" : "beside" })}
+                    onClick={() => openNote(note.id)}
                     className={`flex flex-col gap-0.5 rounded-control px-2 py-1.5 text-left ${
-                      openIds.includes(note.id) ? "bg-fill-strong" : "hover:bg-fill data-[state=open]:bg-fill"
+                      openNow === note.id ? "bg-fill-strong" : "hover:bg-fill data-[state=open]:bg-fill"
                     }`}
                   >
                     <span className="flex items-center gap-2">

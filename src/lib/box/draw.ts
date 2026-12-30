@@ -1,7 +1,6 @@
 // Draws the message box as the agent itself: its body, and a head that follows the text
 // (design/components/Alive.html, design/three/box.js). One Three.js renderer draws every box on
 // screen, each into a canvas of its own. Loaded when the first one shows (components/box.tsx).
-// On a panel it is the same body, smaller and with its head in the middle (components/bench/perch.tsx).
 // Under what ⌘K finds it is larger, and grows down from its head (components/panels/jump.tsx).
 import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "three";
 import type { Feel, Mood } from "./feel";
@@ -76,9 +75,9 @@ class Spring {
   }
 }
 
-/** One on screen: the box, the canvas behind it, and what happens to it. With `perch` it is on a panel, this many times its size and with its head in the middle. With `down` it grows down, and its head comes up from inside as it opens. */
-export type Drawn = { box: HTMLElement; canvas: HTMLCanvasElement; feel: Feel; perch?: number; down?: boolean };
-const fresh = (tall: number, perch: boolean, down: boolean) => ({
+/** One on screen: the box, the canvas behind it, and what happens to it. With `down` it grows down, and its head comes up from inside as it opens. */
+export type Drawn = { box: HTMLElement; canvas: HTMLCanvasElement; feel: Feel; down?: boolean };
+const fresh = (tall: number, down: boolean) => ({
   own: (made++ % 7) * 1.9,
   was: null as keyof typeof POSES | null,
   since: 0,
@@ -101,7 +100,7 @@ const fresh = (tall: number, perch: boolean, down: boolean) => ({
   colors: { body: [0, 0, 0, 1], ink: [0, 0, 0, 1], line: [0, 0, 0, 0], tone: null } as Colors,
   /** When it was last looked at, drawn or not. */
   seen: 0,
-  x: new Spring(perch ? 0 : 62, 90, 15),
+  x: new Spring(62, 90, 15),
   rise: new Spring(down ? POSES.away.rise : 20, 210, 15),
   tall: new Spring(tall, 260, 21),
   open: new Spring(1, 260, 24),
@@ -203,10 +202,10 @@ const MOVING = 1.5;
 const winkOf = (it: State, now: number) => (now + it.own * 3) % 4.3;
 
 /** How many frames a second it needs now. None when it would look the same. */
-function paceOf({ feel, perch, down, box }: Drawn, it: State, mood: keyof typeof POSES, now: number): number {
+function paceOf({ feel, down, box }: Drawn, it: State, mood: keyof typeof POSES, now: number): number {
   const recent = mood !== it.was || it.sized || now - max(it.moodAt, it.morphAt, it.wornAt, feel.typedAt, feel.sentAt, feel.sees?.at ?? -99) < 1.5;
   if (recent || feel.push || mood === "type" || mood === "listen" || mood === "finish") return QUICK;
-  if (!perch && !down && box.offsetHeight !== Math.round(it.tall.at)) return QUICK;
+  if (!down && box.offsetHeight !== Math.round(it.tall.at)) return QUICK;
   if (mood === "sleep" || still.matches) return 0;
   if (mood === "ask" || mood === "work" || (it.to && mood !== "done")) return QUICK;
   if (winkOf(it, now) < 0.2) return QUICK;
@@ -240,12 +239,12 @@ function draw(one: Drawn, it: State, now: number): number {
   return worn ? QUICK : pace;
 }
 
-function paint({ box: el, canvas, feel, perch, down }: Drawn, it: State, now: number, mood: keyof typeof POSES): boolean {
+function paint({ box: el, canvas, feel, down }: Drawn, it: State, now: number, mood: keyof typeof POSES): boolean {
   const sent = now - feel.sentAt;
   const box = el.getBoundingClientRect();
   // From here on everything is in pixels of its own size.
-  const w = el.offsetWidth / (perch ?? 1);
-  const h = el.offsetHeight / (perch ?? 1);
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
   if (!w || box.bottom < -40 || box.top > innerHeight + TOP || box.right < 0 || box.left > innerWidth) return false;
   const by = box.width / w || 1;
   const sharp = min(3, by * (devicePixelRatio || 1));
@@ -270,12 +269,12 @@ function paint({ box: el, canvas, feel, perch, down }: Drawn, it: State, now: nu
 
   const [cx] = feel.caret;
   // On a panel it stays in the middle.
-  const x = perch ? w / 2 + it.x.to(0, dt) : it.x.to(between(48, 62 + (cx - 62) * pose.follow, max(48, w - 48)), dt);
+  const x = it.x.to(between(48, 62 + (cx - 62) * pose.follow, max(48, w - 48)), dt);
   const hop = mood === "ask" ? 9 * max(0, sin(spent * 6)) * (spent % 2.6 < 1.05 ? 1 : 0) : mood === "done" ? 14 * abs(sin(spent * 7)) * exp(-spent * 2.2) : 0;
   // It gulps: down, then up as the message leaves.
   const gulp = sent < 0.6 ? -13 * sin(min(1, sent / 0.28) * PI) : 0;
   const breath = live * sin(now * 1.5 + it.own);
-  const rise = it.rise.to(pose.rise + (perch && mood !== "sleep" ? (mood === "failed" ? 15 : 6) : 0) + (live && mood === "listen" ? 5 * it.voice[0]! : 0) + gulp, dt) + breath * 0.9 + hop * live;
+  const rise = it.rise.to(pose.rise + (live && mood === "listen" ? 5 * it.voice[0]! : 0) + gulp, dt) + breath * 0.9 + hop * live;
 
   // How loud it is, a step at a time, so it can run along the edge.
   if (now - it.heard > 0.045) {
@@ -287,7 +286,7 @@ function paint({ box: el, canvas, feel, perch, down }: Drawn, it: State, now: nu
 
   // What its head is now. A panel's stays round when it has something to say, since there is no room over it.
   const says = mood === "ask" || mood === "done";
-  const wants: Form | null = says ? (!perch && (mood === "ask" || spent < 1.5) ? mood : null) : mood in SHAPES ? (mood as Form) : null;
+  const wants: Form | null = says ? (mood === "ask" || spent < 1.5 ? mood : null) : mood in SHAPES ? (mood as Form) : null;
   // A quick step still stays long enough to be seen, unless there is something to say.
   if (wants !== it.to && now - it.morphAt >= (it.to && wants && !says ? LEAST : FLOW)) {
     it.from = it.to;
@@ -329,7 +328,7 @@ function paint({ box: el, canvas, feel, perch, down }: Drawn, it: State, now: nu
   const open = it.open.to(pose.open + (mood === "type" ? quick : 0), dt) * (live && wink < 0.15 && !pose.face && !(form && SHAPES[form].face) ? 1 - sin((wink / 0.15) * PI) : 1);
 
   // A new line pushes its top edge up, and it lands after the text has.
-  const tall = perch || down ? h : it.tall.to(h, dt);
+  const tall = down ? h : it.tall.to(h, dt);
   if (feel.push) {
     it.wide.speed += feel.push[0];
     it.high.speed += feel.push[1];
@@ -440,7 +439,7 @@ export function show(one: Drawn): () => void {
     addEventListener("resize", onScreen);
     for (const name of WAKES) addEventListener(name, wake, { capture: true, passive: true });
   }
-  const state = fresh(one.box.offsetHeight, one.perch !== undefined, !!one.down);
+  const state = fresh(one.box.offsetHeight, !!one.down);
   state.since = performance.now() / 1000;
   all.set(one, state);
   sizes.observe(one.box);

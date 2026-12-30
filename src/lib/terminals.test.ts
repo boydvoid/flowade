@@ -49,13 +49,12 @@ test("a split takes the keyboard, and closing it gives the space and the keyboar
   expect(frontTab(s())!.root).toEqual({ kind: "shell", id: first });
 });
 
-test("closing the last shell closes the dock", () => {
+test("the terminals stay a mode when the last one closes", () => {
   const a = s().add();
   const b = s().add();
   s().remove([b]);
-  expect(s().open).toBe(true);
   s().remove([a]);
-  expect(s().open).toBe(false);
+  expect(s().open).toBe(true);
   expect(s().tabs).toEqual([]);
 });
 

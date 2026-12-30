@@ -2,7 +2,8 @@
 import { beforeEach, expect, test } from "bun:test";
 const store = new Map<string, string>();
 (globalThis as any).window = globalThis; (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
-const { openChatIn, partsOf, sendTo, takeOut, takeSent, useSent } = await import("./sent");
+const { openChat, partsOf, sendTo, takeOut, takeSent, useSent } = await import("./sent");
+const { usePanels } = await import("./panels");
 const { DESIGN_FORMAT } = await import("./designs");
 
 const canvas = { id: "c", kind: "pages", name: "Pairing", folder: "/r/design/pairing", root: "/r", frames: [{ id: "f", name: "Compare", file: "pages/Compare.html" }] } as any;
@@ -12,15 +13,11 @@ const waits = (chat: string) => (useSent.getState().byChat[chat] ?? []).map((par
 
 beforeEach(() => useSent.setState({ byChat: {}, asked: null }));
 
-test("the open chat is the one over a panel, then the one at the side, then a thread in a split", () => {
-  const at = (id: string | null) => ({ key: "k", content: { kind: "thread", id }, pane: "p", openedBy: null }) as any;
-  const state = { bench: true, chat: { open: true, threadId: "side" }, panes: [{ id: "p", active: "k", size: 1 }], panels: [at("split")], focused: null } as any;
-  expect(openChatIn(state, { threadId: "over" })).toBe("over");
-  expect(openChatIn(state, { threadId: null })).toBe("new");
-  expect(openChatIn(state, null)).toBe("side");
-  const closed = { ...state, chat: { open: false, threadId: "side" } };
-  expect(openChatIn(closed, null)).toBeNull();
-  expect(openChatIn({ ...closed, bench: false }, null)).toBe("split");
+test("the open chat is the thread the window has, or a new one", () => {
+  usePanels.getState().setChat({ threadId: "t" });
+  expect(openChat()).toBe("t");
+  usePanels.getState().setChat({ threadId: null });
+  expect(openChat()).toBe("new");
 });
 
 test("things add up in a chat's box, once each, and can be taken out", () => {

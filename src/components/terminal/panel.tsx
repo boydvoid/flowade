@@ -1,75 +1,54 @@
-// The terminal dock, from design/screens/terminal.elyx: under the splits, with a strip of
-// terminals and the front one's shells in splits.
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Columns2, Copy, Eraser, Plus, Rows2, SquareTerminal, X, type LucideIcon } from "lucide-react";
+// The terminal, from design/screens/terminal.elyx: a strip of terminals and the front one's shells in splits.
+import { useEffect, useRef, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { Columns2, Copy, Eraser, Plus, Rows2, SquareTerminal, X, type LucideIcon } from "lucide-react";
 import { ItemMenu, type MenuEntry } from "@/components/item-menu";
 import { toast } from "@/components/overlays";
-import { ease, spring } from "@/lib/motion";
+import { ease } from "@/lib/motion";
 import { usePanels } from "@/lib/panels";
 import { layoutOf, shellIds, type Edge } from "@/lib/terminal-layout";
 import {
   attach,
   clearShell,
   closeShells,
-  DOCK_ATTR,
+  TERMINAL_ATTR,
   focusShell,
   newTerminal,
   refreshInfo,
   selectionOf,
   setFolderSource,
   splitTerminal,
-  toggleDock,
   useShellInfo,
 } from "@/lib/terminal-sessions";
-import { MIN_DOCK_HEIGHT, useTerminals, type TerminalTab } from "@/lib/terminals";
+import { useTerminals, type TerminalTab } from "@/lib/terminals";
 import { useProjects, useThreads } from "@/lib/threads";
 
-/** The gap above the dock, which is also the handle that resizes it. */
-const HANDLE = 8;
-/** What the splits above always keep. */
-const MIN_ABOVE = 160;
 const MIN_SHELL = 80;
 const INFO_MS = 1500;
 
-/** New terminals open where the focused thread works, or in the folder of the project last used. */
+/** New terminals open where the thread works, or in the folder of the project. */
 export function useFolderSource() {
   const threads = useThreads().data;
   const projects = useProjects().data;
   useEffect(() => {
     setFolderSource(() => {
-      const { panels, focused, project, bench, chat } = usePanels.getState();
-      const content = panels.find((p) => p.key === focused)?.content;
-      const id = bench ? chat.threadId : content?.kind === "thread" ? content.id : content?.kind === "changes" ? content.threadId : null;
-      const thread = id ? threads?.find((t) => t.id === id) : null;
+      const { project, chat } = usePanels.getState();
+      const thread = threads?.find((t) => t.id === chat.threadId);
       return thread?.cwd ?? projects?.find((p) => p.id === project)?.folders[0] ?? null;
     });
   }, [threads, projects]);
 }
 
-/** The height of the column the dock shares with the splits. */
-function useColumnHeight(ref: React.RefObject<HTMLElement | null>) {
-  const [height, setHeight] = useState(Infinity);
-  useEffect(() => {
-    const column = ref.current?.parentElement;
-    if (!column) return;
-    const watch = new ResizeObserver(() => setHeight(column.clientHeight));
-    watch.observe(column);
-    return () => watch.disconnect();
-  }, [ref]);
-  return height;
-}
-
 /** Keeps a terminal there while they show, and their names on what each shell is doing. */
-function useShells(open: boolean, tabs: TerminalTab[]) {
+function useShells(tabs: TerminalTab[]) {
   useEffect(() => {
-    if (open && !useTerminals.getState().tabs.length) useTerminals.getState().add();
-  }, [open]);
+    if (!useTerminals.getState().tabs.length) useTerminals.getState().add();
+  }, []);
 
   // Names follow what each shell is doing.
   const shells = tabs.flatMap((t) => shellIds(t.root)).join(" ");
   useEffect(() => {
-    if (!open || !shells) return;
+    if (!shells) return;
     const look = () => void refreshInfo(shells.split(" ")).catch(() => {});
     const soon = setTimeout(look, 300);
     const timer = setInterval(look, INFO_MS);
@@ -77,98 +56,24 @@ function useShells(open: boolean, tabs: TerminalTab[]) {
       clearTimeout(soon);
       clearInterval(timer);
     };
-  }, [open, shells]);
+  }, [shells]);
 }
 
-/** The terminals as a panel on the bench, which has its own header and close button. */
+/** The terminals of the project. */
 export function TerminalPanel() {
   const tabs = useTerminals((s) => s.tabs);
   const active = useTerminals((s) => s.active);
-  useShells(true, tabs);
+  useShells(tabs);
   const front = tabs.find((t) => t.id === active);
   return (
-    <section {...{ [DOCK_ATTR]: "" }} aria-label="Terminal" className="flex min-h-0 min-w-0 flex-1 flex-col bg-terminal">
-      <Strip tabs={tabs} active={active} inPanel />
+    <section {...{ [TERMINAL_ATTR]: "" }} aria-label="Terminal" className="flex min-h-0 min-w-0 flex-1 flex-col bg-terminal">
+      <Strip tabs={tabs} active={active} />
       {front && <Shells key={front.id} tab={front} />}
     </section>
   );
 }
 
-export function TerminalDock() {
-  useFolderSource();
-  const open = useTerminals((s) => s.open);
-  const wanted = useTerminals((s) => s.height);
-  const setHeight = useTerminals((s) => s.setHeight);
-  const tabs = useTerminals((s) => s.tabs);
-  const active = useTerminals((s) => s.active);
-  const front = tabs.find((t) => t.id === active);
-  useShells(open, tabs);
-  const drag = useRef<{ y: number; height: number } | null>(null);
-  const marker = useRef<HTMLSpanElement>(null);
-  const column = useColumnHeight(marker);
-  const max = column - MIN_ABOVE - HANDLE;
-  // A smaller window shrinks the dock without forgetting the height it was given.
-  const height = Math.max(MIN_DOCK_HEIGHT, Math.min(max, wanted));
-  const [resizing, setResizing] = useState(false);
-
-  const endDrag = () => {
-    drag.current = null;
-    setResizing(false);
-  };
-
-  return (
-    <>
-    <span ref={marker} hidden />
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          key="dock"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: height + HANDLE, opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={resizing ? { duration: 0 } : spring}
-          className="shrink-0 overflow-hidden"
-        >
-          {/* Full height while it slides, so the shells don't resize on every frame. */}
-          <div className="flex flex-col" style={{ height: height + HANDLE }}>
-          <div
-            role="separator"
-            aria-orientation="horizontal"
-            title="Drag to resize"
-            onPointerDown={(event) => {
-              drag.current = { y: event.clientY, height };
-              setResizing(true);
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              const d = drag.current;
-              if (!d) return;
-              setHeight(Math.round(Math.max(MIN_DOCK_HEIGHT, Math.min(max, d.height + d.y - event.clientY))));
-            }}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            className="group flex shrink-0 cursor-row-resize flex-col justify-center"
-            style={{ height: HANDLE }}
-          >
-            <span className="mx-3 h-[2px] rounded-full bg-transparent transition-colors duration-150 group-hover:bg-accent/60 group-active:bg-accent" />
-          </div>
-          <section
-            {...{ [DOCK_ATTR]: "" }}
-            aria-label="Terminal"
-            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-terminal shadow-panel"
-          >
-            <Strip tabs={tabs} active={active} />
-            {front && <Shells key={front.id} tab={front} />}
-          </section>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-    </>
-  );
-}
-
-function Strip({ tabs, active, inPanel = false }: { tabs: TerminalTab[]; active: string | null; inPanel?: boolean }) {
+function Strip({ tabs, active }: { tabs: TerminalTab[]; active: string | null }) {
   const show = useTerminals((s) => s.show);
   return (
     // Buttons here leave the keyboard in the shell.
@@ -193,7 +98,6 @@ function Strip({ tabs, active, inPanel = false }: { tabs: TerminalTab[]; active:
       <span className="flex-1" />
       <StripButton title="Split right (⌘D)" icon={Columns2} onClick={() => void splitTerminal("row")} />
       <StripButton title="Split down (⇧⌘D)" icon={Rows2} onClick={() => void splitTerminal("column")} />
-      {!inPanel && <StripButton title="Hide the terminal (⌃`)" icon={ChevronDown} onClick={() => toggleDock({ focusFirst: false })} />}
     </div>
   );
 }

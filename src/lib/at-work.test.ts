@@ -62,3 +62,15 @@ test("a thread that already worked is picked up from its last message on", () =>
   const user = { type: "user", id: "u", text: "", at: "" } as Item;
   expect(workFrom({ ...running, cwd: "/app" } as Thread, [tool("edit", PAGE, HEADING), user, tool("run", "ls")])).toMatchObject({ is: "run", file: null });
 });
+
+test("an agent is in the place for what it does", () => {
+  expect(after().at).toBeNull();
+  expect(after(tool("read", "src/a.ts")).at).toBe("code");
+  expect(after(tool("edit", "design/pair/pages/Code.html")).at).toBe("design");
+  expect(after(tool("edit", "src/components/design/canvas.tsx")).at).toBe("code");
+  expect(after(tool("fetch", "https://a.b")).at).toBe("web");
+  const design = tool("edit", "design/styles.css");
+  // Reading leaves it where it is, and changing something else moves it.
+  expect(after(design, tool("read", "src/a.ts"), tool("search", "b")).at).toBe("design");
+  expect(after(design, tool("edit", "src/a.ts")).at).toBe("code");
+});
