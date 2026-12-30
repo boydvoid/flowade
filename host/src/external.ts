@@ -12,6 +12,7 @@ import type { Artifact, Decision, ExternalClient, ExternalSettings, Note, Thread
 import { BROWSER_TOOLS } from "./browser-tools";
 import type { Inbox } from "./inbox";
 import type { Notes } from "./notes";
+import { threadGuide } from "./artifacts";
 import { compileArtifact, KIT_VERSION } from "./kit";
 import { LineReader, LineWriter } from "./lines";
 import type { Store } from "./store";
@@ -45,6 +46,8 @@ export type ExternalDeps = {
   notes: Notes;
   /** An artifact was saved. */
   artifactSaved?: (artifact: Artifact) => void;
+  /** Puts an artifact in the transcript of the thread it was made in. */
+  show?: (threadId: string, artifact: Artifact) => void;
   inbox?: Inbox;
   /** Asks inside the thread when the caller is a live thread. Null when it isn't. */
   askInThread: (threadId: string, request: { title: string; detail: string }) => Promise<Decision> | null;
@@ -164,6 +167,28 @@ export const TOOLS: ToolDef[] = [
     right: "write",
   },
   {
+    name: "artifact_guide",
+    description: "How to write an artifact for show_artifact: the components, charts and colors there are. Read it once in a thread, before your first one.",
+    inputSchema: { type: "object", properties: {} },
+    right: "own",
+  },
+  {
+    name: "show_artifact",
+    description:
+      "Show the person an artifact in this thread, where you are now: a chart, diagram, table to sort and search, mockup, comparison or small tool they can use. Do it without being asked when seeing or trying something says it better than text, and not for what a sentence, a short list or a small Markdown table says as well. Read artifact_guide first. Give the whole app as `code`: one TSX file whose default export is a React component. If it doesn't compile, the errors come back and nothing is shown. Use `html` instead only for what the components can't do, such as a canvas game: one HTML document with everything inline. Neither has network access. Afterwards, don't describe what it shows again.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "A few words, such as “Bundle size by package”." },
+        code: { type: "string", description: "The whole TSX file." },
+        html: { type: "string", description: "One self-contained HTML document, when not using the components." },
+        replaces: { type: "string", description: "The id of one you showed in this thread, to correct a mistake in it where it is. Leave it out for a new version, which is shown here and leaves the last one as it was." },
+      },
+      required: ["title"],
+    },
+    right: "own",
+  },
+  {
     name: "context",
     description:
       "Say how full this thread's context window is: the tokens in it, the size of the window, where it is compacted automatically, and what takes the room. Check it before a long stretch of work, or when the person asks.",
@@ -209,6 +234,16 @@ function snippet(body: string, query: string, room = 60) {
 
 const json = (value: unknown): ToolResult => ({ text: JSON.stringify(value, null, 2) });
 const fail = (text: string): ToolResult => ({ text, isError: true });
+
+/** An artifact as it is saved: its TSX and what that compiles to, or its HTML. `problem` says why it can't be. */
+async function built(code: string, html: string): Promise<{ code: string; js: string; css: string; kit: string } | { html: string } | { problem: string }> {
+  if (!code.trim()) return html.trim() ? { html } : { problem: "Give the artifact's code." };
+  try {
+    return { code, ...(await compileArtifact(code)), kit: KIT_VERSION };
+  } catch (failure) {
+    return { problem: `It didn't compile, so nothing was saved:\n${failure instanceof Error ? failure.message : String(failure)}` };
+  }
+}
 
 type Connection = { caller: Caller | null; reader: LineReader; writer: LineWriter };
 
@@ -421,18 +456,31 @@ export class External {
         const title = opt(args.title) ?? artifact.title;
         const code = str(args.code);
         const html = str(args.html);
-        let saved: Artifact;
-        if (code.trim()) {
-          try {
-            const built = await compileArtifact(code);
-            saved = store.saveArtifact(artifact.id, { title, code, ...built, kit: KIT_VERSION }, this.author(caller));
-          } catch (failure) {
-            return fail(`It didn't compile, so nothing was saved:\n${failure instanceof Error ? failure.message : String(failure)}`);
-          }
-        } else if (html.trim()) saved = store.saveArtifact(artifact.id, { title, html }, this.author(caller));
-        else return fail("Give the artifact's code.");
+        const version = await built(code, html);
+        if ("problem" in version) return fail(version.problem);
+        const saved = store.saveArtifact(artifact.id, { title, ...version }, this.author(caller));
         this.deps.artifactSaved?.(saved);
         return { text: `Saved “${saved.title}”. The note shows it now.` };
+      }
+      case "artifact_guide":
+        return { text: threadGuide(store.themeFor(null)) };
+      case "show_artifact": {
+        const { threadId } = caller;
+        if (!threadId || !this.deps.show || !this.deps.liveThreads().some((live) => live.thread.id === threadId)) return fail("Only a thread that is running in FlowADE can show an artifact.");
+        const replaces = opt(args.replaces);
+        const before = replaces ? store.artifact(replaces) : null;
+        if (replaces && (!before || before.noteId !== null || before.threadId !== threadId)) return fail(`This thread hasn't shown an artifact with id ${replaces}. Leave out \`replaces\` to show a new one.`);
+        const title = opt(args.title) ?? before?.title ?? "Artifact";
+        const version = await built(str(args.code), str(args.html));
+        if ("problem" in version) return fail(version.problem);
+        // The thread can have been deleted while it compiled.
+        if (!store.thread(threadId)) return fail("This thread is gone.");
+        const author = this.author(caller);
+        const { id } = before ?? store.createArtifact({ noteId: null, threadId, title, prompt: "" }, author);
+        const saved = store.saveArtifact(id, { title, ...version }, author);
+        if (before) this.deps.artifactSaved?.(saved);
+        this.deps.show(threadId, saved);
+        return { text: `The person sees “${title}” in the thread${before ? ", in place of the one before" : ""}. Its id is ${id}.` };
       }
       default:
         return fail(`FlowADE has no tool named ${name}.`);

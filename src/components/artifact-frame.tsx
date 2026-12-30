@@ -1,7 +1,9 @@
 // Runs an artifact in a sandboxed frame. One written for the kit gets the kit, its own
 // code and CSS, and the theme as CSS variables; an HTML one is shown as it is. Either
 // way it has no network and can't reach the app.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Code2, X } from "lucide-react";
 import type { Artifact } from "@shared/protocol";
 import { themeCss, type ArtifactTheme } from "@shared/themes";
 import { Button, Spinner } from "@/components/ui";
@@ -154,5 +156,56 @@ export function ArtifactFrame({
         />
       )}
     </div>
+  );
+}
+
+/** The line over an artifact: what it is, and its buttons. */
+export function ArtifactHeader({
+  icon,
+  title,
+  byline,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  byline?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex h-10 items-center gap-2 border-b border-line pr-2 pl-3.5">
+      <span className="flex shrink-0">{icon}</span>
+      <span className="min-w-0 shrink truncate font-medium text-ink">{title}</span>
+      {byline && <span className="min-w-0 shrink-[2] truncate text-[11.5px] whitespace-nowrap text-ink-3">{byline}</span>}
+      <span className="flex-1" />
+      {children}
+    </div>
+  );
+}
+
+/** An artifact over the whole window. Esc or a click beside it closes it. */
+export function FullView({ artifact, theme, onClose }: { artifact: Artifact; theme: ArtifactTheme | undefined; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  // On the page itself: a panel that moves would hold what is fixed in it.
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-8" onMouseDown={onClose}>
+      <div
+        onMouseDown={(event) => event.stopPropagation()}
+        className="flex h-full w-full max-w-[1200px] flex-col overflow-hidden rounded-sheet border border-line bg-lifted shadow-sheet"
+      >
+        <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line pr-2 pl-4">
+          <Code2 size={14} strokeWidth={1.75} className="text-accent" />
+          <span className="flex-1 font-medium">{artifact.title}</span>
+          <button type="button" title="Close" onClick={onClose} className="flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-fill">
+            <X size={14} strokeWidth={1.75} />
+          </button>
+        </div>
+        <ArtifactFrame fill artifact={artifact} theme={theme} title={artifact.title} />
+      </div>
+    </div>,
+    document.body,
   );
 }

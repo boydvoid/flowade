@@ -8,6 +8,7 @@ import type {
   ChangesAt,
   DesignPin,
   Attention,
+  Artifact,
   BranchChoice,
   Decision,
   Item,
@@ -714,6 +715,12 @@ export class Engine {
   noteGit(id: string, kind: "committed" | "pullRequest", title: string, detail: string, outcome: string, url?: string) {
     this.add(id, { type: "notice", id: `notice:${Bun.randomUUIDv7()}`, kind, title, detail, resetsAt: null, ...(url && { url }) });
     this.save(id, { outcome });
+  }
+
+  /** Shows an artifact in its thread, where the agent is now. */
+  showArtifact(id: string, artifact: Artifact) {
+    this.require(id);
+    this.add(id, { type: "artifact", id: `artifact:${artifact.id}`, artifactId: artifact.id, title: artifact.title });
   }
 
   /** What was said in a thread, for writing about its work. */

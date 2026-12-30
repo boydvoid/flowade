@@ -131,6 +131,7 @@ describe("threads and External access", () => {
 
   function engine() {
     const started: { mcp: unknown }[] = [];
+    const saved: string[] = [];
     const adapter: Adapter = {
       models: async () => [],
       start(options) {
@@ -154,8 +155,10 @@ describe("threads and External access", () => {
       inbox,
       askInThread: (threadId, request) => eng.requestApproval(threadId, request),
       liveThreads: () => eng.liveThreads(),
+      show: (threadId, artifact) => eng.showArtifact(threadId, artifact),
+      artifactSaved: (artifact) => saved.push(artifact.id),
     });
-    return { eng, ext, started };
+    return { eng, ext, started, saved };
   }
 
   async function thread(eng: Engine) {
@@ -178,6 +181,35 @@ describe("threads and External access", () => {
     const note = parse((await ext.call("create_note", { title: "From the thread", body: "" }, { client: "Claude Code", threadId: made.id })).text);
     expect(note.project_id).toBe(made.projectId);
     expect(store.links({ threadId: made.id }).map((link) => link.targetId)).toEqual([note.id as string]);
+  });
+
+  test("a thread shows an artifact where it is, can correct it, and takes it along when deleted", async () => {
+    const { eng, ext, saved } = engine();
+    const made = await thread(eng);
+    const caller = { client: "Claude Code", threadId: made.id };
+    const shown = () => store.items(made.id).filter((item) => item.type === "artifact");
+    const code = (text: string) => `export default function App() { return <p>${text}</p>; }`;
+    expect((await ext.call("artifact_guide", {}, caller)).text).toContain("@/components/artifact");
+
+    expect(await ext.call("show_artifact", { title: "Sizes", code: "export default <" }, caller)).toMatchObject({ isError: true, text: expect.stringContaining("didn't compile") });
+    expect(shown()).toEqual([]);
+
+    expect((await ext.call("show_artifact", { title: "Sizes", code: code("one") }, caller)).isError).toBeUndefined();
+    const [item] = shown();
+    const id = (item as { artifactId: string }).artifactId;
+    expect(item).toMatchObject({ title: "Sizes" });
+    expect(store.artifact(id)).toMatchObject({ noteId: null, threadId: made.id, js: expect.stringContaining("one") });
+
+    await ext.call("show_artifact", { title: "Sizes, right", code: code("two"), replaces: id }, caller);
+    expect(shown()).toMatchObject([{ artifactId: id, title: "Sizes, right" }]);
+    expect(store.artifact(id)!.js).toContain("two");
+    expect(saved).toEqual([id]);
+
+    const other = await thread(eng);
+    expect((await ext.call("show_artifact", { title: "x", html: "<p/>", replaces: id }, { ...caller, threadId: other.id })).isError).toBe(true);
+    expect((await ext.call("show_artifact", { title: "x", html: "<p/>" }, outside)).isError).toBe(true);
+    store.deleteThread(made.id);
+    expect(store.artifact(id)).toBeNull();
   });
 
   test("a deletion waits as an approval in the thread, which the Inbox can answer", async () => {

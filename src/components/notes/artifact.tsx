@@ -7,8 +7,7 @@ import { Check, Code2, ExternalLink, Square, Trash2, X } from "lucide-react";
 import { AgentIcon } from "@/components/agent-icon";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { isBuilt, type Artifact, type Note } from "@shared/protocol";
-import type { ArtifactTheme } from "@shared/themes";
-import { ArtifactFrame } from "@/components/artifact-frame";
+import { ArtifactFrame, ArtifactHeader as Header, FullView } from "@/components/artifact-frame";
 import { toast } from "@/components/overlays";
 import { ProviderModelPicker, shortName, useRunnableProviders } from "@/components/agents/composer";
 import { QuestionCard } from "@/components/agents/question";
@@ -47,7 +46,7 @@ export function ArtifactBlock({ node, deleteNode, selected }: ReactNodeViewProps
       ) : !artifact ? (
         <AskForm id={id} note={note} onCancel={deleteNode} />
       ) : (
-        <Live artifact={artifact} onRemove={deleteNode} />
+        <Live artifact={artifact} noteId={note.id} onRemove={deleteNode} />
       )}
     </NodeViewWrapper>
   );
@@ -149,7 +148,7 @@ function AskForm({ id, note, onCancel }: { id: string; note: Note; onCancel: () 
   );
 }
 
-function Live({ artifact, onRemove }: { artifact: Artifact; onRemove: () => void }) {
+function Live({ artifact, noteId, onRemove }: { artifact: Artifact; noteId: string; onRemove: () => void }) {
   const data = useThread(artifact.threadId);
   const { list } = useRunnableProviders();
   const thread = data.data?.thread;
@@ -262,7 +261,7 @@ function Live({ artifact, onRemove }: { artifact: Artifact; onRemove: () => void
           busy={ask.isPending}
           onCancel={() => setChanging(false)}
           onSubmit={async (text) => {
-            await ask.mutateAsync({ id: artifact.id, noteId: artifact.noteId, prompt: text });
+            await ask.mutateAsync({ id: artifact.id, noteId, prompt: text });
             setChanging(false);
           }}
         />
@@ -320,7 +319,7 @@ function Live({ artifact, onRemove }: { artifact: Artifact; onRemove: () => void
                   Continue
                 </Button>
               ) : (
-                <Button onClick={() => void ask.mutateAsync({ id: artifact.id, noteId: artifact.noteId, prompt: artifact.prompt })}>
+                <Button onClick={() => void ask.mutateAsync({ id: artifact.id, noteId, prompt: artifact.prompt })}>
                   Try again
                 </Button>
               )}
@@ -339,34 +338,12 @@ function Live({ artifact, onRemove }: { artifact: Artifact; onRemove: () => void
               ? undefined
               : (error) =>
                   void ask
-                    .mutateAsync({ id: artifact.id, noteId: artifact.noteId, prompt: `Fix the error it hits when it runs: ${error}` })
+                    .mutateAsync({ id: artifact.id, noteId, prompt: `Fix the error it hits when it runs: ${error}` })
                     .catch((failure: unknown) => toast(failure instanceof Error ? failure.message : String(failure)))
           }
         />
       )}
       {full && built && <FullView artifact={artifact} theme={theme} onClose={() => setFull(false)} />}
-    </div>
-  );
-}
-
-function Header({
-  icon,
-  title,
-  byline,
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  byline?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="flex h-10 items-center gap-2 border-b border-line pr-2 pl-3.5">
-      <span className="flex shrink-0">{icon}</span>
-      <span className="min-w-0 shrink truncate font-medium text-ink">{title}</span>
-      {byline && <span className="min-w-0 shrink-[2] truncate text-[11.5px] whitespace-nowrap text-ink-3">{byline}</span>}
-      <span className="flex-1" />
-      {children}
     </div>
   );
 }
@@ -408,31 +385,6 @@ function ChangeForm({
         </Button>
       </div>
       {error && <p className="m-0 text-[12px] text-bad select-text">{error}</p>}
-    </div>
-  );
-}
-
-function FullView({ artifact, theme, onClose }: { artifact: Artifact; theme: ArtifactTheme | undefined; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-8" onMouseDown={onClose}>
-      <div
-        onMouseDown={(event) => event.stopPropagation()}
-        className="flex h-full w-full max-w-[1200px] flex-col overflow-hidden rounded-sheet border border-line bg-lifted shadow-sheet"
-      >
-        <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line pr-2 pl-4">
-          <Code2 size={14} strokeWidth={1.75} className="text-accent" />
-          <span className="flex-1 font-medium">{artifact.title}</span>
-          <button type="button" title="Close" onClick={onClose} className="flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-fill">
-            <X size={14} strokeWidth={1.75} />
-          </button>
-        </div>
-        <ArtifactFrame fill artifact={artifact} theme={theme} title={artifact.title} />
-      </div>
     </div>
   );
 }

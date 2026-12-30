@@ -1,4 +1,4 @@
-<!-- A small app an agent built inside a note. What it shows goes inside, and its buttons in actions. state: working while it is built or changed. -->
+<!-- A small app an agent built inside a note, or shows in a chat, where a change is asked for by writing. What it shows goes inside, and its buttons in actions. state: working while it is built or changed. -->
 <style>
   .artifact {
     margin: 0 0 12px;
@@ -42,5 +42,6 @@
   <example name="Asking for one" width="520"><Artifact name="New artifact" by="An agent builds a live view, chart or tool"><IconButton slot="actions" icon="close" title="Cancel" /><TextArea hint="Describe what to build, such as a table of every edge case above with a real row for each" label="What to build" /><div style="display: flex; justify-content: flex-end; margin-top: 10px"><Button kind="primary">Build</Button></div></Artifact></example>
   <example name="Being built" width="520"><Artifact name="Edge cases" by="Claude Opus" state="working"><Button slot="actions" size="small" kind="quiet"><Icon name="stop" />Stop</Button><Did what="Read">fixtures/banks</Did><Did what="Wrote" added="+96">edge-cases.tsx</Did><Bones /></Artifact></example>
   <example name="Built" width="520"><Artifact name="Edge cases"><table style="width: 100%"><tr><td>Split transactions</td><td>Kept together</td><td><Badge tone="ok">Passes</Badge></td></tr><tr><td>Refunds as debits</td><td>Sign flipped</td><td><Badge tone="warn">Needs a look</Badge></td></tr></table></Artifact></example>
+  <example name="In a chat" width="520"><Artifact name="Bundle size by package"><IconButton slot="actions" icon="full" title="Open full size" /><IconButton slot="actions" icon="more" title="More" /><table style="width: 100%"><tr><td>three</td><td style="text-align: right">537 kB</td></tr><tr><td>notes</td><td style="text-align: right">654 kB</td></tr></table></Artifact></example>
   <example name="It failed" width="520"><Artifact name="Edge cases"><Banner tone="bad" title="This artifact stopped working" detail="rows is not defined"><Button>Ask for a fix</Button></Banner></Artifact></example>
 </examples>

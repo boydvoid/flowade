@@ -88,6 +88,13 @@ export function useRestoreNote() {
   });
 }
 
+export const artifactKey = (id: string) => ["artifact", id] as const;
+
+/** One artifact, for a thread that shows it. */
+export function useArtifact(id: string) {
+  return useQuery({ queryKey: artifactKey(id), queryFn: async () => (await hostCall("artifacts.get", { id })).artifact, staleTime: Infinity });
+}
+
 export function useAskArtifact() {
   const client = useQueryClient();
   return useMutation({
@@ -97,6 +104,8 @@ export function useAskArtifact() {
 }
 
 function upsertArtifact(client: QueryClient, artifact: Artifact) {
+  client.setQueryData<Artifact | null>(artifactKey(artifact.id), artifact);
+  if (!artifact.noteId) return;
   client.setQueryData<Artifact[]>(artifactsKey(artifact.noteId), (list) =>
     list ? [...list.filter((a) => a.id !== artifact.id), artifact] : [artifact],
   );
@@ -141,9 +150,12 @@ export function handleNoteEvent(client: QueryClient, method: string | undefined,
     const parsed = ArtifactChangedMessage.safeParse(params);
     if (!parsed.success) return true;
     const { artifact, deleted } = parsed.data;
+    if (deleted) client.setQueryData<Artifact | null>(artifactKey(artifact.id), null);
+    else upsertArtifact(client, artifact);
+    if (!artifact.noteId) return true;
     if (deleted) {
       client.setQueryData<Artifact[]>(artifactsKey(artifact.noteId), (list) => list?.filter((a) => a.id !== artifact.id));
-    } else upsertArtifact(client, artifact);
+    }
     void client.invalidateQueries({ queryKey: noteLinksKey(artifact.noteId) });
     return true;
   }
