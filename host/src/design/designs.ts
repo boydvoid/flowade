@@ -493,6 +493,14 @@ const known = new Map<string, About & { stamp: string }>();
  * What a page or component is made of. The canvas asks every second, so a file is only read
  * again once it changed.
  */
+/** The components each page and component of a design folder has in it, by its path in there. */
+export const usesIn = (home: string) =>
+  new Map(folders(home).flatMap((slug) => {
+    const at = slug === COMPONENTS ? slug : `${slug}/pages`;
+    const names = existsSync(join(home, at)) ? readdirSync(join(home, at)).filter((name) => /^[\w-]+\.html$/.test(name)) : [];
+    return names.map((name): [string, string[]] => [`${at}/${name}`, about(join(home, at, name)).uses]);
+  }));
+
 function about(path: string): About {
   const now = stateOf(path);
   const before = known.get(path);

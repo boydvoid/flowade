@@ -1411,10 +1411,10 @@ export const methods = {
   "git.changes": { params: z.object({ at: ChangesAt }), result: Changes },
   /** What a commit, or with "branch" all of them together, changed. */
   "git.diff": { params: z.object({ at: ChangesAt, of: z.string() }), result: z.object({ files: z.array(ChangedFile), more: More }) },
-  /** The design folder as it was and as it is: where to show each from, such as "/3f…/", and the sizes of the pages in the designs asked for. */
+  /** The design folder as it was and as it is: where to show each from, such as "/3f…/", the sizes of the pages, and which pages each of `components` is on. */
   "git.designs": {
-    params: z.object({ at: ChangesAt, of: ShotsOf, slugs: z.array(z.string().regex(/^[\w-][\w. -]*$/)).max(100) }),
-    result: z.object({ was: z.string().nullable(), now: z.string().nullable(), sizes: z.record(z.string(), z.object({ width: z.number(), height: z.number() })) }),
+    params: z.object({ at: ChangesAt, of: ShotsOf, slugs: z.array(z.string().regex(/^[\w-][\w. -]*$/)).max(100), components: z.array(z.string()) }),
+    result: z.object({ was: z.string().nullable(), now: z.string().nullable(), sizes: z.record(z.string(), z.object({ width: z.number(), height: z.number() })), on: z.record(z.string(), z.array(z.string())) }),
   },
   /** A changed file as it was and as it is, for the lines a diff leaves out. */
   "git.lines": {

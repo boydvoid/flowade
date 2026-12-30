@@ -52,7 +52,7 @@ export function KindsReview({ files, more, kinds: { both, kind, setKind }, group
   const mine = useMemo(() => (both ? ofKind(files, kind) : files), [both, files, kind]);
   const listed = useMemo(() => (kind === "design" ? designGroups(mine, canvases) : groups?.map((group) => ({ ...group, files: ofKind(group.files, "code") }))), [kind, mine, canvases, groups]);
   const view = useSettings((s) => s.settings.changes.designs);
-  const picture = usePictures({ at, of, files, canvases, view, on: kind === "design" });
+  const { picture, pagesOf } = usePictures({ at, of, files, canvases, view, on: kind === "design" });
   if (!both) return <Review {...{ files, groups, menu }} more={more.code} {...review} />;
 
   const switcher = (
@@ -90,7 +90,8 @@ export function KindsReview({ files, more, kinds: { both, kind, setKind }, group
       pictures={kind === "design" ? { view, onView: (designs) => void changeSettings({ changes: { designs } }), of: picture } : undefined}
       naming={kind === "code" ? undefined : (file) => {
         const { name, group, is } = designName(file.design!, canvases);
-        return { name, icon: ICONS[is], of: is === "component" ? "component" : is === "page" || (is === "file" && group !== "Other files") ? `in ${group}` : "" };
+        const pages = is === "component" ? pagesOf(file) : null;
+        return { name, uses: pages?.length ? (pages.length === 1 ? "1 page" : `${pages.length} pages`) : undefined, icon: ICONS[is], of: is === "component" ? "component" : is === "page" || (is === "file" && group !== "Other files") ? `in ${group}` : "" };
       }}
       menu={menu && ((file) => {
         const canvas = file.design !== null && file.status !== "deleted" ? designName(file.design, canvases) : null;

@@ -1,7 +1,7 @@
 // Changed designs as they were and as they are, drawn (design/components/BeforeAfter.html and DesignChange.html).
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { stampOf, tokensIn, wordsIn } from "@/lib/design-changes";
+import { designName, stampOf, tokensIn, wordsIn } from "@/lib/design-changes";
 import { useLook, type Look } from "@/lib/designs";
 import { changesKey } from "@/lib/changes";
 import { designUrl, hostCall } from "@/lib/host";
@@ -14,22 +14,35 @@ const COMPONENT = /^components\/[^/]+\.html$/;
 const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
 type Size = { width: number; height: number };
 
-/** Draws a changed file of the design folder, or gives null for one that is only lines. */
+/** `picture` draws a changed file of the design folder, or gives null for one that is only lines. `pagesOf` has the pages a component is on, once that is known. */
 export function usePictures({ at, of, files, canvases, view, on }: { at: ChangesAt; of: ShotsOf; files: ChangedFile[]; canvases: Canvas[]; view: PictureView; on: boolean }) {
   const slugs = useMemo(() => [...new Set(files.flatMap(({ design }) => (design && (PAGE.test(design) || COMPONENT.test(design)) ? [design.split("/")[0]!] : [])))].filter((slug) => /^[\w-][\w. -]*$/.test(slug)).slice(0, 100), [files]);
+  const components = useMemo(() => files.flatMap(({ design }) => (design && COMPONENT.test(design) ? [nameOf(design)] : [])), [files]);
   // What isn't committed can be committed or changed at any time, and the rest stays as it is.
   const stamp = of.kind === "commit" || of.kind === "pull" ? "" : stampOf(files);
   const shots = useQuery({
-    queryKey: [...changesKey(at), "designs", of, stamp, slugs],
-    queryFn: () => hostCall("git.designs", { at, of, slugs }),
-    enabled: on && view !== "lines",
+    queryKey: [...changesKey(at), "designs", of, stamp, slugs, components],
+    queryFn: () => hostCall("git.designs", { at, of, slugs, components }),
+    enabled: on,
     placeholderData: keepPreviousData,
     staleTime: of.kind === "commit" || of.kind === "pull" ? Infinity : 0,
     retry: false,
   });
   const { look } = useLook(canvases[0]?.projectId ?? null, canvases[0]?.root ?? "");
 
-  return (file: ChangedFile): ReactNode => {
+  const pagesOf = (file: ChangedFile) => (file.design && COMPONENT.test(file.design) ? (shots.data?.on[nameOf(file.design)] ?? null) : null);
+  /** A page or the like from both sides. `file` is what changed in it, and without one only its parts did. */
+  const drawn = (path: string, file: ChangedFile | undefined, kind: Kind) => {
+    const before = !file || file.from === null ? path : fromIn(file, path);
+    const source = (side: string | null | undefined, path: string | null, stamp = "") => (side && path ? designUrl(`${side}${path.split("/").map(encodeURIComponent).join("/")}${stamp && `?v=${stamp}`}`) : null);
+    const was = file?.status === "added" || file?.status === "untracked" ? null : source(shots.data?.was, before);
+    const now = file?.status === "deleted" ? null : source(shots.data?.now, path, of.kind === "work" ? stampOf(files, path) : "");
+    const frame = canvases.find((canvas) => path.startsWith(`${canvas.slug}/`))?.frames.find((one) => path.endsWith(`/${one.file}`));
+    const size = shots.data?.sizes[path] ?? frame ?? (kind === "component" ? { width: 640, height: 400 } : { width: 1280, height: 800 });
+    return { was, now, shown: <BeforeAfter key={path} view={view} was={was} now={now} size={size} kind={kind} look={look} loading={!shots.data} /> };
+  };
+
+  const picture = (file: ChangedFile): ReactNode => {
     const path = file.design;
     if (path === null) return null;
     if (path === "styles.css") {
@@ -39,21 +52,48 @@ export function usePictures({ at, of, files, canvases, view, on }: { at: Changes
     const kind = PAGE.test(path) ? "page" : COMPONENT.test(path) ? "component" : IMAGE.test(path) ? "image" : null;
     // Without them the lines still say what changed.
     if (!kind || shots.isError) return null;
-    const home = file.path.slice(0, file.path.length - path.length);
-    const before = file.from === null ? path : file.from.startsWith(home) ? file.from.slice(home.length) : null;
-    const source = (side: string | null | undefined, path: string | null, stamp = "") => (side && path ? designUrl(`${side}${path.split("/").map(encodeURIComponent).join("/")}${stamp && `?v=${stamp}`}`) : null);
-    const was = file.status === "added" || file.status === "untracked" ? null : source(shots.data?.was, before);
-    const now = file.status === "deleted" ? null : source(shots.data?.now, path, of.kind === "work" ? stampOf(files, path) : "");
-    const frame = canvases.find((canvas) => path.startsWith(`${canvas.slug}/`))?.frames.find((one) => path.endsWith(`/${one.file}`));
-    const size = shots.data?.sizes[path] ?? frame ?? (kind === "component" ? { width: 640, height: 400 } : { width: 1280, height: 800 });
+    const { was, now, shown } = drawn(path, file, kind);
+    const pages = pagesOf(file);
     const words = was && now && kind !== "image" ? wordsIn(file.patch) : null;
     return (
       <>
-        <BeforeAfter view={view} was={was} now={now} size={size} kind={kind} look={look} loading={!shots.data} />
+        {shown}
         {words && (words.was.length > 0 || words.now.length > 0) && <Words {...words} />}
+        {pages && <Pages pages={pages} gone={file.status === "deleted"} nameOf={(page) => designName(page, canvases)} draw={(page) => drawn(page, files.find((one) => one.design === page), "page").shown} />}
       </>
     );
   };
+  return { picture, pagesOf };
+}
+
+const nameOf = (path: string) => path.split("/").at(-1)!.replace(/\.html$/, "");
+/** Where a renamed file was, in the design folder. Null when it wasn't in there. */
+function fromIn(file: ChangedFile, path: string) {
+  const home = file.path.slice(0, file.path.length - path.length);
+  return file.from!.startsWith(home) ? file.from!.slice(home.length) : null;
+}
+
+const FEW = 8;
+/** The pages a component changes with it. Pressing one shows what it does to it. */
+function Pages({ pages, gone, nameOf, draw }: { pages: string[]; gone: boolean; nameOf: (page: string) => { name: string; group: string }; draw: (page: string) => ReactNode }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
+  const named = pages.map((page) => ({ page, ...nameOf(page) })).toSorted((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const shown = all ? named : named.slice(0, FEW);
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3.5 py-2.5 text-ink-2">
+        <span className="mr-1">{pages.length ? `${gone ? "Was on" : "On"} ${pages.length === 1 ? "1 page" : `${pages.length} pages`}` : "Not on any page"}</span>
+        {shown.map(({ page, name, group }) => (
+          <button key={page} type="button" aria-pressed={page === open} title={`${name} in ${group}`} onClick={() => setOpen(page === open ? null : page)} className={`h-6 max-w-[220px] truncate rounded-control border px-2 text-[12px] ${page === open ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-lifted text-ink hover:bg-fill"}`}>
+            {name}
+          </button>
+        ))}
+        {pages.length > FEW && <button type="button" onClick={() => setAll(!all)} className="h-6 rounded-control px-2 text-[12px] font-medium hover:bg-fill hover:text-ink">{all ? "Fewer" : `${pages.length - FEW} more`}</button>}
+      </div>
+      {open && pages.includes(open) && <div className="border-t border-line">{draw(open)}</div>}
+    </>
+  );
 }
 
 const SOME = 6;

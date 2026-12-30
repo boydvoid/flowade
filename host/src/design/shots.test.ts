@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readDesignFile } from "./files";
-import { shotAt, shots } from "./shots";
+import { pagesWith, shotAt, shots } from "./shots";
 
 let repo: string;
 const run = (...args: string[]) => {
@@ -71,4 +71,21 @@ test("nothing outside the design folder can be read, and only what was asked for
   for (const side of [was, now]) for (const path of ["../secret.html", "..%2Fsecret.html", "cart/../../secret.html"]) expect(page(side, path)).toBe(null);
   expect(page("/0123456789abcdef/")).toBe(null);
   await expect(shots(repo, { kind: "commit", sha: "--output=x" }, [])).rejects.toThrow("isn't here");
+});
+
+test("a component is on the pages it is on by way of another one too", async () => {
+  write("design/components/Go.html", "<button>New</button>");
+  write("design/components/Bar.html", "<nav><Two /></nav><examples><example><Go /></example></examples>");
+  write("design/cart/pages/Bar.html", "<Bar />");
+  const { on } = await shots(repo, { kind: "work" }, [], ["Go", "Two", "Bar", "None"]);
+  expect(on).toEqual({ Go: ["cart/pages/Pay.html"], Two: ["cart/pages/Bar.html", "cart/pages/Pay.html"], Bar: ["cart/pages/Bar.html"], None: [] });
+  // One that is gone was on the pages that had it, and a commit is read the same way.
+  rmSync(join(repo, "design/components/Go.html"));
+  const gone = await shots(repo, { kind: "work" }, [], ["Go"]);
+  expect([gone.on, gone.sizes["cart/pages/Pay.html"]]).toEqual([{ Go: ["cart/pages/Pay.html"] }, { width: 390, height: 844 }]);
+  run("add", ".");
+  run("commit", "-qm", "two");
+  expect((await shots(repo, { kind: "commit", sha: run("rev-parse", "HEAD") }, [], ["Two"])).on.Two).toHaveLength(2);
+  // Two that have each other don't go round forever.
+  expect(pagesWith("A", new Map([["components/A.html", ["B"]], ["components/B.html", ["A"]], ["x/pages/P.html", ["B"]]]))).toEqual(["x/pages/P.html"]);
 });

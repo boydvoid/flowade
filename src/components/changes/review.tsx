@@ -56,7 +56,7 @@ export type ReviewProps = {
   /** Shows files as pictures, unless `view` is lines. `of` is null for one that only has lines. */
   pictures?: { view: PictureView; onView: (view: PictureView) => void; of: (file: ChangedFile) => ReactNode };
   /** What to call a file that has a better name than its path. */
-  naming?: (file: ChangedFile) => { name: string; of: string; icon: LucideIcon };
+  naming?: (file: ChangedFile) => { name: string; of: string; icon: LucideIcon; /** How much it is used, in the list. */ uses?: string };
 };
 
 export function Review({ files, more = 0, says, editing, groups, seen, under, over, comments, ask, onAskFile, menu, linesOf, start, switcher, naming, pictures }: ReviewProps) {
@@ -149,6 +149,7 @@ export function Review({ files, more = 0, says, editing, groups, seen, under, ov
                         {talks}
                       </small>
                     )}
+                    {called?.uses && (file.status === "modified" || file.status === "renamed") && <small className="shrink-0 text-[0.88em] text-ink-2">{called.uses}</small>}
                     {called ? file.status !== "modified" && file.status !== "renamed" && <small className={`text-[0.88em] font-semibold ${file.status === "deleted" ? "text-bad" : "text-ok"}`}>{file.status === "deleted" ? "Gone" : "New"}</small> : <Plus file={file} />}
                   </div>
                 );
