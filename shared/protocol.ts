@@ -27,7 +27,7 @@ export const Provider = z.object({
   /** Two letters for the lettered tile. Never the provider's logo. */
   mark: z.string(),
   /** How FlowADE talks to it once a thread starts. */
-  adapter: z.enum(["claude", "codex", "acp"]),
+  adapter: z.enum(["claude", "codex", "antigravity", "acp"]),
   state: ProviderState,
   version: z.string().nullable(),
   path: z.string().nullable(),
@@ -296,6 +296,7 @@ export function tokenCount(tokens: number): string {
 export function elsewhereApp(providerId: string): string {
   if (providerId.startsWith("claude")) return "Claude Code";
   if (providerId.startsWith("codex")) return "Codex";
+  if (providerId === "antigravity") return "Antigravity";
   return providerId;
 }
 

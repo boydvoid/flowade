@@ -123,6 +123,8 @@ export function resumeCommand(thread: Thread): string | null {
     return `cd ${quote(thread.cwd)} && claude --resume ${thread.sessionId}`;
   if (thread.providerId === "codex")
     return `cd ${quote(thread.cwd)} && codex resume ${thread.sessionId}`;
+  if (thread.providerId === "antigravity")
+    return `cd ${quote(thread.cwd)} && agy --conversation ${thread.sessionId}`;
   return null;
 }
 
