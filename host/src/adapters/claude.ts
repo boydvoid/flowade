@@ -23,6 +23,7 @@ import {
 import type { Attachment, Decision, Effort, FileDiff, FoundSession, Item, ItemOf, Mode, Model, NoticeKind, ThreadContext } from "../../../shared/protocol";
 import { fromStrings, lineOf, tail } from "./diff";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
+import { THREAD_INSTRUCTIONS } from "./instructions";
 import { safetyReason } from "./safety";
 import { settled, SKIPPED, type QuestionItem } from "./questions";
 import { MCP_NAME, modelOf, type Adapter, type AdapterEvent, type QuestionReply, type Session, type StartOptions } from "./types";
@@ -401,7 +402,7 @@ class ClaudeSession implements Session {
         includePartialMessages: true,
         // Thinking is shown in the transcript, so ask for its summarized text rather than none.
         thinking: { type: "adaptive", display: "summarized" },
-        systemPrompt: { type: "preset", preset: "claude_code" },
+        systemPrompt: { type: "preset", preset: "claude_code", append: THREAD_INSTRUCTIONS },
         abortController: this.abort,
         canUseTool: this.canUseTool,
         stderr: (data) => console.error(`[claude] ${data.trimEnd()}`),

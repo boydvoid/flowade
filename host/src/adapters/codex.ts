@@ -28,6 +28,7 @@ import type {
 } from "./codex-protocol";
 import { fromStrings, fromUnified, tail } from "./diff";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
+import { THREAD_INSTRUCTIONS } from "./instructions";
 import { Rpc, type Handlers, type RequestId } from "./json-rpc";
 import { settled, SKIPPED, type QuestionItem } from "./questions";
 import { MCP_NAME, modelOf, type Adapter, type AdapterEvent, type McpLaunch, type QuestionReply, type Session, type StartOptions } from "./types";
@@ -392,12 +393,19 @@ class CodexSession implements Session {
     this.options.emit(event);
   }
 
+  /** Ours take the place of the person's own from Codex's settings, so those go along. */
+  private async instructions() {
+    const theirs = await this.rpc.request<{ config?: { developer_instructions?: string | null } }>("config/read", { cwd: this.options.cwd }).catch(() => null);
+    return [theirs?.config?.developer_instructions, THREAD_INSTRUCTIONS].filter(Boolean).join("\n\n");
+  }
+
   private async boot() {
     const { cwd, resume } = this.options;
     const policy = policyFor(this.mode);
-    const params = { cwd, model: this.model, ...policy, ...threadConfig(this.options.mcp, this.mode) };
     try {
       await this.rpc.initialize();
+      const developerInstructions = await this.instructions();
+      const params = { cwd, model: this.model, developerInstructions, ...policy, ...threadConfig(this.options.mcp, this.mode) };
       let started: ThreadStartResponse | null = null;
       if (resume) {
         try {
