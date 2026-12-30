@@ -173,9 +173,9 @@ function ToastView({ toast: t }: { toast: Toast }) {
       exit={{ opacity: 0, y: 6, scale: 0.98, transition: ease }}
       transition={spring}
       role="status"
-      className="pointer-events-auto flex h-9 items-center gap-3 rounded-control bg-ink pr-1.5 pl-3.5 text-[12.5px] text-surface shadow-sheet"
+      className="pointer-events-auto flex min-h-9 items-center gap-3 rounded-control bg-ink pr-1.5 pl-3.5 text-[12.5px] text-surface shadow-sheet"
     >
-      <span className="max-w-[360px] truncate">{t.text}</span>
+      <span className="line-clamp-3 max-w-[360px] py-2 leading-[1.5] wrap-anywhere">{t.text}</span>
       {t.action ? (
         <button
           type="button"

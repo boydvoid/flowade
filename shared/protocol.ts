@@ -1424,8 +1424,10 @@ export const methods = {
   /** Makes a branch and goes to it, with what isn't committed. */
   "git.newBranch": { params: z.object({ at: ChangesAt, name: z.string().trim().min(1) }), result: z.object({}) },
   "git.push": { params: z.object({ at: ChangesAt }), result: z.object({}) },
-  /** Gets what others pushed to this branch. */
-  "git.get": { params: z.object({ at: ChangesAt }), result: z.object({}) },
+  /** Asks the remotes what is new, and changes no files. */
+  "git.fetch": { params: z.object({ at: ChangesAt }), result: Changes.pick({ branch: true, baseBranch: true, behind: true, behindBase: true }) },
+  /** Gets what others pushed to this branch. `got` is how many commits, or null when the branch isn't on the remote. */
+  "git.get": { params: z.object({ at: ChangesAt }), result: z.object({ branch: z.string(), got: z.number().nullable(), clashes: z.number() }) },
   /** Brings the base into this branch. `clashes` is how many files need putting together first. */
   "git.update": { params: z.object({ at: ChangesAt }), result: z.object({ clashes: z.number() }) },
   "git.stopUpdate": { params: z.object({ at: ChangesAt }), result: z.object({}) },

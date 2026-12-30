@@ -315,6 +315,10 @@ export async function newBranch(cwd: string, name: string) {
   if (!made.ok) throw fail("The branch wasn't made", made);
 }
 
+/** Git ends with general advice when it can't reach a remote. What went wrong is in its first line. */
+const unreached = ({ stderr, timedOut }: { stderr: string; timedOut: boolean }) =>
+  new Error(`The remote couldn't be reached: ${timedOut ? "it took too long" : (stderr.split("\n").find((line) => line.trim() && !/^warning:/i.test(line)) ?? "Git didn't say why").replace(/^(fatal|error): /, "").trim()}`);
+
 const fetched = new Map<string, number>();
 /** Asks the remote what is new, at most once a minute unless it has to be now. */
 export async function fetchNew(cwd: string, now = false) {
@@ -322,7 +326,13 @@ export async function fetchNew(cwd: string, now = false) {
   if (!at || (!now && Date.now() - (fetched.get(at.top) ?? 0) < 60_000)) return;
   fetched.set(at.top, Date.now());
   const run = await git(at.top, ["fetch", "--quiet", "origin"], NETWORK);
-  if (now && !run.ok) throw fail("The remote couldn't be reached", run);
+  if (now && !run.ok) throw unreached(run);
+}
+
+/** As the person asks for it: every remote, as a branch can follow another than origin. */
+export async function fetchAll(cwd: string) {
+  const run = await git(await repo(cwd), ["fetch", "--all", "--quiet"], NETWORK);
+  if (!run.ok) throw unreached(run);
 }
 
 export async function push(cwd: string) {
@@ -338,11 +348,27 @@ export async function push(cwd: string) {
   throw fail("Your commits weren't pushed", run);
 }
 
-/** Gets others' commits on this branch, and puts them together with yours. */
-export async function getTheirs(cwd: string) {
+/** Gets others' commits on this branch, and puts them together with yours. `got` is null when the branch isn't on the remote. */
+export async function getTheirs(cwd: string): Promise<{ branch: string; got: number | null; clashes: number }> {
   const top = await repo(cwd);
-  await fetchNew(top, true);
-  await merge(top, "@{upstream}");
+  const branch = (await git(top, ["branch", "--show-current"])).stdout.trim();
+  if (!branch) throw new Error("This folder isn't on a branch");
+  if (await isUpdating(top)) return { branch, got: 0, clashes: (await clashesIn(top)).length };
+  // From the remote the branch follows, which can be another than origin.
+  const run = await git(top, ["fetch", "--quiet"], NETWORK);
+  if (!run.ok) throw unreached(run);
+  const follows = (await git(top, ["rev-parse", "--symbolic-full-name", "@{upstream}"])).stdout.trim();
+  // A branch pushed from a terminal may follow nothing, and still be there.
+  const ref = follows || `refs/remotes/origin/${branch}`;
+  if (!(await git(top, ["rev-parse", "--verify", "--quiet", ref])).ok) return { branch, got: null, clashes: 0 };
+  const [got, mine] = await Promise.all([count(top, `HEAD..${ref}`), count(top, `${ref}..HEAD`)]);
+  if (!got) return { branch, got: 0, clashes: 0 };
+  if (mine) return { branch, got, clashes: await merge(top, ref) };
+  // Nothing to put together, so what isn't committed can stay. Git refuses when it is in the same files.
+  const moved = await git(top, ["merge", "--ff-only", "--quiet", ref], 120_000);
+  if (moved.ok) return { branch, got, clashes: 0 };
+  if (/would be overwritten/.test(moved.stderr)) throw new Error("The new commits change files you changed too. Commit or put back yours first.");
+  throw fail("The new commits weren't put in", moved);
 }
 
 export async function update(cwd: string) {

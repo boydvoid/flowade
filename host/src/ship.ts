@@ -86,7 +86,13 @@ export function shipHandlers(engine: Engine) {
         return ok;
       }),
     "git.push": async ({ at }) => alone(at, async (folder) => (await git.push(folder), ok)),
-    "git.get": async ({ at }) => alone(at, async (folder) => (await git.getTheirs(folder), ok)),
+    "git.fetch": async ({ at }) =>
+      alone(at, async (folder) => {
+        await git.fetchAll(folder);
+        const { branch, baseBranch, behind, behindBase } = await git.changes(folder);
+        return { branch, baseBranch, behind, behindBase };
+      }),
+    "git.get": async ({ at }) => alone(at, (folder) => git.getTheirs(folder)),
     "git.update": async ({ at }) =>
       alone(at, async (folder) => {
         const sent = await git.isPushed(folder);

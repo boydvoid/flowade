@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { blocksOf, withChanges } from "../../shared/diff";
-import { changes, commit, diffOf, editLine, finishUpdate, getTheirs, linesFrom, newBranch, push, putBack, restore, startKeeping, stopUpdate, tidy, update } from "./changes";
+import { changes, commit, diffOf, editLine, fetchAll, finishUpdate, getTheirs, linesFrom, newBranch, push, putBack, restore, startKeeping, stopUpdate, tidy, update } from "./changes";
 import { actOn, command, filesIn, getPull, listedOf, openPull, pullDiff, pullOf, review, type RawPull } from "./pulls";
 
 let dir: string;
@@ -184,9 +184,45 @@ test("commits of the branch, what isn't pushed, and what others pushed", async (
   await commit(repo, "B", [{ path: "b.txt", from: null }]);
   await expect(push(repo)).rejects.toThrow("Someone else pushed");
   expect(await changes(repo)).toMatchObject({ unpushed: 1, behind: 1 });
-  await getTheirs(repo);
+  expect(await getTheirs(repo)).toEqual({ branch: "feat/x", got: 1, clashes: 0 });
   expect(existsSync(join(repo, "m.txt"))).toBe(true);
+  expect(run("log", "-1", "--format=%s")).toBe("Merge what others pushed to feat/x");
   await push(repo);
+});
+
+test("getting what is new leaves work that isn't committed alone, and says when there is nothing", async () => {
+  const { maya } = remote();
+  const send = (text: string) => {
+    writeFileSync(join(maya, "a.txt"), text);
+    inside(maya, "commit", "-qam", "From Maya");
+    inside(maya, "push", "-q");
+  };
+  write("gone.txt", "mine\n");
+  expect(await getTheirs(repo)).toEqual({ branch: "main", got: 0, clashes: 0 });
+  send("one\n");
+  // Fetching alone only tells.
+  await fetchAll(repo);
+  expect(await changes(repo)).toMatchObject({ behind: 1 });
+  expect(read("a.txt")).toBe(TEN);
+  expect(await getTheirs(repo)).toEqual({ branch: "main", got: 1, clashes: 0 });
+  expect([read("a.txt"), read("gone.txt")]).toEqual(["one\n", "mine\n"]);
+  send("two\n");
+  write("a.txt", "mine\n");
+  await expect(getTheirs(repo)).rejects.toThrow("change files you changed too");
+  expect(read("a.txt")).toBe("mine\n");
+  // Both changed the same line, so the person puts it together. Asking again changes nothing.
+  run("checkout", "-q", "gone.txt");
+  await commit(repo, "Mine", [{ path: "a.txt", from: null }]);
+  expect(await getTheirs(repo)).toEqual({ branch: "main", got: 1, clashes: 1 });
+  expect(await getTheirs(repo)).toMatchObject({ clashes: 1 });
+  await stopUpdate(repo);
+  await newBranch(repo, "feat/x");
+  expect(await getTheirs(repo)).toEqual({ branch: "feat/x", got: null, clashes: 0 });
+  // Pushed without following it.
+  run("push", "-q", "origin", "feat/x");
+  expect(await getTheirs(repo)).toMatchObject({ got: 0 });
+  run("remote", "set-url", "origin", join(dir, "nowhere"));
+  await expect(fetchAll(repo)).rejects.toThrow("does not appear to be a git repository");
 });
 
 test("a new branch takes what isn't committed along, and never the name of another", async () => {

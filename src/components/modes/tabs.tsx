@@ -1,7 +1,7 @@
 // The modes of the project, over the screen (design/components/ModeTab.html). The one you are in is joined to the
 // screen under it. A dot says that an agent did something in another one, and Changes has how much isn't committed.
 import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareTerminal, X, type LucideIcon } from "lucide-react";
-import { BranchMenu } from "@/components/branch-menu";
+import { BranchMenu, FetchButtons } from "@/components/branch-menu";
 import { ItemMenu } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
 import { linesIn, short, useChanges, useChangesAt } from "@/lib/changes";
@@ -87,6 +87,7 @@ export function ModeTabs() {
       {thread?.branch && (
         <div className="branch">
           <BranchMenu thread={thread} placement="below" align="right" className="on-branch" />
+          <FetchButtons thread={thread} />
         </div>
       )}
     </div>

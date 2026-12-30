@@ -1,0 +1,26 @@
+<!-- Fetches from the remote, beside the branch's name at the top right. It changes no files. When others pushed to the branch, count is how many commits there are to pull, and the button to pull them is beside it. Neither is there without a remote. -->
+<style>
+  .fetch { display: inline-flex; align-items: center; }
+  .fetch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 12px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .fetch button:hover { background: var(--fill); color: var(--ink); }
+  .fetch .pull { color: var(--accent); }
+  .fetch .pull:has(span:empty) { display: none; }
+</style>
+
+<span class="fetch"><button title="Fetch"><Icon name="fetch" /></button><button class="pull" title="Pull"><Icon name="arrow-down" /><span>{count}</span></button></span>
+
+<examples>
+  <example name="Nothing to pull" width="120"><Fetch /></example>
+  <example name="Two commits to pull" width="120"><Fetch count="2" /></example>
+</examples>
