@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, Folder, Search, User } from "lucide-react";
 import { PERSONAL_PROJECT, type Project } from "@shared/protocol";
 import { ADD_WAYS, useAddProject } from "@/components/add-project";
-import { usePopShift } from "@/components/menu";
+import { REACH, usePopShift, useToggle } from "@/components/menu";
 import { useDescribe } from "@/components/panels/describe";
 import { pop } from "@/lib/motion";
 import { usePanels } from "@/lib/panels";
@@ -128,6 +128,7 @@ export function askProject() {
 export function ProjectPick({ projectId, onPick = () => {}, fixed = false, placement = "above" }: { projectId: string | null; onPick?: (id: string) => void; fixed?: boolean; placement?: "above" | "below" }) {
   const project = useProjects().data?.find((p) => p.id === projectId);
   const [open, setOpen] = useState(false);
+  const toggle = useToggle(open, setOpen);
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const shift = usePopShift(ref, open, "left", WIDE);
@@ -153,8 +154,10 @@ export function ProjectPick({ projectId, onPick = () => {}, fixed = false, place
         aria-haspopup="listbox"
         aria-expanded={open}
         title={fixed ? "This thread works here. Start a new one for another project" : "Choose the project (⌘O)"}
-        onClick={() => setOpen(!open)}
-        className={`flex h-[26px] max-w-full min-w-0 items-center gap-[7px] rounded-control pr-[7px] pl-1 font-semibold text-ink outline-none enabled:hover:bg-fill-strong focus-visible:ring-2 focus-visible:ring-accent/40 ${open ? "bg-fill-strong" : ""}`}
+        // The keyboard stays in the search of the open menu.
+        onMouseDown={(event) => open && event.preventDefault()}
+        onClick={toggle}
+        className={`${REACH} flex h-[26px] max-w-full min-w-0 items-center gap-[7px] rounded-control pr-[7px] pl-1 font-semibold text-ink outline-none enabled:hover:bg-fill-strong focus-visible:ring-2 focus-visible:ring-accent/40 ${open ? "bg-fill-strong" : ""}`}
       >
         {project ? <ProjectTile project={project} /> : <Folder size={14} strokeWidth={1.75} className="ml-[3px] shrink-0 text-ink-3" />}
         <span className="max-w-[220px] min-w-0 truncate">{project ? projectName(project) : "Choose a project"}</span>
@@ -226,7 +229,8 @@ function PickMenu({ projectId, placement, shift, onPick, close }: { projectId: s
     <motion.div
       ref={box}
       data-menu
-      initial={{ opacity: 0, scale: 0.97 }}
+      // There at once, and only its size moves.
+      initial={{ scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={pop.transition}

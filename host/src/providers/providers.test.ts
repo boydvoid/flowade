@@ -2,6 +2,7 @@ import { describe as group, expect, test } from "bun:test";
 import { describe } from "./detect";
 import {
   helpMentionsAcp,
+  parseAntigravityAuth,
   parseClaudeAuth,
   parseCodexAuth,
   parseOpencodeAuth,
@@ -52,6 +53,32 @@ group("sign-in parsers", () => {
       plan: null,
     });
     expect(parseOpencodeAuth("└  0 credentials")).toEqual({ signedIn: false, plan: null });
+  });
+
+  // `agy login --status` exits 0 when signed in and 1 otherwise. The plan is shown on screen,
+  // so the account's address must not reach it.
+  test("antigravity: Google account without its address, API key, gateway and signed out", () => {
+    expect(parseAntigravityAuth("Signed in as someone@example.com (Google OAuth).", 0)).toEqual({
+      signedIn: true,
+      plan: "Google account",
+    });
+    expect(parseAntigravityAuth("Signed in via Gemini API key (AIza***).", 0)).toEqual({
+      signedIn: true,
+      plan: "API key",
+    });
+    expect(
+      parseAntigravityAuth("Signed in via Enterprise LLM Gateway (https://llm.example.com).", 0),
+    ).toEqual({ signedIn: true, plan: null });
+    expect(parseAntigravityAuth("Error: not signed in; run 'agy login' to sign in", 1)).toEqual({
+      signedIn: false,
+      plan: null,
+    });
+  });
+
+  test("antigravity: a check that timed out or failed says nothing about sign-in", () => {
+    const unknown = { signedIn: null, plan: null };
+    expect(parseAntigravityAuth("", null)).toEqual(unknown);
+    expect(parseAntigravityAuth("Error: unknown flag: --status", 1)).toEqual(unknown);
   });
 });
 
@@ -127,5 +154,22 @@ group("rows", () => {
       detail: "opencode 1.19.5 · not signed in",
       canSignIn: true,
     });
+  });
+
+  test("antigravity runs agy over ACP and signs in with its login command", () => {
+    const antigravity = spec("antigravity");
+    const row = describe(antigravity, {
+      path: "/opt/homebrew/bin/agy",
+      version: "1.6.6",
+      supported: true,
+      auth: { signedIn: false, plan: null },
+    });
+    expect(row).toMatchObject({
+      name: "Antigravity CLI",
+      adapter: "antigravity",
+      detail: "agy 1.6.6 · not signed in",
+      canSignIn: true,
+    });
+    expect(antigravity.signInArgs).toEqual(["login"]);
   });
 });

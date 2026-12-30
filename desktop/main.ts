@@ -62,6 +62,8 @@ function openWindow() {
     minWidth: 900,
     minHeight: 600,
     show: false,
+    // A click on the window behind others is for what is under it, and not only to bring the window forward.
+    acceptFirstMouse: true,
     titleBarStyle: process.platform === "darwin" ? "hidden" : "default",
     trafficLightPosition: { x: 16, y: 15 },
     webPreferences: { preload: join(app.getAppPath(), "dist-desktop/preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false },

@@ -2,16 +2,6 @@
 // Written by hand from `codex app-server generate-ts`; the generated files are the truth.
 // The wire is JSON-RPC 2.0 over stdio, one object per line, without a "jsonrpc" field.
 
-export type RequestId = string | number;
-
-export type RpcMessage = {
-  id?: RequestId;
-  method?: string;
-  params?: unknown;
-  result?: unknown;
-  error?: { code: number; message: string; data?: unknown };
-};
-
 export type AskForApproval = "untrusted" | "on-request" | "never";
 export type SandboxMode = "read-only" | "workspace-write" | "danger-full-access";
 export type SandboxPolicy =

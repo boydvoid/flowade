@@ -4,7 +4,7 @@ import { GitBranch } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Thread } from "@shared/protocol";
 import { FIELD } from "@/components/changes/parts";
-import { usePopShift } from "@/components/menu";
+import { usePopShift, useToggle } from "@/components/menu";
 import { toast } from "@/components/overlays";
 import { Button } from "@/components/ui";
 import { branchFrom, useChanges, useDo } from "@/lib/changes";
@@ -14,6 +14,7 @@ const WIDTH = 300;
 
 export function BranchMenu({ thread, placement, align, className }: { thread: Thread; placement: "below" | "above"; align: "left" | "right"; className: string }) {
   const [open, setOpen] = useState(false);
+  const toggle = useToggle(open, setOpen);
   const ref = useRef<HTMLDivElement>(null);
   const shift = usePopShift(ref, open, align, WIDTH);
   useEffect(() => setOpen(false), [thread.id]);
@@ -37,7 +38,7 @@ export function BranchMenu({ thread, placement, align, className }: { thread: Th
         title={`${thread.worktree ? "Worktree on " : ""}${thread.branch}. Make a new branch`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
         className={className}
       >
         <GitBranch size={13} strokeWidth={1.75} className="shrink-0" />
@@ -46,7 +47,7 @@ export function BranchMenu({ thread, placement, align, className }: { thread: Th
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ ...pop.initial, y: placement === "below" ? -4 : 4 }}
+            initial={{ ...pop.initial, opacity: 1, y: placement === "below" ? -4 : 4 }}
             animate={pop.animate}
             exit={{ ...pop.exit, y: placement === "below" ? -2 : 2 }}
             transition={pop.transition}
