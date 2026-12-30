@@ -340,11 +340,13 @@ export class Engine {
 
   /** After FlowADE's own turn: the session as it stands is all accounted for. */
   private async accountFor(id: string) {
+    // It runs a moment after the turn, and FlowADE may have closed by then.
+    if (this.deps.store.closed) return;
     const thread = this.deps.store.thread(id);
     try {
       if (!thread?.sessionId) return;
       const history = await this.sessionItems(thread.providerId, { id: thread.sessionId, cwd: thread.cwd });
-      if (!history || !this.deps.store.thread(id) || this.live.get(id)?.running) return;
+      if (!history || this.deps.store.closed || !this.deps.store.thread(id) || this.live.get(id)?.running) return;
       const said = this.deps.store.items(id).findLast((item) => item.type === "user" || (item.type === "notice" && item.kind === "compacted"));
       this.deps.store.setSessionCursor(id, { last: history.at(-1)?.id ?? (said?.type === "notice" ? COMPACTED : null), at: new Date().toISOString() });
     } catch (error) {

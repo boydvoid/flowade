@@ -86,8 +86,11 @@ test("it says when the file changed", async () => {
   settings.set({});
   const seen: string[] = [];
   settings.follow((state) => seen.push(state.settings.appearance.theme));
-  writeFileSync(file(), '{"appearance":{"theme":"riso"}}');
-  for (let i = 0; i < 40 && !seen.length; i++) await Bun.sleep(50);
+  // macOS takes a moment to start watching, and what is written before that isn't seen. So it is written until it is.
+  for (let i = 0; i < 15 && !seen.length; i++) {
+    writeFileSync(file(), '{"appearance":{"theme":"riso"}}');
+    await Bun.sleep(300);
+  }
   settings.close();
   expect(seen).toEqual(["riso"]);
 });

@@ -516,7 +516,11 @@ export class Store {
     }
   }
 
+  /** Nothing can be read or saved any more. What was still waiting to checks this first. */
+  closed = false;
+
   close() {
+    this.closed = true;
     this.settings.close();
     this.db.close();
   }
