@@ -278,6 +278,8 @@ export class Engine {
     if (!thread?.sessionId || this.busy.has(id) || this.live.get(id)?.running) return 0;
     const first = this.needsHistory(id);
     const provider = await this.deps.provider(thread.providerId);
+    // An installed provider whose sessions FlowADE can't read has nothing to catch up on.
+    if (provider && !this.deps.adapters[provider.adapter]?.history) return 0;
     const name = provider?.name ?? thread.providerId;
     let history: Item[] | null = null;
     let failed: string | null = null;

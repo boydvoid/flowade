@@ -17,8 +17,6 @@ import type {
   ModelListResponse,
   PermissionsApprovalParams,
   RateLimitSnapshot,
-  RequestId,
-  RpcMessage,
   SandboxMode,
   SandboxPolicy,
   ThreadItem,
@@ -30,6 +28,7 @@ import type {
 } from "./codex-protocol";
 import { fromStrings, fromUnified, tail } from "./diff";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
+import { Rpc, type Handlers, type RequestId } from "./json-rpc";
 import { settled, SKIPPED, type QuestionItem } from "./questions";
 import { MCP_NAME, modelOf, type Adapter, type AdapterEvent, type McpLaunch, type QuestionReply, type Session, type StartOptions } from "./types";
 
@@ -332,109 +331,9 @@ export function problemFrom(error: TurnError, limits: RateLimitSnapshot | null):
 
 // ── JSON-RPC over a child process ────────────────────────────────────────────
 
-type Handlers = {
-  notification(method: string, params: unknown): void;
-  request(id: RequestId, method: string, params: unknown): void;
-  exit(code: number | null): void;
-};
-
-class Rpc {
-  private proc: ReturnType<typeof spawn>;
-  private next = 1;
-  private pending = new Map<RequestId, { resolve(v: unknown): void; reject(e: Error): void }>();
-  exited = false;
-
-  constructor(bin: string, cwd: string, env: Record<string, string>, private on: Handlers) {
-    this.proc = spawn(bin, cwd, env);
-    void this.read(this.proc.stdout, (line) => this.dispatch(line));
-    void this.read(this.proc.stderr, (line) => line.trim() && console.error(`[codex] ${line}`));
-    void this.proc.exited.then((code) => {
-      this.exited = true;
-      for (const p of this.pending.values()) p.reject(new Error(`codex app-server exited (${code})`));
-      this.pending.clear();
-      this.on.exit(code);
-    });
-  }
-
-  private async read(stream: ReadableStream<Uint8Array>, line: (text: string) => void) {
-    const decoder = new TextDecoder();
-    let buffer = "";
-    try {
-      for await (const chunk of stream) {
-        buffer += decoder.decode(chunk, { stream: true });
-        let at: number;
-        while ((at = buffer.indexOf("\n")) !== -1) {
-          line(buffer.slice(0, at));
-          buffer = buffer.slice(at + 1);
-        }
-      }
-    } catch {
-      // The process went away; exit handles it.
-    }
-    if (buffer) line(buffer);
-  }
-
-  private dispatch(line: string) {
-    if (!line.trim()) return;
-    let msg: RpcMessage;
-    try {
-      msg = JSON.parse(line);
-    } catch {
-      console.error(`[codex] unparsed: ${line.slice(0, 200)}`);
-      return;
-    }
-    try {
-      if (msg.method !== undefined && msg.id !== undefined) this.on.request(msg.id, msg.method, msg.params);
-      else if (msg.method !== undefined) this.on.notification(msg.method, msg.params);
-      else if (msg.id !== undefined) {
-        const waiter = this.pending.get(msg.id);
-        this.pending.delete(msg.id);
-        if (msg.error) waiter?.reject(new Error(msg.error.message));
-        else waiter?.resolve(msg.result);
-      }
-    } catch (error) {
-      console.error(`[codex] handler failed for ${msg.method ?? msg.id}:`, error);
-    }
-  }
-
-  private write(msg: RpcMessage) {
-    if (this.exited) return;
-    try {
-      this.proc.stdin.write(`${JSON.stringify(msg)}\n`);
-      void this.proc.stdin.flush();
-    } catch (error) {
-      console.error("[codex] write failed:", error);
-    }
-  }
-
-  request<T>(method: string, params: unknown, timeoutMs = 0): Promise<T> {
-    if (this.exited) return Promise.reject(new Error("codex app-server is not running"));
-    const id = this.next++;
-    return new Promise<T>((resolve, reject) => {
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      if (timeoutMs)
-        timer = setTimeout(() => {
-          this.pending.delete(id);
-          reject(new Error(`${method} timed out`));
-        }, timeoutMs);
-      this.pending.set(id, {
-        resolve: (v) => (clearTimeout(timer), resolve(v as T)),
-        reject: (e) => (clearTimeout(timer), reject(e)),
-      });
-      this.write({ id, method, params });
-    });
-  }
-
-  notify(method: string, params?: unknown) {
-    this.write(params === undefined ? { method } : { method, params });
-  }
-
-  reply(id: RequestId, result: unknown) {
-    this.write({ id, result });
-  }
-
-  fail(id: RequestId, code: number, message: string) {
-    this.write({ id, error: { code, message } });
+class AppServer extends Rpc {
+  constructor(bin: string, cwd: string, env: Record<string, string>, on: Handlers) {
+    super({ command: [bin, "app-server"], name: "codex", cwd, env }, on);
   }
 
   async initialize() {
@@ -444,14 +343,6 @@ class Rpc {
     }, 15_000);
     this.notify("initialized");
   }
-
-  kill() {
-    if (!this.exited) this.proc.kill();
-  }
-}
-
-function spawn(bin: string, cwd: string, env: Record<string, string>) {
-  return Bun.spawn([bin, "app-server"], { cwd, env, stdin: "pipe", stdout: "pipe", stderr: "pipe" });
 }
 
 // ── Session ──────────────────────────────────────────────────────────────────
@@ -459,7 +350,7 @@ function spawn(bin: string, cwd: string, env: Record<string, string>) {
 type Pending = { rpcId: RequestId; method: string; item: ItemOf<"approval">; params: unknown };
 
 class CodexSession implements Session {
-  private rpc: Rpc;
+  private rpc: AppServer;
   private threadId: string | null = null;
   private turnId: string | null = null;
   /** True from the moment a turn is requested until it completes. */
@@ -489,7 +380,7 @@ class CodexSession implements Session {
     this.effort = options.effort;
     // Codex takes effort per turn, so a starting one goes with the first.
     if (options.effort) this.overrides.effort = options.effort;
-    this.rpc = new Rpc(options.bin, options.cwd, options.env, {
+    this.rpc = new AppServer(options.bin, options.cwd, options.env, {
       notification: (method, params) => this.onNotification(method, params),
       request: (id, method, params) => this.onRequest(id, method, params),
       exit: (code) => this.onExit(code),
@@ -932,10 +823,10 @@ async function withServer<T>(
   bin: string,
   env: Record<string, string>,
   label: string,
-  work: (rpc: Rpc) => Promise<T>,
+  work: (rpc: AppServer) => Promise<T>,
   timeoutMs = 15_000,
 ): Promise<T> {
-  const rpc = new Rpc(bin, env.HOME || process.cwd(), env, {
+  const rpc = new AppServer(bin, env.HOME || process.cwd(), env, {
     notification() {},
     request: (id, method) => rpc.fail(id, -32601, `FlowADE doesn't handle ${method}`),
     exit() {},

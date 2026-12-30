@@ -167,7 +167,7 @@ export const specs: Spec[] = [
     id: "antigravity",
     name: "Antigravity CLI",
     mark: "An",
-    adapter: "acp",
+    adapter: "antigravity",
     bins: ["agy"],
     versionArgs: ["--version"],
     parseVersion: firstVersion,

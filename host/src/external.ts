@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Socket } from "bun";
 import type { AgentCall, AgentReply } from "../../shared/browser";
-import type { Artifact, Decision, ExternalClient, ExternalSettings, Note, Thread } from "../../shared/protocol";
+import { elsewhereApp, type Artifact, type Decision, type ExternalClient, type ExternalSettings, type Note, type Thread } from "../../shared/protocol";
 import { BROWSER_TOOLS } from "./browser-tools";
 import type { Inbox } from "./inbox";
 import type { Notes } from "./notes";
@@ -312,7 +312,7 @@ export class External {
   clients(): ExternalClient[] {
     const byName = new Map<string, ExternalClient>();
     for (const { thread, running } of this.deps.liveThreads()) {
-      const name = thread.providerId === "claude" ? "Claude Code" : thread.providerId === "codex" ? "Codex" : thread.providerId;
+      const name = elsewhereApp(thread.providerId);
       const entry = byName.get(name) ?? { name, threads: 0, active: false };
       entry.threads = (entry.threads ?? 0) + 1;
       entry.active ||= running;

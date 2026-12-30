@@ -166,7 +166,7 @@ group("rows", () => {
     });
     expect(row).toMatchObject({
       name: "Antigravity CLI",
-      adapter: "acp",
+      adapter: "antigravity",
       detail: "agy 1.6.6 · not signed in",
       canSignIn: true,
     });
