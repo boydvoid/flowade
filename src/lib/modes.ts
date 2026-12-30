@@ -13,6 +13,7 @@ import { focusShell } from "./terminal-sessions";
 import { useTerminals } from "./terminals";
 import { useProjects, useThreads } from "./threads";
 import { useSettings } from "./settings";
+import { useWindow } from "./window";
 
 export type Mode = "thread" | Piece;
 
@@ -30,7 +31,7 @@ export const useMode = (): Mode | null => usePlaces((s) => (s.page ? null : (s.a
 export function goMode(mode: Mode) {
   if (mode === "thread") {
     usePlaces.setState({ page: false, at: null });
-    focusBox();
+    typeInBox();
     return;
   }
   // The keyboard leaves the mode that was there, and what was typed in the box stays.
@@ -50,8 +51,14 @@ export function stepMode(by: -1 | 1) {
   if (next) goMode(next);
 }
 
-/** Puts the keyboard in the box, in whichever mode. */
+/** Puts the keyboard in the box, in whichever mode. One that was put away comes back. */
 export function focusBox() {
+  const { at, page } = usePlaces.getState();
+  // The thread always has its box, so there it says nothing about the others.
+  if (at && !page) useWindow.getState().setBox(true);
+  typeInBox();
+}
+function typeInBox() {
   requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>("[data-modes-box] [data-composer] textarea")?.focus({ preventScroll: true }));
 }
 

@@ -76,6 +76,8 @@ The colors are the theme's own. The default is Pure, light or dark as the system
 
 Every setting is in one file, `settings.json`, in FlowADE's data folder. `appearance` is for every project, and `projects` has only what a project does differently. FlowADE reads the file again when it changes, so it can be edited in any editor. When something in it is wrong, FlowADE says what and keeps the last settings that worked. Sign-ins and keys are never in it, and neither is what is only remembered, such as which tabs are open. Settings are `components/ModesSettings.html`, on pages 12 to 14.
 
+Outside the thread the box can be put away: pressing the agent's head slides it under the edge of the screen, and only the head stays. Pressing the head again brings it back, and so does ⌘J. It is on page 15.
+
 The window is `components/ModesWindow.html`, with `ProjectGroup` and `ModeTab`. In the app it is `src/components/modes/`, with the modes in `src/lib/modes.ts`, where things go in `src/lib/places.ts`, what each project had open in `src/lib/panels.ts`, and the settings in `src/lib/settings.ts`.
 
 ## Type

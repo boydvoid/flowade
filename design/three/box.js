@@ -415,7 +415,8 @@ function draw(el, it, now) {
   // It gulps: down, then up as the message leaves.
   const gulp = sent < 0.6 ? -13 * sin(min(1, sent / 0.28) * PI) : 0;
   const breath = live * sin(now * 1.5 + it.own);
-  const rise = it.rise.to(is.rise + (it.middle && mood !== "sleep" ? (mood === "failed" ? 15 : 6) : 0) + (live && mood === "listen" ? 5 * it.voice[0] : 0) + gulp, dt) + breath * 0.9 + hop * live;
+  // The box is under the edge of the screen, and its whole face over it.
+  const rise = it.rise.to(is.rise + (feel.tucked ? 16 : 0) + (it.middle && mood !== "sleep" ? (mood === "failed" ? 15 : 6) : 0) + (live && mood === "listen" ? 5 * it.voice[0] : 0) + gulp, dt) + breath * 0.9 + hop * live;
 
   // How loud it is, a step at a time, so it can run along the edge.
   if (now - it.heard > 0.045) {

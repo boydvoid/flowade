@@ -250,7 +250,8 @@
   margin: 0 var(--edge) var(--edge) 0;
   border-radius: max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8)));
   background: var(--body);
-  overflow: hidden;
+  /* It never scrolls, not even to the box when that is under its edge. */
+  overflow: clip;
 }
 .modes-window .mode {
   display: flex;
@@ -275,6 +276,10 @@
 .modes-window:is([data-mode="changes"], [data-mode="web"], [data-mode="terminal"]) .mode { padding-bottom: 86px; }
 /* A web page is drawn over everything, so there the agent has all the room its head can take. */
 .modes-window[data-mode="web"] .mode { padding-bottom: 128px; }
+/* With the box put away there is only the agent's head at the end of it. */
+.modes-window[data-box="hidden"]:is([data-mode="design"], [data-mode="code"]) { --over-box: 48px; }
+.modes-window[data-box="hidden"]:is([data-mode="changes"], [data-mode="terminal"]) .mode { padding-bottom: 46px; }
+.modes-window[data-box="hidden"][data-mode="web"] .mode { padding-bottom: 72px; }
 .modes-window[data-mode="terminal"] :is(.mode section, .xterm, .xterm-viewport, .xterm-scrollable-element, .xterm-screen) { background: transparent !important; }
 /* It has its name in a menu (Name in stage.tsx), over where its header has it. */
 .modes-window [data-mode-name] { visibility: hidden; }
@@ -372,6 +377,12 @@
   [data-said] { display: none; }
   [data-write]::before { display: none; }
   [data-write] { padding-bottom: 12px; }
+  [data-composer] { transition: margin 0.35s cubic-bezier(0.3, 0.8, 0.3, 1), translate var(--spring-time) var(--spring); }
+}
+/* Put away, it is under the edge of the screen: all of it, the room under it, and what moves along its edge. Its head stays over it. */
+[data-modes-box][data-small][data-tucked] {
+  [data-composer] { translate: 0 calc(100% + 22px); }
+  :has(> [data-composer]) > :not([data-composer]) { display: none; }
 }
 /* In use it is a small chat over the mode: the end of the thread, and the box at its foot. */
 [data-modes-box][data-small][data-open] {
@@ -442,5 +453,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .modes-window .mode { animation: none; }
-  [data-modes-box][data-small] { transition: none; }
+  [data-modes-box][data-small], [data-modes-box][data-small] [data-composer] { transition: none; }
 }

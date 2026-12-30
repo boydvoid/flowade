@@ -2,7 +2,7 @@
 // mode, branch).
 import { unsent, useChatDraft } from "@/lib/chat-draft";
 import { useSent } from "@/lib/sent";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, Brain, Check, Download, GitBranch, LoaderCircle, Mic, MicOff, Paperclip, Plus, Square, X } from "lucide-react";
@@ -25,11 +25,13 @@ import {
 import { useAppearance } from "@/lib/appearance";
 import { useAtWork } from "@/lib/at-work";
 import { newFeel, pressed, sent as sentOff, type Mood } from "@/lib/box/feel";
+import type { Shape } from "@/lib/blob/shapes";
 import { spring } from "@/lib/motion";
 import { openMicrophoneSettings } from "@/lib/speech";
 import { useDictation } from "@/lib/use-dictation";
 import { cn } from "@/lib/utils";
 import { keepPath, VIDEO_EXTENSIONS } from "@/lib/video";
+import { Blob } from "@/components/blob";
 import { BoxBody } from "@/components/box";
 import { Menu, Picker, type MenuEntry } from "@/components/menu";
 import { hostCall } from "@/lib/host";
@@ -435,6 +437,8 @@ function useMood(threadId: string | undefined, busy: boolean | undefined): Mood 
 
 /** What its head is colored by when it has something to say. */
 const TONES: Partial<Record<Mood, string>> = { ask: "var(--warn)", done: "var(--ok)", failed: "var(--bad)" };
+/** The mood as the character without a box has it, which has no shape for some. */
+const asShape = (mood: Mood): Shape => (mood === "work" ? "think" : /^(sleep|listen|finish|lost)$/.test(mood) ? "rest" : (mood as Shape));
 /** Moods in which its head is its own. In the others it is what the agent does, and has more room, always the same so nothing moves between two steps. */
 const OWN: Mood[] = ["rest", "sleep", "listen", "finish", "work", "failed", "lost"];
 
@@ -469,6 +473,9 @@ function useFit() {
   }, [theme]);
   return row;
 }
+
+/** Whether the box is put away, with only the agent's head over the edge of the screen, and how to change that. Null where it can't be. */
+export const Tucked = createContext<{ is: boolean; set: (is: boolean) => void } | null>(null);
 
 const ROUND = "flex size-7 shrink-0 items-center justify-center rounded-full";
 
@@ -542,11 +549,21 @@ export function Composer({
   const { voice, listening, blocked, time, start, finish, discard } = useDictation({ box, text, setText, feel, onError: setRefused });
   const mood = useMood(threadId, busy);
   feel.is = voice ?? mood;
+  const tucked = useContext(Tucked);
+  const away = Boolean(tucked?.is);
+  feel.tucked = away;
+  const back = useRef(() => {});
+  back.current = () => away && tucked!.set(false);
+  // You see what you say.
+  useEffect(() => {
+    if (voice) back.current();
+  }, [voice]);
   const draft = useChatDraft((s) => (drafts ? s.text : null));
   useEffect(() => {
     if (draft === null) return;
     useChatDraft.setState({ text: null });
     discard();
+    back.current();
     setText(draft);
     requestAnimationFrame(() => {
       box.current?.focus();
@@ -560,7 +577,10 @@ export function Composer({
   useEffect(() => {
     if (answered.current === asked) return;
     answered.current = asked;
-    if (asked) box.current?.focus({ preventScroll: true });
+    if (!asked) return;
+    back.current();
+    // Once it is back, as it can't be typed in before.
+    requestAnimationFrame(() => box.current?.focus({ preventScroll: true }));
   }, [asked]);
   const placeholder = sentHere ? `What should I do with ${sentHere > 1 ? "these" : "this"}?` : hint;
   const frame = useRef<HTMLDivElement>(null);
@@ -691,8 +711,23 @@ export function Composer({
       )}
     >
       {!plain && <BoxBody box={frame} feel={feel} over={over} tone={voice ? undefined : TONES[mood]} onPlain={() => setUndrawn(true)} />}
+      {/* Its head. A plain box has none, so it gets one while it is away. */}
+      {tucked && (away || !plain) && (
+        <button
+          type="button"
+          data-box-head
+          title={away ? "Show the message box (⌘J)" : "Hide the message box"}
+          aria-label={away ? "Show the message box" : "Hide the message box"}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => tucked.set(!away)}
+          className="absolute -top-[46px] left-[30px] flex h-12 w-16 items-end justify-center rounded-card outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          {plain && <Blob is={asShape(mood)} size={44} />}
+        </button>
+      )}
       <div
         data-room
+        inert={away}
         // A click beside the text is for the text.
         onMouseDown={(event) => {
           if (!(event.target as Element).hasAttribute("data-room")) return;
