@@ -50,6 +50,23 @@ export function usePopShift(ref: RefObject<HTMLElement | null>, open: boolean, a
   return shift;
 }
 
+/** How soon after it opened another click on a menu's button is the end of a double click, in milliseconds. */
+const AGAIN = 400;
+
+/** What a menu's button does. A double click opens the menu, and so does a second click by someone who didn't see it open yet. */
+export function useToggle(open: boolean, setOpen: (open: boolean) => void): () => void {
+  const opened = useRef(-AGAIN);
+  useLayoutEffect(() => {
+    if (open) opened.current = performance.now();
+  }, [open]);
+  return () => {
+    if (!open || performance.now() - opened.current > AGAIN) setOpen(!open);
+  };
+}
+
+/** Makes a small button on the box you write in easier to hit: the room over and under it is part of it. */
+export const REACH = "relative in-data-[composer]:before:absolute in-data-[composer]:before:inset-x-0 in-data-[composer]:before:-inset-y-[7px]";
+
 export function Menu({
   trigger,
   entries,
@@ -74,6 +91,7 @@ export function Menu({
   const [own, setOwn] = useState(false);
   const open = controlled ?? own;
   const setOpen = (value: boolean) => (onOpenChange ? onOpenChange(value) : setOwn(value));
+  const toggle = useToggle(open, setOpen);
   const ref = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
@@ -124,12 +142,18 @@ export function Menu({
   };
 
   return (
-    <div ref={ref} className="relative">
-      {trigger({ open, toggle: () => setOpen(!open) })}
+    <div
+      ref={ref}
+      className="relative"
+      // On the button of an open menu, the keyboard stays in the search.
+      onMouseDown={(event) => open && !(event.target as Element).closest("[data-menu]") && event.preventDefault()}
+    >
+      {trigger({ open, toggle })}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ ...pop.initial, y: placement === "below" ? -4 : 4 }}
+            // There at once, and only its size and place move.
+            initial={{ ...pop.initial, opacity: 1, y: placement === "below" ? -4 : 4 }}
             animate={pop.animate}
             exit={{ ...pop.exit, y: placement === "below" ? -2 : 2 }}
             transition={pop.transition}
@@ -247,7 +271,7 @@ export function Picker({
       title={title}
       disabled={disabled}
       onClick={onClick}
-      className="flex h-6 shrink-0 items-center gap-1 rounded-xs px-1.5 text-[12px] whitespace-nowrap enabled:hover:bg-fill disabled:opacity-60"
+      className={cn("flex h-6 shrink-0 items-center gap-1 rounded-xs px-1.5 text-[12px] whitespace-nowrap enabled:hover:bg-fill disabled:opacity-60", REACH)}
     >
       {children}
       {!disabled && (
