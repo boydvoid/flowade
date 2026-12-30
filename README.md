@@ -7,7 +7,7 @@ FlowADE is a local-first Agentic Development Environment (the ADE in its name): 
 
 ![Meet FlowADE](docs/flowade.png)
 
-- **Your own agents.** They run through the CLIs you already have installed and signed in to: Claude Code, Codex, Gemini CLI, OpenCode, Cursor Agent, GitHub Copilot CLI, Qwen Code, Goose and pi. FlowADE doesn't sell or host a model.
+- **Your own agents.** They run through the CLIs you already have installed and signed in to: Claude Code, Codex, Gemini CLI, Antigravity CLI, OpenCode, Cursor Agent, GitHub Copilot CLI, Qwen Code, Goose and pi. FlowADE doesn't sell or host a model.
 - **Design is files.** Screens and components are HTML and CSS in your repository, so they can be compared, committed and built from like code.
 - **One box for all of it.** The box you write in is the agent. It is on the design, the code, the notes and the web page, and shows what the agent is doing.
 - **On your computer.** Data is in a SQLite file on your device. Speech to text runs there too. There is no FlowADE account and no telemetry.

@@ -80,6 +80,25 @@ export function parseCodexAuth(output: string, code: number | null): Auth {
   return { signedIn: null, plan: null };
 }
 
+/**
+ * Reads `agy login --status`: "Signed in as <address> (Google OAuth).", "Signed in via Gemini
+ * API key (…)." or "Error: not signed in". The address is left out, since the plan is shown.
+ */
+export function parseAntigravityAuth(output: string, code: number | null): Auth {
+  if (/not signed in/i.test(output)) return { signedIn: false, plan: null };
+  if (code === 0 && /signed in/i.test(output)) {
+    return {
+      signedIn: true,
+      plan: /\(Google OAuth\)/i.test(output)
+        ? "Google account"
+        : /via Gemini API key/i.test(output)
+          ? "API key"
+          : null,
+    };
+  }
+  return { signedIn: null, plan: null };
+}
+
 /** Reads `opencode auth list`, which ends with "N credentials". */
 export function parseOpencodeAuth(output: string): Auth {
   const count = /(\d+)\s+credentials?/i.exec(output);
@@ -143,6 +162,23 @@ export const specs: Spec[] = [
     // Gemini signs in from its own first screen.
     signInArgs: [],
     helpUrl: "https://github.com/google-gemini/gemini-cli",
+  },
+  {
+    id: "antigravity",
+    name: "Antigravity CLI",
+    mark: "An",
+    adapter: "acp",
+    bins: ["agy"],
+    versionArgs: ["--version"],
+    parseVersion: firstVersion,
+    supports: acpInHelp,
+    whenUnsupported: "update",
+    auth: async (bin, ctx) => {
+      const result = await exec(bin, ["login", "--status"], { env: ctx.env });
+      return parseAntigravityAuth(`${result.stdout}\n${result.stderr}`, result.code);
+    },
+    signInArgs: ["login"],
+    helpUrl: "https://antigravity.google/docs/install/?tab=cli",
   },
   {
     id: "opencode",
