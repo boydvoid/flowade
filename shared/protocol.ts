@@ -759,8 +759,13 @@ export const ChangedFile = z.object({
   tooLong: z.boolean(),
   /** True when this thread's transcript shows it changed the file. */
   byThread: z.boolean(),
+  /** For what is in the project's design folder: its path in there, such as "checkout/pages/Cart.html". Null for code. */
+  design: z.string().nullable(),
 });
 export type ChangedFile = z.infer<typeof ChangedFile>;
+
+export const More = z.object({ code: z.number(), design: z.number() });
+export type More = z.infer<typeof More>;
 
 /** Something in a folder, for the Code section's list. */
 export const FileEntry = z.object({
@@ -816,8 +821,8 @@ export const Changes = z.object({
   baseBranch: z.string().nullable(),
   hasRemote: z.boolean(),
   files: z.array(ChangedFile),
-  /** How many more files changed than are listed. */
-  more: z.number(),
+  /** How many more files changed than are listed, of the code and of the designs. */
+  more: More,
   /** What this branch adds to the base, newest first. On the base itself, what isn't pushed. */
   commits: z.array(Commit),
   /** Commits on this branch that the remote doesn't have yet; -1 when it has never been pushed. */
@@ -1396,7 +1401,7 @@ export const methods = {
   },
   "git.changes": { params: z.object({ at: ChangesAt }), result: Changes },
   /** What a commit, or with "branch" all of them together, changed. */
-  "git.diff": { params: z.object({ at: ChangesAt, of: z.string() }), result: z.object({ files: z.array(ChangedFile), more: z.number() }) },
+  "git.diff": { params: z.object({ at: ChangesAt, of: z.string() }), result: z.object({ files: z.array(ChangedFile), more: More }) },
   /** A changed file as it was and as it is, for the lines a diff leaves out. */
   "git.lines": {
     params: z.object({ at: ChangesAt, path: z.string(), from: z.number().int().min(1), to: z.number().int().min(1) }),
@@ -1440,7 +1445,7 @@ export const methods = {
   "pulls.get": { params: z.object({ at: ChangesAt, number: z.number().nullable() }), result: z.object({ github: GitHubState, pull: PullRequest.nullable() }) },
   "pulls.list": { params: z.object({ at: ChangesAt }), result: z.object({ github: GitHubState, pulls: z.array(PullListed) }) },
   /** With `since`, only what is new from that commit to `sha`. */
-  "pulls.diff": { params: z.object({ at: ChangesAt, number: z.number(), since: z.object({ from: z.string(), to: z.string() }).nullable().default(null) }), result: z.object({ files: z.array(ChangedFile), more: z.number() }) },
+  "pulls.diff": { params: z.object({ at: ChangesAt, number: z.number(), since: z.object({ from: z.string(), to: z.string() }).nullable().default(null) }), result: z.object({ files: z.array(ChangedFile), more: More }) },
   /** What there is to choose from: who can be asked for a review, and the repository's labels and branches. */
   "pulls.choices": { params: z.object({ at: ChangesAt }), result: z.object({ people: z.array(z.string()), labels: z.array(z.string()), branches: z.array(z.string()) }) },
   "pulls.act": { params: z.object({ at: ChangesAt, number: z.number(), act: PullAct }), result: z.object({}) },

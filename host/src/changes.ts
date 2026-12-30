@@ -1,10 +1,10 @@
 // What changed in a folder, and the way from there to its branch: commits of all or some of it, putting a
 // change back, and bringing the base in. Nothing here throws work away: a file is only written when it still
 // says what the person saw, and the person's own staging area is left alone.
-import { existsSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
-import type { ChangedFile, Changes, Clash, Commit, CommitPick } from "../../shared/protocol";
+import type { ChangedFile, Changes, Clash, Commit, CommitPick, More } from "../../shared/protocol";
 import { linesOf, withChanges } from "../../shared/diff";
 import { defaultBranch, git, lastLine } from "./git";
 
@@ -56,11 +56,12 @@ async function apart<T>(work: (env: Record<string, string>) => Promise<T>): Prom
 
 const STATUS: Record<string, ChangedFile["status"]> = { A: "added", D: "deleted", R: "renamed", C: "added" };
 
+type Read = Omit<ChangedFile, "byThread" | "design">;
 /** Reads `git diff --raw -z`, and the diff itself, which has its files in the same order. */
-export function readDiff(raw: string, diff: string): Omit<ChangedFile, "byThread">[] {
+export function readDiff(raw: string, diff: string): Read[] {
   const parts = raw.split("\0");
   const patches = diff.split(/^(?=diff --git )/m).filter((part) => part.startsWith("diff --git "));
-  const files: Omit<ChangedFile, "byThread">[] = [];
+  const files: Read[] = [];
   for (let i = 0; i < parts.length; ) {
     const head = parts[i++]!;
     if (!head.startsWith(":")) continue;
@@ -71,6 +72,30 @@ export function readDiff(raw: string, diff: string): Omit<ChangedFile, "byThread
     files.push({ path, from: letter === "R" ? first : null, status: STATUS[letter] ?? "modified", ...hunksOf(patch) });
   }
   return files;
+}
+
+/** What only a design folder has (./design/designs.ts), so a folder that is just called design stays code. */
+const DESIGNED = /^(styles\.css$|components\/|[^/]+\/canvas\.json$)/;
+
+function isDesigned(home: string) {
+  try {
+    return readdirSync(home).some((name) => name === "styles.css" || name === "components" || existsSync(join(home, name, "canvas.json")));
+  } catch {
+    return false;
+  }
+}
+
+/** Says which files are of the design folder in `cwd`, and lists so many of each, so designs never push the code out. */
+export async function parted<T extends Pick<ChangedFile, "path" | "from">>(cwd: string, files: T[]): Promise<{ files: (T & { design: string | null })[]; more: More }> {
+  const at = await topOf(cwd);
+  const home = `${at?.prefix ?? ""}design/`;
+  const inside = (path: string) => (path.startsWith(home) ? path.slice(home.length) : null);
+  // It can be gone here, or only be in someone else's branch.
+  const designed = files.some((file) => [file.path, file.from ?? ""].some((path) => DESIGNED.test(inside(path) ?? ""))) || (at !== null && isDesigned(join(at.top, home)));
+  const all = files.map((file) => ({ ...file, design: designed ? inside(file.path) : null }));
+  const count = { code: 0, design: 0 };
+  const listed = all.filter((file) => ++count[file.design === null ? "code" : "design"] <= MAX_FILES);
+  return { files: listed, more: { code: Math.max(0, count.code - MAX_FILES), design: Math.max(0, count.design - MAX_FILES) } };
 }
 
 /** The hunks in one file's part of a diff, with how much they add and take away. */
@@ -89,8 +114,7 @@ export function hunksOf(patch: string): Pick<ChangedFile, "added" | "removed" | 
 async function diffWith(top: string, args: string[], env: Record<string, string> = {}) {
   const [raw, patch] = await Promise.all([git(top, [...DIFF, "--raw", "-z", ...args], 60_000, env), git(top, [...DIFF, "--src-prefix=a/", "--dst-prefix=b/", "-p", ...args], 60_000, env)]);
   if (!raw.ok || !patch.ok) throw fail("Git couldn't compare the files", raw.ok ? patch : raw);
-  const all = readDiff(raw.stdout, patch.stdout);
-  return { files: all.slice(0, MAX_FILES), more: Math.max(0, all.length - MAX_FILES) };
+  return readDiff(raw.stdout, patch.stdout);
 }
 
 /** Everything that isn't committed, also files Git doesn't know yet. */
@@ -104,11 +128,11 @@ async function working(top: string) {
     // Only their names, so the diff shows them and sees what was renamed.
     if (fresh.size) await git(top, ["add", "--intent-to-add", "--", "."], 30_000, env);
     const found = await diffWith(top, [head.ok ? "HEAD" : EMPTY_TREE], env);
-    return { ...found, files: found.files.map((file) => (file.status === "added" && fresh.has(file.path) ? { ...file, status: "untracked" as const } : file)) };
+    return found.map((file) => (file.status === "added" && fresh.has(file.path) ? { ...file, status: "untracked" as const } : file));
   });
 }
 
-const EMPTY: Changes = { isRepo: false, gone: false, top: "", branch: null, baseBranch: null, hasRemote: false, files: [], more: 0, commits: [], unpushed: 0, behind: 0, behindBase: 0, clashes: null };
+const EMPTY: Changes = { isRepo: false, gone: false, top: "", branch: null, baseBranch: null, hasRemote: false, files: [], more: { code: 0, design: 0 }, commits: [], unpushed: 0, behind: 0, behindBase: 0, clashes: null };
 
 /** The newest that is known of the base: the remote's, or the one here. */
 async function baseRef(top: string, base: string | null) {
@@ -142,7 +166,7 @@ export async function changes(cwd: string, touched: Set<string> = new Set()): Pr
   const base = await baseRef(top, baseBranch);
   const onBase = branch !== null && branch === baseBranch;
   const [work, commits, ahead, behind, behindBase] = await Promise.all([
-    working(top),
+    working(top).then((files) => parted(cwd, files)),
     onBase ? commitsIn(top, "@{upstream}..HEAD") : base ? commitsIn(top, `${base}..HEAD`) : [],
     hasRemote && branch ? count(top, "@{upstream}..HEAD") : 0,
     hasRemote && branch ? count(top, "HEAD..@{upstream}") : 0,
@@ -180,7 +204,7 @@ export async function diffOf(cwd: string, of: string) {
     const parent = await git(top, ["rev-parse", "--verify", "--quiet", `${of}^`]);
     range = [parent.ok ? `${of}^` : EMPTY_TREE, of];
   }
-  const { files, more } = await diffWith(top, range);
+  const { files, more } = await parted(cwd, await diffWith(top, range));
   return { files: files.map((file) => ({ ...file, byThread: false })), more };
 }
 
@@ -212,7 +236,7 @@ async function committed(top: string, path: string) {
 
 /** The file's diff now. It has to be the one the person saw. */
 async function sameAs(top: string, path: string, patch: string) {
-  const file = (await working(top)).files.find((one) => one.path === path);
+  const file = (await working(top)).find((one) => one.path === path);
   if (!file || file.patch !== patch) throw new Error(`${path} changed in the meantime. Look at it again first.`);
   return file;
 }

@@ -1,0 +1,19 @@
+<!-- Changes in two parts: the code, and the designs, which are what is in the design folder. They share a branch and a pull request, and never a list. code and design are how much changed in each, and at is the one in sight. -->
+<style>
+  .change-kinds { display: flex; }
+  .change-kinds .segments { flex: 1; }
+  .change-kinds .segment { flex: 1; justify-content: center; }
+  .change-kinds small { font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="change-kinds" data-at="{at|code}"><Segments label="What changed"><Segment side="code"><Icon name="code" />Code<small>{code}</small></Segment><Segment side="design"><Icon name="design" />Design<small>{design}</small></Segment></Segments></div>
+
+<script>
+for (const kinds of document.querySelectorAll(".change-kinds"))
+  for (const s of kinds.querySelectorAll(".segment")) s.setAttribute("aria-pressed", s.dataset.side === kinds.dataset.at);
+</script>
+
+<examples>
+  <example name="Code" width="190"><ChangeKinds code="2" design="4" /></example>
+  <example name="Design" width="190"><ChangeKinds at="design" code="2" design="4" /></example>
+</examples>

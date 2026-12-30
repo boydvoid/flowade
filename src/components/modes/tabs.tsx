@@ -1,10 +1,11 @@
 // The modes of the project, over the screen (design/components/ModeTab.html). The one you are in is joined to the
-// screen under it. A dot says that an agent did something in another one, and Changes has how much isn't committed.
+// screen under it. A dot says that an agent did something in another one, and Changes has how much code isn't committed.
 import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareTerminal, X, type LucideIcon } from "lucide-react";
 import { BranchMenu, FetchButtons } from "@/components/branch-menu";
 import { ItemMenu } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
 import { linesIn, short, useChanges, useChangesAt } from "@/lib/changes";
+import { ofKind } from "@/lib/design-changes";
 import { goMode, useMode, useModes, useNews, type Mode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
 import { PIECES, usePlaces, type Piece } from "@/lib/places";
@@ -23,14 +24,14 @@ export const MODES: Record<Mode, { name: string; icon: LucideIcon }> = {
 };
 const NONE: Piece[] = [];
 
-/** The lines that aren't committed yet, of what the Changes show. It looks less often than they do themselves. */
+/** The lines of code that aren't committed yet, and not those of designs, of what the Changes show. It looks less often than they do themselves. */
 function Lines() {
   const content = usePanels((s) => s.panels.find((p) => p.key === s.panes.find((pane) => pane.id === "changes")?.active)?.content);
   const files = useChanges(useChangesAt(content?.kind === "changes" ? content : null), 12_000).data?.files ?? [];
-  const { added, removed } = linesIn(files);
+  const { added, removed } = linesIn(ofKind(files, "code"));
   if (!added && !removed) return null;
   return (
-    <small className="counts" title={`Not committed yet: ${added.toLocaleString()} added, ${removed.toLocaleString()} removed`}>
+    <small className="counts" title={`Code not committed yet: ${added.toLocaleString()} added, ${removed.toLocaleString()} removed`}>
       {added > 0 && <span className="text-ok">+{short(added)}</span>}
       {removed > 0 && <span className="text-bad">−{short(removed)}</span>}
     </small>

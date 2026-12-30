@@ -12,14 +12,17 @@ import { hostCall } from "@/lib/host";
 import { usePanels } from "@/lib/panels";
 import { useApp } from "@/lib/store";
 import { longAgo, useCreateThread, useProjects, useThreads } from "@/lib/threads";
-import type { ChangesAt, PullRequest, ReviewComment } from "@shared/protocol";
+import type { ChangedFile, ChangesAt, PullRequest, ReviewComment } from "@shared/protocol";
 import { LineBox } from "./ask";
 import { ProblemBanner, reasonOf, useRun } from "./changes-panel";
 import { doIt, MergeButtons, PullMenu } from "./controls";
 import { useEveryPull } from "./open-pulls";
+import { KindsReview, useKind } from "./kinds";
 import { Banner, IconButton, Mono, NextStep, Nothing } from "./parts";
 import { About, CommentField, GitHubMissing, PullHead, Talk, type View } from "./pull";
-import { inWords, Review, spotOf, type Lines } from "./review";
+import { inWords, spotOf, type Lines } from "./review";
+
+const NONE: ChangedFile[] = [];
 
 export function OnePull({ at, number }: { at: ChangesAt; number: number }) {
   const found = usePull(at, number);
@@ -96,6 +99,7 @@ function Opened({ at, pull }: { at: ChangesAt; pull: PullRequest }) {
   const [looked, setLooked] = useState(draft.comments.length && draft.sha ? draft.sha : pull.sha);
   const [since, setSince] = useState<string | null>(null);
   const diff = usePullDiff(at, pull, since);
+  const kinds = useKind(diff.data?.files ?? NONE);
   const { openThread } = useApp();
   const create = useCreateThread();
   const { modelsFor } = useRunnableProviders();
@@ -175,7 +179,8 @@ function Opened({ at, pull }: { at: ChangesAt; pull: PullRequest }) {
               <Button variant="ghost" onClick={() => setSince(null)}>Show everything</Button>
             </div>
           )}
-          <Review
+          <KindsReview
+            kinds={kinds}
             key={since ?? "all"}
             files={diff.data.files}
             more={diff.data.more}

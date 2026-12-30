@@ -4,7 +4,7 @@ import { rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ChangedFile, PullAct, PullListed, PullRequest, ReviewComment } from "../../shared/protocol";
-import { hunksOf, push } from "./changes";
+import { hunksOf, parted, push } from "./changes";
 import { defaultBranch, git, lastLine } from "./git";
 import { loginEnv } from "./env";
 import { exec } from "./exec";
@@ -268,7 +268,7 @@ export async function listPulls(cwd: string): Promise<{ github: "ok" | State; pu
 const unquote = (path: string) => (path.startsWith('"') ? (JSON.parse(path) as string) : path);
 
 /** Reads a diff as GitHub gives it, which has no list of its files. */
-export function filesIn(diff: string): ChangedFile[] {
+export function filesIn(diff: string): Omit<ChangedFile, "design">[] {
   return diff
     .split(/^(?=diff --git )/m)
     .filter((part) => part.startsWith("diff --git "))
@@ -284,7 +284,7 @@ export function filesIn(diff: string): ChangedFile[] {
       const both = /^diff --git a\/(.+) b\/\1$/m.exec(head)?.[1];
       const path = (line("rename to ") && unquote(line("rename to ")!)) ?? side("\\+\\+\\+ ", "b/") ?? side("--- ", "a/") ?? both ?? "a file";
       const status = from ? "renamed" : /^new file/m.test(head) ? "added" : /^deleted file/m.test(head) ? "deleted" : "modified";
-      return { path, from: from ? unquote(from) : null, status, ...hunksOf(part), byThread: false } as ChangedFile;
+      return { path, from: from ? unquote(from) : null, status, ...hunksOf(part), byThread: false } as Omit<ChangedFile, "design">;
     });
 }
 
@@ -292,8 +292,7 @@ export async function pullDiff(cwd: string, number: number, since: { from: strin
   const diff = since
     ? await gh(cwd, ["api", "-H", "Accept: application/vnd.github.diff", `repos/{owner}/{repo}/compare/${commit(since.from)}...${commit(since.to)}`], 60_000)
     : await gh(cwd, ["pr", "diff", String(number), "--color", "never"], 60_000);
-  const files = filesIn(diff);
-  return { files: files.slice(0, 300), more: Math.max(0, files.length - 300) };
+  return parted(cwd, filesIn(diff));
 }
 
 const commit = (sha: string) => {

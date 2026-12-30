@@ -145,7 +145,9 @@ type Choice = boolean | string[];
 export const useChoices = create<{ byPlace: Record<string, Record<string, Choice>> }>(() => ({ byPlace: {} }));
 const choose = (at: ChangesAt, path: string, choice: Choice) =>
   useChoices.setState(({ byPlace }) => ({ byPlace: { ...byPlace, [atKey(at)]: { ...byPlace[atKey(at)], [path]: choice } } }));
-export const forgetChoices = (at: ChangesAt) => useChoices.setState(({ byPlace }) => ({ byPlace: { ...byPlace, [atKey(at)]: {} } }));
+/** Forgets what was ticked, of some files or all of them. */
+export const forgetChoices = (at: ChangesAt, paths?: string[]) =>
+  useChoices.setState(({ byPlace }) => ({ byPlace: { ...byPlace, [atKey(at)]: paths ? Object.fromEntries(Object.entries(byPlace[atKey(at)] ?? {}).filter(([path]) => !paths.includes(path))) : {} } }));
 
 /** How much of a file goes in: all of it, none, or all but some changes. */
 export type Taken = { on: boolean | "mixed"; out: Set<string> };

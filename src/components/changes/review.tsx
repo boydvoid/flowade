@@ -3,7 +3,7 @@
 // be typed in. Press a line's number to pick it, and shift-press another to pick up to there.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { diffWordsWithSpace } from "diff";
-import { ArrowDown, ArrowUp, ChevronRight, Columns2, MessageSquare, RotateCcw, Rows2, UnfoldVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Columns2, MessageSquare, RotateCcw, Rows2, UnfoldVertical, type LucideIcon } from "lucide-react";
 import { AgentIcon } from "@/components/agent-icon";
 import { MoreButton, type MenuEntry } from "@/components/item-menu";
 import { blocksOf, type Block, type Row } from "@shared/diff";
@@ -28,7 +28,7 @@ export type Editing = {
   onType: (path: string, line: number, was: string, text: string) => Promise<boolean>;
 };
 
-type Props = {
+export type ReviewProps = {
   files: ChangedFile[];
   more?: number;
   says: string;
@@ -50,9 +50,13 @@ type Props = {
   linesOf?: (path: string, from: number, to: number) => Promise<{ lines: string[]; last: boolean }>;
   /** A file to begin at. */
   start?: string | null;
+  /** What chooses between lists, over this one. */
+  switcher?: ReactNode;
+  /** What to call a file that has a better name than its path. */
+  naming?: (file: ChangedFile) => { name: string; of: string; icon: LucideIcon };
 };
 
-export function Review({ files, more = 0, says, editing, groups, seen, under, over, comments, ask, onAskFile, menu, linesOf, start }: Props) {
+export function Review({ files, more = 0, says, editing, groups, seen, under, over, comments, ask, onAskFile, menu, linesOf, start, switcher, naming }: ReviewProps) {
   const scroll = useRef<HTMLDivElement>(null);
   const chosen = useSettings((s) => s.settings.changes.view);
   const [room, setRoom] = useState(0);
@@ -121,17 +125,20 @@ export function Review({ files, more = 0, says, editing, groups, seen, under, ov
   return (
     <div ref={root} className="review flex min-h-0 min-w-0 flex-1">
       <nav aria-label="Changed files" className="w-[206px] shrink-0 overflow-y-auto border-r border-line px-2 pb-2 @max-[660px]/review:hidden">
+        {switcher && <div className="pt-2">{switcher}</div>}
         {lists.map(({ name, files }) =>
           files.length ? (
             <section key={name}>
               <h3 className="m-0 px-2 pt-3 pb-1 text-[0.92em] font-medium text-ink-2">{name}</h3>
               {files.map((file) => {
                 const talks = comments?.(file.path) ?? 0;
+                const called = naming?.(file);
                 return (
                   <div key={file.path} className={`flex h-7 items-center gap-2 rounded-control px-2 whitespace-nowrap ${current === file.path ? "bg-fill-strong" : "hover:bg-fill"}`}>
                     {editing && <Tick size={14} on={editing.taken.get(file.path)?.on ?? false} label={`Commit ${file.path}`} onChange={(on) => editing.onFile(file.path, on)} />}
                     <button type="button" title={file.path} onClick={() => goTo(file.path)} className="min-w-0 flex-1 truncate text-left text-ink">
-                      {nameOf(file.path)}
+                      {called && <called.icon size={13} strokeWidth={1.75} className="mr-2 inline align-[-2px] text-ink-3" />}
+                      {called?.name ?? nameOf(file.path)}
                     </button>
                     {talks > 0 && (
                       <small className="flex items-center gap-1 font-semibold text-warn">
@@ -139,7 +146,7 @@ export function Review({ files, more = 0, says, editing, groups, seen, under, ov
                         {talks}
                       </small>
                     )}
-                    <Plus file={file} />
+                    {called ? file.status !== "modified" && file.status !== "renamed" && <small className={`text-[0.88em] font-semibold ${file.status === "deleted" ? "text-bad" : "text-ok"}`}>{file.status === "deleted" ? "Gone" : "New"}</small> : <Plus file={file} />}
                   </div>
                 );
               })}
@@ -149,6 +156,7 @@ export function Review({ files, more = 0, says, editing, groups, seen, under, ov
         {more > 0 && <p className="m-0 px-2 py-2 text-[0.92em] text-ink-3">And {more} more that aren't shown.</p>}
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
+        {switcher && <div className="hidden shrink-0 border-b border-line px-2.5 py-2 @max-[660px]/review:block">{switcher}</div>}
         <div className="flex h-[38px] shrink-0 items-center gap-1 border-b border-line pr-2 pl-3.5 text-ink-2">
           <span className="min-w-0 flex-1 truncate">{says}</span>
           <IconButton icon={ArrowUp} title="Change before (⇧F7)" onClick={() => step(-1)} />
@@ -182,6 +190,7 @@ export function Review({ files, more = 0, says, editing, groups, seen, under, ov
               onAskFile={onAskFile}
               menu={menu}
               linesOf={linesOf}
+              naming={naming}
             />
           ))}
         </div>
@@ -203,7 +212,7 @@ const NOTES: Partial<Record<ChangedFile["status"], string>> = { added: "New", un
 /** A file with more than this is folded until it is opened, so one that was generated doesn't push the others away. */
 const MANY = 800;
 
-type FileProps = Pick<Props, "editing" | "ask" | "under" | "over" | "onAskFile" | "menu" | "linesOf"> & {
+type FileProps = Pick<ReviewProps, "editing" | "ask" | "under" | "over" | "onAskFile" | "menu" | "linesOf" | "naming"> & {
   file: ChangedFile;
   sides: boolean;
   note?: string;
@@ -214,13 +223,14 @@ type FileProps = Pick<Props, "editing" | "ask" | "under" | "over" | "onAskFile" 
   onClose: () => void;
 };
 
-function DiffFile({ file, sides, note, editing, taken, seen, picked, onPick, ask, onClose, under, over, onAskFile, menu, linesOf }: FileProps) {
+function DiffFile({ file, sides, note, editing, taken, seen, picked, onPick, ask, onClose, under, over, onAskFile, menu, linesOf, naming }: FileProps) {
   const lines = file.added + file.removed;
   const [folded, setFolded] = useState<boolean | null>(null);
   const closed = folded ?? (seen?.on || lines > MANY);
   const [ref, near] = useNear();
   const folder = parentOf(file.path);
   const entries = menu?.(file) ?? [];
+  const called = naming?.(file);
   return (
     <section ref={ref} data-diff-file={file.path} className="border-b border-line bg-lifted">
       <h3 className="sticky top-0 z-2 m-0 flex h-9 items-center gap-2 border-b border-line bg-surface pr-2 pl-2.5 text-[1em] font-normal whitespace-nowrap">
@@ -228,10 +238,17 @@ function DiffFile({ file, sides, note, editing, taken, seen, picked, onPick, ask
           <ChevronRight size={14} strokeWidth={1.75} className={`transition-transform duration-150 motion-reduce:transition-none ${closed ? "" : "rotate-90"}`} />
         </button>
         {editing && <Tick on={taken?.on ?? false} label={`Commit ${file.path}`} onChange={(on) => editing.onFile(file.path, on)} />}
-        <span className="min-w-0 truncate font-mono text-[12px] text-ink-2" title={file.path}>
-          {folder && `${folder}/`}
-          <b className="font-semibold text-ink">{nameOf(file.path)}</b>
-        </span>
+        {called ? (
+          <span className="flex min-w-0 items-center gap-2 text-ink-2" title={file.path}>
+            <called.icon size={14} strokeWidth={1.75} className="shrink-0" />
+            <span className="truncate"><b className="font-semibold text-ink">{called.name}</b> {called.of}</span>
+          </span>
+        ) : (
+          <span className="min-w-0 truncate font-mono text-[12px] text-ink-2" title={file.path}>
+            {folder && `${folder}/`}
+            <b className="font-semibold text-ink">{nameOf(file.path)}</b>
+          </span>
+        )}
         <small className="min-w-0 truncate text-[0.94em] text-ink-2">{file.from ? `was ${parentOf(file.from) === folder ? nameOf(file.from) : file.from}` : (NOTES[file.status] ?? note)}</small>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <Plus file={file} />
@@ -281,7 +298,7 @@ function useNear() {
   return [ref, near] as const;
 }
 
-function Lines({ file, sides, editing, taken, picked, onPick, ask, onClose, under, linesOf }: Omit<FileProps, "note" | "seen" | "over" | "onAskFile" | "menu">) {
+function Lines({ file, sides, editing, taken, picked, onPick, ask, onClose, under, linesOf }: Omit<FileProps, "note" | "seen" | "over" | "onAskFile" | "menu" | "naming">) {
   const blocks = useMemo(() => blocksOf(file.patch), [file.patch]);
   const { path } = file;
   // A file that is gone has nothing to type in.
@@ -433,7 +450,7 @@ const Line = memo(
 
 const STEP = 40;
 /** Lines that are the same, left out until they are asked for. */
-function Gap({ block, path, linesOf, sides, last }: { block: Extract<Block, { kind: "gap" }>; path: string; linesOf: Props["linesOf"]; sides: boolean; last: boolean }) {
+function Gap({ block, path, linesOf, sides, last }: { block: Extract<Block, { kind: "gap" }>; path: string; linesOf: ReviewProps["linesOf"]; sides: boolean; last: boolean }) {
   const [lines, setLines] = useState<string[]>([]);
   const [end, setEnd] = useState(false);
   const left = block.lines === null ? null : block.lines - lines.length;

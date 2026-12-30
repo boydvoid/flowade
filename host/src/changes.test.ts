@@ -61,7 +61,7 @@ test("every kind of change is listed once, and the person's staging area stays a
   run("add", "a.txt");
   const before = run("status", "--porcelain=v1");
   const found = await changes(repo, new Set(["a.txt"]));
-  expect(found).toMatchObject({ isRepo: true, top: repo, branch: "main", baseBranch: "main", hasRemote: false, commits: [], clashes: null, more: 0 });
+  expect(found).toMatchObject({ isRepo: true, top: repo, branch: "main", baseBranch: "main", hasRemote: false, commits: [], clashes: null, more: { code: 0, design: 0 } });
   const by = Object.fromEntries(found.files.map((f) => [f.path, f]));
   expect(Object.keys(by).sort()).toEqual(["a.txt", "gone.txt", "new name.txt", "ünï code.txt"]);
   expect(by["a.txt"]).toMatchObject({ status: "modified", added: 1, removed: 1, byThread: true });
@@ -408,4 +408,35 @@ deleted file mode 100644
 -x
 `;
   expect(filesIn(diff).map((f) => [f.path, f.from, f.status, f.added, f.removed, f.binary])).toEqual([["a.txt", null, "modified", 1, 1, false], ["new", "old", "renamed", 0, 0, false], ["pic.png", null, "added", 0, 0, true], ["gone", null, "deleted", 0, 1, false]]);
+});
+
+test("what is in the design folder is told apart from the code, and never pushes it out", async () => {
+  // A folder that is only called design is code.
+  mkdirSync(join(repo, "design/cart/pages"), { recursive: true });
+  write("design/notes.md", "hello\n");
+  expect((await changes(repo)).files.map((f) => f.design)).toEqual([null]);
+  write("design/cart/canvas.json", "{}");
+  for (let i = 0; i < 310; i++) write(`design/cart/pages/P${i}.html`, "<p>hi</p>\n");
+  write("z.ts", "1\n");
+  const found = await changes(repo);
+  expect(found.files.find((f) => f.path === "z.ts")!.design).toBe(null);
+  expect(found.files.find((f) => f.path === "design/cart/canvas.json")!.design).toBe("cart/canvas.json");
+  expect(found.files).toHaveLength(301);
+  expect(found.more).toEqual({ code: 0, design: 12 });
+  // Each goes in a commit of its own.
+  const { sha } = await commit(repo, "Code", [{ path: "z.ts", from: null }]);
+  expect((await diffOf(repo, sha)).files.map((f) => [f.path, f.design])).toEqual([["z.ts", null]]);
+  run("add", ".");
+  run("commit", "-qm", "designs");
+  // Gone here, a design folder is still known by what was in it.
+  rmSync(join(repo, "design"), { recursive: true });
+  expect((await changes(repo)).files.every((f) => f.design !== null)).toBe(true);
+});
+
+test("a project in a folder of the repository has its design folder there", async () => {
+  mkdirSync(join(repo, "app/design/components"), { recursive: true });
+  mkdirSync(join(repo, "design"));
+  write("app/design/components/Button.html", "<button>\n");
+  write("design/a.txt", "a\n");
+  expect(Object.fromEntries((await changes(join(repo, "app"))).files.map((f) => [f.path, f.design]))).toEqual({ "app/design/components/Button.html": "components/Button.html", "design/a.txt": null });
 });

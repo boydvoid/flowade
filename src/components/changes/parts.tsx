@@ -37,9 +37,10 @@ export function IconButton({ icon: Icon, title, onClick, size = 14, className = 
   );
 }
 
-export function Segments<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, ReactNode][]; onChange: (value: T) => void }) {
+/** `fill` makes them as wide as there is room, each the same. */
+export function Segments<T extends string>({ label, value, options, onChange, fill = false }: { fill?: boolean; label: string; value: T; options: [T, ReactNode][]; onChange: (value: T) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex shrink-0 rounded-control bg-fill p-0.5">
+    <div role="radiogroup" aria-label={label} className={`flex rounded-control bg-fill p-0.5 ${fill ? "" : "shrink-0"}`}>
       {options.map(([key, text]) => (
         <button
           key={key}
@@ -47,7 +48,7 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
           role="radio"
           aria-checked={key === value}
           onClick={() => onChange(key)}
-          className={`flex h-[22px] items-center gap-1.5 rounded-xs px-2 text-[12px] whitespace-nowrap ${key === value ? "bg-surface font-medium text-ink shadow-[0_1px_2px_var(--shadow-soft)]" : "text-ink-2 hover:text-ink"}`}
+          className={`flex h-[22px] items-center gap-1.5 rounded-xs px-2 text-[12px] whitespace-nowrap ${fill ? "flex-1 justify-center" : ""} ${key === value ? "bg-surface font-medium text-ink shadow-[0_1px_2px_var(--shadow-soft)]" : "text-ink-2 hover:text-ink"}`}
         >
           {text}
         </button>
@@ -155,9 +156,10 @@ export function Banner({ tone = "plain", icon: Icon, title, detail, children }: 
 }
 
 /** With nothing to show, why that is. */
-export function Nothing({ title, detail, children }: { title: string; detail: string; children?: ReactNode }) {
+export function Nothing({ icon: Icon, title, detail, children }: { icon?: LucideIcon; title: string; detail: string; children?: ReactNode }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 bg-lifted p-6 text-center text-ink-2">
+      {Icon && <span className="mb-2 flex size-10 items-center justify-center rounded-card bg-fill"><Icon size={16} strokeWidth={1.75} /></span>}
       <strong className="font-semibold text-ink">{title}</strong>
       <span className="max-w-[380px] leading-[1.5]">{detail}</span>
       {children && <span className="mt-2.5 flex flex-wrap justify-center gap-2">{children}</span>}

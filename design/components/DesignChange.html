@@ -1,0 +1,25 @@
+<!-- One changed page, component or style: a BeforeAfter inside, and what the pictures don't say under it. in is the design it is in. note says that it is new, or how many pages it is on.
+     The words slot has text that changed, the on slot the pages a component changes with it, and the lines slot its Pairs, for whoever wants those. -->
+<style>
+  .design-change { border-bottom: 1px solid var(--line); background: var(--lifted); }
+  .design-change > h3 { display: flex; align-items: center; gap: 8px; position: sticky; z-index: 2; top: 0; height: 40px; margin: 0; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); background: var(--surface); font: inherit; white-space: nowrap; }
+  .design-change > h3 > .icon { color: var(--ink-3); }
+  .design-change > h3 b { color: var(--ink); font-weight: 600; }
+  .design-change > h3 > span { flex: 1; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; }
+  .design-change > :is(.words, .on) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .design-change > :is(.words, .on, .lines):not(:has(*)) { display: none; }
+  .design-change .words :is(del, ins) { padding: 1px 6px; border-radius: var(--radius-small); color: var(--ink); }
+  .design-change .words del { background: var(--bad-soft); }
+  .design-change .words ins { background: var(--ok-soft); text-decoration: none; }
+  .design-change > .lines { display: grid; padding: 6px 0; }
+  .both-changes:not([data-view="lines"]) .design-change > .lines,
+  .both-changes[data-view="lines"] .design-change > :is(.before-after, .words, .on) { display: none; }
+  .both-changes[data-reads] .design-change > h3 > .checkbox { display: none; }
+</style>
+
+<section class="design-change" data-change="{id}"><h3><Checkbox on="{on|true}" label="Commit {name}" /><Icon name="{icon|frame}" /><span><b>{name}</b> {in}</span><small>{note}</small><IconButton icon="external" title="Open it in Design" /><IconButton icon="agent" title="Ask Claude about this" /><IconButton icon="more" title="More" /></h3><slot></slot><div class="words"><slot name="words"></slot></div><div class="on"><slot name="on"></slot></div><div class="lines"><slot name="lines"></slot></div></section>
+
+<examples>
+  <example name="A page, with words that changed" width="720"><div class="both-changes"><DesignChange name="Compare" in="in Mobile pairing"><BeforeAfter><PhoneScreen slot="was" of="compare" was="true" /><PhoneScreen slot="now" of="compare" /></BeforeAfter><span slot="words">Words</span><del slot="words">Do these match?</del><ins slot="words">Same on your Mac?</ins></DesignChange></div></example>
+  <example name="A component, and where it is" width="720"><div class="both-changes"><DesignChange name="Code" icon="component" in="component"><BeforeAfter><PhoneScreen slot="was" of="code" was="true" /><PhoneScreen slot="now" of="code" /></BeforeAfter><span slot="on">Also changes</span><Button slot="on" size="small">Compare</Button><Button slot="on" size="small">Paired</Button></DesignChange></div></example>
+</examples>

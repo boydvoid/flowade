@@ -1,0 +1,100 @@
+<!-- What isn't committed, with the code and the designs apart (ChangeKinds). Each has its own list, its own ticks and its own commit, so a code commit never takes designs along unseen. "Commit both" is for when they belong together.
+     at: code or design. view: sides, over or lines, for the designs. done="code" is after the code was committed. reads="true" with mode="pull" is a commit or a pull request, with nothing to tick. -->
+<style>
+  .both-changes { container: both / inline-size; }
+  .modes-window .both-changes { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+  .both-changes > .kinds-over { display: none; flex: none; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .both-changes[data-at="code"] > .designs,
+  .both-changes[data-at="design"] > :is(.review, .no-code),
+  .both-changes[data-done="code"] > .review,
+  .both-changes:not([data-done="code"]) > .no-code { display: none; }
+  .both-changes nav > .change-kinds { padding: 8px 0 0; }
+  .both-changes > .no-code { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--lifted); }
+  .both-changes > .no-code > .change-kinds { width: 206px; padding: 8px; }
+  .both-changes > .no-code > .blank { margin: auto; }
+  .both-changes > .designs { display: grid; grid-template-columns: 206px minmax(0, 1fr); flex: 1; min-height: 0; }
+  .both-changes > .designs > nav { padding: 0 8px 8px; overflow: auto; border-right: 1px solid var(--line); scrollbar-width: none; }
+  .both-changes > .designs > div { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .both-changes .how { display: flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+  .both-changes .how > span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .both-changes .how .segments { padding: 1px; }
+  .both-changes .pictures { flex: 1; min-height: 0; overflow: auto; background: var(--lifted); scrollbar-width: none; }
+  .both-changes .colors { display: flex; gap: 10px; }
+  .both-changes .colors > i { display: grid; place-items: center; width: 120px; height: 64px; border-radius: var(--radius-card); color: #ffffff; font: 12px var(--mono); }
+  .both-changes > .step .left { color: var(--ink-3); }
+  .both-changes[data-at="design"] > .step[data-for="code"],
+  .both-changes[data-at="code"] > .step[data-for="design"],
+  .both-changes[data-done="code"] > .step[data-for="code"],
+  .both-changes[data-done="code"] [data-both],
+  .both-changes[data-reads] > .step { display: none; }
+  @container both (max-width: 660px) {
+    .both-changes > .kinds-over { display: block; }
+    .both-changes > .designs { grid-template-columns: minmax(0, 1fr); }
+    .both-changes > .designs > nav,
+    .both-changes > .no-code > .change-kinds { display: none; }
+    .both-changes .step .left,
+    .both-changes .how > .icon-button { display: none; }
+  }
+</style>
+
+<div class="both-changes" data-at="{at|code}" data-view="{view|sides}" data-done="{done}" data-reads="{reads}">
+  <div class="kinds-over"><ChangeKinds at="{at|code}" code="{code|2}" design="4" /></div>
+  <Review mode="{mode|edit}" says="{says|Since the last commit}">
+    <ChangeKinds slot="files" at="{at|code}" code="{code|2}" design="4" />
+    <Group slot="files">From this thread</Group><ChangedRow slot="files" in="host/src/remote/" name="pair.ts" added="+3" removed="−1" state="current" /><ChangedRow slot="files" in="src/pairing/" name="Compare.tsx" added="+2" removed="−2" />
+    <DiffFile in="host/src/remote/" name="pair.ts" added="+3" removed="−1"><Pair n="46" m="46">  return code;</Pair><Pair n="47" m="47">&#125;</Pair><Pair n="48" m="48"> </Pair><Change><Pair is="changed" n="49" m="49"><span slot="was">export const shown = (code: string) => <mark>code</mark>;</span>/** Both screens show it, with a gap in the middle. */</Pair><Pair is="added" m="50">export const shown = (code: string) =></Pair><Pair is="added" m="51">  `$&#123;code.slice(0, 3)&#125; $&#123;code.slice(3)&#125;`;</Pair></Change></DiffFile>
+    <DiffFile in="src/pairing/" name="Compare.tsx" added="+2" removed="−2"><Pair n="12" m="12">  return (</Pair><Change><Pair is="changed" n="13" m="13"><span slot="was">    &lt;Screen title="<mark>Do these match</mark>?"></span>    &lt;Screen title="<mark>Same on your Mac</mark>?"></Pair><Pair is="changed" n="14" m="14"><span slot="was">      &lt;Code>&#123;<mark>code</mark>&#125;&lt;/Code></span>      &lt;Code>&#123;<mark>shown(code)</mark>&#125;&lt;/Code></Pair></Change><Pair n="15" m="15">    &lt;/Screen></Pair><Pair n="16" m="16">  );</Pair></DiffFile>
+  </Review>
+  <div class="no-code"><ChangeKinds at="code" code="" design="4" /><Blank icon="check" title="The code is committed" detail="4 design changes aren’t yet."><Button does="design">Go to the designs</Button></Blank></div>
+  <div class="designs">
+    <nav aria-label="Changed designs"><ChangeKinds at="{at|code}" code="{code|2}" design="4" /><Group>Mobile pairing</Group><DesignRow of="compare" name="Compare" state="current" /><DesignRow of="paired" name="Paired" is="New" /><Group>Components</Group><DesignRow of="code" name="Code" icon="component" uses="2 pages" /><Group>Styles</Group><DesignRow of="go" name="go" icon="palette" uses="3 pages" /></nav>
+    <div>
+      <div class="how"><span>{says|Since the last commit}</span><IconButton icon="up" title="Change before (⇧F7)" /><IconButton icon="down" title="Next change (F7)" /><Segments label="Show as"><Segment side="sides"><Icon name="columns" />Side by side</Segment><Segment side="over"><Icon name="image" />Over</Segment><Segment side="lines"><Icon name="rows" />Lines</Segment></Segments></div>
+      <div class="pictures">
+        <DesignChange id="compare" name="Compare" in="in Mobile pairing"><BeforeAfter view="{view|sides}"><PhoneScreen slot="was" of="compare" was="true" /><PhoneScreen slot="now" of="compare" /></BeforeAfter><span slot="words">Words</span><del slot="words">Do these match?</del><ins slot="words">Same on your Mac?</ins><Pair slot="lines" is="changed" n="14" m="14"><span slot="was">&lt;h3><mark>Do these match</mark>?&lt;/h3></span>&lt;h3><mark>Same on your Mac</mark>?&lt;/h3></Pair></DesignChange>
+        <DesignChange id="paired" name="Paired" in="in Mobile pairing" note="New"><BeforeAfter view="{view|sides}"><PhoneScreen slot="now" of="paired" /></BeforeAfter><Pair slot="lines" is="added" m="1">&lt;title>Paired&lt;/title></Pair><Pair slot="lines" is="added" m="2">&lt;h3>That’s it&lt;/h3></Pair></DesignChange>
+        <DesignChange id="code" name="Code" icon="component" in="component"><BeforeAfter view="{view|sides}"><PhoneScreen slot="was" of="code" was="true" /><PhoneScreen slot="now" of="code" /></BeforeAfter><span slot="on">Also changes</span><Button slot="on" size="small">Compare</Button><Button slot="on" size="small">Paired</Button><Pair slot="lines" is="added" m="9">.code > b:nth-of-type(4) &#123; margin-left: 7px; &#125;</Pair></DesignChange>
+        <DesignChange id="go" name="go" icon="palette" in="style"><BeforeAfter view="{view|sides}"><span slot="was" class="colors"><i style="background: #2c3442">#2c3442</i></span><span slot="now" class="colors"><i style="background: #14181f">#14181f</i></span></BeforeAfter><span slot="on">On 3 pages:</span><Button slot="on" size="small">Scan</Button><Button slot="on" size="small">Compare</Button><Button slot="on" size="small">Paired</Button><Pair slot="lines" is="changed" n="31" m="31"><span slot="was">--go: <mark>#2c3442</mark>;</span>--go: <mark>#14181f</mark>;</Pair></DesignChange>
+      </div>
+    </div>
+  </div>
+  <div class="step" data-for="code"><NextStep><Input slot="above" value="Show the pairing code with a gap" label="Commit message" /><IconButton slot="above" icon="agent" title="Write the message for me" /><Icon name="branch" /><span>2 of 2 files</span><span class="left">4 design changes stay</span><span slot="actions" data-both="true"><Button title="One commit, with the code and the designs that are ticked">Commit both</Button></span><Button slot="actions" kind="primary">Commit code</Button></NextStep></div>
+  <div class="step" data-for="design"><NextStep><Input slot="above" value="Make the pairing code easier to compare" label="Commit message" /><IconButton slot="above" icon="agent" title="Write the message for me" /><Icon name="branch" /><span class="taken">4 of 4 designs</span><span class="left" data-both="true">2 code files stay</span><span slot="actions" data-both="true"><Button title="One commit, with the code and the designs that are ticked">Commit both</Button></span><Button slot="actions" kind="primary">Commit designs</Button></NextStep></div>
+</div>
+
+<script>
+for (const both of document.querySelectorAll(".both-changes[data-at]")) {
+  const every = (what) => [...both.querySelectorAll(what)];
+  const draw = () => {
+    for (const s of every(".change-kinds .segment")) s.setAttribute("aria-pressed", s.dataset.side === both.dataset.at);
+    for (const s of every(".how .segment")) s.setAttribute("aria-pressed", s.dataset.side === both.dataset.view);
+    for (const b of every(".before-after")) b.dataset.view = both.dataset.view;
+  };
+  draw();
+  const scroll = both.querySelector(".pictures");
+  both.addEventListener("click", ({ target }) => {
+    const row = target.closest(".design-row");
+    const change = target.closest(".design-change");
+    const tick = target.closest(".designs .checkbox");
+    if (target.closest(".change-kinds .segment")) both.dataset.at = target.closest(".segment").dataset.side;
+    else if (target.closest(".how .segment")) both.dataset.view = target.closest(".segment").dataset.side;
+    else if (target.closest(".no-code .button")) both.dataset.at = "design";
+    else if (tick) {
+      const id = row?.dataset.row ?? change.dataset.change;
+      const on = tick.getAttribute("aria-checked") !== "true";
+      for (const box of every(`[data-row="${id}"] > .checkbox, [data-change="${id}"] > h3 > .checkbox`)) box.setAttribute("aria-checked", on);
+      const rows = every(".design-row > .checkbox");
+      both.querySelector(".taken").textContent = `${rows.filter((r) => r.getAttribute("aria-checked") === "true").length} of ${rows.length} designs`;
+    } else if (row) {
+      const to = both.querySelector(`[data-change="${row.dataset.row}"]`);
+      scroll.scrollTop += to.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+      for (const r of every(".design-row")) r.classList.toggle("current", r === row);
+    }
+    draw();
+  });
+}
+</script>
+
+<examples>
+  <example name="Designs" width="1040"><div class="modes-window" style="display: flex; height: 640px; min-height: 0"><BothChanges at="design" /></div></example>
+</examples>
