@@ -305,6 +305,33 @@ const MIGRATIONS = [
   );
   CREATE INDEX thread_runs_thread ON thread_runs(thread_id, started_at);
   `,
+  // 17: artifacts shown in a thread, which have no note. SQLite can only drop a NOT NULL by making the table again.
+  `
+  CREATE TABLE artifacts_next (
+    id TEXT PRIMARY KEY,
+    space_id TEXT NOT NULL,
+    note_id TEXT,
+    title TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    html TEXT,
+    thread_id TEXT,
+    created_by TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    code TEXT,
+    js TEXT,
+    css TEXT,
+    kit TEXT,
+    theme_id TEXT
+  );
+  INSERT INTO artifacts_next (id, space_id, note_id, title, prompt, html, thread_id, created_by, updated_by, created_at, updated_at, code, js, css, kit, theme_id)
+    SELECT id, space_id, note_id, title, prompt, html, thread_id, created_by, updated_by, created_at, updated_at, code, js, css, kit, theme_id FROM artifacts;
+  DROP TABLE artifacts;
+  ALTER TABLE artifacts_next RENAME TO artifacts;
+  CREATE INDEX artifacts_note ON artifacts(note_id);
+  CREATE INDEX artifacts_thread ON artifacts(thread_id);
+  `,
 ];
 
 /** The last settings.json without a mistake in it. */
@@ -1261,7 +1288,7 @@ export class Store {
     return {
       id: row.id as string,
       spaceId: row.space_id as string,
-      noteId: row.note_id as string,
+      noteId: (row.note_id as string | null) ?? null,
       title: row.title as string,
       prompt: row.prompt as string,
       html: (row.html as string | null) ?? null,
@@ -1289,15 +1316,15 @@ export class Store {
     return rows.map((row) => this.toArtifact(row));
   }
 
-  createArtifact(fields: { id?: string; noteId: string; title: string; prompt: string }, author = this.author): Artifact {
+  createArtifact(fields: { id?: string; noteId: string | null; threadId?: string; title: string; prompt: string }, author = this.author): Artifact {
     const now = new Date().toISOString();
     const id = fields.id ?? Bun.randomUUIDv7();
     this.db
       .query(
-        `INSERT INTO artifacts (id, space_id, note_id, title, prompt, created_by, updated_by, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO artifacts (id, space_id, note_id, thread_id, title, prompt, created_by, updated_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(id, PERSONAL, fields.noteId, fields.title, fields.prompt, author, author, now, now);
+      .run(id, PERSONAL, fields.noteId, fields.threadId ?? null, fields.title, fields.prompt, author, author, now, now);
     return this.artifact(id)!;
   }
 
@@ -1321,6 +1348,12 @@ export class Store {
     return this.db
       .query("SELECT id, code FROM artifacts WHERE note_id = ? AND code IS NOT NULL AND kit IS NOT ?")
       .all(noteId, kit) as { id: string; code: string }[];
+  }
+
+  /** The same for one artifact: its code when it has to be compiled again. */
+  staleArtifact(id: string, kit: string): string | null {
+    const row = this.db.query("SELECT code FROM artifacts WHERE id = ? AND code IS NOT NULL AND kit IS NOT ?").get(id, kit) as { code: string } | null;
+    return row?.code ?? null;
   }
 
   /** Puts freshly compiled output on an artifact. The artifact itself hasn't changed. */
@@ -1439,10 +1472,11 @@ export class Store {
 
   // ── Deleting ──
 
-  /** Removes a thread, its transcript, its links and its Inbox rows. */
+  /** Removes a thread, its transcript, the artifacts shown in it, its links and its Inbox rows. */
   deleteThread(id: string) {
     this.db.transaction(() => {
       this.db.query("DELETE FROM links WHERE thread_id = ?").run(id);
+      this.db.query("DELETE FROM artifacts WHERE thread_id = ? AND note_id IS NULL").run(id);
       this.db.query("UPDATE artifacts SET thread_id = NULL WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM inbox WHERE source_kind = 'thread' AND source_id = ?").run(id);
       this.db.query("DELETE FROM threads WHERE id = ?").run(id);

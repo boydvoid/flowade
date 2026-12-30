@@ -344,10 +344,11 @@ export const NoteVersion = z.object({
 });
 export type NoteVersion = z.infer<typeof NoteVersion>;
 
-/** A small app an agent wrote for a note, run in a sandboxed frame. */
+/** A small app an agent wrote for a note, or to show in its thread, run in a sandboxed frame. */
 export const Artifact = z.object({
   ...Row,
-  noteId: z.string(),
+  /** Null when it is shown in its thread, which it then belongs to. */
+  noteId: z.string().nullable(),
   title: z.string(),
   /** What the person asked for, most recent request last. */
   prompt: z.string(),
@@ -576,6 +577,8 @@ export const Item = z.discriminatedUnion("type", [
     endedAt: z.string().nullable(),
   }),
   z.object({ type: z.literal("text"), id: z.string(), text: z.string() }),
+  /** An artifact the agent shows in the thread. What it is comes from `artifacts.get`. */
+  z.object({ type: z.literal("artifact"), id: z.string(), artifactId: z.string(), title: z.string() }),
   z.object({
     type: z.literal("tool"),
     id: z.string(),
@@ -1202,6 +1205,8 @@ export const methods = {
     params: z.object({ noteId: z.string() }),
     result: z.object({ artifacts: z.array(Artifact) }),
   },
+  /** One artifact, ready to run. Null when it is gone. */
+  "artifacts.get": { params: z.object({ id: z.string() }), result: z.object({ artifact: Artifact.nullable() }) },
   /**
    * Asks an agent to build an artifact for a note, or to change one. `id` is the id
    * the editor gave the artifact's block. A new artifact starts a thread in the note's

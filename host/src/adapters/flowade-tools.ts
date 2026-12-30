@@ -7,6 +7,8 @@ export const READ_TOOLS = [
   "search",
   "list_notes",
   "read_note",
+  "artifact_guide",
+  "show_artifact",
   "context",
   "compact_context",
   "browser_tabs",
@@ -48,6 +50,10 @@ export function describeFlowadeTool(tool: string, input: Record<string, unknown>
       return { kind: "other", title: "Linked this thread to a note", target: null };
     case "save_artifact":
       return { kind: "write", title: "Saved the artifact", target: text(input.title) };
+    case "artifact_guide":
+      return { kind: "other", title: "Read how artifacts are made", target: null };
+    case "show_artifact":
+      return { kind: "other", title: "Made an artifact", target: text(input.title) };
     case "browser_tabs":
       return { kind: "fetch", title: "Listed browser tabs", target: null };
     case "browser_open":

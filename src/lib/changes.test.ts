@@ -4,7 +4,7 @@ import type { ChangedFile, Changes, PullListed, PullRequest } from "@shared/prot
 const store = new Map<string, string>();
 (globalThis as any).window ??= globalThis;
 (globalThis as any).localStorage ??= { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
-const { changesIn, firstStop, forgetChoices, groupsOf, leftToDo, linesIn, picksOf, short, standOf, takeChange, takeFile, takenOf, useChoices } = await import("./changes");
+const { branchFrom, changesIn, firstStop, forgetChoices, groupsOf, leftToDo, linesIn, picksOf, short, standOf, takeChange, takeFile, takenOf, useChoices } = await import("./changes");
 
 const at = { threadId: "t", root: null };
 const patch = "@@ -1,7 +1,7 @@\n-a\n+A\n b\n c\n d\n e\n f\n-g\n+G\n";
@@ -70,4 +70,9 @@ test("the lines of every file are counted together, and a large count is short",
   expect(linesIn([{ added: 3, removed: 1 }, { added: 0, removed: 4 }])).toEqual({ added: 3, removed: 5 });
   expect(linesIn([])).toEqual({ added: 0, removed: 0 });
   expect([999, 9_999, 12_840].map(short)).toEqual(["999", "9999", "12k"]);
+});
+
+test("a branch is named after its thread, in a few words", () => {
+  expect(branchFrom("Rename the release script to ship, please")).toBe("rename-the-release-script-to");
+  expect(branchFrom("…")).toBe("");
 });

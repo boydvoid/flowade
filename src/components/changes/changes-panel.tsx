@@ -7,7 +7,7 @@ import { ProjectTile, projectName, useInOrder } from "@/components/project-pick"
 import { Button, Spinner } from "@/components/ui";
 import { askConfirm, toast } from "@/components/overlays";
 import { useBench } from "@/lib/bench";
-import { atKey, firstStop, forgetChoices, leftToDo, picksOf, takeChange, takeFile, useChanges, useChangesAt, useDiff, useDo, usePull, useTaken, type Stop } from "@/lib/changes";
+import { atKey, branchFrom, firstStop, forgetChoices, leftToDo, picksOf, takeChange, takeFile, useChanges, useChangesAt, useDiff, useDo, usePull, useTaken, type Stop } from "@/lib/changes";
 import { openFile } from "@/lib/files";
 import { hostCall } from "@/lib/host";
 import { useOnlyProject, usePanels, type PanelContent } from "@/lib/panels";
@@ -271,8 +271,6 @@ function Work({ at, data, title, file, pull, act, busy, run, setProblem, onOpenP
     </>
   );
 }
-
-const branchFrom = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").split("-").slice(0, 5).join("-");
 
 /** The commits of this branch, and what each one changed. */
 function Commits({ at, data, onBase, base, busy, hasPull, onPush, onOpenPull }: { at: ChangesAt; data: Changes; onBase: boolean; base: string; busy: string | null; hasPull: boolean; onPush: () => void; onOpenPull: () => void }) {

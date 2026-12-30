@@ -189,6 +189,14 @@ test("commits of the branch, what isn't pushed, and what others pushed", async (
   await push(repo);
 });
 
+test("a new branch takes what isn't committed along, and never the name of another", async () => {
+  write("a.txt", TEN.replace("2\n", "two\n"));
+  await newBranch(repo, "feat/x");
+  expect(await changes(repo)).toMatchObject({ branch: "feat/x", files: [{ path: "a.txt", added: 1, removed: 1 }] });
+  await expect(newBranch(repo, "main")).rejects.toThrow("already exists");
+  expect(run("branch", "--show-current")).toBe("feat/x");
+});
+
 test("updating from main: clashes are put together, or all of it goes back", async () => {
   const { maya } = remote();
   await newBranch(repo, "feat/x");

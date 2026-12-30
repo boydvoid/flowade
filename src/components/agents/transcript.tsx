@@ -53,6 +53,7 @@ import {
 } from "@/lib/steps";
 
 const Prose = lazy(() => import("./prose"));
+const ShownArtifact = lazy(() => import("./shown-artifact"));
 
 export const TOOL_ICONS: Record<ToolKind, LucideIcon> = {
   read: File,
@@ -128,6 +129,12 @@ export function Transcript({
               <Reveal key={item.id} id={item.id}>
                 <AgentText text={item.text} />
               </Reveal>
+            );
+          case "artifact":
+            return (
+              <Suspense key={item.id} fallback={null}>
+                <ShownArtifact item={item} threadId={threadId} running={running} />
+              </Suspense>
             );
           case "approval":
             return (

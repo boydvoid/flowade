@@ -43,6 +43,10 @@ Its screens are built from `components/`, which has the parts of the app: contro
 
 While the agent works, the box itself rises into what it does, never an object standing on it, the same states as `components/Blob.html`: thoughts, a book, a magnifying glass, a pencil, blocks, a drop, a terminal, a world, three heads, and "!" and a check when it needs you or is done. They are the `SHAPES` in `three/box.js`, `data-is` on `Alive` picks one, and `data-doing` is the few words beside it. Typing always brings its own head back. `agent/pages/InTheBox.html` has all of them. In the app they are `src/lib/box/shapes.ts`, picked by what `src/lib/at-work.ts` says the thread does. There the last line of the chat already says it in words, so the box doesn't.
 
+## Artifacts in a chat
+
+An agent can show an artifact in its thread whenever a chart, a diagram, a mockup or something to try says it better than text. It is `components/Artifact.html`, the same as in a note, and lies between the messages where the agent made it. It is as tall as what is in it, opens over the whole window, and a change is asked for by writing. In the app it is `src/components/agents/shown-artifact.tsx`, and the agent's tools for it are `artifact_guide` and `show_artifact` in `host/src/external.ts`.
+
 ## The character on every panel
 
 `character/` puts the agent on the panels themselves. Each panel's header has it in the middle: asleep when nothing is going on there, and awake with a few words while an agent works, needs you or is done. Click it and the same body grows into a chat over the panel, with its thread, a new one, or a list to pick from. You write in `Alive` there, and the face goes from the top of the chat to that box. With the plain box chosen under Appearance it is `Write`. The chat can move to the side too. It is `components/Perch.html`, drawn by `three/box.js`, with `Face` for the threads in the sidebar and `AgentBench` for the window around them. The panels are on `components/Reel.html`, one strip at full height that goes on past the sides of the window, as in Hyprland's scrolling layout. Another panel makes the strip longer and never the others smaller. Nothing moves unless you move it, so the tools at the top are its map: lit for what is in sight, with the face of an agent that is somewhere else. With `data-look="plain"` on anything around them the same things are a pill, a card and status marks, and do the same. Start with the TryIt page, which can be used. In the app the strip is `src/components/bench/pieces.tsx`, the agent on a panel `src/components/bench/perch.tsx`, and what each one shows comes from `src/lib/standing.ts`.
@@ -59,7 +63,7 @@ While the agent works, the box itself rises into what it does, never an object s
 
 ## Modes
 
-`modes/` is the next window, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces.
+`modes/` is the next window, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces. The branch at the top right makes a new one when it is pressed (`components/NewBranch.html`). In the app that is `src/components/branch-menu.tsx`.
 
 Projects are separate: each has its own threads, designs, files, notes and modes, and comes back as you left it. What you are in is joined to the screen. The projects are in the sidebar with their threads under them, as in `all-projects/`. The one you are in is lit up to the screen, and the thread and the mode run into the screen itself. Picking a thread of another project goes to that project.
 

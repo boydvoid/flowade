@@ -31,6 +31,7 @@ export function useDeleteTheme() {
       client.setQueryData(themesKey, themes);
       // Artifacts that used it are back on the default.
       void client.invalidateQueries({ queryKey: ["artifacts"] });
+      void client.invalidateQueries({ queryKey: ["artifact"] });
     },
   });
 }

@@ -225,18 +225,18 @@
   > .counts { display: flex; gap: 5px; font-size: 0.88em; font-weight: 500; font-variant-numeric: tabular-nums; }
   > .news { width: 7px; height: 7px; border-radius: 50%; background: var(--who); }
 }
-.modes-window .branch {
+.modes-window .branch { min-width: 0; margin: 0 0 4px auto; padding-left: 12px; }
+.modes-window .on-branch {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
-  height: 34px;
-  margin: 0 0 4px auto;
-  padding-left: 12px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: min(12px, calc(var(--corner-control) * 2));
   color: var(--ink-2);
 
-  > svg { flex: none; }
-  > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &:is(:hover, [aria-expanded="true"]) { background: var(--fill); color: var(--ink); }
 }
 
 /* ── The screen ── */

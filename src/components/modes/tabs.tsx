@@ -2,6 +2,7 @@
 // screen under it. A dot says that an agent did something in another one, and Changes has how much isn't committed.
 import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareTerminal, X, type LucideIcon } from "lucide-react";
 import { ToolButton } from "@/components/bench/list";
+import { BranchMenu } from "@/components/branch-menu";
 import { ItemMenu } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
 import { PIECES, useBench, type Piece } from "@/lib/bench";
@@ -84,10 +85,9 @@ export function ModeTabs() {
         </span>
       )}
       {thread?.branch && (
-        <span className="branch" title={thread.worktree ? `Worktree on ${thread.branch}` : thread.branch}>
-          <GitBranch size={13} strokeWidth={1.75} />
-          <span>{thread.branch}</span>
-        </span>
+        <div className="branch">
+          <BranchMenu thread={thread} placement="below" align="right" className="on-branch" />
+        </div>
       )}
     </div>
   );

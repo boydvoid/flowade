@@ -275,13 +275,31 @@
     width: 230px;
   }
   .modes-window .modes > .right {
+    position: relative;
+    margin: 0 0 4px auto;
+    white-space: nowrap;
+  }
+  .modes-window .on-branch {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 34px;
-    margin: 0 0 4px auto;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 12px;
     color: var(--ink-2);
-    white-space: nowrap;
+  }
+  .modes-window .on-branch:is(:hover, [aria-expanded="true"]) {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .modes-window .right > .new-branch[hidden] {
+    display: none;
+  }
+  .modes-window .right > .new-branch {
+    position: absolute;
+    z-index: 5;
+    top: 38px;
+    right: 0;
   }
   .modes-window .modes > .show-list {
     display: none;
@@ -593,7 +611,7 @@
     <span class="show-list"><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="show" title="Show the sidebar (⌘B)" /></span>
     <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="+128" removed="−46" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
     <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
-    <span class="right"><Icon name="branch" /><span class="branch"></span></span>
+    <div class="right"><button class="on-branch" title="Make a new branch"><Icon name="branch" /><span class="branch"></span></button><NewBranch value="rename-release-script" /></div>
   </div>
   <main class="stage">
     <div class="mode" data-mode="thread" data-of="*"><div class="talk"></div></div>
@@ -842,6 +860,21 @@ for (const el of document.querySelectorAll(".modes-window")) {
   if (mode && !inSettings && !project().modes.includes(mode)) project().modes.push(mode);
   if (thread) project().thread = thread;
   menu.hidden = !adding;
+  const naming = one(".new-branch");
+  const onBranch = one(".on-branch");
+  const askBranch = (open) => {
+    naming.hidden = !open;
+    onBranch.setAttribute("aria-expanded", open);
+    naming.querySelector("b").textContent = `New branch from ${project().branch}`;
+    if (open) naming.querySelector("input").select();
+  };
+  askBranch(false);
+  onBranch.addEventListener("click", () => askBranch(naming.hidden));
+  naming.querySelector(".button").addEventListener("click", () => {
+    project().branch = naming.querySelector("input").value || project().branch;
+    one(".branch").textContent = project().branch;
+    askBranch(false);
+  });
   if (writing === undefined || writing === "") delete el.dataset.writing;
   enter(name);
   if (begins === "new") begin();
