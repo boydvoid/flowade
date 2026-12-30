@@ -9,7 +9,6 @@ import {
   Download,
   File,
   FileText,
-  GitBranch,
   GitCompareArrows,
   Link,
   Lock,
@@ -21,6 +20,7 @@ import {
 import type { BranchChoice, Effort, Mode, Project, Provider, Thread } from "@shared/protocol";
 import { useQuery } from "@tanstack/react-query";
 import { ThreadPicker } from "@/components/agents/thread-picker";
+import { BranchMenu } from "@/components/branch-menu";
 import { Menu, type MenuEntry } from "@/components/menu";
 import { hostCall } from "@/lib/host";
 import { Badge, Button, ConfirmSheet, EmptyState } from "@/components/ui";
@@ -576,10 +576,7 @@ export function ThreadView({
                   <span className="flex min-w-0 items-center gap-0.5">
                     <ProjectPick fixed projectId={thread.projectId} />
                     {thread.branch && (
-                      <span title={thread.worktree ? `Worktree on ${thread.branch}` : thread.branch} className="flex min-w-0 items-center gap-1 px-1.5 font-mono text-[11.5px] text-ink-3">
-                        <GitBranch size={12} strokeWidth={1.75} className="shrink-0" />
-                        <span className="max-w-[200px] min-w-0 truncate">{thread.branch}</span>
-                      </span>
+                      <BranchMenu thread={thread} placement="above" align="left" className="flex h-6 max-w-[220px] min-w-0 items-center gap-1 rounded-xs px-1.5 font-mono text-[11.5px] text-ink-3 hover:bg-fill hover:text-ink-2" />
                     )}
                   </span>
                   {composerTop}

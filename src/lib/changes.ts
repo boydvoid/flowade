@@ -115,6 +115,9 @@ export function usePullDiff(at: ChangesAt, pull: PullRequest, from: string | nul
   return useQuery({ queryKey: ["pull", atKey(at), pull.number, "diff", pull.sha, from], queryFn: () => hostCall("pulls.diff", { at, number: pull.number, since: from ? { from, to: pull.sha } : null }), staleTime: Infinity });
 }
 
+/** A name for a branch, from what a thread is called. */
+export const branchFrom = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").split("-").slice(0, 5).join("-");
+
 /** Asks the host to do something here, and then reads it all again. */
 export function useDo(at: ChangesAt) {
   const client = useQueryClient();
@@ -123,6 +126,7 @@ export function useDo(at: ChangesAt) {
       return await hostCall(method, { at, ...params } as unknown as Params<M>);
     } finally {
       void client.invalidateQueries({ queryKey: ["changes"] });
+      if (method === "git.newBranch") void client.invalidateQueries({ queryKey: ["branches"] });
       if (method.startsWith("pulls.") || method === "git.commit" || method === "git.push" || method === "git.finishUpdate" || method === "git.update") {
         void client.invalidateQueries({ queryKey: ["pull", atKey(at)] });
         void client.invalidateQueries({ queryKey: ["pulls"] });

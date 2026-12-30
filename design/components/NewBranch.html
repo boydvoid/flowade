@@ -1,0 +1,33 @@
+<!-- Makes a branch from the one a thread is on, and goes to it. Opens from the branch's name, over the screen and on the box. from is the branch it begins at, value the name it suggests, and problem why Git didn't make it. -->
+<style>
+  .new-branch {
+    display: grid;
+    gap: 10px;
+    width: 300px;
+    padding: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+    white-space: normal;
+  }
+  .new-branch b { font-weight: 550; overflow-wrap: anywhere; }
+  .new-branch p { margin: 0; color: var(--ink-3); }
+  .new-branch .problem { color: var(--bad); }
+  .new-branch .problem:empty { display: none; }
+  .new-branch .button { justify-self: end; }
+</style>
+
+<div class="new-branch" role="dialog" aria-label="New branch">
+  <b>New branch from {from|main}</b>
+  <Input value="{value}" hint="feat/something" label="Name of the branch" />
+  <p class="problem">{problem}</p>
+  <p>What isn’t committed comes with you.</p>
+  <Button kind="primary">Make branch</Button>
+</div>
+
+<examples>
+  <example name="With the thread's name" width="300"><NewBranch value="rename-release-script" /></example>
+  <example name="There is one already" width="300"><NewBranch value="checkout" problem="A branch named 'checkout' already exists" /></example>
+</examples>

@@ -59,7 +59,7 @@ While the agent works, the box itself rises into what it does, never an object s
 
 ## Modes
 
-`modes/` is the next window, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces.
+`modes/` is the next window, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces. The branch at the top right makes a new one when it is pressed (`components/NewBranch.html`). In the app that is `src/components/branch-menu.tsx`.
 
 Projects are separate: each has its own threads, designs, files, notes and modes, and comes back as you left it. What you are in is joined to the screen. The projects are in the sidebar with their threads under them, as in `all-projects/`. The one you are in is lit up to the screen, and the thread and the mode run into the screen itself. Picking a thread of another project goes to that project.
 
