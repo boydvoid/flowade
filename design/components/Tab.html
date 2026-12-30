@@ -37,12 +37,6 @@
   .tab .icon- {
     display: none;
   }
-
-  /* How the themes draw it. */
-  [data-theme="clear"] .panel .tab[aria-selected] {
-    outline: 2px solid var(--ink);
-    outline-offset: -2px;
-  }
 </style>
 
 <button class="tab" role="tab" aria-selected="{on}"><Icon name="{icon}" /><slot></slot><small>{count}</small><span class="x" data-x="{close}" title="Close tab (⌘W)"><Icon name="close" /></span></button>

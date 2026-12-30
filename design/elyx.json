@@ -1,9 +1,0 @@
-{
-  "name": "FlowADE",
-  "assets": { "include": ["resources/assets"] },
-  "fonts": { "include": ["resources/fonts"] },
-  "files": { "include": ["."] },
-  "color": { "encoding": "hex" },
-  "canvasColor": { "file": "tokens/colors.elyx", "token": "palette.canvas" },
-  "defaults": { "text": { "font": { "family": "Geist", "style": "Regular" }, "fontSize": 13 } }
-}

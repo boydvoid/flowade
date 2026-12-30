@@ -5,7 +5,7 @@ import { create } from "zustand";
 import type { PageKey, PageState } from "../../desktop/browser";
 import { toast } from "@/components/overlays";
 import { invoke, listen, openUrl } from "./native";
-import { everyPanel, usePanels, type OpenMode, type PanelContent } from "./panels";
+import { everyPanel, usePanels, type PanelContent } from "./panels";
 import { useSettings } from "./settings";
 
 export type { PageState };
@@ -16,9 +16,9 @@ export const usePages = create<Record<string, PageState>>(() => ({}));
 export const newPage = (url = "", id: string = crypto.randomUUID()): PanelContent => ({ kind: "browser", id, url, title: "" });
 
 /** Opens a link in a browser tab, or outside FlowADE when the person prefers that or it isn't a web page. */
-export async function openWeb(url: string, mode: OpenMode = "tab") {
+export async function openWeb(url: string) {
   if (!/^https?:/i.test(url) || !useSettings.getState().settings.links.openInFlowADE) return openUrl(url);
-  usePanels.getState().open(newPage(url), { mode: mode === "split" ? "split" : "tab" });
+  usePanels.getState().open(newPage(url));
 }
 
 type Command = "address" | "find" | "find-next";
@@ -72,7 +72,7 @@ export function useBrowserEvents() {
       listen<{ from: string; id: string; url: string; background: boolean }>("browser:new", ({ from, id, url, background }) => {
         const source = panelOf(from);
         if (!source) return;
-        usePanels.getState().open(newPage(url, id), { mode: "tab", from: source.key });
+        usePanels.getState().open(newPage(url, id));
         if (background) usePanels.getState().focus(source.key);
       }),
       listen<{ id: string; url: string; thread: string }>("browser:agent-tab", ({ id, url, thread }) =>

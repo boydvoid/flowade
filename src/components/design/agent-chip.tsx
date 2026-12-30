@@ -5,8 +5,8 @@ import { useBringIn, useCanvases } from "@/lib/designs";
 import { placeOf, useOnDesigns } from "@/lib/design-work";
 import { usePanels } from "@/lib/panels";
 
-/** `room` is for a header with much in it: words for one agent, or only faces. */
-export function AgentChips({ projectId, room = "all" }: { projectId: string | null; room?: "all" | "one" | "none" }) {
+/** `canvasId` is the design on the screen, which isn't named again. `room` is for a header with much in it: words for one agent, or only faces. */
+export function AgentChips({ projectId, canvasId, room = "all" }: { projectId: string | null; canvasId?: string; room?: "all" | "one" | "none" }) {
   const agents = useOnDesigns(projectId);
   const short = room === "none" || (room === "one" && agents.length > 1);
   const canvases = useCanvases().data ?? [];
@@ -15,8 +15,8 @@ export function AgentChips({ projectId, room = "all" }: { projectId: string | nu
       const place = placeOf(one, canvases);
       if (!place) return;
       // Only brought into view: picking it would offer to send it to a chat.
-      if (one.canvas?.kind === "pages") useBringIn.setState({ canvasId: one.canvas.id, frameId: one.frame!.id });
-      usePanels.getState().open(place.content, { mode: "here" });
+      if (one.canvas?.kind === "pages" && one.frame) useBringIn.setState({ canvasId: one.canvas.id, frameId: one.frame.id });
+      usePanels.getState().open(place.content);
     };
     const name = `${one.says} · ${one.where}`;
     return (
@@ -25,7 +25,7 @@ export function AgentChips({ projectId, room = "all" }: { projectId: string | nu
         {!short && (
           <>
             <strong>{one.says}</strong>
-            <span>{one.where}</span>
+            {(!canvasId || one.canvas?.id !== canvasId || !one.says.includes(one.frame?.name ?? "\n")) && <span>{one.where}</span>}
           </>
         )}
       </button>

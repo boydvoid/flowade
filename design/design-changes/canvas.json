@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "1bc4e577-8e98-4666-bcb9-b01ddbcd88d2",
+  "name": "Design changes apart from code",
+  "frames": [
+    {
+      "id": "pages/Code.html",
+      "name": "1. Code, without the designs",
+      "file": "pages/Code.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Designs.html",
+      "name": "2. Designs, as pictures",
+      "file": "pages/Designs.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Over.html",
+      "name": "3. One over the other",
+      "file": "pages/Over.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Lines.html",
+      "name": "4. The lines, when you want them",
+      "file": "pages/Lines.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/After.html",
+      "name": "5. The code is committed",
+      "file": "pages/After.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Reads.html",
+      "name": "6. In a commit or a pull request",
+      "file": "pages/Reads.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Small.html",
+      "name": "7. A small window",
+      "file": "pages/Small.html",
+      "x": 0,
+      "y": 3060,
+      "width": 680,
+      "height": 900
+    },
+    {
+      "id": "pages/Dark.html",
+      "name": "8. In dark",
+      "file": "pages/Dark.html",
+      "x": 800,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

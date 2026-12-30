@@ -85,7 +85,7 @@ export function StylesPanel({ root }: { root: string }) {
         <Button variant="ghost" icon={AgentIcon} onClick={() => draftChat("Change the styles so ")} title="The chat knows these styles are open">
           Ask an agent
         </Button>
-        <Button variant="ghost" icon={Code} onClick={() => openFile({ root, path: "design/styles.css" }, { mode: "beside" })}>
+        <Button variant="ghost" icon={Code} onClick={() => openFile({ root, path: "design/styles.css" })}>
           View code
         </Button>
       </header>

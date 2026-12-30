@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { blocksOf, withChanges } from "../../shared/diff";
-import { changes, commit, diffOf, editLine, finishUpdate, getTheirs, linesFrom, newBranch, push, putBack, restore, startKeeping, stopUpdate, tidy, update } from "./changes";
+import { changes, commit, diffOf, editLine, fetchAll, finishUpdate, getTheirs, linesFrom, newBranch, push, putBack, restore, startKeeping, stopUpdate, tidy, update } from "./changes";
 import { actOn, command, filesIn, getPull, listedOf, openPull, pullDiff, pullOf, review, type RawPull } from "./pulls";
 
 let dir: string;
@@ -61,7 +61,7 @@ test("every kind of change is listed once, and the person's staging area stays a
   run("add", "a.txt");
   const before = run("status", "--porcelain=v1");
   const found = await changes(repo, new Set(["a.txt"]));
-  expect(found).toMatchObject({ isRepo: true, top: repo, branch: "main", baseBranch: "main", hasRemote: false, commits: [], clashes: null, more: 0 });
+  expect(found).toMatchObject({ isRepo: true, top: repo, branch: "main", baseBranch: "main", hasRemote: false, commits: [], clashes: null, more: { code: 0, design: 0 } });
   const by = Object.fromEntries(found.files.map((f) => [f.path, f]));
   expect(Object.keys(by).sort()).toEqual(["a.txt", "gone.txt", "new name.txt", "ünï code.txt"]);
   expect(by["a.txt"]).toMatchObject({ status: "modified", added: 1, removed: 1, byThread: true });
@@ -184,9 +184,45 @@ test("commits of the branch, what isn't pushed, and what others pushed", async (
   await commit(repo, "B", [{ path: "b.txt", from: null }]);
   await expect(push(repo)).rejects.toThrow("Someone else pushed");
   expect(await changes(repo)).toMatchObject({ unpushed: 1, behind: 1 });
-  await getTheirs(repo);
+  expect(await getTheirs(repo)).toEqual({ branch: "feat/x", got: 1, clashes: 0 });
   expect(existsSync(join(repo, "m.txt"))).toBe(true);
+  expect(run("log", "-1", "--format=%s")).toBe("Merge what others pushed to feat/x");
   await push(repo);
+});
+
+test("getting what is new leaves work that isn't committed alone, and says when there is nothing", async () => {
+  const { maya } = remote();
+  const send = (text: string) => {
+    writeFileSync(join(maya, "a.txt"), text);
+    inside(maya, "commit", "-qam", "From Maya");
+    inside(maya, "push", "-q");
+  };
+  write("gone.txt", "mine\n");
+  expect(await getTheirs(repo)).toEqual({ branch: "main", got: 0, clashes: 0 });
+  send("one\n");
+  // Fetching alone only tells.
+  await fetchAll(repo);
+  expect(await changes(repo)).toMatchObject({ behind: 1 });
+  expect(read("a.txt")).toBe(TEN);
+  expect(await getTheirs(repo)).toEqual({ branch: "main", got: 1, clashes: 0 });
+  expect([read("a.txt"), read("gone.txt")]).toEqual(["one\n", "mine\n"]);
+  send("two\n");
+  write("a.txt", "mine\n");
+  await expect(getTheirs(repo)).rejects.toThrow("change files you changed too");
+  expect(read("a.txt")).toBe("mine\n");
+  // Both changed the same line, so the person puts it together. Asking again changes nothing.
+  run("checkout", "-q", "gone.txt");
+  await commit(repo, "Mine", [{ path: "a.txt", from: null }]);
+  expect(await getTheirs(repo)).toEqual({ branch: "main", got: 1, clashes: 1 });
+  expect(await getTheirs(repo)).toMatchObject({ clashes: 1 });
+  await stopUpdate(repo);
+  await newBranch(repo, "feat/x");
+  expect(await getTheirs(repo)).toEqual({ branch: "feat/x", got: null, clashes: 0 });
+  // Pushed without following it.
+  run("push", "-q", "origin", "feat/x");
+  expect(await getTheirs(repo)).toMatchObject({ got: 0 });
+  run("remote", "set-url", "origin", join(dir, "nowhere"));
+  await expect(fetchAll(repo)).rejects.toThrow("does not appear to be a git repository");
 });
 
 test("a new branch takes what isn't committed along, and never the name of another", async () => {
@@ -372,4 +408,35 @@ deleted file mode 100644
 -x
 `;
   expect(filesIn(diff).map((f) => [f.path, f.from, f.status, f.added, f.removed, f.binary])).toEqual([["a.txt", null, "modified", 1, 1, false], ["new", "old", "renamed", 0, 0, false], ["pic.png", null, "added", 0, 0, true], ["gone", null, "deleted", 0, 1, false]]);
+});
+
+test("what is in the design folder is told apart from the code, and never pushes it out", async () => {
+  // A folder that is only called design is code.
+  mkdirSync(join(repo, "design/cart/pages"), { recursive: true });
+  write("design/notes.md", "hello\n");
+  expect((await changes(repo)).files.map((f) => f.design)).toEqual([null]);
+  write("design/cart/canvas.json", "{}");
+  for (let i = 0; i < 310; i++) write(`design/cart/pages/P${i}.html`, "<p>hi</p>\n");
+  write("z.ts", "1\n");
+  const found = await changes(repo);
+  expect(found.files.find((f) => f.path === "z.ts")!.design).toBe(null);
+  expect(found.files.find((f) => f.path === "design/cart/canvas.json")!.design).toBe("cart/canvas.json");
+  expect(found.files).toHaveLength(301);
+  expect(found.more).toEqual({ code: 0, design: 12 });
+  // Each goes in a commit of its own.
+  const { sha } = await commit(repo, "Code", [{ path: "z.ts", from: null }]);
+  expect((await diffOf(repo, sha)).files.map((f) => [f.path, f.design])).toEqual([["z.ts", null]]);
+  run("add", ".");
+  run("commit", "-qm", "designs");
+  // Gone here, a design folder is still known by what was in it.
+  rmSync(join(repo, "design"), { recursive: true });
+  expect((await changes(repo)).files.every((f) => f.design !== null)).toBe(true);
+});
+
+test("a project in a folder of the repository has its design folder there", async () => {
+  mkdirSync(join(repo, "app/design/components"), { recursive: true });
+  mkdirSync(join(repo, "design"));
+  write("app/design/components/Button.html", "<button>\n");
+  write("design/a.txt", "a\n");
+  expect(Object.fromEntries((await changes(join(repo, "app"))).files.map((f) => [f.path, f.design]))).toEqual({ "app/design/components/Button.html": "components/Button.html", "design/a.txt": null });
 });

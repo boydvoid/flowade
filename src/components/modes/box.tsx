@@ -1,11 +1,11 @@
-// The chat of the window with modes. In the thread it is all there is on the screen. In the other modes only its box
+// The chat. In the thread it is all there is on the screen. In the other modes only its box
 // is there, and it grows into a small chat over the mode while you write in it. What the agent says meanwhile shows
 // over the small box.
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, MessageSquare } from "lucide-react";
 import { ConnectProvider } from "@/components/agents/agents";
-import { FromThread } from "@/components/bench/from-thread";
-import { ChatThread } from "@/components/panels/chat-column";
+import { FromThread } from "./from-thread";
+import { ChatThread } from "@/components/panels/chat";
 import { focusBox, goMode, useMode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
 import { hasConnectedProvider, useProviders } from "@/lib/providers";
@@ -68,7 +68,7 @@ export function ModesBox() {
   return (
     <div ref={ref} data-modes-box data-small={small || undefined} data-open={open || undefined} hidden={mode === null} onKeyDown={onKeyDown}>
       {small && open && !signedOut && <Head />}
-      {signedOut ? !small && <ConnectProvider /> : <ChatThread above={<Above small={small} open={open} />} focus={!small} where="on the screen, under this chat" />}
+      {signedOut ? !small && <ConnectProvider /> : <ChatThread above={<Above small={small} open={open} />} focus={!small} />}
     </div>
   );
 }

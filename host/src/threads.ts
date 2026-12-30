@@ -22,6 +22,8 @@ import type {
 import { canCompact, canFinish, elsewhereApp, tokenCount } from "../../shared/protocol";
 import { isWaiting, settled } from "./adapters/questions";
 import type { Adapter, AdapterEvent, McpLaunch, Session } from "./adapters/types";
+import { forAgent } from "./attachments";
+import { changedBy, designsNamed } from "./design/touched";
 import { addWorktree, branches } from "./git";
 import type { Inbox } from "./inbox";
 import { existsSync, mkdirSync } from "node:fs";
@@ -59,6 +61,8 @@ type Live = {
   /** The agent's last finished text this turn, to tell whether it ended on a question. */
   lastText: string | null;
   question: string | null;
+  /** Commands that run, with when they began and the design files they name. */
+  commands: Map<string, { at: number; files: string[] }>;
   /** Its last step, such as "Edited pair.ts". */
   doing: string | null;
   /** Asked for during a turn, for when it ends. */
@@ -113,6 +117,13 @@ export function uncommittedFiles(items: Item[]): string[] {
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** "2 images and 1 video", for a message without words. */
+function attached(attachments: Attachment[]): string {
+  const videos = attachments.filter((one) => one.video).length;
+  const images = attachments.length - videos;
+  return [images && plural(images, "image"), videos && plural(videos, "video")].filter(Boolean).join(" and ");
+}
 
 /** A thread's title from its first message: the first line, cut at a word. */
 export function titleFrom(prompt: string, max = 60): string {
@@ -449,8 +460,8 @@ export class Engine {
     await this.usableProvider(params.providerId);
 
     const id = Bun.randomUUIDv7();
-    if (!params.prompt.trim() && !params.images?.length) throw new Error("A message needs text or an image");
-    const title = params.title ?? (params.prompt.trim() ? titleFrom(params.prompt) : plural(params.images!.length, "image"));
+    if (!params.prompt.trim() && !params.images?.length) throw new Error("A message needs text or an attachment");
+    const title = params.title ?? (params.prompt.trim() ? titleFrom(params.prompt) : attached(params.images!));
     let cwd = folder;
     let branch: string | null = null;
     let worktree = false;
@@ -545,7 +556,7 @@ export class Engine {
    * `effort`, when given, holds for this message and the ones after it.
    */
   async send(id: string, text: string, context?: string, images: Attachment[] = [], effort?: Effort | null, about?: string[]) {
-    if (!text.trim() && !images.length) throw new Error("A message needs text or an image");
+    if (!text.trim() && !images.length) throw new Error("A message needs text or an attachment");
     const { store } = this.deps;
     // As it is typed in Claude Code.
     const compact = images.length ? null : /^\/compact(?:\s+([\s\S]*))?$/.exec(text.trim());
@@ -565,7 +576,9 @@ export class Engine {
       await this.live.get(id)?.session.setEffort(effort);
     }
     const thread = this.require(id);
-    let prompt = context ? `${context}\n\n${text}` : text;
+    const { images: pictures, note } = forAgent(images);
+    const words = note ? `${note}\n\n${text}` : text;
+    let prompt = context ? `${context}\n\n${words}` : words;
     if (store.handoffPending(id)) {
       prompt = handoffPreamble(store.items(id), this.handoffFrom.get(id) ?? "another agent") + prompt;
       this.handoffFrom.delete(id);
@@ -597,10 +610,10 @@ export class Engine {
       // message queued behind the question would only be read once the turn was over.
       const said = text.trim() ? prompt : "See the images in my next message.";
       for (const itemId of asked) live.session.answer(itemId, { text: said });
-      if (images.length) live.session.send(text, images);
+      if (images.length) live.session.send(words, pictures);
       return;
     }
-    live.session.send(prompt, images);
+    live.session.send(prompt, pictures);
   }
 
   // ── Context ──
@@ -941,6 +954,7 @@ export class Engine {
       running: false,
       problem: null,
       lastText: null,
+      commands: new Map(),
       doing: null,
       question: null,
       compactNext: null,
@@ -1001,7 +1015,7 @@ export class Engine {
           if (item.state === "waiting") live.asked.set(item.id, item);
           else live.asked.delete(item.id);
         }
-        this.add(id, item);
+        this.add(id, item.type === "tool" && item.kind === "run" ? this.withFiles(id, live, item) : item);
         this.refreshStatus(id, live);
         return;
       }
@@ -1028,6 +1042,7 @@ export class Engine {
         return;
       case "turnEnded": {
         live.running = false;
+        live.commands.clear();
         live.pending.clear();
         live.asked.clear();
         this.flushTexts(id, live);
@@ -1092,6 +1107,23 @@ export class Engine {
         }
         return;
     }
+  }
+
+  /** A command with the files it is on, which it doesn't say itself. */
+  private withFiles(id: string, live: Live, item: ItemOf<"tool">): ItemOf<"tool"> {
+    const cwd = this.deps.store.thread(id)?.cwd;
+    if (!item.target || !cwd) return item;
+    const begun = live.commands.get(item.id);
+    if (item.status === "running") {
+      const files = begun?.files ?? designsNamed(item.target, cwd);
+      if (!begun) live.commands.set(item.id, { at: Date.now(), files });
+      return files.length ? { ...item, files } : item;
+    }
+    live.commands.delete(item.id);
+    if (!begun) return item;
+    const alone = ![...this.live].some(([other, one]) => other !== id && one.running && this.deps.store.thread(other)?.cwd === cwd);
+    const files = changedBy(item.target, cwd, begun.at, alone);
+    return files.length ? { ...item, files } : item;
   }
 
   /** Saves streamed text and thinking that never got a final item, so nothing shown is lost. */

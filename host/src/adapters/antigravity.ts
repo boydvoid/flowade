@@ -21,6 +21,7 @@ import type {
 import { shortPath } from "./claude";
 import { fromStrings, lineOf, tail } from "./diff";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
+import { THREAD_INSTRUCTIONS } from "./instructions";
 import { Rpc, RpcError, type RequestId } from "./json-rpc";
 import { MCP_NAME, modelOf, type Adapter, type AdapterEvent, type McpLaunch, type Session, type StartOptions } from "./types";
 
@@ -270,6 +271,8 @@ class AntigravitySession implements Session {
   /** What stopped the running turn, when Antigravity only said it. */
   private limit: Problem | null = null;
   private compacting = false;
+  /** ACP has no place for instructions, so they go with the first message. */
+  private told = false;
 
   constructor(private start: StartOptions) {
     this.mode = start.mode;
@@ -355,7 +358,13 @@ class AntigravitySession implements Session {
     try {
       await this.applyOptions();
       if (!this.stopped) {
-        const { stopReason } = await this.rpc.request<PromptResponse>("session/prompt", { sessionId: this.sessionId, prompt: next === "compact" ? [{ type: "text", text: "/compact" }] : blocks(next) });
+        const prompt = next === "compact" ? [{ type: "text" as const, text: "/compact" }] : blocks(next);
+        // A command has to come first in its message.
+        if (!this.told && next !== "compact" && !next.text.trimStart().startsWith("/")) {
+          prompt.unshift({ type: "text", text: `<instructions>\n${THREAD_INSTRUCTIONS}\n</instructions>` });
+          this.told = true;
+        }
+        const { stopReason } = await this.rpc.request<PromptResponse>("session/prompt", { sessionId: this.sessionId, prompt });
         const why = STOPS[stopReason];
         if (why && !this.stopped) failed = problem("error", "Antigravity stopped before it was done", why);
       }

@@ -1,10 +1,13 @@
-// The column beside a canvas (design/screens/design-select.elyx): the selected
+// The column beside a canvas: the selected
 // element, its component and where both are written, the selected frame, or the frames.
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, Code, Trash2 } from "lucide-react";
 import { StartActions, type Start } from "./comments";
 import type { Canvas, CanvasFrame } from "@shared/protocol";
 import { Menu } from "@/components/menu";
+import { StatusMark } from "@/components/agents/parts";
+import { toneOf } from "@/components/blob";
+import { useOnDesigns } from "@/lib/design-work";
 import { openFile } from "@/lib/files";
 import { Button } from "@/components/ui";
 import { designPlace, useCanvases, type Place, type Selection } from "@/lib/designs";
@@ -46,6 +49,7 @@ export function Details({
   /** The layers of the frame, below. */
   children?: ReactNode;
 }) {
+  const agents = useOnDesigns(canvas.projectId).filter((one) => one.canvas?.id === canvas.id);
   const hit = frame && selection?.hit;
   return (
     <aside className="flex w-[270px] shrink-0 flex-col border-l border-line">
@@ -67,6 +71,11 @@ export function Details({
                 className="flex h-8 items-center gap-2 rounded-control px-2 text-left hover:bg-fill"
               >
                 <span className="min-w-0 flex-1 truncate text-ink">{f.name}</span>
+                {agents.filter((one) => one.frame?.id === f.id).map((one) => (
+                  <span key={one.id} data-agent-tone title={one.says} style={{ "--agent": toneOf(one.is, one.hue) } as React.CSSProperties} className="flex shrink-0">
+                    <StatusMark status={one.status} />
+                  </span>
+                ))}
               </button>
             ))}
             <p className="m-0 px-2 pt-2 text-[12px] leading-[1.5] text-ink-3">Click anything on the canvas to see which component it is and where it is written. Shift-click adds to the selection. Then / sends it to the open chat, N starts a new chat about it and C leaves a comment.</p>
@@ -95,7 +104,7 @@ export const usedCount = (canvas: Canvas, frame: CanvasFrame) => {
 };
 
 // In FlowADE, since a browser can't put a page's components in.
-const openPlace = (root: string, place: Place) => openFile({ root, path: `design/${place.file}`, line: place.line }, { mode: "beside" });
+const openPlace = (root: string, place: Place) => openFile({ root, path: `design/${place.file}`, line: place.line });
 
 /** Goes to a page on its canvas, or to a component. */
 function useShow(root: string) {
@@ -104,7 +113,7 @@ function useShow(root: string) {
     const place = designPlace(canvases, root, `design/${file}`);
     if (!place) return openPlace(root, { file, line: 1 });
     place.select();
-    usePanels.getState().open(place.content, { mode: "tab" });
+    usePanels.getState().open(place.content);
   };
 }
 

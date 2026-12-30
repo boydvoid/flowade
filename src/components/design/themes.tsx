@@ -33,7 +33,7 @@ export function ThemePicker({ projectId, root }: { projectId: string; root: stri
         { kind: "divider" },
         ...APPEARANCES.map((a) => ({ key: a.label, label: a.label, icon: a.icon, checked: a === appearance, keepOpen: true, onSelect: () => set({ appearance: a.value }) })),
         { kind: "divider" },
-        { key: "edit", label: "Edit themes", icon: Palette, onSelect: () => usePanels.getState().open({ kind: "styles", root }, { mode: "split" }) },
+        { key: "edit", label: "Edit themes", icon: Palette, onSelect: () => usePanels.getState().open({ kind: "styles", root }) },
       ]}
       trigger={({ toggle }) => (
         <Picker onClick={toggle} title="Theme and appearance">

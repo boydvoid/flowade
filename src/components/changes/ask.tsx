@@ -6,9 +6,8 @@ import { toast } from "@/components/overlays";
 import { Button } from "@/components/ui";
 import { hostCall } from "@/lib/host";
 import { useProviders } from "@/lib/providers";
-import { openChatIn, putIn, type Sent } from "@/lib/sent";
-import { useBench } from "@/lib/bench";
-import { bringChat, usePanels } from "@/lib/panels";
+import { openChat, putIn, type Sent } from "@/lib/sent";
+import { bringChat } from "@/lib/panels";
 import { useThreads } from "@/lib/threads";
 import { nameOf } from "@/lib/tree";
 import type { ChangesAt } from "@shared/protocol";
@@ -24,7 +23,7 @@ export function useAsk(at: ChangesAt) {
   /** Sends to the thread these changes are of. Without one, it waits in the chat that is open. */
   const say = async (text: string, part: Sent): Promise<boolean> => {
     if (!thread) {
-      const chat = openChatIn(usePanels.getState(), useBench.getState().talk) ?? "new";
+      const chat = openChat();
       if (chat === "new") bringChat(null);
       putIn(chat, [{ ...part, text: `${part.text}\nAbout it, the person says: ${text}` }]);
       return true;
@@ -47,7 +46,7 @@ export function useAsk(at: ChangesAt) {
   });
   /** Puts something in the box of the thread, for the person to say more. */
   const wait = (part: Sent) => {
-    const chat = thread?.id ?? openChatIn(usePanels.getState(), useBench.getState().talk) ?? "new";
+    const chat = thread?.id ?? openChat();
     if (thread) bringChat(thread.id);
     else if (chat === "new") bringChat(null);
     putIn(chat, [part]);

@@ -543,7 +543,16 @@ export type NoticeKind = z.infer<typeof NoticeKind>;
 export const Decision = z.enum(["allowOnce", "always", "deny"]);
 export type Decision = z.infer<typeof Decision>;
 
-/** An image sent with a message, kept in FlowADE's data folder. */
+/** What an agent gets of a video, as it only takes images: some of its frames, and when in it they are. */
+export const VideoStills = z.object({
+  /** The name the file had. */
+  name: z.string(),
+  seconds: z.number(),
+  stills: z.array(z.object({ path: z.string(), mime: z.string(), at: z.number() })),
+});
+export type VideoStills = z.infer<typeof VideoStills>;
+
+/** An image or a video sent with a message, kept in FlowADE's data folder. */
 export const Attachment = z.object({
   id: z.string(),
   /** Absolute path of FlowADE's copy. */
@@ -551,6 +560,8 @@ export const Attachment = z.object({
   mime: z.string(),
   width: z.number().nullable(),
   height: z.number().nullable(),
+  /** Only a video has it. */
+  video: VideoStills.optional(),
 });
 export type Attachment = z.infer<typeof Attachment>;
 
@@ -592,6 +603,8 @@ export const Item = z.discriminatedUnion("type", [
     diff: FileDiff.nullable(),
     /** The end of the tool's output, trimmed for display. */
     output: z.string().nullable(),
+    /** For a command, whole paths: the design files it names while it runs, and then the files it changed. */
+    files: z.array(z.string()).optional(),
   }),
   z.object({
     type: z.literal("approval"),
@@ -649,8 +662,8 @@ export const ThreadEvent = z.discriminatedUnion("type", [
   z.object({ type: z.literal("item"), item: Item }),
   z.object({ type: z.literal("delta"), id: z.string(), text: z.string() }),
   z.object({ type: z.literal("thread"), thread: Thread }),
-  /** A step the agent is still writing, such as an edit. Its item comes once it is written. */
-  z.object({ type: z.literal("step"), kind: ToolKind, target: z.string().nullable() }),
+  /** A step the agent is still writing, such as an edit. Its item comes once it is written. `files` are the design files a command names so far. */
+  z.object({ type: z.literal("step"), kind: ToolKind, target: z.string().nullable(), files: z.array(z.string()).optional() }),
 ]);
 export type ThreadEvent = z.infer<typeof ThreadEvent>;
 
@@ -748,8 +761,13 @@ export const ChangedFile = z.object({
   tooLong: z.boolean(),
   /** True when this thread's transcript shows it changed the file. */
   byThread: z.boolean(),
+  /** For what is in the project's design folder: its path in there, such as "checkout/pages/Cart.html". Null for code. */
+  design: z.string().nullable(),
 });
 export type ChangedFile = z.infer<typeof ChangedFile>;
+
+export const More = z.object({ code: z.number(), design: z.number() });
+export type More = z.infer<typeof More>;
 
 /** Something in a folder, for the Code section's list. */
 export const FileEntry = z.object({
@@ -782,6 +800,15 @@ export type FilesChanged = z.infer<typeof FilesChangedMessage>;
 export const ChangesAt = z.object({ threadId: z.string().nullable(), root: z.string().nullable() });
 export type ChangesAt = z.infer<typeof ChangesAt>;
 
+/** Which changes to show the designs of. For a pull request, `first` is its oldest commit, and `from` leaves out what came before it. */
+export const ShotsOf = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("work") }),
+  z.object({ kind: z.literal("commit"), sha: z.string() }),
+  z.object({ kind: z.literal("branch") }),
+  z.object({ kind: z.literal("pull"), number: z.number().int(), base: z.string(), sha: z.string(), first: z.string().nullable(), from: z.string().nullable() }),
+]);
+export type ShotsOf = z.infer<typeof ShotsOf>;
+
 export const Commit = z.object({ sha: z.string(), short: z.string(), title: z.string(), by: z.string(), at: z.string() });
 export type Commit = z.infer<typeof Commit>;
 
@@ -805,8 +832,8 @@ export const Changes = z.object({
   baseBranch: z.string().nullable(),
   hasRemote: z.boolean(),
   files: z.array(ChangedFile),
-  /** How many more files changed than are listed. */
-  more: z.number(),
+  /** How many more files changed than are listed, of the code and of the designs. */
+  more: More,
   /** What this branch adds to the base, newest first. On the base itself, what isn't pushed. */
   commits: z.array(Commit),
   /** Commits on this branch that the remote doesn't have yet; -1 when it has never been pushed. */
@@ -1385,7 +1412,12 @@ export const methods = {
   },
   "git.changes": { params: z.object({ at: ChangesAt }), result: Changes },
   /** What a commit, or with "branch" all of them together, changed. */
-  "git.diff": { params: z.object({ at: ChangesAt, of: z.string() }), result: z.object({ files: z.array(ChangedFile), more: z.number() }) },
+  "git.diff": { params: z.object({ at: ChangesAt, of: z.string() }), result: z.object({ files: z.array(ChangedFile), more: More }) },
+  /** The design folder as it was and as it is: where to show each from, such as "/3f…/", the sizes of the pages, and which pages each of `components` is on. */
+  "git.designs": {
+    params: z.object({ at: ChangesAt, of: ShotsOf, slugs: z.array(z.string().regex(/^[\w-][\w. -]*$/)).max(100), components: z.array(z.string()) }),
+    result: z.object({ was: z.string().nullable(), now: z.string().nullable(), sizes: z.record(z.string(), z.object({ width: z.number(), height: z.number() })), on: z.record(z.string(), z.array(z.string())) }),
+  },
   /** A changed file as it was and as it is, for the lines a diff leaves out. */
   "git.lines": {
     params: z.object({ at: ChangesAt, path: z.string(), from: z.number().int().min(1), to: z.number().int().min(1) }),
@@ -1413,8 +1445,10 @@ export const methods = {
   /** Makes a branch and goes to it, with what isn't committed. */
   "git.newBranch": { params: z.object({ at: ChangesAt, name: z.string().trim().min(1) }), result: z.object({}) },
   "git.push": { params: z.object({ at: ChangesAt }), result: z.object({}) },
-  /** Gets what others pushed to this branch. */
-  "git.get": { params: z.object({ at: ChangesAt }), result: z.object({}) },
+  /** Asks the remotes what is new, and changes no files. */
+  "git.fetch": { params: z.object({ at: ChangesAt }), result: Changes.pick({ branch: true, baseBranch: true, behind: true, behindBase: true }) },
+  /** Gets what others pushed to this branch. `got` is how many commits, or null when the branch isn't on the remote. */
+  "git.get": { params: z.object({ at: ChangesAt }), result: z.object({ branch: z.string(), got: z.number().nullable(), clashes: z.number() }) },
   /** Brings the base into this branch. `clashes` is how many files need putting together first. */
   "git.update": { params: z.object({ at: ChangesAt }), result: z.object({ clashes: z.number() }) },
   "git.stopUpdate": { params: z.object({ at: ChangesAt }), result: z.object({}) },
@@ -1427,7 +1461,7 @@ export const methods = {
   "pulls.get": { params: z.object({ at: ChangesAt, number: z.number().nullable() }), result: z.object({ github: GitHubState, pull: PullRequest.nullable() }) },
   "pulls.list": { params: z.object({ at: ChangesAt }), result: z.object({ github: GitHubState, pulls: z.array(PullListed) }) },
   /** With `since`, only what is new from that commit to `sha`. */
-  "pulls.diff": { params: z.object({ at: ChangesAt, number: z.number(), since: z.object({ from: z.string(), to: z.string() }).nullable().default(null) }), result: z.object({ files: z.array(ChangedFile), more: z.number() }) },
+  "pulls.diff": { params: z.object({ at: ChangesAt, number: z.number(), since: z.object({ from: z.string(), to: z.string() }).nullable().default(null) }), result: z.object({ files: z.array(ChangedFile), more: More }) },
   /** What there is to choose from: who can be asked for a review, and the repository's labels and branches. */
   "pulls.choices": { params: z.object({ at: ChangesAt }), result: z.object({ people: z.array(z.string()), labels: z.array(z.string()), branches: z.array(z.string()) }) },
   "pulls.act": { params: z.object({ at: ChangesAt, number: z.number(), act: PullAct }), result: z.object({}) },
@@ -1538,10 +1572,15 @@ export const methods = {
     params: z.object({ data: z.string(), mime: z.string() }),
     result: Attachment,
   },
-  /** Copies an image file that was dropped or picked, made smaller when it's very large. */
+  /** Copies an image or video file that was dropped or picked. A very large image is made smaller. The app takes the stills of a video. */
   "attachments.import": {
     params: z.object({ path: z.string() }),
     result: Attachment,
+  },
+  /** Lets go of a copy that no message has, such as a video that can't be read. */
+  "attachments.remove": {
+    params: z.object({ path: z.string() }),
+    result: z.object({}),
   },
   /** An attachment's bytes, to show it. Only FlowADE's own copies can be read. */
   "attachments.read": {
@@ -1560,7 +1599,7 @@ export const methods = {
         /** The effort for this message and the ones after it. Left out keeps the thread's. */
         effort: Effort.nullable().optional(),
       })
-      .refine((p) => p.text.trim() || p.images?.length, "A message needs text or an image"),
+      .refine((p) => p.text.trim() || p.images?.length, "A message needs text or an attachment"),
     result: z.object({}),
   },
   "threads.respond": {

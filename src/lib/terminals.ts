@@ -1,6 +1,5 @@
-// The terminal dock (design/screens/terminal.elyx): its terminals, each of which holds one shell or
-// several in splits. The shells themselves live in ./terminal-sessions; they end with the app, so only
-// the dock's height is remembered.
+// The terminals, each of which holds one shell or several in splits. The shells
+// themselves live in ./terminal-sessions; they end with the app, so only whether the project has them is remembered.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -21,23 +20,18 @@ export type TerminalTab = {
   active: string;
 };
 
-export const MIN_DOCK_HEIGHT = 120;
-
 type TerminalsState = {
+  /** Whether they are a mode of the project. They stay one when the last terminal closes. */
   open: boolean;
-  /** Whether it is a mode of the project. Then it stays when its last terminal closes, and after a restart. */
-  isMode: boolean;
-  height: number;
   tabs: TerminalTab[];
   /** The terminal in front. */
   active: string | null;
   setOpen: (open: boolean) => void;
-  setHeight: (height: number) => void;
   /** Adds a terminal after the front one and returns its shell. */
   add: () => string;
   /** Splits the front terminal's active shell, or another one, and returns the new shell. */
   split: (direction: SplitDirection, shell?: string) => string | null;
-  /** Takes shells out. Terminals left empty go too, and the dock closes with the last one on screen. */
+  /** Takes shells out. Terminals left empty go too. */
   remove: (shells: string[]) => void;
   show: (tab: string) => void;
   step: (by: -1 | 1) => void;
@@ -60,12 +54,9 @@ export const useTerminals = create<TerminalsState>()(
 
       return {
         open: false,
-        isMode: false,
-        height: 280,
         tabs: [],
         active: null,
         setOpen: (open) => set({ open }),
-        setHeight: (height) => set({ height }),
 
         add: () => {
           const { tabs, active } = get();
@@ -86,7 +77,7 @@ export const useTerminals = create<TerminalsState>()(
         },
 
         remove: (shells) => {
-          const { tabs: before, active: front, open, isMode } = get();
+          const { tabs: before, active: front } = get();
           const tabs = before.flatMap((tab) => {
             let root: TerminalNode | null = tab.root;
             let active = tab.active;
@@ -104,7 +95,6 @@ export const useTerminals = create<TerminalsState>()(
           set({
             tabs,
             active: stays ? front : ((tabs[Math.min(at, tabs.length - 1)] ?? tabs[0])?.id ?? null),
-            open: open && (isMode || !(before.length > 0 && !tabs.length)),
           });
         },
 
@@ -130,6 +120,6 @@ export const useTerminals = create<TerminalsState>()(
         resize: (split, ratio) => mapTabs((tab) => ({ ...tab, root: setRatio(tab.root, split, ratio) })),
       };
     },
-    { name: "flowade.terminals", version: 1, partialize: ({ height, open, isMode }) => (isMode ? { height, open, isMode } : { height }) },
+    { name: "flowade.terminals", version: 1, partialize: ({ open }) => ({ open }) },
   ),
 );

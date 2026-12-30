@@ -1,4 +1,4 @@
-// Design's own tab (design/screens/design-index.elyx), and the sheet that makes a design.
+// Design's own tab, and the sheet that makes a design.
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Component, Folder, Frame, Palette, Plus } from "lucide-react";
 import { PERSONAL_PROJECT, type Canvas, type DesignFolder, type Project } from "@shared/protocol";
@@ -13,7 +13,7 @@ import { Blob, toneOf } from "@/components/blob";
 import { useOnDesigns, type OnDesign } from "@/lib/design-work";
 import { designIcon, useCanvases, useCreateCanvas, useDesignFolders } from "@/lib/designs";
 import { folderLabel, folderRows, useClosedFolders } from "@/lib/folders";
-import { useOnlyProject, usePanels, useProjectId } from "@/lib/panels";
+import { usePanels, useProjectId } from "@/lib/panels";
 import { ago, useProjects } from "@/lib/threads";
 import { fit, toScreen } from "@/lib/viewport";
 
@@ -21,9 +21,11 @@ const GRID = "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start
 
 /** The designs of one project, or of every one that has some. */
 export function DesignIndex() {
-  const canvases = useCanvases();
+  // A design an agent just made shows up, with the agent on it.
+  const canvases = useCanvases(true);
+  useDesignFolders(true);
   const last = useProjectId();
-  const only = useOnlyProject();
+  const only = usePanels((s) => s.project);
   const projects = useInOrder().filter((p) => (!only || p.id === only) && canvases.data?.some((c) => c.projectId === p.id));
   if (canvases.isLoading) return null;
   return (
@@ -77,10 +79,10 @@ function ProjectDesigns({ project }: { project: Project }) {
   const card = (canvas: Canvas) => {
     const here = agents.filter((one) => one.canvas?.id === canvas.id);
     return (
-    <ItemMenu key={canvas.id} entries={() => menu(canvas, { rename: false })}>
+    <ItemMenu key={canvas.id} entries={() => menu(canvas)}>
       <button
         type="button"
-        onClick={() => open({ kind: "canvas", id: canvas.id }, { mode: "here" })}
+        onClick={() => open({ kind: "canvas", id: canvas.id })}
         {...workedOn(here)}
       >
         <Sketch canvas={canvas} agents={here} />
@@ -116,15 +118,15 @@ function ProjectDesigns({ project }: { project: Project }) {
                   agents={agents.filter((one) => !one.canvas && one.root === canvas.root)}
                   detail={`The tokens everything${where(canvas)} uses`}
                   menu={() => stylesMenu(canvas.root)}
-                  onOpen={() => open({ kind: "styles", root: canvas.root }, { mode: "here" })}
+                  onOpen={() => open({ kind: "styles", root: canvas.root })}
                 />
                 <Shared
                   icon={Component}
                   title="Components"
                   agents={agents.filter((one) => one.canvas?.id === canvas.id)}
                   detail={`${canvas.frames.length === 1 ? "1 component" : `${canvas.frames.length} components`}${where(canvas)}`}
-                  menu={() => menu(canvas, { rename: false })}
-                  onOpen={() => open({ kind: "canvas", id: canvas.id }, { mode: "here" })}
+                  menu={() => menu(canvas)}
+                  onOpen={() => open({ kind: "canvas", id: canvas.id })}
                 />
               </Fragment>
             ))}
@@ -200,7 +202,7 @@ const [AGENT, CLEAR] = [44, 24];
 function Sketch({ canvas, agents }: { canvas: Canvas; agents: OnDesign[] }) {
   const { width, height } = SKETCH;
   const view = fit(canvas.frames, SKETCH, 20);
-  const first = agents[0]?.frame;
+  const first = agents.find((one) => one.frame)?.frame;
   // A long design doesn't all fit, so the page that is worked on is brought in.
   if (first) {
     const box = toScreen(view, first);
@@ -217,7 +219,8 @@ function Sketch({ canvas, agents }: { canvas: Canvas; agents: OnDesign[] }) {
         ))}
       </svg>
       {agents.map((one, i) => {
-        const box = toScreen(view, one.frame!);
+        // A page that isn't there yet has no place, so the agent is in the middle.
+        const box = one.frame ? toScreen(view, one.frame) : { x: width / 2, y: height / 2, width: 0, height: 0 };
         const keep = (at: number, room: number) => `${(Math.max(CLEAR, Math.min(room - CLEAR, at)) / room) * 100}%`;
         return (
           <span key={one.id} className="absolute -translate-1/2 drop-shadow-md" style={{ left: keep(box.x + box.width + i * 12, width), top: keep(box.y + box.height / 2, height) }}>
@@ -255,7 +258,7 @@ export function NewDesignSheet({ projectId, folder, onClose }: { projectId: stri
     if (!canvas) return;
     onClose();
     if (folder) useClosedFolders.getState().setOpen(folder.id, true);
-    usePanels.getState().open({ kind: "canvas", id: canvas.id }, { mode: "tab" });
+    usePanels.getState().open({ kind: "canvas", id: canvas.id });
   };
 
   return (

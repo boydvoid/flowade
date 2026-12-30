@@ -54,12 +54,6 @@
   .stop small:empty {
     display: none;
   }
-
-  /* How the themes draw it. */
-  [data-theme="clear"] .stop > button[aria-current] {
-    outline: 2px solid var(--ink);
-    outline-offset: -2px;
-  }
 </style>
 
 <span class="stop"><button aria-current="{on}"><i class="{is}"></i><slot></slot><small>{count}</small></button></span>

@@ -1,16 +1,13 @@
 // Adding a project: the folder of one, a repository to clone, or an empty one. The project's menu on
-// the box you write in has these, and so does "Add a project" over the lists (design/components/ProjectPick.html
-// and ProjectsSidebar.html).
+// the box you write in has these, and so does "Add a project" in the sidebar (design/components/ProjectPick.html).
 import { useEffect, useState } from "react";
-import { Download, FolderOpen, FolderPlus, Plus, type LucideIcon } from "lucide-react";
+import { Download, FolderOpen, Plus, type LucideIcon } from "lucide-react";
 import { create } from "zustand";
 import { PERSONAL_PROJECT, type Project } from "@shared/protocol";
-import { Menu } from "@/components/menu";
 import { toast, useOverlays } from "@/components/overlays";
 import { tildePath } from "@/components/projects";
 import { Button, Spinner } from "@/components/ui";
 import { openDialog } from "@/lib/native";
-import { useApp } from "@/lib/store";
 import { useMakeProject, useOpenFolder, useProjects } from "@/lib/threads";
 
 export type AddWay = "folder" | "clone" | "new";
@@ -43,31 +40,6 @@ export function useAddProject() {
       toast(failure instanceof Error ? failure.message : String(failure));
     }
   };
-}
-
-/** Over the lists, where it stays as they scroll. A project added here has the next thread. */
-export function AddProject() {
-  const add = useAddProject();
-  const newThread = useApp((s) => s.newThread);
-  return (
-    <Menu
-      width={240}
-      entries={ADD_WAYS.map(({ way, label, icon }) => ({ key: way, label, icon, onSelect: () => void add(way, (project) => newThread(project.id)) }))}
-      trigger={({ open, toggle }) => (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={toggle}
-          className={`flex h-8 w-full items-center gap-2 rounded-control px-2 text-left text-ink-2 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40 ${open ? "bg-fill text-ink" : ""}`}
-        >
-          <span className="flex w-[18px] justify-center text-ink-3">
-            <FolderPlus size={14} strokeWidth={1.75} />
-          </span>
-          Add a project
-        </button>
-      )}
-    />
-  );
 }
 
 const FIELD = "h-8 min-w-0 rounded-control border border-line-strong bg-surface px-3 text-ink outline-none select-text focus:border-accent";

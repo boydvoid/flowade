@@ -313,7 +313,7 @@ export function ResultRow({
   mono?: boolean;
   index: number;
   onHover: () => void;
-  onChoose: (split: boolean) => void;
+  onChoose: (asFile: boolean) => void;
 }) {
   return (
     <button

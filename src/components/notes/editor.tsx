@@ -1,4 +1,4 @@
-// The note editor, from design/screens/notes-editor.elyx. It types like Markdown (#, -,
+// The note editor. It types like Markdown (#, -,
 // [ ], ``` and > turn into blocks as you type, and the syntax goes away once they do),
 // and it edits the note's Yjs document, which it keeps in step with the host: its own
 // changes go up in small batches, and changes from agents come down as they land.

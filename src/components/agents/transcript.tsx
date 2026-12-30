@@ -1,4 +1,4 @@
-// A thread's transcript, item by item, as design/screens/agents-thread.elyx draws it.
+// A thread's transcript, item by item.
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -475,7 +475,7 @@ function UserMessage({
   );
 }
 
-/** A sent image keeps its shape, within 136 by 96. */
+/** A sent image or video keeps its shape, within 136 by 96. */
 function sentSize(image: Attachment) {
   if (!image.width || !image.height) return { width: 136, height: 85 };
   const scale = Math.min(136 / image.width, 96 / image.height, 1);

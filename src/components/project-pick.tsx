@@ -1,5 +1,4 @@
-// Projects in the window. They are all in it at once, and nothing is switched: the box you write in says
-// which one a new thread is for (design/components/ProjectPick.html). ⌘O opens that. Once a thread has
+// Projects in the window. The box you write in says which one a new thread is for (design/components/ProjectPick.html). ⌘O opens that. Once a thread has
 // started it stays in its project.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,7 +7,6 @@ import { PERSONAL_PROJECT, type Project } from "@shared/protocol";
 import { ADD_WAYS, useAddProject } from "@/components/add-project";
 import { REACH, usePopShift, useToggle } from "@/components/menu";
 import { useDescribe } from "@/components/panels/describe";
-import { useBench } from "@/lib/bench";
 import { pop } from "@/lib/motion";
 import { usePanels } from "@/lib/panels";
 import { useApp } from "@/lib/store";
@@ -31,23 +29,15 @@ export function useWaiting(): number {
   return (useInbox().data ?? []).filter(needsAnswer).length;
 }
 
-/** Keeps track of the project that was last used: the one of the thread that was opened last, unless another is chosen. */
+/** Keeps the person in a project: the one of the thread that is open, or else the first. */
 export function useLastProject() {
   const projects = useProjects().data;
   const threads = useThreads().data;
   const last = usePanels((s) => s.project);
   const chat = usePanels((s) => s.chat.threadId);
-  const panel = usePanels((s) => {
-    const content = s.panels.find((p) => p.key === s.focused)?.content;
-    return content?.kind === "thread" ? content.id : null;
-  });
-  const over = useBench((s) => s.talk?.threadId ?? null);
-  const used = (id: string | null) => threads?.find((t) => t.id === id)?.projectId ?? null;
-  const [ofChat, ofPanel, ofOver] = [used(chat), used(panel), used(over)];
+  const ofChat = threads?.find((t) => t.id === chat)?.projectId ?? null;
   const { setProject } = usePanels.getState();
   useEffect(() => void (ofChat && setProject(ofChat, { threadId: chat! })), [chat, ofChat, setProject]);
-  useEffect(() => void (ofPanel && setProject(ofPanel)), [panel, ofPanel, setProject]);
-  useEffect(() => void (ofOver && setProject(ofOver)), [over, ofOver, setProject]);
   useEffect(() => {
     if (!projects || (last && projects.some((p) => p.id === last))) return;
     setProject(projects.find((p) => p.id !== PERSONAL_PROJECT)?.id ?? null);
@@ -65,13 +55,12 @@ export function useRemoveProject() {
     // Its notes are kept, so those stay open.
     const gone = usePanels.getState().panels.filter((p) => p.content.kind !== "note" && describe(p).projectId === id);
     await remove.mutateAsync(id);
-    // With modes, on to another project first, so that what this one had isn't kept.
+    // On to another project first, so that what this one had isn't kept.
     if (usePanels.getState().project === id) usePanels.getState().setProject(others.find((p) => p.id !== id && p.id !== PERSONAL_PROJECT)?.id ?? null);
     usePanels.getState().forget(id);
     for (const { key } of gone) usePanels.getState().close(key, true);
     const { chat, setChat } = usePanels.getState();
     if (chat.threadId && mine.has(chat.threadId)) setChat({ threadId: null });
-    useBench.setState(({ talk }) => (talk?.threadId && mine.has(talk.threadId) ? { talk: { ...talk, threadId: null } } : {}));
   };
 }
 

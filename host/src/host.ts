@@ -255,6 +255,7 @@ const handlers: Handlers = {
   "threads.send": async ({ id, text, context, images, effort, about }) => (await engine.send(id, text, context, images, effort, about), ok),
   "attachments.save": async ({ data, mime }) => attachments.save(data, mime),
   "attachments.import": async ({ path }) => attachments.import(path),
+  "attachments.remove": async ({ path }) => (attachments.remove(path), ok),
   "attachments.read": async ({ path }) => attachments.read(path),
   "threads.answer": async ({ id, itemId, answers }) => (engine.answer(id, itemId, answers), ok),
   "threads.respond": async ({ id, approvalId, decision }) => (engine.respond(id, approvalId, decision), ok),

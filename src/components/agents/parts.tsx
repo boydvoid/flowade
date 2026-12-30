@@ -1,4 +1,4 @@
-// Small pieces from design/components/thread.elyx and status.elyx.
+// Small pieces a thread and the lists of threads share.
 import { Check, X } from "lucide-react";
 import type { FileDiff, ThreadStatus } from "@shared/protocol";
 import { useAppearance } from "@/lib/appearance";
@@ -11,7 +11,7 @@ export function StatusMark({ status }: { status: Status }) {
   return useAppearance((s) => s.box) === "character" ? <Face is={status} /> : <Mark status={status} />;
 }
 
-/** The agent's face (design/components/Face.html). How it moves is in src/styles/perch.css. */
+/** The agent's face (design/components/Face.html). How it moves is in src/styles/face.css. */
 function Face({ is }: { is: Status }) {
   return (
     <span className="face" data-is={is}>

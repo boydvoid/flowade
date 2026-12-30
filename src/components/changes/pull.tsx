@@ -9,16 +9,17 @@ import { toast } from "@/components/overlays";
 import { Badge, Button, type BadgeTone, Spinner } from "@/components/ui";
 import { openWeb } from "@/lib/browser";
 import { leftToDo, useDiff } from "@/lib/changes";
+import { allOf } from "@/lib/design-changes";
 import { hostCall } from "@/lib/host";
 import { ago, longAgo, useThreads } from "@/lib/threads";
 import { newTerminal } from "@/lib/terminal-sessions";
 import { nameOf } from "@/lib/tree";
-import type { Changes, ChangesAt, PullRequest, PullTalk } from "@shared/protocol";
+import type { ChangedFile, Changes, ChangesAt, PullRequest, PullTalk } from "@shared/protocol";
 import { AskLines, useAsk } from "./ask";
 import { doIt, Labels, MergeButtons, PullMenu, Said, useChoicesOf } from "./controls";
 import type { Act, Run } from "./changes-panel";
 import { Banner, Boxed, CommitRow, FIELD, IconButton, Mono, Need, NextStep, Nothing, Segments, Tick } from "./parts";
-import { Review } from "./review";
+import { KindsReview, useKind } from "./kinds";
 
 const Prose = lazy(() => import("@/components/agents/prose"));
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
@@ -104,7 +105,7 @@ export function OpenPull({ at, data, onBase, base, title: name, act, busy, run, 
             <span className="flex-1">{writing ? `${provider} is writing it from ${at.threadId ? "the thread and " : ""}${plural(commits.length, "commit")}` : wrote ? `Written by ${provider} from ${at.threadId ? "the thread and " : ""}${plural(commits.length, "commit")}` : `${provider} can write it from ${at.threadId ? "the thread and " : ""}${plural(commits.length, "commit")}`}</span>
             <Button variant="ghost" disabled={Boolean(busy)} onClick={() => void write(true)}>{wrote ? "Write it again" : "Write it"}</Button>
           </div>
-          {data.files.length > 0 && <Banner title={`${plural(data.files.length + data.more, "file")} not committed`} detail="Only what is committed goes in the pull request."><Button onClick={onWork}>Show {data.files.length === 1 ? "it" : "them"}</Button></Banner>}
+          {data.files.length > 0 && <Banner title={`${plural(allOf(data.files, data.more), "file")} not committed`} detail="Only what is committed goes in the pull request."><Button onClick={onWork}>Show {data.files.length === 1 ? "it" : "them"}</Button></Banner>}
           {(all.length > 0 || people.length > 0) && (
             <div className="flex flex-wrap items-center gap-1.5">
               {people.map((who) => (
@@ -304,14 +305,19 @@ function FailedCheck({ at, pull, check, here, act, busy, run }: Omit<Common, "da
 
 // ── Its files, with what reviewers said ──
 
+const NONE: ChangedFile[] = [];
 function PullFiles({ at, pull, act, busy, run, stamp }: Omit<Common, "data"> & { pull: PullRequest; stamp: string }) {
   const diff = useDiff(at, "branch", stamp);
   const ask = useAsk(at);
   const first = pull.talks.find((talk) => !talk.settled)?.path ?? null;
+  const kinds = useKind(diff.data?.files ?? NONE, first);
   if (!diff.data) return <div className="flex-1 bg-lifted p-4 text-bad">{diff.isError && String(diff.error instanceof Error ? diff.error.message : diff.error)}</div>;
   const talk = (one: PullTalk) => <Talk key={one.id} {...{ at, talk: one, pull, act, busy, run }} />;
   return (
-    <Review
+    <KindsReview
+      at={at}
+      of={{ kind: "branch" }}
+      kinds={kinds}
       files={diff.data.files}
       more={diff.data.more}
       says="Everything in the pull request"

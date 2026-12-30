@@ -533,9 +533,9 @@ function Chat({ id, onClose }: { id: string; onClose: () => void }) {
           <Check size={14} strokeWidth={2} />
         </HeaderButton>
         <HeaderButton
-          title="Open in the chat column"
+          title="Open in the chat"
           onClick={() => {
-            setChat({ open: true, threadId: id });
+            setChat({ threadId: id });
             onClose();
           }}
         >
@@ -546,7 +546,7 @@ function Chat({ id, onClose }: { id: string; onClose: () => void }) {
         </HeaderButton>
       </header>
       <div className="flex min-h-0 flex-1">
-        <ThreadView id={id} bare onDeleted={onClose} />
+        <ThreadView id={id} />
       </div>
     </div>
   );

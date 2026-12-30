@@ -5,7 +5,7 @@ import { MoreButton } from "@/components/item-menu";
 import { ProjectTile, projectName, useInOrder } from "@/components/project-pick";
 import { Badge, Button } from "@/components/ui";
 import { groupsOf, needsYou, standOf, useOpenPulls, type OpenPull } from "@/lib/changes";
-import { useOnlyProject, usePanels, type PanelContent } from "@/lib/panels";
+import { usePanels, type PanelContent } from "@/lib/panels";
 import { ago } from "@/lib/threads";
 import { Banner, IconButton, Nothing, Segments } from "./parts";
 import { GitHubMissing } from "./pull";
@@ -15,7 +15,7 @@ type Content = Extract<PanelContent, { kind: "changes" }>;
 /** The projects' folders, and the open pull requests in them. */
 export function useEveryPull() {
   const every = useInOrder();
-  const only = useOnlyProject();
+  const only = usePanels((s) => s.project);
   const projects = useMemo(() => every.filter((p) => !only || p.id === only), [every, only]);
   const folders = useMemo(() => projects.flatMap((project) => project.folders.map((root) => ({ project, root }))), [projects]);
   const roots = useMemo(() => folders.map((one) => one.root), [folders]);

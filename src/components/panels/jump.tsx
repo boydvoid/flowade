@@ -1,7 +1,7 @@
 // ⌘K: with nothing typed, a quick jump to an Area or a recent thread or note. Typing
 // searches everything in every project at once: threads and what was said in them, designs,
 // the repo's files and notes, with a tab for each, filter chips and a preview of the selection.
-// Return opens the pick, on the workbench in its own place, ⌘Return in a new split.
+// Return opens the pick, and ⌘Return a design as its file.
 // The box is the agent's body, as where you write to it, or a plain one (design/components/Jump.html).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Component, FileCode, FileText, Folder, Frame, Globe, Hash, MessageSquare, MessagesSquare, Palette, Plus, Settings, X, type LucideIcon } from "lucide-react";
@@ -17,7 +17,7 @@ import { designIcon, designPlace, framePlace, shownPath, useCanvases } from "@/l
 import { openFile } from "@/lib/files";
 import { ease, spring, springEasing, springTime } from "@/lib/motion";
 import { useNotes } from "@/lib/notes";
-import { usePanels, useProjectId, type OpenMode } from "@/lib/panels";
+import { usePanels, useProjectId } from "@/lib/panels";
 import { useProviders } from "@/lib/providers";
 import { chipFor, takeChips, toFilters, useReveal, useSearch, withChip, type Chip } from "@/lib/search";
 import { sections } from "@/lib/sections";
@@ -45,7 +45,7 @@ type Item = {
   label: string;
   hint: string;
   projectId?: string | null;
-  run: (mode: OpenMode) => void;
+  run: () => void;
 };
 
 export function Jump() {
@@ -151,22 +151,16 @@ function JumpSheet() {
   const focusArea = useApp((s) => s.openSection);
   const open = usePanels((s) => s.open);
   const { openSettings, openProjects } = useApp();
-  // The workbench has a place for each thing, so no splits. Its ⌘ numbers are for the pieces, and the threads are always there.
-  const bench = usePanels((s) => s.bench);
   const canvasList = useCanvases();
-  const goTo = useMemo(
-    () => sections.map((section, i) => ({ section, hint: bench ? "" : `⌘${i + 1}` })).filter(({ section }) => !bench || section.id !== "agents"),
-    [bench],
-  );
   const here = nameOf(projectId);
   const jumpItems = useMemo<Item[]>(() => {
-    const areas: Item[] = goTo
-      .map(({ section, hint }) => ({
+    const areas: Item[] = sections
+      .map((section): Item => ({
         key: `area:${section.id}`,
         group: "Areas",
         icon: section.icon,
         label: section.label,
-        hint,
+        hint: "",
         run: () => focusArea(section.id),
       }))
       .concat(
@@ -182,7 +176,7 @@ function JumpSheet() {
         label: t.title,
         kind: "Thread",
         updated: t.updatedAt,
-        run: (mode: OpenMode) => open({ kind: "thread", id: t.id }, { mode }),
+        run: () => open({ kind: "thread", id: t.id }),
       })),
       ...(notes.data ?? []).map((n) => ({
         key: `note:${n.id}`,
@@ -191,7 +185,7 @@ function JumpSheet() {
         label: n.title || "Untitled",
         kind: "Note",
         updated: n.updatedAt,
-        run: (mode: OpenMode) => open({ kind: "note", id: n.id }, { mode }),
+        run: () => open({ kind: "note", id: n.id }),
       })),
       ...(canvasList.data ?? [])
         .filter((c) => c.kind === "pages")
@@ -202,14 +196,14 @@ function JumpSheet() {
           label: c.name,
           kind: "Design",
           updated: c.updatedAt,
-          run: (mode: OpenMode) => open({ kind: "canvas", id: c.id }, { mode }),
+          run: () => open({ kind: "canvas", id: c.id }),
         })),
     ]
       .sort((a, b) => b.updated.localeCompare(a.updated))
       .slice(0, 8)
       .map((f) => ({ ...f, group: "Recent", hint: `${f.kind}, ${ago(f.updated)}` }));
     return [...areas, ...recent];
-  }, [threads.data, notes.data, canvasList.data, goTo, focusArea, open, openSettings, openProjects]);
+  }, [threads.data, notes.data, canvasList.data, focusArea, open, openSettings, openProjects]);
 
   // ── Search results: places to go first, then hits grouped by kind ──
   const rows = useMemo<Row[]>(() => {
@@ -220,20 +214,20 @@ function JumpSheet() {
       const address = webAddress(words);
       const places: Item[] = [
         ...(address
-          ? [{ key: "web", group: "Go to", icon: Globe, label: `Open ${shortAddress(address)}`, hint: "Browser", run: (mode: OpenMode) => void openWeb(address, mode) }]
+          ? [{ key: "web", group: "Go to", icon: Globe, label: `Open ${shortAddress(address)}`, hint: "Browser", run: () => void openWeb(address) }]
           : []),
         ...("browser".startsWith(lower)
-          ? [{ key: "browser", group: "Go to", icon: Globe, label: "New browser tab", hint: "", run: (mode: OpenMode) => usePanels.getState().open(newPage(), { mode: mode === "split" ? "split" : "tab" }) }]
+          ? [{ key: "browser", group: "Go to", icon: Globe, label: "New browser tab", hint: "", run: () => usePanels.getState().open(newPage()) }]
           : []),
-        ...goTo
-          .filter(({ section }) => section.label.toLowerCase().startsWith(lower))
-          .map(({ section: s, hint }) => ({ key: `area:${s.id}`, group: "Go to", icon: s.icon, label: s.label, hint, run: () => focusArea(s.id) })),
+        ...sections
+          .filter((section) => section.label.toLowerCase().startsWith(lower))
+          .map((s) => ({ key: `area:${s.id}`, group: "Go to", icon: s.icon, label: s.label, hint: "", run: () => focusArea(s.id) })),
       ].slice(0, 3);
       for (const go of places) out.push({ key: go.key, group: "Go to", hit: null, go });
     }
     for (const hit of search.data?.hits ?? []) out.push({ key: hitKey(hit), group: GROUP_LABELS[hit.kind], hit });
     return out;
-  }, [searching, kind, words, search.data, goTo, focusArea]);
+  }, [searching, kind, words, search.data, focusArea]);
 
   const count = searching ? rows.length : jumpItems.length;
   const counts = search.data?.counts;
@@ -290,44 +284,43 @@ function JumpSheet() {
   };
 
   const canvases = canvasList.data ?? [];
-  const openHit = (hit: SearchHit, split: boolean) => {
-    const mode: OpenMode = split ? "split" : "beside";
+  const openHit = (hit: SearchHit, asFile: boolean) => {
     close();
-    if (hit.kind === "thread") open({ kind: "thread", id: hit.threadId }, { mode });
+    if (hit.kind === "thread") open({ kind: "thread", id: hit.threadId });
     else if (hit.kind === "message") {
       useReveal.getState().set(hit.itemId);
-      open({ kind: "thread", id: hit.threadId }, { mode });
-    } else if (hit.kind === "note") open({ kind: "note", id: hit.noteId }, { mode });
+      open({ kind: "thread", id: hit.threadId });
+    } else if (hit.kind === "note") open({ kind: "note", id: hit.noteId });
     else if (hit.kind === "design") {
       const place = hit.frameId ? framePlace(hit.canvasId, hit.of === "component", hit.frameId) : null;
       place?.select();
-      open(place?.content ?? { kind: "canvas", id: hit.canvasId }, { mode });
+      open(place?.content ?? { kind: "canvas", id: hit.canvasId });
     } else {
       // A design's files open in Design. A browser can't put a page's components in.
-      const place = split ? null : designPlace(canvases, hit.root, hit.path);
+      const place = asFile ? null : designPlace(canvases, hit.root, hit.path);
       if (place) {
         place.select();
-        open(place.content, { mode });
+        open(place.content);
       } else {
-        openFile({ root: hit.root, path: hit.path, line: hit.line ?? undefined }, { mode: split ? "split" : "tab" });
+        openFile({ root: hit.root, path: hit.path, line: hit.line ?? undefined });
       }
     }
   };
 
-  const choose = (i: number, split: boolean) => {
+  const choose = (i: number, asFile: boolean) => {
     if (!searching) {
       const item = jumpItems[i];
       if (!item) return;
       close();
-      item.run(split ? "split" : "beside");
+      item.run();
       return;
     }
     const row = rows[i];
     if (!row) return;
     if (row.go) {
       close();
-      row.go.run(split ? "split" : "beside");
-    } else if (row.hit) openHit(row.hit, split);
+      row.go.run();
+    } else if (row.hit) openHit(row.hit, asFile);
   };
 
   const onKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -527,7 +520,7 @@ function JumpSheet() {
                           title={row.go.label}
                           meta={row.go.hint}
                           onHover={() => setIndex(i)}
-                          onChoose={(split) => choose(i, split)}
+                          onChoose={(asFile) => choose(i, asFile)}
                         />
                       ) : row.hit ? (
                         <HitRow
@@ -536,7 +529,7 @@ function JumpSheet() {
                           active={i === index}
                           projectName={everywhere ? nameOf(row.hit.projectId) : null}
                           onHover={() => setIndex(i)}
-                          onChoose={(split) => choose(i, split)}
+                          onChoose={(asFile) => choose(i, asFile)}
                         />
                       ) : null}
                     </div>
@@ -600,7 +593,6 @@ function JumpSheet() {
                 <>
                   <Hint keys="↑↓">Move</Hint>
                   <Hint keys="↵">{searching ? openLabel : "Open"}</Hint>
-                  {!bench && <Hint keys="⌘↵">Open in a new split</Hint>}
                 </>
               )}
               {searching && <Hint keys="⇥">Next tab</Hint>}
@@ -642,7 +634,7 @@ function HitRow({
   active: boolean;
   projectName: string | null;
   onHover: () => void;
-  onChoose: (split: boolean) => void;
+  onChoose: (asFile: boolean) => void;
 }) {
   const threads = useThreads();
   const where = (text: string) => (projectName ? `${text} · ${projectName}` : text);

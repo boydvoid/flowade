@@ -1,4 +1,4 @@
-// A canvas (design/screens/design-canvas.elyx, design-select.elyx): a design's pages, or
+// A canvas: a design's pages, or
 // the components with their examples, side by side, each one its own HTML file. Pointing at one asks the
 // page what is there, so what gets picked is an element with a component, a file and a line. Nothing is
 // drawn or edited here; an agent changes the files and the frames follow.
@@ -156,7 +156,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
     if (!el) return;
     const watcher = new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = el;
-      // Out of sight, behind what has the bench to itself.
+      // Out of sight, behind what has the screen to itself.
       if (!width || !height) return;
       const last = lastRoom.current;
       lastRoom.current = { width, height };
@@ -833,8 +833,8 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
       <div className="flex min-w-0 flex-1 flex-col">
         <header data-drag-region className="flex h-[44px] shrink-0 items-center gap-1 border-b border-line pr-2 pl-4">
           <span data-own-name data-mode-name className="mr-1.5 size-2 shrink-0 rounded-[2px]" style={{ background: projectColor(project?.color) }} />
-          <span data-own-name data-mode-name className="min-w-0 flex-1 truncate font-semibold">{component ? placed[0]!.name : canvas.name}</span>
-          {!playing && <AgentChips projectId={canvas.projectId} room={width - (details ? 270 : 0) < 820 ? "none" : "one"} />}
+          <span data-own-name data-mode-name className="min-w-0 flex-auto truncate pr-6 font-semibold">{component ? placed[0]!.name : canvas.name}</span>
+          {!playing && <AgentChips projectId={canvas.projectId} canvasId={canvas.id} room={width - (details ? 270 : 0) < 820 ? "none" : "one"} />}
           {!playing && (
             <Menu
               align="right"
@@ -866,7 +866,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
               trigger={({ toggle }) => <Picker onClick={toggle}>{Math.round(at.zoom * 100)}%</Picker>}
             />
           )}
-          <MoreButton entries={() => (component ? componentMenu(canvas, placed[0]!) : menu(canvas, { rename: false }))} className="flex" />
+          <MoreButton entries={() => (component ? componentMenu(canvas, placed[0]!) : menu(canvas))} className="flex" />
           <button
             type="button"
             title={details ? "Hide details" : "Show details"}
@@ -945,7 +945,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
                   );
                 })}
                 {surface.current && (
-                  <AgentsHere agents={agents} view={at} room={{ width: surface.current.clientWidth, height: surface.current.clientHeight }} loaded={loaded} find={changed} />
+                  <AgentsHere agents={agents} view={at} loaded={loaded} find={changed} />
                 )}
                 {hover && !panning && <Outline box={outline(hover.frameId, hover.hit.box)} label={null} />}
                 {pickedIn(selection).map(({ frameId, hit }) => (

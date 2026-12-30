@@ -6,16 +6,15 @@ import { useQueries, useQuery, type QueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
 import { FilesChangedMessage, type FileEntry, type FileMark, type FilesChanged } from "@shared/protocol";
 import { askConfirm, toast } from "@/components/overlays";
-import { useBench } from "./bench";
+import { usePlaces } from "./places";
 import { draftKeys } from "./drafts";
 import { hostCall } from "./host";
 import { invoke } from "./native";
-import { asks, usePanels, useProjectId, type OpenMode, type Panel, type PanelContent } from "./panels";
+import { asks, usePanels, useProjectId, type Panel, type PanelContent } from "./panels";
 import { useProjects } from "./threads";
 import { fileKey, foldersAbove, fromKey, movedPath, nameOf, parentOf, shownFolders } from "./tree";
 
 export type FilePlace = { root: string; path: string; line?: number; column?: number };
-type FileContent = Extract<PanelContent, { kind: "file" }>;
 
 const listKey = (root: string, path: string) => ["files", "list", root, path] as const;
 const marksKey = (root: string) => ["files", "marks", root] as const;
@@ -94,22 +93,13 @@ export function useProjectFolders(): string[] {
 /** Where to put the cursor in a file that is opening. The editor takes it from here, with the keyboard unless it is `quiet`. */
 export const useReveal = create<{ key: string | null; line: number; column: number; quiet: boolean }>(() => ({ key: null, line: 1, column: 1, quiet: false }));
 
-/**
- * Opens a file in a tab. Without `keep` it is only being looked at, so the next file looked
- * at takes its tab, until it is changed or its tab is double-clicked.
- */
-export function openFile({ root, path, line, column = 1 }: FilePlace, { keep = true, mode = "tab" }: { keep?: boolean; mode?: OpenMode } = {}) {
+/** Opens a file. Without `keep` it is only being looked at, until it is changed or picked twice. */
+export function openFile({ root, path, line, column = 1 }: FilePlace, { keep = true }: { keep?: boolean } = {}) {
   if (line) useReveal.setState({ key: fileKey(root, path), line, column, quiet: false });
-  const { panels, focused, open } = usePanels.getState();
-  const content: FileContent = { kind: "file", root, path };
+  const { panels, open } = usePanels.getState();
   const existing = panels.find((p) => p.content.kind === "file" && p.content.root === root && p.content.path === path);
-  if (existing) return open(keep ? content : existing.content, { mode: "tab" });
-  if (!keep) content.preview = true;
-  if (mode !== "tab") return open(content, { mode });
-  const source = panels.find((p) => p.key === focused);
-  const looking = panels.find((p) => p.pane === source?.pane && p.content.kind === "file" && p.content.preview);
-  if (looking) open(content, { mode: "here", from: looking.key });
-  else open(content, { mode: source && ["start", "code"].includes(source.content.kind) ? "here" : "tab" });
+  if (existing && !keep) return open(existing.content);
+  open({ kind: "file", root, path, ...(!keep && { preview: true }) });
 }
 
 /** Keeps a file's tab from being taken by the next one looked at. */
@@ -280,8 +270,8 @@ export function handleFilesEvent(client: QueryClient, method: string | undefined
 export function useFileWatch(client: QueryClient) {
   const folders = useProjectFolders();
   // The files are beside the code while that is the mode.
-  const listed = useBench((s) => (s.modes ? s.at === "code" : s.list === "code"));
-  const wanted = usePanels((s) => (s.bench && listed) || s.area === "code" || s.panels.some((p) => p.content.kind === "file" || p.content.kind === "code"));
+  const listed = usePlaces((s) => s.at === "code");
+  const wanted = usePanels((s) => listed || s.panels.some((p) => p.content.kind === "file" || p.content.kind === "code"));
   const roots = wanted ? folders : NONE;
   useEffect(() => {
     void hostCall("files.watch", { roots }).catch(() => {});

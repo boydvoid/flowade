@@ -33,7 +33,7 @@ export function ComponentsIndex({ canvas }: { canvas: Canvas }) {
         </Button>
         {canvas.frames.length > 0 && <Export frame={null} components />}
         <ThemePicker projectId={canvas.projectId} root={canvas.root} />
-        <MoreButton entries={() => menu(canvas, { rename: false })} className="flex" />
+        <MoreButton entries={() => menu(canvas)} className="flex" />
       </header>
       {canvas.frames.length === 0 ? (
         <div className="flex flex-1 items-center justify-center p-6">
@@ -54,7 +54,7 @@ export function ComponentsIndex({ canvas }: { canvas: Canvas }) {
             <ItemMenu key={frame.id} entries={() => componentMenu(canvas, frame)}>
               <button
                 type="button"
-                onClick={() => open({ kind: "canvas", id: canvas.id, component: frame.id }, { mode: "here" })}
+                onClick={() => open({ kind: "canvas", id: canvas.id, component: frame.id })}
                 className="flex flex-col overflow-hidden rounded-card border border-line text-left transition-colors hover:border-line-strong"
               >
                 {/* The component's own page, drawn a little smaller to fit the card. What still doesn't is cut off, so it stays readable. */}

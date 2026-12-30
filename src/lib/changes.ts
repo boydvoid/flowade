@@ -1,4 +1,4 @@
-// The changes on the bench (design/changes): reading them, what goes in the next commit, and doing things
+// The changes (design/changes): reading them, what goes in the next commit, and doing things
 // with them. Whose they are is a thread's, where it works, or a project folder's.
 import { useMemo } from "react";
 import { create } from "zustand";
@@ -6,7 +6,6 @@ import { persist } from "zustand/middleware";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { blocksOf, type Block, type Row } from "@shared/diff";
 import type { ChangedFile, Changes, ChangesAt, CommitPick, Method, Params, PullListed, PullRequest, Result, ReviewComment } from "@shared/protocol";
-import { useBench } from "./bench";
 import { hostCall } from "./host";
 import { usePanels } from "./panels";
 import { useThreads } from "./threads";
@@ -27,10 +26,9 @@ export function useChanges(at: ChangesAt | null, every = 4_000) {
 
 /** Whose changes a panel shows: a folder's, or those of its thread or the one in the chat. */
 export function useChangesAt(content: { threadId: string | null; root?: string | null } | null): ChangesAt | null {
-  const talk = useBench((s) => s.talk?.threadId);
   const chat = usePanels((s) => s.chat.threadId);
   const root = content?.root ?? null;
-  const id = root ? null : (content?.threadId ?? talk ?? chat);
+  const id = root ? null : (content?.threadId ?? chat);
   const known = useThreads().data?.some((t) => t.id === id) ?? false;
   return useMemo(() => (root ? { threadId: null, root } : id && known ? { threadId: id, root: null } : null), [root, id, known]);
 }
@@ -147,7 +145,9 @@ type Choice = boolean | string[];
 export const useChoices = create<{ byPlace: Record<string, Record<string, Choice>> }>(() => ({ byPlace: {} }));
 const choose = (at: ChangesAt, path: string, choice: Choice) =>
   useChoices.setState(({ byPlace }) => ({ byPlace: { ...byPlace, [atKey(at)]: { ...byPlace[atKey(at)], [path]: choice } } }));
-export const forgetChoices = (at: ChangesAt) => useChoices.setState(({ byPlace }) => ({ byPlace: { ...byPlace, [atKey(at)]: {} } }));
+/** Forgets what was ticked, of some files or all of them. */
+export const forgetChoices = (at: ChangesAt, paths?: string[]) =>
+  useChoices.setState(({ byPlace }) => ({ byPlace: { ...byPlace, [atKey(at)]: paths ? Object.fromEntries(Object.entries(byPlace[atKey(at)] ?? {}).filter(([path]) => !paths.includes(path))) : {} } }));
 
 /** How much of a file goes in: all of it, none, or all but some changes. */
 export type Taken = { on: boolean | "mixed"; out: Set<string> };

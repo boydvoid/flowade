@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { methods } from "../../shared/protocol";
@@ -118,6 +118,24 @@ describe("threads", () => {
     expect(fake.sessions[0]!.sent).toEqual(["Fix the build\nIt fails on CI"]);
     expect(fake.sessions[0]!.options.cwd).toBe(dir);
     expect(store.items(thread.id)[0]).toMatchObject({ type: "user", text: "Fix the build\nIt fails on CI" });
+  });
+
+  test("a command says which design files it is on, and then which it changed", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const thread = await newThread(engine);
+    mkdirSync(join(dir, "design", "components"), { recursive: true });
+    const command = (status: "running" | "done") =>
+      fake.emit({ type: "item", item: { type: "tool", id: "c", kind: "run", title: "Ran", target: "cat > design/components/A.html; sh more.sh", status, diff: null, output: null } });
+    const files = () => store.items(thread.id).findLast((item) => item.type === "tool")?.files?.map((file) => file.slice(dir.length + 1));
+    command("running");
+    expect(files()).toEqual(["design/components/A.html"]);
+    await Bun.sleep(5);
+    writeFileSync(join(dir, "design/components/A.html"), "a");
+    await Bun.sleep(5);
+    writeFileSync(join(dir, "design/components/B.html"), "b");
+    command("done");
+    expect(files()).toEqual(["design/components/A.html", "design/components/B.html"]);
   });
 
   test("a chat about a design keeps its pin, and resolving it isn't activity", async () => {
@@ -333,7 +351,17 @@ describe("threads", () => {
     expect(thread.title).toBe("1 image");
     expect(fake.sessions[0]!.images[0]).toEqual([image]);
     expect(store.items(thread.id).find((i) => i.type === "user")).toMatchObject({ text: "", images: [image] });
-    await expect(engine.send(thread.id, "  ")).rejects.toThrow("text or an image");
+    await expect(engine.send(thread.id, "  ")).rejects.toThrow("text or an attachment");
+  });
+
+  test("a video goes to the session as its stills, and stays whole on the message", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const clip: Attachment = { id: "v1", path: join(dir, "v1.mp4"), mime: "video/mp4", width: 10, height: 10, video: { name: "Clip.mp4", seconds: 3, stills: [{ path: join(dir, "s1.jpg"), mime: "image/jpeg", at: 0 }] } };
+    const thread = await engine.create({ projectId: store.openFolder(dir).id, prompt: "", providerId: "claude", model: null, mode: "askEdits", branch: { kind: "current" }, images: [clip] });
+    expect(thread.title).toBe("1 video");
+    expect(fake.sessions[0]!.images[0]!.map((one) => one.path)).toEqual([join(dir, "s1.jpg")]);
+    expect(store.items(thread.id).find((i) => i.type === "user")).toMatchObject({ text: "", images: [clip] });
   });
 
   test("thinking streams into its item, and a turn that ends mid-thought closes it", async () => {

@@ -72,12 +72,6 @@ export function useArrange() {
   });
 }
 
-/** Has a small model put what is in no folder in one. */
-export function useSortCanvas() {
-  const client = useQueryClient();
-  return useMutation({ mutationFn: (id: string) => hostCall("design.sort", { id }), onSuccess: (canvas) => put(client, canvas) });
-}
-
 const stylesKey = (projectId: string | null, root: string) => ["design-styles", projectId, root] as const;
 
 /** A folder's tokens. Kept fresh while they are open, since agents and git change the file too. */
@@ -155,14 +149,6 @@ export function useCreateCanvas() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (p: Params<"design.create">) => hostCall("design.create", p),
-    onSuccess: (canvas) => put(client, canvas),
-  });
-}
-
-export function useRenameCanvas() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (p: Params<"design.rename">) => hostCall("design.rename", p),
     onSuccess: (canvas) => put(client, canvas),
   });
 }
@@ -347,7 +333,7 @@ export const DESIGN_FORMAT = [
   `3. Pages, design/<design>/pages/<Name>.html: <title>, then a <style> with only the layout of this page, then markup made mostly of components. Don't link styles.css or repeat a component's markup or styles. If something appears twice, or another design would want it, make it a component first. Look at the components there are before you make one.`,
   `Write basic, semantic HTML and hand-written CSS with clear class names. No frameworks, no build step, no packages and nothing from the network: icons are inline SVG in an Icon component, and images and fonts are files in the design folder, written relative to the file that uses them. A short plain <script> is fine where a prototype needs to react, such as opening a menu. A component's script runs once per page, so it should handle every copy. Browser storage and cookies are not available on the canvas. Follow the system's appearance only if the tokens have dark colors.`,
   `Motion can be designed too. Write it as CSS animations with @keyframes, or element.animate() in a script, that all start as the page loads, and place each step with animation-delay on one timeline. FlowADE then gives the frame controls to play it again, pause it, go to any moment and slow it down, for all the frames at once. Transitions, timers and requestAnimationFrame play too but can't be controlled that way, and an animation that repeats forever isn't part of the timeline. On a canvas with several pages, scripts and endless animations only run on the page the person points at or has selected, and the others hold still, so a page should look right at any moment. Hold still for about 400ms before it starts, so the starting state can be read, and use animation-fill-mode: both so it stays where it ends. Easings and lengths the app uses belong in the tokens; a spring can be written with linear(). To offer versions of an animation, make a page for each, small and the same size, showing only the part of the screen that moves, with the same content and starting moment, so they can be compared side by side. Don't switch the animation off for prefers-reduced-motion in the design, as FlowADE waits to play it then; say in your answer what should happen instead.`,
-  `Look at the app for its content and brand if that helps. This folder is the design tool: don't use Elyx, Figma or any other design app, skill or file format for it, and never FlowADE's artifact components or save_artifact. Pages link to each other with a plain relative link, <a href="Checkout.html">. Write files with your file editing tool rather than the shell, so each one can go ahead without asking. New files and edits show on the canvas by themselves.`,
+  `Look at the app for its content and brand if that helps. This folder is the design tool: don't use Figma or any other design app, skill or file format for it, and never FlowADE's artifact components or save_artifact. Pages link to each other with a plain relative link, <a href="Checkout.html">. Write files with your file editing tool rather than the shell, so each one can go ahead without asking. New files and edits show on the canvas by themselves.`,
   `A new page gets a 1280×800 frame and a component 640×400. For another size or arrangement, such as a phone screen or a component whose examples need more width, edit "frames" in canvas.json, in design/<design>/ or design/components/, and keep its other fields. A page's frame is {"id": "pages/Cart.html", "name": "Cart", "file": "pages/Cart.html", "x": 0, "y": 0, "width": 390, "height": 844} and a component's has "Button.html" as its id and file. Leave about 120 between pages, with sides from 100 to 6000. Each component is shown by itself, so only its size matters: its frame grows to hold all its examples, and its height is what 100vh is in them.`,
   `design/folders.json only groups the designs in FlowADE's list, for the person: {"version": 1, "folders": [{"id": "onboarding", "name": "Onboarding", "parentId": null}]}. A design is in one when its canvas.json has that id as "folderId". The components, and the pages of one design, are listed in folders the same way, but in their own canvas.json: "folders" beside "frames", in the same form, and "folderId" on each frame. When asked to organize any of them, change those and never move a file, which would break links.`,
   `The person sees the result on the canvas. Leave the app's own code alone while designing.`,

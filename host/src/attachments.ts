@@ -1,11 +1,14 @@
-// Images sent with messages. FlowADE keeps its own copy of each, so the transcript can
+// Images and videos sent with messages. FlowADE keeps its own copy of each, so the transcript can
 // show it later and the agent can read it, whatever happens to the original.
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { constants, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import type { Attachment } from "../../shared/protocol";
 
 /** Claude takes up to 5 MB an image; anything bigger is made smaller first. */
 export const MAX_BYTES = 5 * 1024 * 1024;
+/** Longer than any screen recording to ask about, and short enough to copy. */
+export const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
 /** Longer sides than this are scaled down. Models see no more detail beyond it. */
 export const MAX_SIDE = 2000;
 
@@ -15,6 +18,12 @@ const TYPES: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
   ".webp": "image/webp",
+};
+const VIDEO_TYPES: Record<string, string> = {
+  ".mp4": "video/mp4",
+  ".m4v": "video/mp4",
+  ".mov": "video/quicktime",
+  ".webm": "video/webm",
 };
 const EXTENSIONS: Record<string, string> = {
   "image/png": ".png",
@@ -78,8 +87,10 @@ export class Attachments {
   /** A dropped or picked file. Very large ones are scaled down where the platform can. */
   async import(path: string): Promise<Attachment> {
     const mime = mimeFor(path);
-    if (!mime) throw new Error(`${path.split(sep).pop()} isn't an image FlowADE can attach`);
+    const video = VIDEO_TYPES[extname(path).toLowerCase()];
+    if (!mime && !video) throw new Error(`${path.split(sep).pop()} isn't an image or video FlowADE can attach`);
     if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`${path} doesn't exist`);
+    if (!mime) return this.importVideo(path, video!);
     const bytes = readFileSync(path);
     const size = imageSize(bytes);
     const large = bytes.length > MAX_BYTES || (size !== null && Math.max(size.width, size.height) > MAX_SIDE);
@@ -89,6 +100,22 @@ export class Attachments {
     const kept = this.keep(readFileSync(smaller), "image/jpeg", ".jpg");
     rmSync(smaller, { force: true });
     return kept;
+  }
+
+  private async importVideo(path: string, mime: string): Promise<Attachment> {
+    if (statSync(path).size > MAX_VIDEO_BYTES) throw new Error("That video is larger than 500 MB");
+    const id = Bun.randomUUIDv7();
+    const kept = join(this.ensureDir(), `${id}${extname(path).toLowerCase()}`);
+    // Where the disk can, the copy takes no room of its own.
+    await copyFile(path, kept, constants.COPYFILE_FICLONE);
+    return { id, path: kept, mime, width: null, height: null };
+  }
+
+  /** Lets go of one of FlowADE's own copies, such as a video that can't be read. */
+  remove(path: string) {
+    const full = resolve(path);
+    if (!full.startsWith(this.dir + sep)) throw new Error("Only FlowADE's attachments can be removed");
+    rmSync(full, { force: true });
   }
 
   /** The bytes of one of FlowADE's own copies. */
@@ -110,6 +137,35 @@ export class Attachments {
     const size = imageSize(bytes);
     return { id, path, mime, width: size?.width ?? null, height: size?.height ?? null };
   }
+}
+
+/** "0:07.5", or "12:00". */
+function clock(seconds: number): string {
+  const tenths = Math.round(seconds * 10);
+  const rest = (tenths % 600) / 10;
+  return `${Math.floor(tenths / 600)}:${rest < 10 ? "0" : ""}${rest}`;
+}
+
+/**
+ * What goes to the agent: the images, with the stills of a video in its place, and words that say which
+ * those are. Agents take no video, but one that has the file can cut more frames from it.
+ */
+export function forAgent(attachments: Attachment[]): { images: Attachment[]; note: string | null } {
+  const images: Attachment[] = [];
+  const lines: string[] = [];
+  for (const one of attachments) {
+    if (!one.video) {
+      images.push(one);
+      continue;
+    }
+    const { name, seconds, stills } = one.video;
+    const first = images.length + 1;
+    images.push(...stills.map(({ path, mime }, i) => ({ id: `${one.id}-${i}`, path, mime, width: null, height: null })));
+    const which = stills.length === 1 ? `Image ${first} is a still` : `Images ${first} to ${images.length} are stills`;
+    lines.push(`${which} from the video “${name}”, which is ${clock(seconds)} long, at ${stills.map(({ at }) => clock(at)).join(", ")}. They are where the picture changes most. For a moment between them, the video itself is at ${one.path}, and ffmpeg can cut a frame from it if it is installed.`);
+  }
+  if (!lines.length) return { images, note: null };
+  return { images, note: `<flowade-context>\nThe person attached ${lines.length === 1 ? "a video" : `${lines.length} videos`}. You get stills instead, numbered in the order the images of this message come.\n${lines.join("\n")}\n</flowade-context>` };
 }
 
 /** A JPEG no longer than MAX_SIDE on its longest side, via macOS's sips. Null elsewhere or on failure. */

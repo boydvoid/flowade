@@ -1,4 +1,4 @@
-// Artifacts, from design/screens/settings-artifacts.elyx: the themes artifacts are drawn
+// Artifacts: the themes artifacts are drawn
 // in, an editor for the person's own, and a live sample built from the real kit.
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, ClipboardPaste, Copy, Pencil, Trash2 } from "lucide-react";

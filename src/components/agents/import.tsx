@@ -1,4 +1,4 @@
-// Import threads, from design/screens/agents-import.elyx: sessions the CLIs ran on this
+// Import threads: sessions the CLIs ran on this
 // device, grouped by folder. A folder joins the project that has it. One with no project,
 // including another app's folder such as Raycast's, joins the project the person picks
 // and its sessions continue in that project's folder.

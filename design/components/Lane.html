@@ -103,75 +103,7 @@
       font-size: 0;
     }
   }
-
-  /* How the themes draw it. */
-  [data-theme="transit"] .lane .head {
-    right: -8px;
-    width: 16px;
-    height: 16px;
-    z-index: 2;
-    border: 4px solid var(--band-ink);
-    background: var(--band);
-  }
-  [data-theme="transit"] .lane.strong .head {
-    border-color: var(--band-warn);
-  }
-  [data-theme="multitrack"] .lane {
-    border-top: 1px solid var(--band-line);
-  }
-  [data-theme="multitrack"] .lane .head {
-    right: -1px;
-    width: 3px;
-    height: 100%;
-    border-radius: 0;
-  }
   /* The bars of the paper, and the holes the printer pulls it by. */
-  [data-theme="greenbar"] .lane:nth-child(odd) {
-    background: var(--sunken);
-  }
-  [data-theme="greenbar"] .lane .head {
-    right: -4px;
-    width: 8px;
-    height: 16px;
-    border-radius: 0;
-  }
-  [data-theme="cyanotype"] .lane .head {
-    right: -6px;
-    width: 11px;
-    height: 11px;
-    border: 1px solid var(--band-ink);
-    background: var(--band);
-  }
-  [data-theme="riso"] .lane .head {
-    width: 13px;
-    height: 13px;
-    right: -6px;
-  }
-  [data-theme="pond"] .lane .head {
-    width: 20px;
-    height: 20px;
-    right: -10px;
-    border: 5px solid var(--band);
-  }
-  [data-theme="folio"] .lane .head {
-    right: -4px;
-    width: 7px;
-    height: 7px;
-  }
-  [data-theme="clear"] .lane.current > * {
-    background: var(--band-ink);
-    color: var(--band);
-  }
-  [data-theme="clear"] .lane.current .track {
-    background: none;
-  }
-  [data-theme="clear"] .lane.current .name {
-    --warn: var(--band);
-    --surface: var(--band-ink);
-  }
-  [data-theme="clear"] .lane.strong .head {
-    background: var(--band-ink);
-  }
 </style>
 
 <div class="lane {state}" role="button" tabindex="0" style="--hue: var(--hue-{hue|2})">

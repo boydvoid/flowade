@@ -1,0 +1,62 @@
+/* An agent's face, in lists and names (design/components/Face.html). */
+
+.app-window {
+  /* How it grows: src/lib/motion.ts has the same spring. */
+  --spring: linear(0, 0.076, 0.231, 0.397, 0.545, 0.667, 0.761, 0.832, 0.883, 0.92, 0.946, 0.964, 0.976, 0.984, 0.989, 0.993, 0.996, 0.997, 1);
+  --spring-time: 360ms;
+}
+
+.face {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.face > svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+}
+.face .face-body {
+  fill: currentColor;
+}
+.face .face-eyes > path {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.face:is([data-is="running"], [data-is="needsYou"]) .face-eyes > path {
+  fill: var(--surface);
+  stroke: none;
+}
+.face[data-is="needsYou"] { color: var(--warn); }
+.face[data-is="done"] { color: var(--ok); }
+.face[data-is="failed"] { color: var(--bad); }
+.face[data-is="idle"] { color: var(--ink-3); }
+.face[data-is="needsYou"] > svg {
+  animation: face-hop 2.6s infinite;
+}
+.face[data-is="running"] .face-eyes {
+  animation: face-look 3.4s infinite;
+}
+@keyframes face-look {
+  0%, 28% { translate: -1.3px -1px; }
+  36%, 64% { translate: 1.3px -1px; }
+  72%, 92% { translate: 0 0.6px; }
+  100% { translate: -1.3px -1px; }
+}
+@keyframes face-hop {
+  0%, 24%, 100% { translate: 0; }
+  6%, 18% { translate: 0 -2.5px; }
+  12% { translate: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .face > svg,
+  .face .face-eyes {
+    animation: none !important;
+  }
+}

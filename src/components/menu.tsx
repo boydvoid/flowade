@@ -1,4 +1,4 @@
-// The popover menu from design/screens/composer-menus.elyx: grouped rows, a check on
+// The popover menu: grouped rows, a check on
 // the chosen one, and a quiet hint on the right. A searchable menu has a box on top
 // that filters its rows as you type, and ↑↓ and Return work from the box.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";

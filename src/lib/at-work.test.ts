@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { FileDiff, Item, Thread, ToolKind } from "@shared/protocol";
-import { afterItem, afterThread, changeIn, lookOf, workFrom, type Work } from "./at-work";
+import { afterItem, afterThread, changeIn, followWork, lookOf, setWork, useAtWork, workFrom, type Work } from "./at-work";
 
 const diff = (path: string, patch: string): FileDiff => ({ path, added: 1, removed: 1, patch });
 const PAGE = "design/pairing/pages/Compare.html";
@@ -61,4 +61,32 @@ test("how the thread stands comes first", () => {
 test("a thread that already worked is picked up from its last message on", () => {
   const user = { type: "user", id: "u", text: "", at: "" } as Item;
   expect(workFrom({ ...running, cwd: "/app" } as Thread, [tool("edit", PAGE, HEADING), user, tool("run", "ls")])).toMatchObject({ is: "run", file: null });
+});
+
+test("an agent is in the place for what it does", () => {
+  expect(after().at).toBeNull();
+  expect(after(tool("read", "src/a.ts")).at).toBe("code");
+  expect(after(tool("edit", "design/pair/pages/Code.html")).at).toBe("design");
+  expect(after(tool("edit", "src/components/design/canvas.tsx")).at).toBe("code");
+  expect(after(tool("fetch", "https://a.b")).at).toBe("web");
+  const design = tool("edit", "design/styles.css");
+  // Reading leaves it where it is, and changing something else moves it.
+  expect(after(design, tool("read", "src/a.ts"), tool("search", "b")).at).toBe("design");
+  expect(after(design, tool("edit", "src/a.ts")).at).toBe("code");
+});
+
+test("a command that writes a page is on that page", () => {
+  const command = (status: string, files?: string[]) => ({ ...tool("run", "cat > design/pairing/pages/Compare.html", null, "c"), status, files }) as Item;
+  const page = `/app/${PAGE}`;
+  // While it is still being written.
+  const work = afterThread(null, running)!;
+  setWork("t", work);
+  followWork("t", { type: "step", kind: "run", target: null, files: [page] }, "/app");
+  expect(useAtWork.getState().byThread.t).toMatchObject({ is: "run", file: page, page });
+  // What it changed is known at its end, and the step after it stays as it is.
+  const after = afterItem(afterItem(afterItem(work, command("running"), "/app"), tool("search", "x"), "/app"), command("done", ["/app/design/components/Button.html", page]), "/app");
+  expect(after).toMatchObject({ is: "search", file: page, at: "design" });
+  // Code it changed takes it away, and only looking at something doesn't.
+  expect(afterItem(after, { ...command("done", ["/app/src/a.ts"]), id: "d" } as Item, "/app")).toMatchObject({ file: null, page: null, at: "code" });
+  expect(afterItem(after, { ...command("done"), id: "e" } as Item, "/app")).toMatchObject({ file: page });
 });

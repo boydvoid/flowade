@@ -1,20 +1,18 @@
-// Code's own tab: what changed since the last commit, to pick up from there.
+// Code before a file is picked: what changed since the last commit, to pick up from there.
 import { Code, FileCode } from "lucide-react";
 import { projectName, ProjectTile, useInOrder } from "@/components/project-pick";
 import { useJump } from "@/components/panels/jump";
 import { Button, EmptyState } from "@/components/ui";
 import { openFile, useMarks } from "@/lib/files";
-import { useOnlyProject } from "@/lib/panels";
-import { useAppearance } from "@/lib/appearance";
+import { usePanels } from "@/lib/panels";
 import { nameOf, parentOf } from "@/lib/tree";
 import { MARKS } from "./files";
 
 const FEW = 100;
 
 export function CodeIndex() {
-  const only = useOnlyProject();
+  const only = usePanels((s) => s.project);
   const projects = useInOrder().filter((p) => p.folders.length > 0 && (!only || p.id === only));
-  const inPanel = useAppearance((s) => s.window !== "sidebar");
   const marks = useMarks(projects.flatMap((p) => p.folders));
   const changed = projects
     .map((project) => ({
@@ -33,7 +31,7 @@ export function CodeIndex() {
         <EmptyState
           icon={Code}
           headline="Pick a file to edit"
-          detail={only ? "This project's files are at the left." : inPanel ? "Your projects' files are in the list. ⌘B shows and hides it." : "Your projects' files are in the sidebar."}
+          detail="This project's files are at the left."
           action={find}
         />
       </section>
@@ -58,7 +56,7 @@ export function CodeIndex() {
           <button
             key={`${root}/${path}`}
             type="button"
-            onClick={(event) => openFile({ root, path }, { mode: event.metaKey ? "split" : "tab" })}
+            onClick={() => openFile({ root, path })}
             className="flex h-8 w-full items-center gap-2 rounded-control px-2 text-left hover:bg-fill"
           >
             <FileCode size={14} strokeWidth={1.75} className="shrink-0 text-ink-3" />

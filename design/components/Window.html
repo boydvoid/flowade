@@ -65,24 +65,6 @@
       padding: var(--panel-gap) var(--panel-gap) 0;
     }
   }
-
-  /* How the themes draw it. */
-  [data-theme="greenbar"] .window {
-    padding: 0 26px;
-    background:
-      radial-gradient(circle, var(--line-strong) 4.5px, transparent 5px) 0 0 / 26px 26px repeat-y,
-      radial-gradient(circle, var(--line-strong) 4.5px, transparent 5px) 100% 0 / 26px 26px repeat-y,
-      var(--chrome);
-  }
-  [data-theme="greenbar"] .window > main {
-    padding: 0;
-  }
-  [data-theme="cyanotype"] .window {
-    background:
-      linear-gradient(var(--band-line) 1px, transparent 1px) 0 0 / 100% 20px,
-      linear-gradient(90deg, var(--band-line) 1px, transparent 1px) 0 0 / 20px 100%,
-      var(--chrome);
-  }
 </style>
 
 <div class="window"><slot></slot></div>

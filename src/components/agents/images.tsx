@@ -1,8 +1,8 @@
-// Images in messages (design/screens/composer-images.elyx): pasted, dropped or picked
+// Images and videos in messages: pasted, dropped or picked
 // into the composer, shown as thumbnails, and opened full size with a click.
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Attachment } from "@shared/protocol";
 import { viewImage } from "@/components/overlays";
@@ -10,6 +10,7 @@ import { hostCall } from "@/lib/host";
 import { pathOf } from "@/lib/native";
 import { ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { keepPath, videoTime, videoUrl } from "@/lib/video";
 
 /** Longer sides than this are scaled down before sending; models see no more detail beyond it. */
 const MAX_SIDE = 2000;
@@ -22,14 +23,13 @@ const SENDABLE = new Set([
   "image/webp",
 ]);
 
-/** An attachment as a data URL, read from FlowADE's copy once and cached. */
+/** An attachment as a data URL, read from FlowADE's copy once and cached. A video has its first still. */
 export function useImageSrc(attachment: Attachment) {
+  const path = attachment.video?.stills[0]?.path ?? attachment.path;
   return useQuery({
-    queryKey: ["attachment", attachment.path],
+    queryKey: ["attachment", path],
     queryFn: async () => {
-      const { data, mime } = await hostCall("attachments.read", {
-        path: attachment.path,
-      });
+      const { data, mime } = await hostCall("attachments.read", { path });
       return `data:${mime};base64,${data}`;
     },
     staleTime: Infinity,
@@ -45,10 +45,15 @@ function toBase64(buffer: ArrayBuffer) {
   return btoa(binary);
 }
 
-/** A pasted or dropped image, made small enough to send, kept by the host. */
+/** A pasted or dropped image, made small enough to send, kept by the host. A video is kept from where it is on disk. */
 export async function keepBlob(blob: Blob): Promise<Attachment> {
+  if (blob.type.startsWith("video/")) {
+    const path = blob instanceof File ? pathOf(blob) : "";
+    if (!path) throw new Error("Save that video first, then attach the file");
+    return keepPath(path);
+  }
   if (!blob.type.startsWith("image/"))
-    throw new Error("Only images can be attached");
+    throw new Error("Only images and videos can be attached");
   const bitmap = await createImageBitmap(blob);
   const side = Math.max(bitmap.width, bitmap.height);
   const fits =
@@ -120,7 +125,7 @@ export function useFileDrop(handlers: {
   return { over, dropProps };
 }
 
-/** One image: in the composer with a remove button on hover, or in a sent message. */
+/** One image or video: in the composer with a remove button on hover, or in a sent message. */
 export function ImageThumb({
   attachment,
   width,
@@ -133,6 +138,7 @@ export function ImageThumb({
   onRemove?: () => void;
 }) {
   const src = useImageSrc(attachment);
+  const { video } = attachment;
   return (
     <motion.div
       layout
@@ -145,9 +151,9 @@ export function ImageThumb({
     >
       <button
         type="button"
-        title="Open full size"
-        onClick={() => src.data && viewImage(src.data)}
-        className="block size-full overflow-hidden rounded-control border border-line bg-sunken"
+        title={video ? `Play ${video.name}` : "Open full size"}
+        onClick={() => (video ? viewImage(videoUrl(attachment.path), true) : src.data && viewImage(src.data))}
+        className="relative block size-full overflow-hidden rounded-control border border-line bg-sunken"
       >
         {src.data && (
           <img
@@ -156,6 +162,12 @@ export function ImageThumb({
             draggable={false}
             className="size-full object-cover"
           />
+        )}
+        {video && (
+          <span className="absolute bottom-1 left-1 flex h-[18px] items-center gap-1 rounded-full bg-black/65 pr-1.5 pl-[5px] text-[11px] font-medium text-white tabular-nums">
+            <Play size={9} fill="currentColor" strokeWidth={0} />
+            {videoTime(video.seconds)}
+          </span>
         )}
       </button>
       {onRemove && (
@@ -172,7 +184,7 @@ export function ImageThumb({
   );
 }
 
-/** A slot for an image still being read, so the row doesn't jump when it lands. */
+/** A slot for an image or video still being read, so the row doesn't jump when it lands. */
 export function ThumbPlaceholder({
   width,
   height,
