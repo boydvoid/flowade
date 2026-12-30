@@ -1,4 +1,4 @@
-// The editor's two pop-up menus, from design/screens/notes-slash.elyx: `/` for blocks,
+// The editor's two pop-up menus: `/` for blocks,
 // an artifact and links, and `@` to link a thread or note. Both are Tiptap suggestion
 // plugins that hand their state to one small store, which <SuggestMenu> draws.
 import { useEffect, useRef } from "react";

@@ -1,4 +1,4 @@
-// The terminal, from design/screens/terminal.elyx: a strip of terminals and the front one's shells in splits.
+// The terminal: a strip of terminals and the front one's shells in splits.
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Columns2, Copy, Eraser, Plus, Rows2, SquareTerminal, X, type LucideIcon } from "lucide-react";

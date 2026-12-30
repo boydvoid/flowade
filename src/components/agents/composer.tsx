@@ -1,5 +1,5 @@
 // The composer: the text box and its three pickers (provider and model, permission
-// mode, branch), from design/screens/composer-menus.elyx.
+// mode, branch).
 import { unsent, useChatDraft } from "@/lib/chat-draft";
 import { useSent } from "@/lib/sent";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";

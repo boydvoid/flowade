@@ -1,4 +1,4 @@
-// A thread's transcript, item by item, as design/screens/agents-thread.elyx draws it.
+// A thread's transcript, item by item.
 import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {

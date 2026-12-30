@@ -5,15 +5,14 @@
 @import "./modes.css";
 @import "./changes.css";
 
-/* Tokens. Names and values come from design/tokens/colors.elyx and colors-dark.elyx, and
-   the layers from design/styles.css. They are the Classic theme. themes.css has the others,
+/* Tokens. They are the Classic theme, which only the app has. themes.css has the others,
    and :where() lets those win from any place. */
 :where(:root, [data-theme="classic"]) {
   color-scheme: light dark;
   /* Geist for the interface, Menlo for code (design/README.md). */
   --sans: "Geist Variable", "Geist", system-ui, sans-serif;
   --mono: Menlo, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
-  /* design/tokens/lengths.elyx. The same in every theme, which only gives colors. */
+  /* The same in every theme, which only gives colors. */
   --corner-xs: 4px;
   --corner-control: 6px;
   --corner-card: 10px;
@@ -169,7 +168,7 @@ button {
 /* A header under a sheet or menu would still take its clicks. */
 body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [data-drag-region] { -webkit-app-region: no-drag; }
 
-/* Agent text in a thread: Markdown kept quiet, as in design/screens/agents-thread.elyx. */
+/* Agent text in a thread: Markdown kept quiet. */
 .thread-prose > :first-child { margin-top: 0; }
 .thread-prose > :last-child { margin-bottom: 0; }
 .thread-prose p, .thread-prose ul, .thread-prose ol, .thread-prose pre, .thread-prose table, .thread-prose blockquote { margin: 0 0 0.7em; }
@@ -189,7 +188,7 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 .thread-prose th, .thread-prose td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
 .thread-prose th { background: var(--sunken); font-weight: 600; }
 
-/* ── Notes: the editor's page, from design/screens/notes-editor.elyx ── */
+/* ── Notes: the editor's page ── */
 .note-prose {
   outline: none;
   user-select: text;

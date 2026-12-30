@@ -1,4 +1,4 @@
-// The column beside a canvas (design/screens/design-select.elyx): the selected
+// The column beside a canvas: the selected
 // element, its component and where both are written, the selected frame, or the frames.
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, Code, Trash2 } from "lucide-react";

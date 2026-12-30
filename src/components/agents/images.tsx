@@ -1,4 +1,4 @@
-// Images and videos in messages (design/screens/composer-images.elyx): pasted, dropped or picked
+// Images and videos in messages: pasted, dropped or picked
 // into the composer, shown as thumbnails, and opened full size with a click.
 import { useRef, useState } from "react";
 import { motion } from "motion/react";

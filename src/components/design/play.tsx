@@ -1,4 +1,4 @@
-// Play (design/screens/design-play.elyx): one frame at its size, working as it
+// Play: one frame at its size, working as it
 // would for someone using it. Links lead to the design's other pages.
 import { useCallback, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";

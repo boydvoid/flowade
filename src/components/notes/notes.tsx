@@ -1,4 +1,4 @@
-// Notes, from design/screens/notes-editor.elyx: the list of notes, the open note, and
+// Notes: the list of notes, the open note, and
 // its details (project, artifacts, linked threads and history).
 import { useEffect, useMemo, useRef, useState } from "react";
 import {

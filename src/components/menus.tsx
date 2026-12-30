@@ -1,4 +1,4 @@
-// The entries of each kind of item's menu (design/screens/context-menus.elyx). Each hook
+// The entries of each kind of item's menu. Each hook
 // returns a builder that ItemMenu and MoreButton call when the menu opens.
 import {
   ArchiveRestore,

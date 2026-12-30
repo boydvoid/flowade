@@ -1,19 +1,18 @@
 # FlowADE design
 
-The Elyx project for FlowADE. Open this folder in Elyx, or use the `elyx` CLI from here.
+FlowADE's own designs, as plain HTML and CSS. Open this repo as a project in FlowADE, and they are under Design.
 
-- `overview.elyx` places every screen on one board, plus the thread in the dark appearance.
-- `tokens/` holds colors (light, with dark values in `colors-dark.elyx`) and lengths (radius, spacing, fixed sizes).
-- `components/` holds text styles, icons, controls, status marks, the window shell, and the thread, list and settings parts.
-- `blocks/` holds larger pieces shared by several screens.
-- `components/logo.elyx` holds the mark and the logo, and `screens/brand.elyx` shows them with the app icons. The finished SVGs are in `resources/assets/logo/`.
-- `screens/` holds one file per screen. `states.elyx` and `composer-menus.elyx` hold several small examples each.
+- `styles.css` has the tokens and the themes everything uses.
+- `components/` has the parts, one file each. A page or another component uses one by its name, such as `<Button>`.
+- Every other folder with a `canvas.json` is a design, with its screens in `pages/`.
+- `fonts/` and `three/` are what they load.
+- `resources/assets/logo/` has the logo and the app icons. `bun run icons` makes the files the app uses from them.
 
 ## New FlowADE
 
 FlowADE has one window, the one under [Modes](#modes). The other windows here came before it and are kept as designs only. Their parts, such as the thread, the canvas and the changes, are still in the app.
 
-`new-flowade/` is a FlowADE design (HTML and CSS, not Elyx): open it from Design in the app. The Areas are across the top, and a sidebar at the left lists what the open one holds: threads, notes, designs, files, or what reached the Inbox. ⌘B hides it. A thread has no tab: choosing one in the sidebar shows it in place of the last. The thread is in the chat, which is always right of what is open (`components/ChatPanel.html`). ⌘J collapses it to a strip at the right edge, and ⇧⌘J lets it float over the window, where it collapses to its header. Both are remembered, the same in every Area. Notes, designs, files, pages and changes have tabs. A button in the top bar says how the threads stand, and opens them over the window, each as a lane over time.
+`new-flowade/` is the window with Areas. The Areas are across the top, and a sidebar at the left lists what the open one holds: threads, notes, designs, files, or what reached the Inbox. ⌘B hides it. A thread has no tab: choosing one in the sidebar shows it in place of the last. The thread is in the chat, which is always right of what is open (`components/ChatPanel.html`). ⌘J collapses it to a strip at the right edge, and ⇧⌘J lets it float over the window, where it collapses to its header. Both are remembered, the same in every Area. Notes, designs, files, pages and changes have tabs. A button in the top bar says how the threads stand, and opens them over the window, each as a lane over time.
 
 Its ten themes are in `styles.css`, each light and dark. Pure is the default. Switch between them with the theme menu on a canvas, and change them in Styles. A theme only gives colors: corners, spacing, sizes and fonts are the same in every one, and no component goes by the theme. Every theme has the same layers, darkest at the bottom in light and in dark: `--chrome` for the window, `--surface` for a panel, `--lifted` for what lies on a panel. The other fonts in `fonts/` are for the launch video, each with its license.
 
@@ -65,7 +64,7 @@ An agent can show an artifact in its thread whenever a chart, a diagram, a mocku
 
 ## Modes
 
-`modes/` is the window FlowADE has, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces. The branch at the top right makes a new one when it is pressed (`components/NewBranch.html`). In the app that is `src/components/branch-menu.tsx`.
+`modes/` is the window FlowADE has, without panels. A project has modes, such as Thread, Design, Code and Notes, and one has the whole screen. The box to write in is in every mode, small until you use it. The box is the agent, as in `alive/`, and the threads in the list have their small faces. The branch at the top right makes a new one when it is pressed (`components/NewBranch.html`), and the arrow beside it fetches, with a button to pull when there is something new (`components/Fetch.html`). In the app both are `src/components/branch-menu.tsx`.
 
 Projects are separate: each has its own threads, designs, files, notes and modes, and comes back as you left it. What you are in is joined to the screen. The projects are in the sidebar with their threads under them, as in `all-projects/`. The one you are in is lit up to the screen, and the thread and the mode run into the screen itself. Picking a thread of another project goes to that project.
 
@@ -77,8 +76,6 @@ The window is `components/ModesWindow.html`, with `ProjectGroup` and `ModeTab`. 
 
 ## Type
 
-Type is Geist for the interface and Menlo for code. Both must be installed for renders to match.
-
-Check the project with `elyx diagnostics`, and render a screen with `elyx render screens/agents-thread.elyx -o /tmp/thread.png`. Add `--context appearance=dark` for dark.
+Type is Geist for the interface and Menlo for code.
 
 `agent/` shows an agent at work: a soft character that changes shape with what the agent does, on the canvas beside the part it is changing and in the chat. It is `components/Blob.html`, used by `AtWork` and `Doing`. On the canvas each thing it does also shows over the page, in `AtWork`, and `agent/pages/OnTheCanvas.html` has all of them. `three/blob.js` draws it with Three.js, which is beside it with its license, cut down to what the character needs. In the app the character is `src/components/blob.tsx` and `src/lib/blob/`, `src/lib/at-work.ts` follows what each agent does, and `src/components/design/agents-here.tsx` puts it on the canvas.

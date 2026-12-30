@@ -1,4 +1,4 @@
-// The terminals (design/screens/terminal.elyx), each of which holds one shell or several in splits. The shells
+// The terminals, each of which holds one shell or several in splits. The shells
 // themselves live in ./terminal-sessions; they end with the app, so only whether the project has them is remembered.
 import { create } from "zustand";
 import { persist } from "zustand/middleware";

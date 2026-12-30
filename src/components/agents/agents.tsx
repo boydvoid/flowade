@@ -1,4 +1,4 @@
-// A thread, as in design/screens/agents-thread.elyx.
+// A thread.
 import { SentChips } from "@/components/agents/sent-chips";
 import { takeSent } from "@/lib/sent";
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";

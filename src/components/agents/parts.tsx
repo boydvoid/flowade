@@ -1,4 +1,4 @@
-// Small pieces from design/components/thread.elyx and status.elyx.
+// Small pieces a thread and the lists of threads share.
 import { Check, X } from "lucide-react";
 import type { FileDiff, ThreadStatus } from "@shared/protocol";
 import { useAppearance } from "@/lib/appearance";

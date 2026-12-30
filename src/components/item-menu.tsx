@@ -1,4 +1,4 @@
-// The menu every list item, tab and project has (design/screens/context-menus.elyx):
+// The menu every list item, tab and project has:
 // right-click opens it, and so does the … a row shows on hover. Both draw the same
 // entries, built by the hooks in ./menus.
 import {

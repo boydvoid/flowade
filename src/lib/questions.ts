@@ -1,4 +1,4 @@
-// What the person has picked so far in a question card (design/screens/thread-question.elyx).
+// What the person has picked so far in a question card.
 import { Question, type Answers, type ItemOf } from "@shared/protocol";
 import { z } from "zod";
 

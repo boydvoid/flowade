@@ -1,4 +1,4 @@
-// Projects from design/screens/projects.elyx and project-new.elyx: a name, a color and
+// Projects: a name, a color and
 // the repo folders its threads may work in.
 import { useEffect, useState } from "react";
 import { Folder, FolderOpen, Pencil, Plus, Trash2, X } from "lucide-react";

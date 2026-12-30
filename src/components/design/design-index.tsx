@@ -1,4 +1,4 @@
-// Design's own tab (design/screens/design-index.elyx), and the sheet that makes a design.
+// Design's own tab, and the sheet that makes a design.
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Component, Folder, Frame, Palette, Plus } from "lucide-react";
 import { PERSONAL_PROJECT, type Canvas, type DesignFolder, type Project } from "@shared/protocol";

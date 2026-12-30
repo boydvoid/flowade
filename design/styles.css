@@ -1,5 +1,4 @@
-/* FlowADE's colors, type and shape. The values match tokens/colors.elyx and
-   colors-dark.elyx, light first and then dark. A page follows the system. */
+/* FlowADE's colors, type and shape. Light first and then dark. A page follows the system. */
 @font-face {
   font-family: "Geist";
   src: url("fonts/geist.woff2") format("woff2");

@@ -1,4 +1,4 @@
-// An artifact block, from design/screens/notes-artifact.elyx and notes-editor.elyx: a
+// An artifact block: a
 // small app an agent writes for the note. Before it's asked for, the block is a prompt.
 // While the agent works, it shows the request and the agent's steps, with Stop. Once
 // saved, it runs the app in a sandboxed frame, with Change (ask again) and Open.

@@ -1,5 +1,5 @@
 // Folds a transcript: everything the agent did between two messages, thinking included,
-// becomes one block with a one-line summary (design/screens/thread-steps.elyx).
+// becomes one block with a one-line summary.
 import type { Item, ItemOf, ToolKind } from "@shared/protocol";
 
 export type Step = ItemOf<"tool"> | ItemOf<"thinking">;

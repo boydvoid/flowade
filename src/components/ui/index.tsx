@@ -1,4 +1,4 @@
-// Small controls from design/components/controls.elyx and status.elyx.
+// Small controls the whole app uses.
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Loader2, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";

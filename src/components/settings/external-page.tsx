@@ -1,4 +1,4 @@
-// External access, from design/screens/settings-external.elyx: the local MCP server
+// External access: the local MCP server
 // that lets agent CLIs read and change FlowADE's own projects and notes.
 import { useState, type ReactNode } from "react";
 import { AlertTriangle, Check, Copy } from "lucide-react";

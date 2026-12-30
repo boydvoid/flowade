@@ -1,4 +1,4 @@
-// A canvas (design/screens/design-canvas.elyx, design-select.elyx): a design's pages, or
+// A canvas: a design's pages, or
 // the components with their examples, side by side, each one its own HTML file. Pointing at one asks the
 // page what is there, so what gets picked is an element with a component, a file and a line. Nothing is
 // drawn or edited here; an agent changes the files and the frames follow.

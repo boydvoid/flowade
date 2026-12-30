@@ -1,5 +1,5 @@
-// Multiple-choice questions an agent stopped on, as design/screens/thread-question.elyx
-// draws them: a card in the thread, and the same choices under an Inbox row.
+// Multiple-choice questions an agent stopped on:
+// a card in the thread, and the same choices under an Inbox row.
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, CornerDownLeft, MessageSquare } from "lucide-react";
 import type { Answers, ItemOf, Question } from "@shared/protocol";
