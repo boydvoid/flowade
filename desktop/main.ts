@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { basename, dirname, extname, join, normalize, sep } from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, shell as desktop, type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
 import { Agents } from "./agent";
+import { attachedFile } from "./attached";
 import { Browser, reveal } from "./browser";
 import { Host } from "./host";
 import type { Reply } from "./preload";
@@ -184,6 +185,7 @@ ipcMain.on("tauri-storage", (event) => {
 protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true } },
   { scheme: "design", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } },
+  { scheme: "attachment", privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
 const TYPES: Record<string, string> = {
@@ -286,6 +288,7 @@ else {
   void app.whenReady().then(() => {
     protocol.handle("app", appFile);
     protocol.handle("design", designFile);
+    protocol.handle("attachment", (request) => attachedFile(join(data, "attachments"), request, APP_ORIGIN));
     Menu.setApplicationMenu(menu());
     if (dev && process.platform === "darwin") app.dock?.setIcon(join(app.getAppPath(), "desktop/icons/dev/icon.png"));
     host.start();

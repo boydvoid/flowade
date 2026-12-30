@@ -41,13 +41,13 @@ export const useOverlays = create<{
   /** A project being cloned or started. */
   make: MakeProject | null;
   toasts: Toast[];
-  /** An image open full size, as a data URL. */
-  image: string | null;
+  /** An image open full size, as a data URL, or a video that plays. */
+  image: { src: string; video: boolean } | null;
 }>(() => ({ confirm: null, project: null, design: null, make: null, toasts: [], image: null }));
 
-/** Opens an image full size over the window. Esc or a click closes it. */
-export function viewImage(src: string) {
-  useOverlays.setState({ image: src });
+/** Opens an image or a video full size over the window. Esc or a click beside it closes it, and so does one on an image. */
+export function viewImage(src: string, video = false) {
+  useOverlays.setState({ image: { src, video } });
 }
 
 /** Asks before something that can't be undone. */
@@ -104,17 +104,21 @@ export function Overlays() {
             exit={{ opacity: 0 }}
             transition={ease}
             onClick={() => useOverlays.setState({ image: null })}
-            className="fixed inset-0 z-[70] flex cursor-zoom-out items-center justify-center bg-black/70 p-10"
+            className={`fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-10 ${image.video ? "" : "cursor-zoom-out"}`}
           >
-            <motion.img
-              src={image}
-              alt=""
+            <motion.div
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.98, opacity: 0 }}
               transition={spring}
-              className="max-h-full max-w-full rounded-card object-contain shadow-sheet"
-            />
+              className="flex max-h-full max-w-full items-center justify-center"
+            >
+              {image.video ? (
+                <video src={image.src} controls autoPlay onClick={(event) => event.stopPropagation()} className="max-h-[calc(100vh-80px)] max-w-full rounded-card shadow-sheet outline-none" />
+              ) : (
+                <img src={image.src} alt="" className="max-h-[calc(100vh-80px)] max-w-full rounded-card object-contain shadow-sheet" />
+              )}
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -29,6 +29,7 @@ import { spring } from "@/lib/motion";
 import { openMicrophoneSettings } from "@/lib/speech";
 import { useDictation } from "@/lib/use-dictation";
 import { cn } from "@/lib/utils";
+import { keepPath, VIDEO_EXTENSIONS } from "@/lib/video";
 import { BoxBody } from "@/components/box";
 import { Menu, Picker, type MenuEntry } from "@/components/menu";
 import { hostCall } from "@/lib/host";
@@ -509,7 +510,7 @@ export function Composer({
   top?: ReactNode;
   placeholder: string;
   pickers: ReactNode;
-  /** The text, and any images pasted, dropped or picked. Throwing keeps both in the box. */
+  /** The text, and any images and videos pasted, dropped or picked. Throwing keeps both in the box. */
   onSubmit: (text: string, images: Attachment[]) => void | Promise<unknown>;
   /** Return on an empty box, such as allowing a waiting approval. */
   onEmptySubmit?: () => void;
@@ -589,17 +590,17 @@ export function Composer({
   };
   const { over, dropProps } = useFileDrop({
     onPaths: (paths) =>
-      attach(paths.map((path) => hostCall("attachments.import", { path }))),
+      attach(paths.map(keepPath)),
     onFiles: (files) => attach(files.map(keepBlob)),
   });
   const pick = async () => {
     const chosen = await openDialog({
       multiple: true,
-      title: "Attach images",
-      filters: [{ name: "Images", extensions: IMAGE_EXTENSIONS }],
+      title: "Attach images or videos",
+      filters: [{ name: "Images and videos", extensions: [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS] }],
     });
     const paths = Array.isArray(chosen) ? chosen : chosen ? [chosen] : [];
-    attach(paths.map((path) => hostCall("attachments.import", { path })));
+    attach(paths.map(keepPath));
   };
 
   useEffect(() => {
@@ -737,7 +738,7 @@ export function Composer({
             autoFocus={autoFocus}
             readOnly={voice !== null}
             aria-label="Message"
-            placeholder={over ? "Drop images to attach them" : voice === "listen" ? "Listening" : placeholder}
+            placeholder={over ? "Drop images or videos to attach them" : voice === "listen" ? "Listening" : placeholder}
             onChange={(event) => {
               setText(event.target.value);
               const { inputType, data } = event.nativeEvent as InputEvent;
@@ -745,7 +746,7 @@ export function Composer({
             }}
             onPaste={(event) => {
               const files = [...event.clipboardData.items]
-                .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+                .filter((item) => item.kind === "file" && /^(image|video)\//.test(item.type))
                 .map((item) => item.getAsFile())
                 .filter((file): file is File => file !== null);
               if (!files.length) return;
@@ -808,7 +809,7 @@ export function Composer({
               {!voice && (
                 <>
                   {beforeSend}
-                  <button type="button" title="Attach images" onClick={() => void pick()} className={cn(ROUND, "text-ink-2 transition-colors hover:bg-fill hover:text-ink")}>
+                  <button type="button" title="Attach images or videos" onClick={() => void pick()} className={cn(ROUND, "text-ink-2 transition-colors hover:bg-fill hover:text-ink")}>
                     <Paperclip size={15} strokeWidth={1.75} />
                   </button>
                 </>
