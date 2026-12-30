@@ -315,6 +315,8 @@ function PullFiles({ at, pull, act, busy, run, stamp }: Omit<Common, "data"> & {
   const talk = (one: PullTalk) => <Talk key={one.id} {...{ at, talk: one, pull, act, busy, run }} />;
   return (
     <KindsReview
+      at={at}
+      of={{ kind: "branch" }}
       kinds={kinds}
       files={diff.data.files}
       more={diff.data.more}

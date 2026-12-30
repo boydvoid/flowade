@@ -30,8 +30,20 @@ const TYPES: Record<string, string> = {
 /** Stands for a project folder in an address, without putting its path there. */
 export const keyOf = (root: string) => createHash("sha256").update(root).digest("hex").slice(0, 16);
 
-/** The file at "/<key>/<design>/pages/Cart.html". Null when there is none to show. */
-export function readDesignFile(address: string, roots: string[]): { type: string; body: Buffer } | null {
+/** Reads a file of a design folder, by its path in there. Null when there is none. */
+export type Reader = (path: string) => Buffer | null;
+export const onDisk =
+  (home: string): Reader =>
+  (path) => {
+    const file = join(home, path);
+    if (!existsSync(file)) return null;
+    // Compared after links are followed, so a link can't lead out either.
+    const real = realpathSync(file);
+    return real.startsWith(realpathSync(home) + sep) && statSync(real).isFile() ? readFileSync(real) : null;
+  };
+
+/** The file at "/<key>/<design>/pages/Cart.html". Null when there is none to show. `other` knows keys that aren't a project folder's. */
+export function readDesignFile(address: string, roots: string[], other: (key: string) => Reader | null = () => null): { type: string; body: Buffer } | null {
   let path: string;
   try {
     path = decodeURIComponent(address);
@@ -41,17 +53,11 @@ export function readDesignFile(address: string, roots: string[]): { type: string
   const [, key, rest] = /^\/([0-9a-f]{16})\/(.+)$/.exec(path) ?? [];
   const root = roots.find((r) => keyOf(r) === key);
   const type = rest && TYPES[extname(rest).toLowerCase()];
-  if (!root || !rest || !type) return null;
-  const file = join(root, "design", rest);
-  if (!existsSync(file)) return null;
-  // Compared after links are followed, so a link can't lead out either.
-  const real = realpathSync(file);
-  if (!real.startsWith(realpathSync(join(root, "design")) + sep) || !statSync(real).isFile()) return null;
-  const body = readFileSync(real);
+  const read = root ? onDisk(join(root, "design")) : key ? other(key) : null;
+  if (!read || !rest || !type || rest.split("/").includes("..")) return null;
+  const body = read(rest);
+  if (!body) return null;
   if (!type.startsWith("text/html")) return { type, body };
-  const component = (name: string) => {
-    const path = join(root, "design", "components", `${name}.html`);
-    return existsSync(path) ? readFileSync(path, "utf8") : null;
-  };
+  const component = (name: string) => read(`components/${name}.html`)?.toString("utf8") ?? null;
   return { type, body: Buffer.from(composePage(body.toString("utf8"), rest, component, `<script>${INSPECTOR}</script>`)) };
 }

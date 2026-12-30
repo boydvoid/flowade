@@ -48,7 +48,11 @@ const Appearance = z.looseObject({
 });
 const Editor = z.looseObject({ wrapLines: z.boolean().default(false), minimap: z.boolean().default(false) });
 /** A change in one column or two. "auto" goes by the room there is. */
-const Changes = z.looseObject({ view: z.enum(["auto", "one", "sides"]).default("auto") });
+const Changes = z.looseObject({
+  view: z.enum(["auto", "one", "sides"]).default("auto"),
+  /** Designs as pictures, beside each other or one over the other, or as their lines. */
+  designs: z.enum(["sides", "over", "lines"]).default("sides"),
+});
 const Access = z.looseObject({
   enabled: z.boolean().default(true),
   read: z.boolean().default(true),

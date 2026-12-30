@@ -20,6 +20,7 @@ import { componentsIn, playsThrough } from "./compose";
 import { SORTING_PROMPT, foldersIn, sortingText } from "./sorting";
 import { applyEdit, madeBy } from "./edit";
 import { keyOf, readDesignFile } from "./files";
+import { shotAt } from "./shots";
 
 export type DesignsDeps = {
   projects: () => Project[];
@@ -439,7 +440,7 @@ export class Designs {
 
   /** A page, or something a page uses, by its address. */
   file(address: string): { type: string; base64: string } | null {
-    const found = readDesignFile(address, this.deps.projects().flatMap((p) => p.folders));
+    const found = readDesignFile(address, this.deps.projects().flatMap((p) => p.folders), shotAt);
     return found && { type: found.type, base64: found.body.toString("base64") };
   }
 }

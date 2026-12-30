@@ -20,7 +20,7 @@ const DIFF = ["-c", "core.quotepath=false", "diff", "--no-color", "--no-ext-diff
 const fail = (what: string, { stderr, stdout, timedOut }: { stderr: string; stdout: string; timedOut: boolean }) =>
   new Error(timedOut ? `${what}: it took too long` : `${what}: ${lastLine(stderr.trim() || stdout)}`);
 
-async function topOf(cwd: string): Promise<{ top: string; prefix: string } | null> {
+export async function topOf(cwd: string): Promise<{ top: string; prefix: string } | null> {
   if (!existsSync(cwd)) return null;
   const found = await git(cwd, ["rev-parse", "--show-toplevel", "--show-prefix"]);
   if (!found.ok) return null;
@@ -135,7 +135,7 @@ async function working(top: string) {
 const EMPTY: Changes = { isRepo: false, gone: false, top: "", branch: null, baseBranch: null, hasRemote: false, files: [], more: { code: 0, design: 0 }, commits: [], unpushed: 0, behind: 0, behindBase: 0, clashes: null };
 
 /** The newest that is known of the base: the remote's, or the one here. */
-async function baseRef(top: string, base: string | null) {
+export async function baseRef(top: string, base: string | null) {
   if (!base) return null;
   for (const ref of [`refs/remotes/origin/${base}`, `refs/heads/${base}`]) if ((await git(top, ["rev-parse", "--verify", "--quiet", ref])).ok) return ref;
   return null;

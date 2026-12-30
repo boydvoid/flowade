@@ -1,5 +1,6 @@
 // The code and the designs in a set of changes, apart (design/design-changes). A design goes by its name and not by
 // its file, in the list of the design it is part of.
+import { blocksOf, type Row } from "@shared/diff";
 import type { Canvas, ChangedFile, More } from "@shared/protocol";
 
 export type Kind = "code" | "design";
@@ -32,14 +33,79 @@ export function designName(path: string, canvases: Canvas[]): DesignName {
 }
 
 const LAST = ["Components", "Styles", "Other files"];
-/** The designs first, by name, each with its pages before the rest. */
+/** The designs first, by name, each with its pages as they are on the canvas. */
 export function designGroups<T extends Placed>(files: T[], canvases: Canvas[]): { name: string; files: T[] }[] {
   const groups = new Map<string, T[]>();
+  /** As they are on their canvas. What isn't on it comes after, and where everything is comes last. */
+  const placeOf = ({ design }: T) => {
+    const [slug, ...rest] = (design ?? "").split("/");
+    if (rest.join("/") === "canvas.json") return Infinity;
+    const at = slug === "components" ? -1 : (canvases.find((one) => one.slug === slug)?.frames.findIndex((frame) => frame.file === rest.join("/")) ?? -1);
+    return at < 0 ? 1e6 : at;
+  };
   for (const file of files) {
     const { group } = designName(file.design ?? file.path, canvases);
     groups.set(group, [...(groups.get(group) ?? []), file]);
   }
   return [...groups]
-    .map(([name, files]) => ({ name, files: files.toSorted((a, b) => Number(a.path.endsWith("/canvas.json")) - Number(b.path.endsWith("/canvas.json"))) }))
+    .map(([name, files]) => ({ name, files: files.toSorted((a, b) => (placeOf(a) === placeOf(b) ? 0 : placeOf(a) - placeOf(b))) }))
     .toSorted((a, b) => LAST.indexOf(a.name) - LAST.indexOf(b.name) || a.name.localeCompare(b.name));
+}
+
+// ── What a picture doesn't say ──
+
+type Token = { name: string; was: string | null; now: string | null };
+const rowsOf = (patch: string) => blocksOf(patch).flatMap((block) => (block.kind === "change" ? [block.rows] : []));
+const sidesOf = (rows: Row[]) => ({ was: rows.map((row) => row.was).filter((text) => text !== null), now: rows.map((row) => row.now).filter((text) => text !== null) });
+
+/** The tokens that changed in styles.css. `all` is false when other lines did too. */
+export function tokensIn(patch: string): { tokens: Token[]; all: boolean } {
+  let all = true;
+  const read = (lines: string[]) =>
+    lines.flatMap((line) => {
+      const found = [...line.matchAll(/(--[\w-]+)\s*:\s*([^;]+);?/g)].map(([, name, value]) => ({ name: name!, value: value!.trim() }));
+      if (!found.length && line.trim()) all = false;
+      return found;
+    });
+  const tokens = rowsOf(patch).flatMap((rows) => {
+    const sides = sidesOf(rows);
+    const [was, now] = [read(sides.was), read(sides.now)];
+    // A theme gives the same token another value, so one goes with the next of its name.
+    const changed = was.map(({ name, value }): Token => {
+      const at = now.findIndex((one) => one.name === name);
+      return { name, was: value, now: at < 0 ? null : now.splice(at, 1)[0]!.value };
+    });
+    return [...changed, ...now.map(({ name, value }): Token => ({ name, was: null, now: value }))].filter((one) => one.was !== one.now);
+  });
+  return { tokens, all };
+}
+
+/** The text on a page that changed, without its markup. */
+export function wordsIn(patch: string): { was: string[]; now: string[] } {
+  const read = (lines: string[]) => lines.flatMap((line) => [...line.matchAll(/>([^<>{}]+)(?=<)/g)].map((match) => match[1]!.trim()).filter((text) => text.length > 1 && /[\p{L}\p{N}]/u.test(text)));
+  const all = rowsOf(patch).map((rows) => {
+    const sides = sidesOf(rows);
+    return { was: read(sides.was), now: read(sides.now) };
+  });
+  const [was, now] = [all.flatMap((one) => one.was), all.flatMap((one) => one.now)];
+  // What only moved is on both sides.
+  const without = (list: string[], other: string[]) => {
+    const left = [...other];
+    return list.filter((text) => {
+      const at = left.indexOf(text);
+      if (at >= 0) left.splice(at, 1);
+      return at < 0;
+    });
+  };
+  return { was: without(was, now), now: without(now, was) };
+}
+
+/** Changes when what a design is drawn from does: its own file, or one that any design may use. Without a path, when anything does. */
+export function stampOf(files: Pick<ChangedFile, "design" | "patch">[], path: string | null = null) {
+  let hash = 5381;
+  for (const { design, patch } of files) {
+    if (design === null || (path !== null && design !== path && /^[^/]+\/pages\//.test(design))) continue;
+    for (let i = 0; i < patch.length; i++) hash = (hash * 33 + patch.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(36);
 }

@@ -164,6 +164,7 @@ function Ship({ at, title, file }: { at: ChangesAt; title: string; file: string 
 export type Act = ReturnType<typeof useDo>;
 export type Run = ReturnType<typeof useRun>["run"];
 
+const WORK = { kind: "work" } as const;
 /** What isn't committed yet, to make commits from (design/changes/pages/Changes.html). */
 function Work({ at, data, title, file, pull, act, busy, run, setProblem, onOpenPull }: { at: ChangesAt; data: Changes; title: string; file: string | null; pull: PullRequest | null; act: Act; busy: string | null; run: Run; setProblem: (problem: Problem) => void; onOpenPull: () => void }) {
   const { files } = data;
@@ -241,6 +242,8 @@ function Work({ at, data, title, file, pull, act, busy, run, setProblem, onOpenP
         </div>
       )}
       <KindsReview
+        at={at}
+        of={WORK}
         kinds={kinds}
         done={done}
         files={files}
@@ -289,8 +292,8 @@ function Work({ at, data, title, file, pull, act, busy, run, setProblem, onOpenP
   );
 }
 
-function InCommit({ files, more }: { files: ChangedFile[]; more: More }) {
-  return <KindsReview files={files} more={more} kinds={useKind(files)} says="In this commit" />;
+function InCommit({ at, sha, files, more }: { at: ChangesAt; sha: string; files: ChangedFile[]; more: More }) {
+  return <KindsReview at={at} of={{ kind: "commit", sha }} files={files} more={more} kinds={useKind(files)} says="In this commit" />;
 }
 
 /** The commits of this branch, and what each one changed. */
@@ -307,7 +310,7 @@ function Commits({ at, data, onBase, base, busy, hasPull, onPush, onOpenPull }: 
             <span className="min-w-0 flex-1 truncate font-medium" title={open.title}>{open.title}</span>
             <span className="shrink-0 pr-2 text-ink-2">{open.by} <Mono>{open.short}</Mono></span>
           </div>
-          {diff.data ? <InCommit key={open.sha} files={diff.data.files} more={diff.data.more} /> : <div className="flex-1 bg-lifted p-4 text-bad">{diff.isError && reasonOf(diff.error)}</div>}
+          {diff.data ? <InCommit key={open.sha} at={at} sha={open.sha} files={diff.data.files} more={diff.data.more} /> : <div className="flex-1 bg-lifted p-4 text-bad">{diff.isError && reasonOf(diff.error)}</div>}
         </>
       ) : data.commits.length ? (
         <div className="min-h-0 flex-1 overflow-y-auto bg-lifted *:border-b *:border-line">{data.commits.map((commit) => <CommitRow key={commit.sha} commit={commit} onOpen={() => setOpen(commit)} />)}</div>

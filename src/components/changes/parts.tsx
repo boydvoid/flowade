@@ -48,7 +48,7 @@ export function Segments<T extends string>({ label, value, options, onChange, fi
           role="radio"
           aria-checked={key === value}
           onClick={() => onChange(key)}
-          className={`flex h-[22px] items-center gap-1.5 rounded-xs px-2 text-[12px] whitespace-nowrap ${fill ? "flex-1 justify-center" : ""} ${key === value ? "bg-surface font-medium text-ink shadow-[0_1px_2px_var(--shadow-soft)]" : "text-ink-2 hover:text-ink"}`}
+          className={`flex h-[22px] items-center gap-1.5 rounded-xs text-[12px] whitespace-nowrap ${fill ? "min-w-0 flex-1 justify-center px-1" : "px-2"} ${key === value ? "bg-surface font-medium text-ink shadow-[0_1px_2px_var(--shadow-soft)]" : "text-ink-2 hover:text-ink"}`}
         >
           {text}
         </button>

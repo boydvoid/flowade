@@ -180,6 +180,8 @@ function Opened({ at, pull }: { at: ChangesAt; pull: PullRequest }) {
             </div>
           )}
           <KindsReview
+            at={at}
+            of={{ kind: "pull", number: pull.number, base: pull.base, sha: pull.sha, first: pull.commits.at(-1)?.sha ?? null, from: since }}
             kinds={kinds}
             key={since ?? "all"}
             files={diff.data.files}

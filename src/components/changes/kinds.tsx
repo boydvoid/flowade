@@ -6,8 +6,10 @@ import { Button } from "@/components/ui";
 import { countOf, designGroups, designName, firstKind, kindOf, KINDS, ofKind, type DesignName, type Kind } from "@/lib/design-changes";
 import { useCanvases } from "@/lib/designs";
 import { usePanels } from "@/lib/panels";
-import type { ChangedFile, More } from "@shared/protocol";
+import { changeSettings, useSettings } from "@/lib/settings";
+import type { ChangedFile, ChangesAt, More, ShotsOf } from "@shared/protocol";
 import { Nothing, Segments } from "./parts";
+import { usePictures } from "./pictures";
 import { Review, type ReviewProps } from "./review";
 
 const NAMES: Record<Kind, [string, LucideIcon]> = { code: ["Code", Code], design: ["Design", Frame] };
@@ -34,18 +36,23 @@ export function useKind(files: ChangedFile[], start: string | null = null) {
 
 type Props = Omit<ReviewProps, "more" | "switcher" | "naming"> & {
   more: More;
+  at: ChangesAt;
+  /** Which changes they are, for pictures of the designs. */
+  of: ShotsOf;
   kinds: ReturnType<typeof useKind>;
   /** The code was just committed, for when only designs are left. */
   done?: boolean;
 };
 
-export function KindsReview({ files, more, kinds: { both, kind, setKind }, groups, done, menu, ...review }: Props) {
+export function KindsReview({ files, more, kinds: { both, kind, setKind }, groups, done, menu, at, of, ...review }: Props) {
   const project = usePanels((s) => s.project);
   const open = usePanels((s) => s.open);
   const all = useCanvases().data;
   const canvases = useMemo(() => (all ?? []).filter((canvas) => canvas.projectId === project), [all, project]);
   const mine = useMemo(() => (both ? ofKind(files, kind) : files), [both, files, kind]);
   const listed = useMemo(() => (kind === "design" ? designGroups(mine, canvases) : groups?.map((group) => ({ ...group, files: ofKind(group.files, "code") }))), [kind, mine, canvases, groups]);
+  const view = useSettings((s) => s.settings.changes.designs);
+  const picture = usePictures({ at, of, files, canvases, view, on: kind === "design" });
   if (!both) return <Review {...{ files, groups, menu }} more={more.code} {...review} />;
 
   const switcher = (
@@ -80,6 +87,7 @@ export function KindsReview({ files, more, kinds: { both, kind, setKind }, group
       more={more[kind]}
       groups={listed}
       switcher={switcher}
+      pictures={kind === "design" ? { view, onView: (designs) => void changeSettings({ changes: { designs } }), of: picture } : undefined}
       naming={kind === "code" ? undefined : (file) => {
         const { name, group, is } = designName(file.design!, canvases);
         return { name, icon: ICONS[is], of: is === "component" ? "component" : is === "page" || (is === "file" && group !== "Other files") ? `in ${group}` : "" };

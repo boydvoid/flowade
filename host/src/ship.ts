@@ -2,6 +2,7 @@
 // and the thread it was for says what happened.
 import type { ChangesAt } from "../../shared/protocol";
 import * as git from "./changes";
+import { shots } from "./design/shots";
 import * as pulls from "./pulls";
 import type { Handlers } from "./rpc";
 import type { Engine } from "./threads";
@@ -51,6 +52,7 @@ export function shipHandlers(engine: Engine) {
       return git.changes(cwd, touched);
     },
     "git.diff": async ({ at, of }) => git.diffOf(cwd(at), of),
+    "git.designs": async ({ at, of, slugs }) => shots(cwd(at), of, slugs),
     "git.lines": async ({ at, path, from, to }) => git.linesFrom(cwd(at), path, from, to),
     "git.commit": async ({ at, message, picks, push }) =>
       alone(at, async (folder) => {

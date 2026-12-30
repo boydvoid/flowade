@@ -798,6 +798,15 @@ export type FilesChanged = z.infer<typeof FilesChangedMessage>;
 export const ChangesAt = z.object({ threadId: z.string().nullable(), root: z.string().nullable() });
 export type ChangesAt = z.infer<typeof ChangesAt>;
 
+/** Which changes to show the designs of. For a pull request, `first` is its oldest commit, and `from` leaves out what came before it. */
+export const ShotsOf = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("work") }),
+  z.object({ kind: z.literal("commit"), sha: z.string() }),
+  z.object({ kind: z.literal("branch") }),
+  z.object({ kind: z.literal("pull"), number: z.number().int(), base: z.string(), sha: z.string(), first: z.string().nullable(), from: z.string().nullable() }),
+]);
+export type ShotsOf = z.infer<typeof ShotsOf>;
+
 export const Commit = z.object({ sha: z.string(), short: z.string(), title: z.string(), by: z.string(), at: z.string() });
 export type Commit = z.infer<typeof Commit>;
 
@@ -1402,6 +1411,11 @@ export const methods = {
   "git.changes": { params: z.object({ at: ChangesAt }), result: Changes },
   /** What a commit, or with "branch" all of them together, changed. */
   "git.diff": { params: z.object({ at: ChangesAt, of: z.string() }), result: z.object({ files: z.array(ChangedFile), more: More }) },
+  /** The design folder as it was and as it is: where to show each from, such as "/3f…/", and the sizes of the pages in the designs asked for. */
+  "git.designs": {
+    params: z.object({ at: ChangesAt, of: ShotsOf, slugs: z.array(z.string().regex(/^[\w-][\w. -]*$/)).max(100) }),
+    result: z.object({ was: z.string().nullable(), now: z.string().nullable(), sizes: z.record(z.string(), z.object({ width: z.number(), height: z.number() })) }),
+  },
   /** A changed file as it was and as it is, for the lines a diff leaves out. */
   "git.lines": {
     params: z.object({ at: ChangesAt, path: z.string(), from: z.number().int().min(1), to: z.number().int().min(1) }),
