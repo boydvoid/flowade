@@ -72,8 +72,8 @@ float cone(vec2 p, float low, float high, float r1, float r2) {
 /* A slab like a cushion: soft corners, and no crease where its sides meet. */
 float pad(vec2 p, vec2 b, float k) { vec2 q = abs(p) - b; return -melt(-q.x, -q.y, k); }
 float hop(float i) { return 9. * abs(sin(uTime * 3.4 + i * 1.05)); }
-/* Along the pencil, from its foot in the box to its point. */
-vec2 pencil(vec2 q) { q -= vec2(-6., -8.); return vec2(q.x * .928 - q.y * .371, q.x * .371 + q.y * .928); }
+/* Along the pencil, from its point on the box up to its eraser. It leans to the right, as in a hand. */
+vec2 pencil(vec2 q) { q -= vec2(-22., -3.); return vec2(q.x * .777 - q.y * .629, q.x * .629 + q.y * .777); }
 /* The page that turns: from 1, on the right, to -1. */
 float turning() { return cos(smoothstep(.45, 1., fract(uTime * .55)) * 3.1416); }
 float leaf(vec2 q) {
@@ -104,9 +104,11 @@ float shape(int is, vec2 q) {
   if (is == 3) { /* search: a magnifying glass, with its handle in the box */
     return melt(length(q - vec2(0., 31.)) - 23., rod(q, vec2(9., 14.), vec2(17., -10.), 7.5), 9.);
   }
-  if (is == 4) { /* draw: a pencil that grows out of the box, and writes with its point */
+  if (is == 4) { /* draw: a pencil that writes on the box, with its eraser up */
     vec2 g = pencil(q);
-    return melt(pad(g - vec2(0., 18.), vec2(12., 28.), 5.), cone(g, 45., 70., 10., 1.6), 3.);
+    float d = melt(pad(g - vec2(0., 52.5), vec2(14., 27.5), 4.), cone(g, 1., 27., 2., 12.5), 3.);
+    d = min(d, pad(g - vec2(0., 73.), vec2(15.5, 8.), 5.));
+    return min(d, length(q - vec2(-12., -20.)) - 17.); /* Its foot, in the box: it holds on as it turns into something else. */
   }
   if (is == 5) { /* lay out: blocks that make room for each other */
     float at = block();
@@ -152,7 +154,7 @@ float line(float d) { return 1. - smoothstep(.5, .5 + uPx, abs(d)); }
 float lines(vec2 q) {
   if (uTo == 2) return max(line(leaf(q)), line(q.x) * step(q.y, 37.));
   if (uTo == 3) return line(length(q - vec2(0., 31.)) - 17.5);
-  if (uTo == 4) { vec2 g = pencil(q); return line(g.y - 46. + 1.8 * cos(g.x * .75)) * step(abs(g.x), 11.5); }
+  if (uTo == 4) { vec2 g = pencil(q); return max(line(g.y - 26. + 1.8 * cos(g.x * .67)), max(line(g.y - 60.), line(g.y - 65.))) * step(abs(g.x), 13.5); }
   if (uTo == 8 && ring(q).y < 0.) return line(orbit(q));
   return 0.;
 }
