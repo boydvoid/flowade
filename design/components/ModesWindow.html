@@ -2,7 +2,7 @@
      A project has its own threads, designs, files, notes and modes. Changing it changes everything, and each comes back as you left it.
      The projects are in the sidebar, each with its threads, and the one you are in is lit up to the screen. The thread and the mode you are in are joined to the screen itself.
      Pressing a project's name goes to it, as you left it, and its arrow folds it.
-     project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, adding="true" shows the modes that can be added, and is="new" begins a new thread.
+     project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, box="hidden" puts it away until only the agent’s head shows, adding="true" shows the modes that can be added, and is="new" begins a new thread.
      The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. added and removed are the lines on the Changes tab, and the changes slot takes the place of what is in it. -->
 <style>
   .modes-window {
@@ -315,7 +315,7 @@
     margin: 0 var(--edge) var(--edge) 0;
     border-radius: 18px;
     background: var(--body);
-    overflow: hidden;
+    overflow: clip;
   }
   .modes-window .mode {
     display: flex;
@@ -542,6 +542,42 @@
     flex: none;
     margin-top: 62px;
   }
+  /* Put away, the box is under the edge of the screen and only the head is over it. Pressing the head brings it back. */
+  .modes-window .box-head {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% - 2px);
+    left: 30px;
+    width: 64px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .modes-window:not([data-mode="thread"], [data-open]) .box-head {
+    display: block;
+  }
+  .modes-window .box > .alive-place {
+    position: relative;
+    transition: translate var(--spring-time) var(--spring);
+  }
+  .modes-window[data-box="hidden"]:not([data-mode="thread"]) .alive-place {
+    translate: 0 calc(100% + 24px);
+  }
+  .modes-window[data-box="hidden"]:not([data-mode="thread"]) .box > .last-said {
+    display: none;
+  }
+  .modes-window[data-box="hidden"] .changes-in {
+    margin-bottom: 46px;
+  }
+  .modes-window[data-box="hidden"] .site {
+    margin-bottom: 72px;
+  }
+  .modes-window .small-chat [data-does="tuck"] .icon {
+    rotate: 90deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modes-window .box > .alive-place { transition: none; }
+  }
   /* It answered while you were in another mode: beside the box, clear of the page and its tools. */
   .modes-window[data-told]:not([data-mode="thread"], [data-open]) .box > .last-said {
     position: absolute;
@@ -598,7 +634,7 @@
   }
 </style>
 
-<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-settings="{settings}">
+<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}">
   <nav class="list" aria-label="Projects and their threads">
     <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="panel" does="hide" title="Hide the sidebar (⌘B)" /></header>
     <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
@@ -632,7 +668,7 @@
     <div class="mode" data-mode="settings" data-of="*"><ModesSettings at="{settings|look}" /></div>
     <div class="mode empty-mode" data-mode="any" data-of=""><div style="margin: auto; padding-bottom: 80px"><Blank icon="agent" title="Nothing here yet" detail="Ask for something below, and it shows here." /></div></div>
 
-    <div class="box"><section class="small-chat" aria-label="The thread"><header><strong></strong><IconButton icon="external" does="thread" title="Go to the thread (⌘1)" /></header><div class="small-talk"></div></section><button class="last-said" title="Open the chat"><Icon name="chat" /><span></span></button><Alive hint="Ask for a change, or anything"><Chip slot="with"><Icon name="component" /><span>Code</span></Chip></Alive></div>
+    <div class="box"><section class="small-chat" aria-label="The thread"><header><strong></strong><IconButton icon="external" does="thread" title="Go to the thread (⌘1)" /><IconButton icon="chevron" does="tuck" title="Hide the message box" /></header><div class="small-talk"></div></section><button class="last-said" title="Open the chat"><Icon name="chat" /><span></span></button><div class="alive-place"><button class="box-head"></button><Alive hint="Ask for a change, or anything"><Chip slot="with"><Icon name="component" /><span>Code</span></Chip></Alive></div></div>
   </main>
   <div class="talks" hidden>
     <div data-talk="Pairing on iPhone"><Said by="you">Let people pair an iPhone with their Mac.</Said><Steps says="Read 6 files, changed a design" /><Said>Both screens are in Mobile pairing now: scanning the code, and comparing the six characters.</Said><Said by="you">Make the characters easier to compare.</Said><Did icon="design" what="Changed">Compare, in Mobile pairing</Did><Said>I put a gap in the middle, so it’s two groups of three. I’m doing the same in the code now.</Said></div>
@@ -664,6 +700,24 @@ for (const el of document.querySelectorAll(".modes-window")) {
   const group = () => one(`.project-group[data-project="${name}"]`);
   const rows = () => [...group().querySelectorAll(".row")];
 
+  /** The box goes under the edge of the screen, and its head stays. */
+  const head = one(".box-head");
+  const tuck = (on) => {
+    if (on) (kept = false), document.activeElement?.blur(), grow(false);
+    if (on) el.dataset.box = "hidden";
+    else delete el.dataset.box;
+    away();
+  };
+  const away = () => {
+    const is = el.dataset.box === "hidden" && el.dataset.mode !== "thread";
+    (alive.feel ??= {}).tucked = is;
+    alive.inert = is;
+    head.title = is ? "Show the message box (⌘J)" : "Hide the message box";
+    head.setAttribute("aria-label", head.title);
+  };
+  head.addEventListener("mousedown", (event) => event.preventDefault());
+  head.addEventListener("click", () => tuck(el.dataset.box !== "hidden"));
+
   /** Outside the thread the box is small until you write. */
   const small = one(".small-talk");
   const grow = (on) => {
@@ -680,6 +734,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
   };
   new MutationObserver(same).observe(talk, { childList: true });
   let inSettings = false;
+  let kept = false;
   const show = () => {
     const { modes, news } = project();
     const mode = inSettings ? "settings" : project().mode;
@@ -700,6 +755,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
     text.dataset.hint = project().thread === "New thread" ? "Ask for anything" : mode === "thread" ? "Reply, or ask for something else" : "Ask for a change, or say what you think";
     const chip = one(".box .chip");
     chip.hidden = !(mode === "design" && name === "FlowADE");
+    away();
   };
   const go = (mode) => {
     if (!project().modes.includes(mode)) return;
@@ -787,6 +843,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
     if (target.closest(".new-thread")) return begin();
     if (target.closest(".last-said")) return text.focus({ preventScroll: true });
     if (does === "thread") return go("thread");
+    if (does === "tuck") return tuck(true);
     if (does === "show") return list(true);
     if (does === "hide") return list(false);
     if (does === "add") return (menu.hidden = !menu.hidden);
@@ -814,6 +871,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
     const at = project().modes[Number(event.key) - 1];
     if (at) go(at);
     else if (event.key === "b") list(el.dataset.list === "hidden");
+    else if (event.key === "j") tuck(false), text.focus({ preventScroll: true });
     else if (event.key === "n") begin();
     else if (event.key === ",") inSettings ? go(project().mode) : openSettings("look");
     else return;
@@ -822,7 +880,6 @@ for (const el of document.querySelectorAll(".modes-window")) {
   // What is pressed in the box keeps it open.
   box.addEventListener("pointerdown", (event) => event.target.closest(".alive") && !event.target.closest(".alive-text") && document.activeElement === text && event.preventDefault());
   // A press in the chat keeps it, and one beside it puts it away.
-  let kept = false;
   document.addEventListener("pointerdown", ({ target }) => ((kept = box.contains(target) && el.hasAttribute("data-open")), settle()));
   const settle = () => setTimeout(() => grow(kept || el.hasAttribute("data-writing") || document.activeElement === text || /listen|finish/.test(alive.dataset.is)), 0);
   text.addEventListener("focus", settle);

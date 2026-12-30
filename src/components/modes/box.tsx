@@ -1,15 +1,17 @@
 // The chat. In the thread it is all there is on the screen. In the other modes only its box
 // is there, and it grows into a small chat over the mode while you write in it. What the agent says meanwhile shows
-// over the small box.
-import { useEffect, useRef, useState } from "react";
-import { Maximize2, MessageSquare } from "lucide-react";
+// over the small box. The small box can be put away: it goes down until only the agent's head is over the edge.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Maximize2, MessageSquare } from "lucide-react";
 import { ConnectProvider } from "@/components/agents/agents";
+import { Tucked } from "@/components/agents/composer";
 import { FromThread } from "./from-thread";
 import { ChatThread } from "@/components/panels/chat";
 import { focusBox, goMode, useMode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
 import { hasConnectedProvider, useProviders } from "@/lib/providers";
 import { useThread, useThreads } from "@/lib/threads";
+import { useWindow } from "@/lib/window";
 
 /** Whether the box is in use: it has the keyboard, or one of its menus is out. What was written in it stays in the small box. */
 const inUse = (el: HTMLElement) =>
@@ -24,6 +26,25 @@ export function ModesBox() {
   const [open, setOpen] = useState(false);
   const kept = useRef(false);
   const small = mode !== null && mode !== "thread";
+  const away = !useWindow((s) => s.box) && small;
+  const setBox = useWindow((s) => s.setBox);
+  const tucked = useMemo(
+    () =>
+      small
+        ? {
+            is: away,
+            set: (is: boolean) => {
+              if (is) {
+                kept.current = false;
+                if (ref.current!.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+                setOpen(false);
+              }
+              setBox(!is);
+            },
+          }
+        : null,
+    [small, away, setBox],
+  );
 
   useEffect(() => {
     const el = ref.current!;
@@ -66,9 +87,15 @@ export function ModesBox() {
   };
 
   return (
-    <div ref={ref} data-modes-box data-small={small || undefined} data-open={open || undefined} hidden={mode === null} onKeyDown={onKeyDown}>
-      {small && open && !signedOut && <Head />}
-      {signedOut ? !small && <ConnectProvider /> : <ChatThread above={<Above small={small} open={open} />} focus={!small} />}
+    <div ref={ref} data-modes-box data-small={small || undefined} data-open={(open && !away) || undefined} data-tucked={away || undefined} hidden={mode === null} onKeyDown={onKeyDown}>
+      {small && open && !away && !signedOut && <Head onHide={() => tucked!.set(true)} />}
+      {signedOut ? (
+        !small && <ConnectProvider />
+      ) : (
+        <Tucked value={tucked}>
+          <ChatThread above={<Above small={small} open={open && !away} />} focus={!small} />
+        </Tucked>
+      )}
     </div>
   );
 }
@@ -83,7 +110,7 @@ function Above({ small, open }: { small: boolean; open: boolean }) {
 }
 
 /** What the small chat is, and the way to all of it. */
-function Head() {
+function Head({ onHide }: { onHide: () => void }) {
   const id = usePanels((s) => s.chat.threadId);
   const title = useThreads().data?.find((t) => t.id === id)?.title;
   return (
@@ -91,6 +118,9 @@ function Head() {
       <strong>{title ?? "New thread"}</strong>
       <button type="button" title="Go to the thread (⌘1)" aria-label="Go to the thread" onMouseDown={(event) => event.preventDefault()} onClick={() => goMode("thread")}>
         <Maximize2 size={13} strokeWidth={1.75} />
+      </button>
+      <button type="button" title="Hide the message box" aria-label="Hide the message box" onMouseDown={(event) => event.preventDefault()} onClick={onHide}>
+        <ChevronDown size={15} strokeWidth={1.75} />
       </button>
     </header>
   );

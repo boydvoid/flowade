@@ -46,6 +46,8 @@ function eyesOf(form: Form | null): [number, number, number, number] {
   const { eyes, face } = SHAPES[form];
   return [eyes[0], eyes[1] - 3, eyes[2] - 9.6, eyes[3] - (face === 1 ? 7.4 : 8.2)];
 }
+/** How much higher its head is while the box is put away, so its whole face is over the edge. */
+const TUCKED = 16;
 const moveOf = (form: Form | null, t: number) => ({ x: 0, y: 0, lean: 0, ...(form && SHAPES[form].move(t)) });
 /** How much narrower a shape's foot is than the head's. */
 const tightOf = (form: Form | null) => (form ? (SHAPES[form].tight ?? 5) : 0);
@@ -98,6 +100,7 @@ const fresh = (tall: number, down: boolean) => ({
   worn: "",
   wornAt: -9,
   colors: { body: [0, 0, 0, 1], ink: [0, 0, 0, 1], line: [0, 0, 0, 0], tone: null } as Colors,
+  tucked: false,
   /** When it was last looked at, drawn or not. */
   seen: 0,
   x: new Spring(62, 90, 15),
@@ -227,6 +230,10 @@ function moodOf({ is, typedAt, focus, awake, away }: Feel, it: State, now: numbe
 function draw(one: Drawn, it: State, now: number): number {
   const { canvas, feel } = one;
   const mood = moodOf(feel, it, now);
+  if (it.tucked !== !!feel.tucked) {
+    it.tucked = !!feel.tucked;
+    it.sized = true;
+  }
   const pace = paceOf(one, it, mood, now);
   // A little early is on time, since a screen's frames don't come exactly.
   if (now - it.seen < 1 / (pace || LOOKS) - 0.0025) return pace;
@@ -274,7 +281,7 @@ function paint({ box: el, canvas, feel, down }: Drawn, it: State, now: number, m
   // It gulps: down, then up as the message leaves.
   const gulp = sent < 0.6 ? -13 * sin(min(1, sent / 0.28) * PI) : 0;
   const breath = live * sin(now * 1.5 + it.own);
-  const rise = it.rise.to(pose.rise + (live && mood === "listen" ? 5 * it.voice[0]! : 0) + gulp, dt) + breath * 0.9 + hop * live;
+  const rise = it.rise.to(pose.rise + (it.tucked ? TUCKED : 0) + (live && mood === "listen" ? 5 * it.voice[0]! : 0) + gulp, dt) + breath * 0.9 + hop * live;
 
   // How loud it is, a step at a time, so it can run along the edge.
   if (now - it.heard > 0.045) {

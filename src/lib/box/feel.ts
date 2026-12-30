@@ -23,6 +23,8 @@ export type Feel = {
   awake?: boolean;
   /** Its face isn't on it: it is on the box in its chat, or went inside as ⌘K closes. */
   away?: boolean;
+  /** The box is put away under the edge of the screen, and only its head is over it. */
+  tucked?: boolean;
   /** What it looks at in the box, when that is newer than the pointer: the row the arrow keys came to. */
   sees?: { x: number; y: number; at: number };
 };

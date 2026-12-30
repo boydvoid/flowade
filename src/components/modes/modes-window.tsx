@@ -14,6 +14,7 @@ import { ModeTabs } from "./tabs";
 
 export function ModesWindow() {
   const list = useWindow((s) => s.list);
+  const box = useWindow((s) => s.box);
   const mode = useMode();
   const project = usePanels((s) => s.project);
   const color = projectColor(useProjects().data?.find((p) => p.id === project)?.color);
@@ -22,7 +23,7 @@ export function ModesWindow() {
   useFolderSource();
   useEscape();
   return (
-    <div className="modes-window" data-mode={mode ?? "page"} data-list={list ? undefined : "hidden"} style={{ "--project": color } as React.CSSProperties}>
+    <div className="modes-window" data-mode={mode ?? "page"} data-list={list ? undefined : "hidden"} data-box={box ? undefined : "hidden"} style={{ "--project": color } as React.CSSProperties}>
       <ModesList shown={list} />
       <ModeTabs />
       <Stage />
