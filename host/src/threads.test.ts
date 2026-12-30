@@ -333,7 +333,17 @@ describe("threads", () => {
     expect(thread.title).toBe("1 image");
     expect(fake.sessions[0]!.images[0]).toEqual([image]);
     expect(store.items(thread.id).find((i) => i.type === "user")).toMatchObject({ text: "", images: [image] });
-    await expect(engine.send(thread.id, "  ")).rejects.toThrow("text or an image");
+    await expect(engine.send(thread.id, "  ")).rejects.toThrow("text or an attachment");
+  });
+
+  test("a video goes to the session as its stills, and stays whole on the message", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const clip: Attachment = { id: "v1", path: join(dir, "v1.mp4"), mime: "video/mp4", width: 10, height: 10, video: { name: "Clip.mp4", seconds: 3, stills: [{ path: join(dir, "s1.jpg"), mime: "image/jpeg", at: 0 }] } };
+    const thread = await engine.create({ projectId: store.openFolder(dir).id, prompt: "", providerId: "claude", model: null, mode: "askEdits", branch: { kind: "current" }, images: [clip] });
+    expect(thread.title).toBe("1 video");
+    expect(fake.sessions[0]!.images[0]!.map((one) => one.path)).toEqual([join(dir, "s1.jpg")]);
+    expect(store.items(thread.id).find((i) => i.type === "user")).toMatchObject({ text: "", images: [clip] });
   });
 
   test("thinking streams into its item, and a turn that ends mid-thought closes it", async () => {

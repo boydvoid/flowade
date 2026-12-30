@@ -2,11 +2,12 @@ import "resources/assets/samples/shot-error.svg" as shotErrorSvg
 import "resources/assets/samples/shot-table.svg" as shotTableSvg
 import "resources/assets/icons/close.svg" as closeSvg
 import "resources/assets/icons/paperclip.svg" as paperclipSvg
+import "resources/assets/icons/play.svg" as playSvg
 import "tokens/colors.elyx" as color
 import "tokens/lengths.elyx" as len
 import "components/thread.elyx" as thread
 
-// Images in a message: paste them (⌘V), drop them on the composer, or pick them with the paperclip. They go to the agent with the text and stay in the transcript.
+// Images and videos in a message: paste them (⌘V), drop them on the composer, or pick them with the paperclip. They go to the agent with the text and stay in the transcript.
 export pastedImages = frame {
   doc: "Two screenshots pasted into the composer. Hovering one shows its remove button; clicking one opens it full size.",
   left: 0px,
@@ -32,7 +33,7 @@ export pastedImages = frame {
 }
 
 export droppingImages = frame {
-  doc: "Files dragged over the composer. Only images are taken; anything else is refused with a line under the composer.",
+  doc: "Files dragged over the composer. Only images and videos are taken; anything else is refused with a line under the composer.",
   left: 0px,
   top: 260px,
   width: 640px,
@@ -47,7 +48,7 @@ export droppingImages = frame {
     entry {
       draft {
         fill[0].color: color.palette.accent,
-        contents: "Drop images to attach them"
+        contents: "Drop images or videos to attach them"
       }
     }
   }
@@ -74,6 +75,62 @@ export sentImages = frame {
   }
 }
 
+export attachedVideo = frame {
+  doc: "A video in the composer, with its first frame and its length. Clicking it plays it full size. The agent gets stills from where the picture changes.",
+  left: 0px,
+  top: 660px,
+  width: 640px,
+  layout: {stack: {direction: .column}},
+  children: videoComposer,
+
+  videoComposer = frame : thread.composer {
+    overrides: [insert(videoTray, after = .nil)],
+
+    entry {
+      draft {
+        fill[0].color: color.palette.ink,
+        contents: "The sheet jumps when it opens. See the recording."
+      }
+    }
+  }
+}
+
+videoTray = frame {
+  width: 100%,
+  layout: {stack: {item-gap: len.space.s4}},
+  padding: [len.space.s5, 14px, 0px],
+  children: clipThumb,
+
+  clipThumb = frame : thumb {
+    overrides: [insert(length, after = thumb.pic)]
+  }
+}
+
+// On a video: that it plays, and how long it is.
+length = frame {
+  left: 4px,
+  bottom: 4px,
+  height: 18px,
+  layout: {stack: {align-items: .center, item-gap: 4px}},
+  fill: #000000a6,
+  corner-radius: len.radius.pill,
+  padding: [0px, 6px, 0px, 5px],
+  children: [play, time],
+
+  play = asset {
+    width: 9px,
+    height: 9px,
+    fill: .white,
+    contents: playSvg
+  }
+
+  time = text {
+    fill: .white,
+    contents: "0:07",
+    font-size: 11
+  }
+}
+
 // The images waiting to be sent, above the text.
 tray = frame {
   width: 100%,
@@ -97,7 +154,7 @@ tray = frame {
 
 thumb = frame {
   left: 0px,
-  top: 800px,
+  top: 1000px,
   width: 88px,
   height: 56px,
   border: color.palette.line,
@@ -133,10 +190,10 @@ thumb = frame {
   }
 }
 
-// Picks images from disk. Sits first in the composer's bar.
+// Picks images and videos from disk. Sits first in the composer's bar.
 attach = frame {
   left: 200px,
-  top: 800px,
+  top: 1000px,
   width: 26px,
   height: 26px,
   layout: {stack: {justify-content: .center, align-items: .center}},

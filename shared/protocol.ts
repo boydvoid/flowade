@@ -543,7 +543,16 @@ export type NoticeKind = z.infer<typeof NoticeKind>;
 export const Decision = z.enum(["allowOnce", "always", "deny"]);
 export type Decision = z.infer<typeof Decision>;
 
-/** An image sent with a message, kept in FlowADE's data folder. */
+/** What an agent gets of a video, as it only takes images: some of its frames, and when in it they are. */
+export const VideoStills = z.object({
+  /** The name the file had. */
+  name: z.string(),
+  seconds: z.number(),
+  stills: z.array(z.object({ path: z.string(), mime: z.string(), at: z.number() })),
+});
+export type VideoStills = z.infer<typeof VideoStills>;
+
+/** An image or a video sent with a message, kept in FlowADE's data folder. */
 export const Attachment = z.object({
   id: z.string(),
   /** Absolute path of FlowADE's copy. */
@@ -551,6 +560,8 @@ export const Attachment = z.object({
   mime: z.string(),
   width: z.number().nullable(),
   height: z.number().nullable(),
+  /** Only a video has it. */
+  video: VideoStills.optional(),
 });
 export type Attachment = z.infer<typeof Attachment>;
 
@@ -1538,10 +1549,15 @@ export const methods = {
     params: z.object({ data: z.string(), mime: z.string() }),
     result: Attachment,
   },
-  /** Copies an image file that was dropped or picked, made smaller when it's very large. */
+  /** Copies an image or video file that was dropped or picked. A very large image is made smaller. The app takes the stills of a video. */
   "attachments.import": {
     params: z.object({ path: z.string() }),
     result: Attachment,
+  },
+  /** Lets go of a copy that no message has, such as a video that can't be read. */
+  "attachments.remove": {
+    params: z.object({ path: z.string() }),
+    result: z.object({}),
   },
   /** An attachment's bytes, to show it. Only FlowADE's own copies can be read. */
   "attachments.read": {
@@ -1560,7 +1576,7 @@ export const methods = {
         /** The effort for this message and the ones after it. Left out keeps the thread's. */
         effort: Effort.nullable().optional(),
       })
-      .refine((p) => p.text.trim() || p.images?.length, "A message needs text or an image"),
+      .refine((p) => p.text.trim() || p.images?.length, "A message needs text or an attachment"),
     result: z.object({}),
   },
   "threads.respond": {
