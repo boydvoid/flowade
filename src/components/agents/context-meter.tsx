@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, FoldVertical } from "lucide-react";
 import { canCompact, compactTakesNote, tokenCount, type ItemOf, type Thread } from "@shared/protocol";
-import { usePopShift } from "@/components/menu";
+import { REACH, usePopShift, useToggle } from "@/components/menu";
 import { toast } from "@/components/overlays";
 import { Button } from "@/components/ui";
 import { hostCall } from "@/lib/host";
@@ -29,6 +29,7 @@ export function useCompact() {
 
 export function ContextMeter({ thread, compacting }: { thread: Thread; compacting: boolean }) {
   const [open, setOpen] = useState(false);
+  const toggle = useToggle(open, setOpen);
   const [keep, setKeep] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const shift = usePopShift(ref, open, "right", WIDTH);
@@ -67,8 +68,8 @@ export function ContextMeter({ thread, compacting }: { thread: Thread; compactin
         title="Context"
         aria-label={`Context${label ? `, ${label}${percent ? " full" : " tokens"}` : ""}`}
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className={`flex h-6 shrink-0 items-center gap-1.5 rounded-xs px-1.5 text-[12px] tabular-nums hover:bg-fill ${nearly ? "text-warn" : "text-ink-2"}`}
+        onClick={toggle}
+        className={`${REACH} flex h-6 shrink-0 items-center gap-1.5 rounded-xs px-1.5 text-[12px] tabular-nums hover:bg-fill ${nearly ? "text-warn" : "text-ink-2"}`}
       >
         <Ring share={share ?? 0} busy={compacting} />
         {label && <span className="in-data-[tight~=meter]:hidden">{label}</span>}
@@ -76,7 +77,7 @@ export function ContextMeter({ thread, compacting }: { thread: Thread; compactin
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ ...pop.initial, y: 4 }}
+            initial={{ ...pop.initial, opacity: 1, y: 4 }}
             animate={pop.animate}
             exit={{ ...pop.exit, y: 2 }}
             transition={pop.transition}
