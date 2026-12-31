@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArchiveRestore, Check, ChevronRight } from "lucide-react";
 import { create } from "zustand";
 import { canFinish, PERSONAL_PROJECT, type Project, type Thread } from "@shared/protocol";
+import { modelName, shortName } from "@/components/agents/composer";
 import { StatusMark } from "@/components/agents/parts";
 import { ItemMenu, MoreButton, useFocusAfterMenu } from "@/components/item-menu";
 import { TileOf, useInOrder } from "@/components/project-pick";
@@ -14,7 +15,8 @@ import { useClosedFolders } from "@/lib/folders";
 import { ease, spring } from "@/lib/motion";
 import { usePanels } from "@/lib/panels";
 import { useApp } from "@/lib/store";
-import { ago, continuedUnseen, useFinishedOpen, useFinishThread, useThreads } from "@/lib/threads";
+import { useProviders } from "@/lib/providers";
+import { ago, continuedUnseen, useFinishedOpen, useFinishThread, useModels, useThreads } from "@/lib/threads";
 
 /** The threads as shown, in order, for ⌥⌘↑ and ⌥⌘↓. */
 const useListOrder = create<{ ids: string[] }>(() => ({ ids: [] }));
@@ -174,8 +176,18 @@ function ThreadFamily({ thread, subs }: { thread: Thread; subs: Thread[] }) {
 /** How rows move to a new place. The gap a finished thread leaves closes once its name has faded. */
 const useGlide = () => (useHops((hops) => Object.keys(hops).length > 0) ? { ...spring, delay: 0.1 } : spring);
 
+/** "Claude Opus 5.6", as the box you write in has it, and who is next when another agent takes over. */
+function useAgentOf({ providerId, model, next }: Thread): string {
+  const providers = useProviders().data?.providers;
+  const named = (id: string) => providers?.find((p) => p.id === id);
+  const provider = named(providerId);
+  const models = useModels(provider?.state === "connected" || provider?.state === "unknown" ? providerId : null).data;
+  const agent = [shortName(provider, providerId), modelName(models, model)].filter(Boolean).join(" ");
+  return next ? `${agent}, then ${shortName(named(next.providerId), next.providerId)}` : agent;
+}
+
 /**
- * One thread: its mark, its name, and how long ago it moved. Right-click, or the … that takes the time's
+ * One thread: its mark, its name with the model it is on, and how long ago it moved. Right-click, or the … that takes the time's
  * place on hover, opens its menu. `of`: whether it says which project it is in, where that isn't over it.
  */
 function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean; /** Its folded sub threads. */ count?: ReactNode }) {
@@ -184,6 +196,7 @@ function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean
   const glide = useGlide();
   const renaming = useRenaming((s) => s.key === thread.id);
   const current = usePanels((s) => s.chat.threadId === thread.id);
+  const agent = useAgentOf(thread);
   const menu = () => threadMenu(thread);
   const quick = thread.finishedAt
     ? { title: "Move out of Finished", icon: ArchiveRestore, run: () => finish.mutate({ id: thread.id, finished: false }) }
@@ -198,6 +211,8 @@ function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean
         transition={glide}
         data-row={`thread:${thread.id}`}
         data-current={current || undefined}
+        data-tall={!of || undefined}
+        title={of ? agent : undefined}
         role="button"
         tabIndex={0}
         style={{ paddingLeft: "var(--start, 8px)" }}
@@ -217,7 +232,14 @@ function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean
         {renaming ? (
           <RenameField id={thread.id} title={thread.title} />
         ) : (
-          <span className={`relative min-w-0 flex-1 truncate text-[12.5px] ${thread.status === "needsYou" ? "font-medium text-ink" : ""}`}>{thread.title}</span>
+          <span className="relative flex min-w-0 flex-1 flex-col">
+            <span className={`truncate text-[12.5px] leading-[1.35] ${thread.status === "needsYou" ? "font-medium text-ink" : ""}`}>{thread.title}</span>
+            {!of && (
+              <span title={agent} className="truncate text-[11px] leading-[1.3] font-normal text-ink-3">
+                {agent}
+              </span>
+            )}
+          </span>
         )}
         {count}
         {(of || continuedUnseen(thread)) && (
