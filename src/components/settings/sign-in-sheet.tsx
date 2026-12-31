@@ -83,7 +83,7 @@ export function SignInSheet({ provider, onClose }: { provider: Provider; onClose
         idRef.current = info.id;
         setStarted(info);
       })
-      .catch((e) => setError(String(e)));
+      .catch((failure: Error) => setError(failure.message));
 
     return () => {
       disposed = true;

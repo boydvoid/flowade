@@ -178,7 +178,7 @@ async function start(id: string, session: Session) {
     void invoke("pty_resize", { id: pty, cols: term.cols, rows: term.rows }).catch(() => {});
   } catch (error) {
     channel.close();
-    if (!session.closed) failed(`Couldn't open a shell: ${String(error)}.`);
+    if (!session.closed) failed(`Couldn't open a shell: ${(error as Error).message}.`);
   }
 }
 

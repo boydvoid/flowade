@@ -307,7 +307,7 @@ function Live({ artifact, noteId, onRemove }: { artifact: Artifact; noteId: stri
           {hooks?.type === "trust" && (
             <TrustHooks item={hooks} agentName={provider ?? "The agent"} onTrust={(itemId, may) => trust.mutateAsync({ itemId, trust: may })} />
           )}
-          {trust.error && <p className="m-0 text-[12.5px] text-bad select-text">{String(trust.error)}</p>}
+          {trust.error && <p className="m-0 text-[12.5px] text-bad select-text">{trust.error.message}</p>}
           {running && !built && !hooks && (
             <div className="flex flex-col gap-2 rounded-control bg-sunken p-3">
               <div className="h-2 w-full animate-pulse rounded-full bg-fill-strong" />

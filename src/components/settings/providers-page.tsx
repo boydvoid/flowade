@@ -28,7 +28,7 @@ export function ProvidersPage() {
   }, []);
 
   const scanning = providers.isFetching || rescan.isPending;
-  const error = hostDown ?? (providers.error ? String(providers.error) : null);
+  const error = hostDown ?? providers.error?.message;
 
   return (
     <>

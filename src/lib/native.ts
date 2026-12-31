@@ -4,16 +4,15 @@ import type { Bridge } from "../../desktop/preload";
 
 const bridge = () => {
   const found = (globalThis as { flowade?: Bridge }).flowade;
-  // eslint-disable-next-line no-throw-literal
-  if (!found) throw "This only works in the FlowADE app";
+  if (!found) throw new Error("This only works in the FlowADE app");
   return found;
 };
 
-/** Calls the desktop app. What goes wrong is thrown as text to show. */
+/** Calls the desktop app. What goes wrong is thrown as an error whose message is for the person. */
 export async function invoke<T = void>(command: string, args: Record<string, unknown> = {}): Promise<T> {
   const sent = Object.fromEntries(Object.entries(args).map(([key, value]) => [key, value instanceof Channel ? value.id : value]));
   const reply = await bridge().invoke(command, sent);
-  if (!reply.ok) throw reply.error;
+  if (!reply.ok) throw new Error(reply.error);
   return reply.value as T;
 }
 

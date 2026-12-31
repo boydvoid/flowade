@@ -105,7 +105,7 @@ export function ExternalPage() {
       {external.error && (
         <div className="flex items-center gap-2 rounded-card bg-bad-soft px-3.5 py-2.5 text-bad">
           <AlertTriangle size={15} strokeWidth={1.75} />
-          <span className="flex-1">{String(external.error)}</span>
+          <span className="flex-1">{external.error.message}</span>
         </div>
       )}
 
