@@ -1,0 +1,65 @@
+<!-- One thing in a list on a phone, tall enough for a thumb: a mark, its name, a line about it, and when. state: strong when it waits on you, or current. -->
+<style>
+  .touch-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 7px 14px;
+    border-radius: 14px;
+    color: var(--ink);
+  }
+  .touch-row:active,
+  .touch-row.current {
+    background: var(--fill-strong);
+  }
+  .touch-row > .icon {
+    --size: 18px;
+    color: var(--ink-2);
+  }
+  .touch-row .face,
+  .touch-row .face > svg {
+    width: 21px;
+    height: 21px;
+  }
+  .touch-row > span:not([class]) {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .touch-row b,
+  .touch-row small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .touch-row b {
+    font-weight: 450;
+  }
+  .touch-row.strong b {
+    font-weight: 620;
+  }
+  .touch-row small {
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .touch-row small:empty,
+  .touch-row time:empty {
+    display: none;
+  }
+  .touch-row time {
+    flex: none;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<button class="touch-row {state}" data-to="{to}"><slot name="mark"><Icon name="{icon|note}" /></slot><span><b><slot></slot></b><small>{about}</small></span><slot name="end"></slot><time>{time}</time></button>
+
+<examples>
+  <example name="A thread at work" width="360"><TouchRow about="Drawing Compare" time="now"><Face slot="mark" is="working" />Pairing on iPhone</TouchRow></example>
+  <example name="It needs you" width="360"><TouchRow state="strong" about="Wants to run a command" time="8m"><Face slot="mark" is="needs-you" />Rename release script</TouchRow></example>
+  <example name="A note" width="360"><TouchRow time="2h">Remote pairing</TouchRow></example>
+</examples>

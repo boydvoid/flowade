@@ -1,0 +1,120 @@
+<!-- Changes the thread a chat is on, from the chat itself. It opens from the thread's name. Its Rows are the threads of the project, with the open one current.
+     Typing narrows them, the arrow keys move, Return takes one and Esc closes it. text is what is typed.
+     It tells what is around it with the events pick-thread, with the Row as its detail, new-thread and close-menu. -->
+<style>
+  .thread-menu {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 320px;
+    max-width: 100%;
+    max-height: 320px;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+  }
+  .thread-menu[hidden] {
+    display: none;
+  }
+  .thread-menu > .input {
+    box-sizing: border-box;
+    flex: none;
+    height: 32px;
+    padding: 0 8px;
+    border-color: transparent;
+    outline: none;
+    background: none;
+  }
+  .thread-menu > hr {
+    flex: none;
+    width: calc(100% + 8px);
+    height: 1px;
+    margin: 4px -4px;
+    border: 0;
+    background: var(--line);
+  }
+  .thread-menu-rows {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .thread-menu-rows .row {
+    box-sizing: border-box;
+  }
+  .thread-menu-rows .row[hidden] {
+    display: none;
+  }
+  /* Here a thread is only picked, so its time stays and there is no menu. */
+  .thread-menu-rows .row :is(.more, .quick) {
+    display: none !important;
+  }
+  .thread-menu-rows .row:is(:hover, .hovered) time {
+    display: block;
+  }
+  .thread-menu > .none {
+    margin: 0;
+    padding: 5px 8px;
+    color: var(--ink-3);
+  }
+  .thread-menu > .menu-item {
+    flex: none;
+  }
+</style>
+
+<div class="thread-menu" role="dialog" aria-label="Change the thread" hidden="{hidden}">
+  <Input icon="search" value="{text}" hint="Find a thread" label="Find a thread" />
+  <hr />
+  <div class="thread-menu-rows"><slot></slot></div>
+  <p class="none" hidden>No thread is called that</p>
+  <hr />
+  <MenuItem icon="plus">New thread</MenuItem>
+</div>
+
+<script>
+for (const menu of document.querySelectorAll(".thread-menu")) {
+  const field = menu.querySelector("input");
+  const none = menu.querySelector(".none");
+  const tell = (what, detail) => menu.dispatchEvent(new CustomEvent(what, { detail }));
+  const shown = () => [...menu.querySelectorAll(".row:not([hidden])")];
+  const light = (row) => {
+    menu.querySelectorAll(".row.hovered").forEach((other) => other.classList.remove("hovered"));
+    row?.classList.add("hovered");
+    row?.scrollIntoView({ block: "nearest" });
+  };
+  const narrow = () => {
+    const typed = field.value.trim().toLowerCase();
+    for (const row of menu.querySelectorAll(".row")) row.hidden = !row.querySelector(".name").textContent.toLowerCase().includes(typed);
+    none.hidden = shown().length > 0;
+    light(typed ? shown()[0] : null);
+  };
+  field.addEventListener("input", narrow);
+  menu.addEventListener("keydown", (event) => {
+    const rows = shown();
+    const at = rows.findIndex((row) => row.classList.contains("hovered"));
+    if (event.key === "ArrowDown") light(rows[(at + 1) % rows.length]);
+    else if (event.key === "ArrowUp") light(rows.at(at < 0 ? -1 : at - 1));
+    else if (event.key === "Enter" && event.target === field) rows[at] && tell("pick-thread", rows[at]);
+    else if (event.key === "Escape") tell("close-menu");
+    else return;
+    // Return on a button presses it. The rest is only for the menu.
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  menu.addEventListener("click", ({ target }) => {
+    const row = target.closest(".row");
+    if (row) tell("pick-thread", row);
+    else if (target.closest(".menu-item")) tell("new-thread");
+  });
+  if (field.value) narrow();
+}
+</script>
+
+<examples>
+  <example name="The project's threads" width="320"><ThreadMenu><Row time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row><Row time="now" state="current"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row><Row time="2h"><Face slot="mark" is="done" />Write up pairing</Row><Row time="2d"><Face slot="mark" is="failed" />Sign the Windows build</Row></ThreadMenu></example>
+  <example name="Typing" width="320"><ThreadMenu text="code"><Row time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row><Row time="now" state="current"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ThreadMenu></example>
+  <example name="Nothing matches" width="320"><ThreadMenu text="zebra"><Row time="now" state="current"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ThreadMenu></example>
+</examples>

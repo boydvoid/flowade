@@ -22,23 +22,28 @@ export function saidIn(html: string): string {
     .trim();
 }
 
+/** The comment a file starts with, which says what it is for. A page has its title before it. */
+export const aboutIn = (html: string): string =>
+  /^\s*(?:<!doctype[^>]*>|<html\b[^>]*>|<head\b[^>]*>|<title>[^<]*<\/title>|\s)*<!--([\s\S]*?)-->/i.exec(html)?.[1]?.replace(/\s+/g, " ").trim() ?? "";
+
 /** Reads what pages say, each again only once its file changed. */
 export class DesignText {
-  private files = new Map<string, { stamp: string; text: string; at: string }>();
+  private files = new Map<string, { stamp: string; text: string; about: string; at: string }>();
 
-  /** `at` is when the file last changed. A file that is gone says nothing. */
-  read(file: string): { text: string; at: string } {
+  /** `about` is the comment it starts with, and `at` when the file last changed. A file that is gone says nothing. */
+  read(file: string): { text: string; about: string; at: string } {
     try {
       const { mtime, mtimeMs, size } = statSync(file);
       const stamp = `${mtimeMs}:${size}`;
       const known = this.files.get(file);
       if (known?.stamp === stamp) return known;
-      const read = { stamp, text: size > 1_000_000 ? "" : saidIn(readFileSync(file, "utf8")), at: mtime.toISOString() };
+      const html = size > 1_000_000 ? "" : readFileSync(file, "utf8");
+      const read = { stamp, text: saidIn(html), about: aboutIn(html), at: mtime.toISOString() };
       this.files.set(file, read);
       return read;
     } catch {
       this.files.delete(file);
-      return { text: "", at: "" };
+      return { text: "", about: "", at: "" };
     }
   }
 }

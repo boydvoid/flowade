@@ -13,6 +13,7 @@ import { fly, useHops } from "@/lib/finish-hop";
 import { useClosedFolders } from "@/lib/folders";
 import { ease, spring } from "@/lib/motion";
 import { usePanels } from "@/lib/panels";
+import { useApp } from "@/lib/store";
 import { ago, continuedUnseen, useFinishedOpen, useFinishThread, useThreads } from "@/lib/threads";
 
 /** The threads as shown, in order, for ⌥⌘↑ and ⌥⌘↓. */
@@ -52,14 +53,19 @@ export function Groups({ Group, always }: { Group: React.ComponentType<GroupProp
   const threads = useThreads().data;
   const isOpen = (id: string) => !closed.includes(foldKey(id));
   const listed = projects.filter((p) => p.id !== PERSONAL_PROJECT || always(p.id) || threads?.some((t) => t.projectId === PERSONAL_PROJECT && !t.finishedAt));
-  const order = listed.filter((p) => isOpen(p.id)).flatMap((p) => currentIn(threads, p.id).map((t) => t.id)).join(",");
+  const order = listed
+    .filter((p) => isOpen(p.id))
+    .flatMap((p) => familiesIn(threads, p.id).flatMap(({ thread, subs }) => [thread.id, ...(isOpen(thread.id) ? subs.map((t) => t.id) : [])]))
+    .join(",");
   useEffect(() => useListOrder.setState({ ids: order ? order.split(",") : [] }), [order]);
 
   // The thread the person goes to is brought out of a project that is folded.
   const at = usePanels((s) => s.chat.threadId);
   const was = useRef(at);
   const goingTo = useRef(false);
-  const owner = threads?.find((t) => t.id === at)?.projectId;
+  const shown = threads?.find((t) => t.id === at);
+  const owner = shown?.projectId;
+  const parent = shown?.parentId;
   useEffect(() => {
     if (was.current !== at) goingTo.current = at !== null;
     was.current = at;
@@ -67,7 +73,8 @@ export function Groups({ Group, always }: { Group: React.ComponentType<GroupProp
     if (!goingTo.current || !owner) return;
     goingTo.current = false;
     setOpen(foldKey(owner), true);
-  }, [at, owner, setOpen]);
+    if (parent) setOpen(foldKey(parent), true);
+  }, [at, owner, parent, setOpen]);
   // So is one that is being named.
   const naming = useRenaming((s) => s.key);
   useEffect(() => {
@@ -103,13 +110,65 @@ export const RANK: Record<Thread["status"], number> = {
 const currentIn = (threads: Thread[] | undefined, projectId: string) =>
   (threads ?? []).filter((t) => t.projectId === projectId && !t.finishedAt).sort((a, b) => RANK[a.status] - RANK[b.status] || b.updatedAt.localeCompare(a.updatedAt));
 
+/** The same, each with its sub threads. One whose parent isn't listed, such as a finished one, stands on its own. */
+export function familiesIn(threads: Thread[] | undefined, projectId: string) {
+  const current = currentIn(threads, projectId);
+  const ids = new Set(current.map((t) => t.id));
+  const isSub = (t: Thread) => t.parentId !== null && ids.has(t.parentId);
+  return current.filter((t) => !isSub(t)).map((thread) => ({ thread, subs: current.filter((t) => t.parentId === thread.id) }));
+}
+
 function Threads({ projectId }: { projectId: string }) {
   useTick();
   const threads = useThreads();
-  const current = currentIn(threads.data, projectId);
+  const current = familiesIn(threads.data, projectId);
   if (threads.isLoading) return null;
   if (!current.length) return <p className="m-0 pt-1 pr-2 pb-1.5 pl-[34px] text-[12.5px] text-ink-3">No threads yet</p>;
-  return current.map((thread) => <ThreadRow key={thread.id} thread={thread} />);
+  return current.map(({ thread, subs }) => <ThreadFamily key={thread.id} thread={thread} subs={subs} />);
+}
+
+/** A thread with its sub threads under it, which its arrow folds (design/components/ThreadFamily.html). */
+function ThreadFamily({ thread, subs }: { thread: Thread; subs: Thread[] }) {
+  const open = !useClosedFolders((s) => s.closed.includes(foldKey(thread.id)));
+  const setOpen = useClosedFolders((s) => s.setOpen);
+  const chatIsNew = usePanels((s) => s.chat.threadId === null && s.project === thread.projectId);
+  const begins = useApp((s) => s.subOf === thread.id) && chatIsNew;
+  if (!subs.length && !begins) return <ThreadRow thread={thread} />;
+  const shown = open || begins;
+  const asks = subs.filter((t) => t.status === "needsYou").length;
+  const many = `${subs.length} sub thread${subs.length === 1 ? "" : "s"}`;
+  return (
+    <div className="thread-family">
+      <button type="button" className="family-fold" aria-expanded={shown} aria-label={`Sub threads of ${thread.title}`} title={shown ? "Fold its sub threads" : "Show its sub threads"} onClick={() => setOpen(foldKey(thread.id), !open)}>
+        <ChevronRight size={11} strokeWidth={2} />
+      </button>
+      <ThreadRow
+        thread={thread}
+        count={
+          !shown && (
+            <span className="family-count" data-asks={asks > 0 || undefined} title={asks ? `${asks} of its sub threads need${asks === 1 ? "s" : ""} you` : many}>
+              {asks || subs.length}
+            </span>
+          )
+        }
+      />
+      {shown && (
+        <div className="family-children" role="group" aria-label="Sub threads">
+          {begins && (
+            <div data-row data-current className="beginning flex items-center gap-2">
+              <span className="relative flex shrink-0 scale-[0.87]">
+                <StatusMark status="idle" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[12.5px]">New sub thread</span>
+            </div>
+          )}
+          {subs.map((sub) => (
+            <ThreadRow key={sub.id} thread={sub} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** How rows move to a new place. The gap a finished thread leaves closes once its name has faded. */
@@ -119,7 +178,7 @@ const useGlide = () => (useHops((hops) => Object.keys(hops).length > 0) ? { ...s
  * One thread: its mark, its name, and how long ago it moved. Right-click, or the … that takes the time's
  * place on hover, opens its menu. `of`: whether it says which project it is in, where that isn't over it.
  */
-function ThreadRow({ thread, of = false }: { thread: Thread; of?: boolean }) {
+function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean; /** Its folded sub threads. */ count?: ReactNode }) {
   const threadMenu = useThreadMenu();
   const finish = useFinishThread();
   const glide = useGlide();
@@ -160,6 +219,7 @@ function ThreadRow({ thread, of = false }: { thread: Thread; of?: boolean }) {
         ) : (
           <span className={`relative min-w-0 flex-1 truncate text-[12.5px] ${thread.status === "needsYou" ? "font-medium text-ink" : ""}`}>{thread.title}</span>
         )}
+        {count}
         {(of || continuedUnseen(thread)) && (
           <span className="relative flex shrink-0 items-center gap-1.5">
             {/* Work came in from Claude Code or Codex since it was last opened. */}

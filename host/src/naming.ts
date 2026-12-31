@@ -12,7 +12,7 @@ const cut = (text: string) => (text.length > EACH ? `${text.slice(0, EACH)}…` 
 export function namingText(thread: Pick<Thread, "pin">, items: Item[], late = false): string {
   const said = items.flatMap((item) =>
     item.type === "user"
-      ? [`Person: ${cut(item.text.trim()) || "(only an image)"}`]
+      ? [`${item.from ? "Another agent" : "Person"}: ${cut(item.text.trim()) || "(only an image)"}`]
       : item.type === "text" && item.text.trim()
         ? [`Agent: ${cut(item.text.trim())}`]
         : [],

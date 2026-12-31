@@ -184,6 +184,53 @@
   background: var(--body);
   font-weight: 600;
 }
+/* A thread with its sub threads under it. */
+.modes-window .thread-family { position: relative; }
+.modes-window .family-children {
+  --start: 42px;
+  position: relative;
+
+  /* From the parent's mark down to the last one. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 8px 34px;
+    border-left: 1px solid var(--line-strong);
+    pointer-events: none;
+  }
+}
+.modes-window .family-fold {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--corner-small, 5px);
+  color: var(--ink-3);
+  outline: none;
+
+  &:is(:hover, :focus-visible) { background: var(--fill); color: var(--ink); }
+  > svg { transition: rotate 0.15s; }
+  &[aria-expanded="true"] > svg { rotate: 90deg; }
+}
+.modes-window .family-count {
+  position: relative;
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+
+  &[data-asks] { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+}
 
 /* ── The modes ── */
 .modes-window > .modes {
@@ -323,6 +370,11 @@
   min-height: 0;
   border-right: 1px solid var(--line);
 }
+/* Where a design would have too little room beside its list, its name's menu and ⌘K still have them all. */
+.modes-window .mode:has(> div > .designs) { container: mode / inline-size; }
+@container mode (width < 640px) {
+  .modes-window .designs { display: none; }
+}
 .modes-window .page-tabs {
   display: flex;
   align-items: center;
@@ -404,11 +456,54 @@
   gap: 8px;
   flex: none;
   height: 44px;
-  padding: 0 10px 0 20px;
+  padding: 0 10px 0 12px;
 
-  > strong { flex: 1; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   > button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--corner-control); color: var(--ink-3); outline: none; }
   > button:is(:hover, :focus-visible) { background: var(--fill); color: var(--ink); }
+}
+/* The thread's name, and the list it opens (design/components/ThreadMenu.html). The list stays inside the small chat, however low that is. */
+.thread-name {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  > button { display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 8px; border-radius: var(--corner-control); outline: none; }
+  > button:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--fill); }
+  > button > strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  > button > svg { flex: none; color: var(--ink-3); }
+}
+.thread-menu {
+  position: absolute;
+  z-index: 30;
+  top: 40px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-width: calc(100% - 24px);
+  max-height: min(320px, 100% - 52px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--corner-card);
+  background: var(--lifted);
+  box-shadow: var(--shadow-sheet);
+  font-size: 12.5px;
+  transform-origin: top left;
+
+  > label { display: flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 12px; border-bottom: 1px solid var(--line); color: var(--ink-3); }
+  input { flex: 1; min-width: 0; background: none; color: var(--ink); outline: none; user-select: text; }
+  input::placeholder { color: var(--ink-3); }
+  .rows { min-height: 0; padding: 4px; overflow-y: auto; }
+  .new { flex: none; padding: 4px; border-top: 1px solid var(--line); }
+  button { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; padding: 0 8px; border-radius: var(--corner-control); color: var(--ink-2); text-align: left; outline: none; }
+  button:is(:hover, :focus-visible, [data-active]) { background: var(--fill); }
+  button[aria-current] { background: var(--fill-strong); color: var(--ink); }
+  button[data-asks] { color: var(--ink); font-weight: 500; }
+  button[data-sub] { padding-left: 26px; }
+  .new button { color: var(--ink); }
+  .new svg { color: var(--ink-3); }
+  time { flex: none; color: var(--ink-3); font-size: 11px; font-weight: 400; }
+  p { margin: 0; padding: 5px 8px; color: var(--ink-3); }
 }
 /* Only the words, until you write. The room around them is the mode's: a web page would be taken away for what is over it. */
 [data-modes-box][data-small]:not([data-open]) {

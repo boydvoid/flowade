@@ -2,8 +2,9 @@
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { shownPath } from "@/lib/designs";
-import { openLink, readLink } from "@/lib/links";
+import { openLink } from "@/lib/links";
 import { useProjectId } from "@/lib/panels";
+import { readLink } from "@/lib/read-link";
 
 const components: Components = { a: Anchor };
 /** Keeps links to files, which look like an unknown scheme when they end in a line, "app.ts:12". */

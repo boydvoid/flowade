@@ -19,11 +19,12 @@ import { ease, spring, springEasing, springTime } from "@/lib/motion";
 import { useNotes } from "@/lib/notes";
 import { usePanels, useProjectId } from "@/lib/panels";
 import { useProviders } from "@/lib/providers";
-import { chipFor, takeChips, toFilters, useReveal, useSearch, withChip, type Chip } from "@/lib/search";
+import { afterMeaning, BEFORE_MEANING, chipFor, designHitKey, takeChips, toFilters, useMeaning, useReveal, useSearch, withChip, type Chip, type DesignHit } from "@/lib/search";
 import { sections } from "@/lib/sections";
 import { useApp } from "@/lib/store";
 import { ago, useBranches, useProjects, useThreads } from "@/lib/threads";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui";
 import { projectName, TileOf } from "@/components/project-pick";
 import { FilterMenu, Marked, Preview, queryWords, ResultRow, type FilterOption } from "./search-parts";
 
@@ -114,6 +115,14 @@ function JumpSheet() {
   const words = (partial ? input.slice(0, input.length - partial.length) : input).trim();
   const filters = useMemo(() => toFilters(chips), [chips]);
   const search = useSearch(words, everywhere ? null : projectId, kind, filters);
+
+  // On the Designs tab a model also looks for what is meant. The filters are about words and dates, so not with those.
+  // It is only told about the project that is open, also when the words are looked for everywhere.
+  const plainDesigns = useMemo(
+    () => (kind === "design" && projectId && !chips.length && !search.isPlaceholderData ? search.data?.hits.filter((hit): hit is DesignHit => hit.kind === "design") : undefined),
+    [kind, projectId, chips, search.data, search.isPlaceholderData],
+  );
+  const meaning = useMeaning(words, projectId, plainDesigns, "jump");
 
   const filterOptions = useMemo<FilterOption[]>(() => {
     const option = (group: string, label: string, token: string): FilterOption | null => {
@@ -225,19 +234,29 @@ function JumpSheet() {
       ].slice(0, 3);
       for (const go of places) out.push({ key: go.key, group: "Go to", hit: null, go });
     }
-    for (const hit of search.data?.hits ?? []) out.push({ key: hitKey(hit), group: GROUP_LABELS[hit.kind], hit });
+    const add = (hits: SearchHit[], group?: string) => out.push(...hits.map((hit) => ({ key: hitKey(hit), group: group ?? GROUP_LABELS[hit.kind], hit })));
+    if (plainDesigns && meaning.hits.length) {
+      add(plainDesigns.slice(0, BEFORE_MEANING));
+      add(meaning.hits, "By meaning");
+      add(afterMeaning(plainDesigns, meaning.hits), "More designs");
+    } else add(search.data?.hits ?? []);
     return out;
-  }, [searching, kind, words, search.data, focusArea]);
+  }, [searching, kind, words, search.data, plainDesigns, meaning.hits, focusArea]);
 
   const count = searching ? rows.length : jumpItems.length;
   const counts = search.data?.counts;
   const current = rows[index];
   /** Nothing matches. Until the answer is there it isn't known. */
-  const none = words.length > 0 && rows.length === 0 && !search.isFetching;
+  const none = words.length > 0 && rows.length === 0 && !search.isFetching && !meaning.looking;
   feel.is = none ? "lost" : "rest";
   const selected = current?.hit ?? null;
 
   useEffect(() => setIndex(0), [words, kind, chips, everywhere]);
+  // What a model found comes in among the rows, and the chosen one stays the same.
+  const meant = meaning.hits.length;
+  useEffect(() => {
+    if (meant) setIndex((i) => (i >= BEFORE_MEANING ? i + meant : i));
+  }, [meant]);
   useEffect(() => {
     list.current?.querySelector(`[data-index="${index}"]`)?.scrollIntoView({ block: "nearest" });
   }, [index]);
@@ -362,6 +381,13 @@ function JumpSheet() {
     }
   };
 
+  /** Where what a model finds comes. */
+  const looking = meaning.looking && (
+    <p role="status" className="m-0 flex h-8 shrink-0 items-center gap-2 px-2.5 text-[11px] font-medium text-ink-3">
+      <Spinner />
+      Looking by meaning
+    </p>
+  );
   const qWords = queryWords(words);
   const total = counts ? Object.values(counts).reduce((sum, n) => sum + n, 0) : 0;
   const openLabel = selected?.kind === "message" || (selected?.kind === "file" && selected.line) ? "Open at the match" : "Open";
@@ -532,8 +558,10 @@ function JumpSheet() {
                           onChoose={(asFile) => choose(i, asFile)}
                         />
                       ) : null}
+                      {i === Math.min(rows.length, BEFORE_MEANING) - 1 && looking}
                     </div>
                   ))}
+                  {!rows.length && looking}
                 </div>
                 {/* A look at it, in a hollow of the body. */}
                 <div className={cn("mt-2.5 mr-3 mb-1 min-w-0 flex-1 overflow-y-auto [scrollbar-width:none] rounded-[12px] bg-sunken p-4.5", none && "hidden")}>
@@ -615,7 +643,7 @@ function hitKey(hit: SearchHit): string {
     case "note":
       return `note:${hit.noteId}`;
     case "design":
-      return `design:${hit.canvasId}:${hit.frameId ?? ""}`;
+      return designHitKey(hit);
     case "file":
       return `file:${hit.root}:${hit.path}:${hit.line ?? 0}`;
   }

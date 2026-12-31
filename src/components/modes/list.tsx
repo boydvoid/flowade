@@ -60,10 +60,14 @@ function ModeGroup({ project, open, onOpen, children }: GroupProps) {
   const newThread = useApp((s) => s.newThread);
   const openSettings = useApp((s) => s.openSettings);
   const projectMenu = useProjectMenu();
-  const count = (useThreads().data ?? []).filter((t) => t.projectId === project.id).length;
+  const threads = useThreads().data;
+  const count = (threads ?? []).filter((t) => t.projectId === project.id).length;
   const waiting = useWaitingByProject()[project.id] ?? 0;
   const on = usePanels((s) => s.project === project.id);
-  const begins = usePanels((s) => s.chat.threadId === null) && on;
+  const isNew = usePanels((s) => s.chat.threadId === null) && on;
+  // A new sub thread is under its parent.
+  const subOf = useApp((s) => s.subOf);
+  const begins = isNew && !threads?.some((t) => t.id === subOf && t.projectId === project.id && !t.finishedAt);
   const page = usePlaces((s) => s.page);
   const fresh = useFresh((s) => s.id === project.id);
   const section = useRef<HTMLElement>(null);

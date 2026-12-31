@@ -1,0 +1,37 @@
+<!-- A page or a component in ShownDesign, drawn small. In the app it is the page itself. Pressing it opens Design at it. wide="true" is one that is wider than it is tall. -->
+<style>
+  .shown-page {
+    flex: none;
+    width: 60px;
+    text-align: left;
+  }
+  .shown-page[data-wide="true"] {
+    width: 180px;
+  }
+  .shown-page > i {
+    display: block;
+    height: 124px;
+    border-radius: var(--radius-small);
+    background: linear-gradient(var(--line-strong) 0 0) 50% 34% / 46% 6px no-repeat, linear-gradient(var(--line) 0 0) 50% 44% / 62% 4px no-repeat, linear-gradient(var(--accent) 0 0) 50% 88% / 70% 9px no-repeat, var(--sunken);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .shown-page:hover > i {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .shown-page > span {
+    display: block;
+    overflow: hidden;
+    margin-top: 6px;
+    color: var(--ink-2);
+    font-size: 0.92em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+
+<button class="shown-page" data-wide="{wide}" title="{name}"><i></i><span>{name}</span></button>
+
+<examples>
+  <example name="Tall" width="120"><ShownPage name="Scan" /></example>
+  <example name="Wide" width="240"><ShownPage name="Checkout" wide="true" /></example>
+</examples>

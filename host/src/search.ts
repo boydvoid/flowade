@@ -53,10 +53,10 @@ export function ftsMatch(words: string[]): string {
 export const mark = markPlaces;
 
 export class Search {
-  private said = new DesignText();
   constructor(
     private store: Store,
     private designs: () => Canvas[] = () => [],
+    private said = new DesignText(),
   ) {}
 
   async query({ text, projectId, kind, filters }: Query): Promise<Result<"search.query">> {

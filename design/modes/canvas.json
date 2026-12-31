@@ -137,6 +137,33 @@
       "y": 4080,
       "width": 1440,
       "height": 900
+    },
+    {
+      "id": "pages/FindDesign.html",
+      "name": "16. The designs beside the open one",
+      "file": "pages/FindDesign.html",
+      "x": 0,
+      "y": 5100,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/FindByMeaning.html",
+      "name": "17. Found by meaning",
+      "file": "pages/FindByMeaning.html",
+      "x": 1560,
+      "y": 5100,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/SwitchThread.html",
+      "name": "18. Another thread, from the small chat",
+      "file": "pages/SwitchThread.html",
+      "x": 3120,
+      "y": 5100,
+      "width": 1440,
+      "height": 900
     }
   ]
 }

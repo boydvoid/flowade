@@ -1,0 +1,230 @@
+<!-- The designs, their pages and the components of a project, beside the one that is open in the Design mode, with a search over them.
+     Typing finds what has those words in its name or on it right away. When it is more than a name, a small model then looks for what is meant, and what it finds comes under "By meaning".
+     When many have the words, the first eight show, and a line says how many more there are, so what is meant is never far down.
+     query is what has been typed. is: looking while the model looks, or found (default) once it answered. project is whose designs they are: Shop has fewer. -->
+<style>
+  .design-finder {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  .design-finder > header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    height: 44px;
+    padding: 0 4px 0 10px;
+  }
+  .design-finder > header .input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border-color: transparent;
+    background: var(--fill);
+    font-size: 12.5px;
+  }
+  .design-finder > .rows-of {
+    flex: 1;
+    min-height: 0;
+    padding: 0 8px 128px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .design-finder .tree-head {
+    position: static;
+    margin-top: 0;
+    background: none;
+  }
+  .design-finder [data-shows="list"]:not([hidden]) > .tree-head ~ .tree-head {
+    margin-top: 10px;
+  }
+  .design-finder .hit {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: var(--radius-control);
+    font-size: 12.5px;
+  }
+  .design-finder .hit > .icon {
+    margin-top: 2px;
+    color: var(--ink-3);
+  }
+  .design-finder .hit strong {
+    font-weight: 400;
+  }
+  .design-finder .hit mark {
+    background: none;
+    color: inherit;
+    font-weight: 650;
+  }
+  .design-finder .hit:hover {
+    background: var(--fill);
+  }
+  .design-finder .hit.current {
+    background: var(--fill-strong);
+  }
+  .design-finder .part {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    margin: 6px 0 0;
+    padding: 0 8px;
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .design-finder .part .spinner {
+    width: 10px;
+    height: 10px;
+  }
+  .design-finder .none {
+    margin: 0;
+    padding: 6px 8px;
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+  .design-finder [hidden] {
+    display: none;
+  }
+</style>
+
+<div class="design-finder" data-query="{query}" data-is="{is|found}" data-project="{project|FlowADE}">
+  <header><Input icon="search" hint="Find a design" label="Find a design, page or component" /><IconButton icon="plus" title="New design" /></header>
+  <nav class="rows-of" aria-label="Designs">
+    <div data-shows="list" data-of="FlowADE">
+      <TreeHead title="Designs" count="3" />
+      <TreeRow icon="rows">All designs</TreeRow>
+      <TreeRow kind="design" icon="design" open="true">Mobile pairing</TreeRow>
+      <TreeRow icon="frame" depth="1">Scan</TreeRow>
+      <TreeRow icon="frame" depth="1" state="current">Compare</TreeRow>
+      <TreeRow icon="frame" depth="1">Paired</TreeRow>
+      <TreeRow kind="folder" icon="folder" open="false" count="2">Window</TreeRow>
+      <TreeHead title="Components" count="38" />
+      <TreeRow icon="palette">Styles</TreeRow>
+      <TreeRow icon="rows">All components</TreeRow>
+      <TreeRow kind="folder" icon="folder-open" open="true" count="3">Controls</TreeRow>
+      <TreeRow depth="1">Button</TreeRow>
+      <TreeRow depth="1">CodeField</TreeRow>
+      <TreeRow depth="1">Switch</TreeRow>
+      <TreeRow kind="folder" icon="folder" open="false" count="12">Lists</TreeRow>
+      <TreeRow kind="folder" icon="folder" open="false" count="8">Marks</TreeRow>
+    </div>
+    <div data-shows="list" data-of="Shop">
+      <TreeHead title="Designs" count="1" />
+      <TreeRow icon="rows">All designs</TreeRow>
+      <TreeRow kind="design" icon="design" open="true">Checkout</TreeRow>
+      <TreeRow icon="frame" depth="1" state="current">Cart</TreeRow>
+      <TreeRow icon="frame" depth="1">Pay</TreeRow>
+      <TreeHead title="Components" count="2" />
+      <TreeRow icon="palette">Styles</TreeRow>
+      <TreeRow icon="rows">All components</TreeRow>
+      <TreeRow>PayButton</TreeRow>
+      <TreeRow>Price</TreeRow>
+    </div>
+    <div data-shows="found" hidden>
+      <div class="plain"></div>
+      <p class="none">Nothing has those words.</p>
+      <h4 class="part looking"><Spinner />Looking by meaning</h4>
+      <div class="meant"><h4 class="part">By meaning</h4><div></div></div>
+    </div>
+  </nav>
+  <template data-of="hit"><button class="hit"><Icon name="frame" /><TwoLines detail=" "></TwoLines></button></template>
+</div>
+
+<script>
+{
+  // What there is, what it says, and what else it could be called, which stands in for the model here.
+  const THINGS = {
+    FlowADE: [
+      ["design", "Mobile pairing", "Design, 3 pages", "", "phone iphone connect"],
+      ["frame", "Scan", "Page in Mobile pairing", "Point the camera at your Mac", "pair phone camera connect screen"],
+      ["frame", "Compare", "Page in Mobile pairing", "Is it the same code?", "pair phone number check screen"],
+      ["frame", "Paired", "Page in Mobile pairing", "Your Mac is connected", "phone done screen"],
+      ["component", "Button", "Component in Controls", "Continue", "press"],
+      ["component", "CodeField", "Component in Controls", "", "pair phone digits number"],
+      ["component", "Switch", "Component in Controls", "", "on off setting"],
+    ],
+    Shop: [
+      ["design", "Checkout", "Design, 2 pages", "", "buy pay"],
+      ["frame", "Cart", "Page in Checkout", "Your cart", "basket things buy"],
+      ["frame", "Pay", "Page in Checkout", "Pay now", "card money buy"],
+      ["component", "PayButton", "Component", "", "money buy"],
+      ["component", "Price", "Component", "", "money cost"],
+    ],
+  };
+  const SMALL = /^(a|an|the|where|you|your|to|of|for|with|that|is|in|on|it|and)$/;
+
+  for (const root of document.querySelectorAll(".design-finder")) {
+    const one = (what) => root.querySelector(what);
+    const field = one("header input");
+    const lists = root.querySelectorAll('[data-shows="list"]');
+    let timer;
+
+    const hit = ([icon, name, detail], words) => {
+      const row = one('[data-of="hit"]').content.firstElementChild.cloneNode(true);
+      row.querySelector(".icon").className = `icon icon-${icon}`;
+      const title = row.querySelector("strong");
+      title.textContent = name;
+      for (const word of words) title.innerHTML = title.innerHTML.replace(new RegExp(`(${word.replace(/\W/g, "")})(?![^<]*>)`, "i"), "<mark>$1</mark>");
+      row.querySelector("small").textContent = detail;
+      return row;
+    };
+    const show = (looking) => {
+      const words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+      lists.forEach((list) => (list.hidden = words.length > 0 || list.dataset.of !== root.dataset.project));
+      one('[data-shows="found"]').hidden = !words.length;
+      const things = THINGS[root.dataset.project] ?? [];
+      const plain = things.filter(([, name, , says]) => words.every((word) => `${name} ${says}`.toLowerCase().includes(word)));
+      const telling = words.filter((word) => !SMALL.test(word));
+      const asks = telling.length > 1 || (!plain.length && telling.some((word) => word.length > 3));
+      const score = ([, name, , , meant]) => telling.filter((word) => `${name} ${meant}`.toLowerCase().includes(word)).length;
+      const meant = asks && !looking ? things.filter((thing) => !plain.includes(thing) && score(thing) > 1).toSorted((a, b) => score(b) - score(a)).slice(0, 4) : [];
+      one(".plain").replaceChildren(...plain.map((thing) => hit(thing, words)));
+      one(".meant > div").replaceChildren(...meant.map((thing) => hit(thing, [])));
+      one(".looking").hidden = !(asks && looking);
+      one(".meant").hidden = !meant.length;
+      one(".none").hidden = plain.length > 0 || meant.length > 0;
+    };
+    field.addEventListener("input", () => {
+      clearTimeout(timer);
+      show(true);
+      timer = setTimeout(show, 1400, false);
+    });
+    field.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      field.value = "";
+      field.blur();
+      show(false);
+    });
+    root.addEventListener("click", ({ target }) => {
+      const fold = target.closest(".fold");
+      if (fold) {
+        const open = fold.getAttribute("aria-expanded") !== "true";
+        fold.setAttribute("aria-expanded", open);
+        for (let row = fold.parentElement.nextElementSibling; row?.matches(".tree-row"); row = row.nextElementSibling) row.hidden = !open;
+        return;
+      }
+      const row = target.closest('.hit, .tree-row[data-kind="item"]');
+      if (!row) return;
+      root.querySelectorAll(".current").forEach((other) => other.classList.remove("current"));
+      row.classList.add("current");
+    });
+    field.value = root.dataset.query ?? "";
+    show(root.dataset.is === "looking");
+  }
+}
+</script>
+
+<examples>
+  <example name="Beside an open design" width="236"><div style="height: 520px"><DesignFinder /></div></example>
+  <example name="A name" width="236"><div style="height: 520px"><DesignFinder query="code" /></div></example>
+  <example name="Looking by meaning" width="236"><div style="height: 520px"><DesignFinder query="the screen where you pair a phone" is="looking" /></div></example>
+  <example name="Found by meaning" width="236"><div style="height: 520px"><DesignFinder query="the screen where you pair a phone" /></div></example>
+  <example name="Nothing" width="236"><div style="height: 520px"><DesignFinder query="invoice" /></div></example>
+</examples>

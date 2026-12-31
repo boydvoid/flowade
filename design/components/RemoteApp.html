@@ -1,0 +1,954 @@
+<!-- FlowADE on an iPad, an iPhone Duo and an iPhone, for the Mac it is paired with. One app, drawn for the iPad first. It takes away what there is no room for:
+     iPad: the window with modes as it is on the Mac (ModesWindow), with a list and what is open in it beside each other. On its side the threads are always there. Upright they come in from the left.
+     iPhone Duo, open: two pages with nothing on the fold. The thread is always on one of them. Beside it are all threads, or what the agent works on. The modes are at the edge, by the thumb.
+     iPhone Duo, closed, and iPhone: one thing at a time. The modes are at the edge on the short, wide Duo, and at the bottom on an iPhone.
+     What needs you comes first and is answered there. Pressing the agent's head puts the box away, as on the Mac.
+     at: home, thread, design, code, changes, notes or terminal. project and thread are where it begins. open: page (a design's page alone), file (a file's text), note, or diff. picked="true" has a part of the page picked. writing="true" has the keyboard out, and types is what is in the box. box="hidden" has the box away. link="offline" is when the Mac can't be reached. sheet: more, add, search, macs or settings. is: what the agent does, as in Alive. tall is its height, as in Device. -->
+<style>
+  .pa {
+    --project: var(--project-purple);
+    --who: light-dark(var(--project), color-mix(in srgb, var(--project) 52%, #ffffff));
+    --body: var(--surface);
+    --under: 78px;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    background: var(--chrome);
+  }
+  .pa[data-project="Shop"] { --project: var(--project-green); }
+  .pa[data-project="Field notes"] { --project: var(--project-blue); }
+  .pa[data-mode="terminal"][data-at="in"] { --body: color-mix(in srgb, var(--term) 91%, #ffffff); }
+  .pa[data-keys] { --under: 292px; }
+  .pa [hidden] { display: none !important; }
+  .pa .plus { color: var(--ok); }
+  .pa .minus { color: var(--bad); }
+  .pa .button { height: 42px; padding: 0 16px; border-radius: 12px; }
+  .pa .round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .pa .round:active { background: var(--fill-strong); }
+  .pa .round .icon { --size: 18px; }
+  .pa .round.back .icon { rotate: 180deg; }
+
+  /* ── Projects and threads ── */
+  .pa > .home,
+  .pa > .in {
+    position: absolute;
+    inset: 0;
+    transition: translate var(--spring-time) var(--spring), opacity 0.2s;
+  }
+  .pa[data-at="in"] > .home { translate: -28% 0; opacity: 0; pointer-events: none; }
+  .pa[data-at="home"] > .in { translate: 100% 0; pointer-events: none; }
+  .pa > .home {
+    padding: 58px 8px 190px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .pa .home > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 14px;
+  }
+  .pa .mac {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    font-size: 21px;
+    font-weight: 660;
+    letter-spacing: -0.01em;
+  }
+  .pa .mac::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .pa .mac > .icon { --size: 14px; color: var(--ink-3); }
+  .pa[data-link="offline"] .mac::before { background: none; box-shadow: inset 0 0 0 2px var(--ink-3); }
+  .pa .away { display: none; }
+  .pa[data-link="offline"] .home > .away {
+    display: block;
+    margin: 0 8px 14px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    background: var(--fill);
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+  .pa .away b { color: var(--ink); font-weight: 600; }
+  .pa .wants {
+    margin: 0 4px 10px;
+    padding: 14px;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: opacity 0.25s, scale 0.25s;
+  }
+  .pa .wants.gone { opacity: 0; scale: 0.96; }
+  .pa .wants > button { display: flex; align-items: center; gap: 10px; width: 100%; }
+  .pa .wants .face, .pa .wants .face > svg { width: 21px; height: 21px; }
+  .pa .wants > button b { flex: 1; overflow: hidden; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+  .pa .wants > button small { color: var(--ink-2); font-size: 13px; }
+  .pa .wants p { margin: 10px 0 0; }
+  .pa .wants pre, .pa .ask pre {
+    margin: 10px 0 0;
+    padding: 11px 13px;
+    overflow: auto hidden;
+    border-radius: 12px;
+    background: var(--sunken);
+    font: 13px/1.5 var(--mono);
+    white-space: pre;
+    scrollbar-width: none;
+  }
+  .pa .wants > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .pa .wants .button, .pa .ask .button { width: 100%; height: 44px; }
+  .pa[data-link="offline"] .wants > div { display: none; }
+  .pa .of {
+    margin: 10px 0 12px;
+    padding: 4px 0;
+    border-radius: 20px;
+  }
+  .pa .of > h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 16px;
+    font-weight: 640;
+  }
+  .pa .of > h2 .tile { width: 22px; height: 22px; font-size: 12px; }
+
+  /* A sub thread, under the one that started it. */
+  .pa .of > .sub { position: relative; padding-left: 47px; }
+  .pa .of > .sub::before { content: ""; position: absolute; top: -8px; left: 24px; width: 13px; height: 32px; border: solid var(--line-strong); border-width: 0 0 1.5px 1.5px; border-radius: 0 0 0 9px; }
+
+  /* The list goes under the box, and ends there. */
+  .pa[data-at="home"] > .holds::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 190px;
+    background: linear-gradient(transparent, var(--chrome) 58%);
+  }
+    .pa .chip > .tile { display: none; width: 17px; height: 17px; border-radius: 5px; font-size: 10px; background: var(--project); }
+  .pa[data-at="home"] .chip > .tile { display: grid; }
+  .pa[data-at="home"] .chip > .icon-component { display: none; }
+
+  /* ── In a project ── */
+  .pa .in { background: var(--chrome); }
+  .pa .in > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    inset: 54px 8px auto;
+    height: 50px;
+  }
+  .pa .where { display: grid; flex: 1; min-width: 0; justify-items: center; line-height: 1.25; }
+  .pa .where b { max-width: 100%; overflow: hidden; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+  .pa .where small { display: flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 12.5px; }
+  .pa .where small > :first-child { width: 7px; height: 7px; border-radius: 2px; background: var(--project); }
+  .pa .where small .icon { --size: 11px; }
+  .pa .screen {
+    position: absolute;
+    inset: 108px 0 var(--under);
+    overflow: clip;
+    border-radius: 26px;
+    background: var(--body);
+    transition: bottom var(--spring-time) var(--spring);
+  }
+  .pa .pm {
+    position: absolute;
+    inset: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    animation: pa-in var(--spring-time) var(--spring);
+  }
+  @keyframes pa-in { from { opacity: 0; translate: 0 10px; } }
+  .pa .pm > .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    min-height: 54px;
+    padding: 6px 8px 6px 18px;
+    background: linear-gradient(var(--body) 76%, transparent);
+  }
+  .pa .pm > .bar > b { flex: 1; min-width: 0; overflow: hidden; font-size: 17px; font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
+  .pa .pm > .bar > small { color: var(--ink-2); font-size: 13px; }
+  .pa .pm > .bar:has(> .back) { padding-left: 8px; }
+
+  .pa .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    position: absolute;
+    inset: auto 0 24px;
+    height: 54px;
+    padding: 0 8px;
+  }
+  .pa .tabs > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    position: relative;
+    flex: 1 1 36px;
+    height: 46px;
+    border-radius: 16px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .pa .tabs .icon { --size: 20px; }
+  .pa .tabs span { display: none; }
+  .pa .tabs > button[aria-current] {
+    flex: none;
+    height: 44px;
+    padding: 0 16px 2px 14px;
+    border-radius: 0 0 17px 17px;
+    background: var(--body);
+    color: var(--ink);
+  }
+  .pa .tabs > button[aria-current] span { display: block; }
+  /* Round corners where it meets the screen. */
+  .pa .tabs > button[aria-current]::before,
+  .pa .tabs > button[aria-current]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at var(--from), transparent 13.5px, var(--body) 14px);
+  }
+  .pa .tabs > button[aria-current]::before { --from: 0 100%; right: 100%; }
+  .pa .tabs > button[aria-current]::after { --from: 100% 100%; left: 100%; }
+  /* The first one runs along the side of the screen. */
+  .pa[data-mode="thread"]:not([data-keys]) :is(.screen, .talk) { border-bottom-left-radius: 0; }
+  .pa[data-mode="thread"][data-at="in"]:not([data-keys]) > .holds { border-bottom-left-radius: 0; }
+  .pa .tabs > button:first-child[aria-current] { margin-left: -8px; padding-left: 22px; }
+  .pa .tabs > button:first-child[aria-current]::before { display: none; }
+  .pa .tabs > button[data-new]:not([aria-current])::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--who);
+  }
+  /* The terminal is dark, so what is joined to it is. */
+  .pa[data-mode="terminal"] :is(.screen, .tabs > button[aria-current]),
+  .pa[data-mode="terminal"][data-at="in"] > .holds {
+    --ink: var(--term-ink);
+    --ink-2: var(--term-dim);
+    --ink-3: var(--term-dim);
+    --lifted: var(--term-raised);
+    --line-strong: var(--term-line);
+    --fill: #ffffff14;
+    --fill-strong: #ffffff24;
+    color: var(--term-ink);
+  }
+
+  /* The thread. */
+  .pa .talk { padding: 18px 18px 200px; }
+  .pa .talk .did { height: 32px; }
+  .pa .talk .said-by.you { border-radius: 18px; padding: 10px 14px; }
+  .pa .ask { border-radius: 20px; padding: 15px; }
+  .pa .ask .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .pa .ask .where { display: block; grid-column: 1 / -1; font-size: 13px; }
+  .pa .ask .primary { grid-column: 1 / -1; order: -1; }
+  .pa .ask .where { order: -2; }
+
+  /* A design, its pages one beside the other. */
+  .pa .board {
+    display: flex;
+    position: relative;
+    align-items: flex-start;
+    gap: 26px;
+    height: 100%;
+    padding: 66px 22px 0;
+    overflow: auto hidden;
+    background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .pa .board > button { flex: none; scroll-snap-align: center; text-align: left; }
+  .pa .board figcaption { display: flex; font-size: 14px; }
+  .pa .pm[data-in="design"]:not([data-open]) > .bar { position: absolute; inset: 0 0 auto; }
+  .pa .at-it > .phone-screen > div { box-shadow: 0 0 0 3px var(--who), 0 0 26px color-mix(in srgb, var(--who) 45%, transparent); }
+  .pa .at-it figcaption::after { content: "Claude is drawing"; margin-left: 8px; color: var(--who); font-weight: 550; }
+  .pa .alone { display: grid; justify-items: center; align-content: start; min-height: 100%; padding: 0 0 180px; background: var(--sunken); }
+  .pa .alone > .bar { width: 100%; background: linear-gradient(var(--sunken) 76%, transparent); }
+  .pa .alone .phone-screen { zoom: 1.12; margin-top: 2px; }
+  .pa .alone figcaption { display: none; }
+  .pa .chosen { position: absolute; inset: -3px; border: 2px solid var(--who); border-radius: 9px; }
+  .pa .chosen::before { content: "Code"; position: absolute; font-style: normal; bottom: calc(100% + 4px); left: -2px; padding: 1px 7px; border-radius: 6px; background: var(--who); color: light-dark(#ffffff, #14121f); font-size: 11px; font-weight: 600; }
+  .pa:not([data-picked]) .chosen { display: none; }
+
+  /* Files, changes and notes. */
+  .pa .rows { padding: 0 4px 180px; }
+  .pa .rows > .inside { padding-left: 28px; }
+  .pa .text { padding: 0 0 180px; }
+  .pa .text .line { grid-template-columns: 34px 6px max-content; height: 24px; font-size: 13px; line-height: 24px; }
+  .pa .text code { font: inherit; color: var(--who); }
+  .pa .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 0 14px 10px; padding: 3px; border-radius: 14px; background: var(--fill); }
+  .pa .kinds > button { height: 38px; border-radius: 11px; color: var(--ink-2); font-weight: 560; text-align: center; }
+  .pa .kinds > [aria-pressed="true"] { background: var(--ink); color: var(--body); }
+  .pa .tick { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line-strong); color: var(--body); }
+  .pa .tick .icon { --size: 13px; display: none; }
+  .pa .tick.on { background: var(--ink); box-shadow: none; }
+  .pa .tick.on .icon { display: block; }
+  .pa .counts { display: flex; gap: 6px; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pa .commit { margin: 14px 10px 0; padding: 14px; border-radius: 20px; background: var(--lifted); box-shadow: inset 0 0 0 1px var(--line); }
+  .pa .commit p { margin: 0 0 12px; }
+  .pa .commit .button { width: 100%; height: 46px; }
+  .pa .text .diff { margin: 0; border: 0; border-radius: 0; background: none; }
+  .pa .text .diff > h4 { display: none; }
+  .pa .text .diff > div { overflow: auto hidden; scrollbar-width: none; }
+  .pa .text .diff .line { min-width: max-content; }
+  .pa .note { padding: 0 20px 180px; font-size: 16.5px; line-height: 1.55; user-select: text; }
+  .pa .note h1 { margin: 0 0 4px; font-size: 26px; font-weight: 680; line-height: 1.2; letter-spacing: -0.02em; }
+  .pa .note h2 { margin: 22px 0 6px; font-size: 18px; font-weight: 650; }
+  .pa .note p { margin: 0 0 12px; }
+  .pa .note .by { color: var(--ink-2); font-size: 13.5px; }
+  .pa .note label { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+  .pa .shell { min-height: 100%; padding: 10px 14px 190px; font: 12.5px/1.65 var(--mono); white-space: pre-wrap; user-select: text; }
+  .pa .shell i { color: var(--term-green); font-style: normal; }
+  .pa .shell s { color: var(--term-dim); text-decoration: none; }
+  .pa .shell-keys { display: flex; gap: 6px; }
+  .pa .shell-keys button { height: 36px; min-width: 40px; padding: 0 10px; border-radius: 10px; background: var(--fill-strong); font: 13px var(--mono); text-align: center; }
+
+  /* ── The box, over the screen or the keyboard. It goes under the edge of the screen when it is put away. ── */
+  .pa > .holds {
+    position: absolute;
+    z-index: 5;
+    inset: 0 0 var(--under);
+    overflow: clip;
+    border-radius: 0 0 26px 26px;
+    pointer-events: none;
+    transition: bottom var(--spring-time) var(--spring);
+  }
+  .pa[data-at="home"]:not([data-keys]) > .holds { --under: 0px; }
+  .pa .place { position: absolute; inset: auto 12px 14px; transition: translate var(--spring-time) var(--spring), inset var(--spring-time) var(--spring); }
+  .pa .place > * { pointer-events: auto; }
+  .pa[data-at="home"]:not([data-keys]) .place { bottom: 34px; }
+  .pa[data-at="in"]:not([data-mode="thread"], [data-keys]) .place { inset-inline: 44px; }
+  .pa .place > .alive {
+    --body: light-dark(var(--lifted), color-mix(in srgb, var(--lifted) 90%, #ffffff));
+    --face: var(--who);
+    --go: var(--who);
+    --on-go: light-dark(#ffffff, #14121f);
+    margin-top: 0;
+  }
+  .pa .place > .alive:focus-within { --edge: var(--who); }
+  .pa .alive .alive-under :is(.alive-mic, .alive-go), .pa .alive .icon-button { width: 36px; height: 36px; border-radius: 50%; }
+  .pa .alive :is(.alive-mic, .alive-go, .icon-button) .icon { --size: 18px; }
+  .pa .alive .alive-under > :is(.meter, [title="Branch"], [title^="Effort"]) { display: none; }
+  .pa .alive .alive-under > .icon-button { margin-left: auto; }
+  .pa .alive .chip { height: 30px; border-radius: 9px; }
+  .pa .alive .alive-with { margin-bottom: 8px; }
+  .pa .small-only { display: none; }
+  .pa[data-at="in"]:not([data-mode="thread"], [data-keys], [data-speaks]) .alive .alive-under { display: none; }
+  .pa[data-at="in"]:not([data-mode="thread"], [data-keys], [data-speaks]) .alive .alive-with { display: none; }
+  .pa[data-at="in"]:not([data-mode="thread"], [data-keys], [data-speaks]) .alive .alive-on { padding: 17px 18px 17px 20px; }
+  .pa[data-at="in"]:not([data-mode="thread"], [data-keys], [data-speaks]) .alive .alive-text { max-height: 1.5em; margin: 0; overflow: hidden; }
+  .pa .head { position: absolute; z-index: 1; bottom: calc(100% - 4px); left: 26px; width: 74px; height: 52px; }
+  .pa:not([data-at="in"]) .head, .pa[data-mode="thread"] .head, .pa[data-keys] .head { display: none; }
+  .pa[data-box="hidden"][data-at="in"]:not([data-mode="thread"]) .place { translate: 0 calc(100% + 18px); }
+  .pa .waits { display: none; }
+  .pa[data-link="offline"] .talk .waits { display: block; margin: -6px 2px 14px; color: var(--ink-2); font-size: 13px; text-align: right; }
+  .pa[data-link="offline"] .talk .live { display: none; }
+  .pa .board-keys {
+    position: absolute;
+    z-index: 6;
+    inset: auto 0 0;
+    translate: 0 100%;
+    transition: translate var(--spring-time) var(--spring);
+  }
+  .pa[data-keys] > .board-keys { translate: 0; }
+
+  /* ── What comes up from the bottom ── */
+  .pa > .dim { position: absolute; z-index: 7; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .pa > .up {
+    position: absolute;
+    z-index: 8;
+    inset: auto 0 0;
+    max-height: 760px;
+    padding: 8px 8px 40px;
+    overflow: hidden auto;
+    border-radius: 30px 30px 0 0;
+    background: var(--lifted);
+    translate: 0 102%;
+    visibility: hidden;
+    transition: translate var(--spring-time) var(--spring), visibility 0s var(--spring-time);
+  }
+  .pa > .up::before { content: ""; display: block; width: 38px; height: 5px; margin: 2px auto 10px; border-radius: 3px; background: var(--line-strong); }
+  .pa > .up > h2 { margin: 0; padding: 4px 14px 8px; font-size: 19px; font-weight: 660; }
+  .pa > .up > hr { margin: 6px 14px; border: 0; border-top: 1px solid var(--line); }
+  .pa[data-sheet="more"] > .up[data-up="more"], .pa[data-sheet="add"] > .up[data-up="add"], .pa[data-sheet="search"] > .up[data-up="search"], .pa[data-sheet="macs"] > .up[data-up="macs"], .pa[data-sheet="settings"] > .up[data-up="settings"] { translate: 0; visibility: visible; transition: translate var(--spring-time) var(--spring); }
+  .pa:is([data-sheet="more"], [data-sheet="add"], [data-sheet="search"], [data-sheet="macs"], [data-sheet="settings"]) > .dim { opacity: 1; pointer-events: auto; }
+  .pa .danger-row { color: var(--bad); }
+  .pa .danger-row > .icon { color: var(--bad); }
+  .pa .find { display: flex; align-items: center; gap: 10px; height: 46px; margin: 0 6px 8px; padding: 0 14px; border-radius: 15px; background: var(--fill); font-size: 16.5px; }
+  .pa .find .icon { --size: 17px; color: var(--ink-2); }
+  .pa mark { background: var(--warn-soft); color: inherit; }
+  .pa .up[data-up="search"] { height: 760px; }
+
+  /* ── More room. data-shape is ipad, tall (an iPad upright), open or closed (a Duo), or phone. ── */
+  .pa .only-wide, .pa .only-tall { display: none; }
+  .pa[data-shape="tall"] .back > .only-tall { display: block; }
+  .pa[data-shape="tall"] .back > .only-tall .icon { rotate: none; scale: none; transform: none; }
+  .pa[data-shape="tall"] .in > header > .back > .icon { display: none; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"], [data-shape="open"]) .touch-row { min-height: 44px; }
+
+  /* The iPad, as on the Mac: the modes over the screen, joined to it. */
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) {
+    --list: 304px;
+    --top: 82px;
+    --under: 12px;
+  }
+  .pa[data-shape="tall"] { --list: 0px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"])[data-keys] { --under: 330px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .only-wide {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: calc(100% - 12px);
+    height: 44px;
+    margin: 0 6px 10px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background: var(--fill);
+    font-weight: 560;
+  }
+  .pa[data-shape="ipad"] > .home {
+    width: var(--list);
+    padding: 34px 0 30px 6px;
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pa[data-shape="ipad"] .home > header { padding-right: 10px; }
+  .pa[data-shape="ipad"] .home > header .mac { font-size: 17px; }
+  .pa[data-shape="ipad"] .home > header .round { width: 38px; height: 38px; }
+  .pa[data-shape="ipad"] .home .wants { margin: 0 10px 8px 4px; padding: 12px; }
+  .pa[data-shape="ipad"] .home .wants .button { padding: 0 6px; font-size: 14px; }
+  .pa[data-shape="ipad"] .of { margin: 8px 0 4px; }
+  .pa[data-shape="ipad"] .touch-row b { font-size: 15px; }
+  /* The thread you are in runs into the screen. */
+  .pa[data-shape="ipad"] .of > .current { position: relative; border-radius: 16px 0 0 16px; background: var(--body); }
+  .pa[data-shape="ipad"] > .in { left: var(--list); translate: none; pointer-events: auto; background: none; }
+  .pa[data-shape="tall"] > .in { translate: none; pointer-events: auto; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .screen {
+    inset: var(--top) 12px var(--under) 0;
+    border-radius: 22px;
+  }
+  .pa[data-shape="tall"] .screen { left: 12px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs {
+    justify-content: flex-start;
+    inset: 34px 0 auto 22px;
+    height: 48px;
+  }
+  .pa[data-shape="tall"] .tabs { left: 70px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button { flex: none; width: 48px; height: 42px; margin: 0; }
+  .pa[data-shape="ipad"] .tabs > button:not(:last-child) { width: auto; padding: 0 14px; font-weight: 540; }
+  .pa[data-shape="ipad"] .tabs > button > span { display: block; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button[aria-current] {
+    width: auto;
+    height: 48px;
+    margin: 0;
+    padding: 0 18px 4px 16px;
+    border-radius: 17px 17px 0 0;
+  }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button[aria-current]::before,
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button[aria-current]::after { display: block; top: auto; bottom: 0; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button[aria-current]::before { --from: 0 0; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button[aria-current]::after { --from: 100% 0; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .tabs > button[data-new]:not([aria-current])::after { top: 6px; right: 4px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .in > header { z-index: 2; inset: 32px 12px auto auto; height: 44px; }
+  .pa[data-shape="tall"] .in > header { left: 12px; pointer-events: none; }
+  .pa[data-shape="tall"] .in > header > button { pointer-events: auto; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .where { justify-items: end; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .where b,
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .where small > :is(:first-child, span:first-of-type) { display: none; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .where small { font-size: 14.5px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .where small .icon { --size: 14px; }
+  .pa[data-shape="ipad"] .in > header > .back { display: none; }
+  .pa[data-shape="tall"] .in > header > .back { width: 42px; }
+  /* Upright, the threads come over the screen. */
+  .pa[data-shape="tall"] > .home {
+    z-index: 9;
+    width: 372px;
+    padding: 34px 6px 30px;
+    border-radius: 0 26px 26px 0;
+    background: var(--chrome);
+    opacity: 1;
+  }
+  .pa[data-shape="tall"][data-at="in"] > .home { translate: -101% 0; }
+  .pa[data-shape="tall"][data-at="home"] > .dim { opacity: 1; pointer-events: auto; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .talk { padding-inline: max(24px, 50% - 330px); padding-bottom: 210px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .ask .choices { display: flex; justify-content: flex-end; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .ask .button { width: auto; order: 0; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .ask .where { flex: 1; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .board { justify-content: safe center; align-items: center; gap: 44px; padding: 54px 40px 110px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .alone .phone-screen { zoom: 1.2; }
+  /* A list, and what is open in it. */
+  .pa .pm.list-of { right: auto; width: 288px; border-right: 1px solid var(--line); animation: none; }
+  .pa .pm.open-in { left: 288px; }
+  .pa .pm.open-in > .bar { padding-left: 20px; }
+  .pa .pm.open-in > .bar > .back { display: none; }
+  .pa .pm.open-in > .note { max-width: 640px; padding-inline: 32px; }
+  .pa .pm.list-of .rows .current { background: var(--fill-strong); }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) > .holds {
+    inset: var(--top) 12px var(--under) var(--list);
+    border-radius: 22px;
+  }
+  .pa[data-shape="tall"] > .holds { left: 12px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"])[data-two] > .holds { left: calc(var(--list) + 288px); }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .place,
+  .pa:is([data-shape="ipad"], [data-shape="tall"])[data-at="in"]:not([data-mode="thread"], [data-keys]) .place { inset-inline: 20px; max-width: 680px; margin-inline: auto; bottom: 16px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"])[data-at]:not([data-mode="thread"], [data-keys], [data-speaks]) .place { max-width: 400px; }
+
+  /* A Duo that is open: two pages, and nothing on the fold between them. */
+  .pa[data-shape="open"] {
+    --page: 455.5px;
+    --top: 74px;
+    --under: 14px;
+    --rail: 62px;
+  }
+  .pa[data-shape="open"][data-keys] { --under: 292px; }
+  .pa[data-shape="open"] > .home {
+    z-index: 2;
+    right: auto;
+    width: var(--page);
+    padding: 26px 4px 24px 8px;
+    translate: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pa[data-shape="open"]:not([data-mode="thread"]) > .home { translate: -100% 0; opacity: 0; pointer-events: none; }
+  .pa[data-shape="open"] > .in { translate: none; pointer-events: auto; }
+  .pa[data-shape="open"] .of > .current { background: var(--fill-strong); }
+  .pa[data-shape="open"] .screen { inset: var(--top) var(--rail) var(--under) 10px; overflow: visible; border-radius: 0; background: none; }
+  .pa[data-shape="open"] .pm { left: calc(var(--page) + 40px - 10px); border-radius: 24px; background: var(--body); }
+  .pa[data-shape="open"] .talk { padding-bottom: 170px; }
+  .pa[data-shape="open"]:not([data-mode="thread"]) .talk { right: auto; left: 0; width: calc(var(--page) - 10px); --body: var(--surface); --ink: inherit; animation: none; }
+  .pa[data-shape="open"] .in > header { inset: 26px calc(var(--rail) + 2px) auto calc(var(--page) + 40px); height: 44px; }
+  .pa[data-shape="open"]:not([data-mode="thread"]) .in > header { inset: 26px auto auto 10px; width: calc(var(--page) - 10px); }
+  .pa[data-shape="open"][data-mode="thread"] .in > header > .back { visibility: hidden; }
+  .pa[data-shape="open"] .board { padding-top: 58px; }
+  .pa[data-shape="open"] .board .phone-screen { zoom: 0.98; }
+  .pa[data-shape="open"] .pm:not(.talk) { --room: 24px; }
+  .pa[data-shape="open"] .pm:not(.talk) :is(.rows, .note), .pa[data-shape="open"] .pm.text:not(.talk) { padding-bottom: 24px; }
+  .pa[data-shape="open"] > .holds { inset: var(--top) var(--rail) var(--under) calc(var(--page) + 40px); border-radius: 24px; }
+  .pa[data-shape="open"]:not([data-mode="thread"]) > .holds { right: auto; left: 10px; width: calc(var(--page) - 10px); }
+  .pa[data-shape="open"][data-at] .place { inset-inline: 12px; bottom: 12px; }
+
+  /* The modes at the edge, on both of the Duo's screens. */
+  .pa[data-shape="closed"] { --rail: 58px; --top: 128px; --under: 26px; }
+  .pa[data-shape="closed"][data-keys] { --under: 270px; --top: 82px; }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 4px;
+    inset: var(--top) 0 var(--under) auto;
+    width: var(--rail);
+    height: auto;
+    padding: 0;
+  }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button { flex: none; width: 48px; height: 48px; margin: 0 0 0 5px; padding: 0; }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button > span { display: none; }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button[aria-current] { width: 52px; height: 52px; margin: 0; padding: 0; border-radius: 0 17px 17px 0; }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button[aria-current]::before,
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button[aria-current]::after { display: block; right: auto; left: 0; }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button[aria-current]::before { --from: 100% 0; top: auto; bottom: 100%; }
+  .pa:is([data-shape="open"], [data-shape="closed"]) .tabs > button[aria-current]::after { --from: 100% 100%; top: 100%; }
+  .pa:is([data-shape="open"], [data-shape="closed"])[data-mode="terminal"] .tabs > button[aria-current] { --body: color-mix(in srgb, var(--term) 91%, #ffffff); }
+  .pa[data-shape="closed"][data-keys] .tabs, .pa[data-shape="closed"][data-keys] .in > header { visibility: hidden; }
+  .pa[data-shape="closed"][data-keys] { --rail: 0px; }
+
+  /* A Duo that is closed: short and wide. */
+  .pa[data-shape="closed"] > .home { padding: 76px 8px 170px; }
+  .pa[data-shape="closed"] .in > header { top: 80px; height: 44px; }
+  .pa[data-shape="closed"] .screen { inset: var(--top) var(--rail) var(--under) 0; }
+  .pa[data-shape="closed"] .screen, .pa[data-shape="closed"][data-mode="thread"]:not([data-keys]) .screen { border-radius: 0 24px 24px 0; }
+  .pa[data-shape="closed"] .talk { padding-bottom: 170px; }
+  .pa[data-shape="closed"] .board { padding-top: 56px; }
+  .pa[data-shape="closed"] .board .phone-screen { zoom: 0.86; }
+  .pa[data-shape="closed"][data-at="in"] > .holds { right: var(--rail); }
+  .pa[data-shape="closed"][data-at="home"]:not([data-keys]) .place { bottom: 28px; }
+  .pa[data-shape="closed"] .touch-keys { height: 270px; gap: 7px; }
+
+  /* What comes up is in the middle where there is room beside it. */
+  .pa:is([data-shape="ipad"], [data-shape="tall"], [data-shape="open"]) > .up {
+    inset: 0;
+    width: 460px;
+    height: fit-content;
+    max-height: calc(100% - 60px);
+    margin: auto;
+    padding-bottom: 14px;
+    border-radius: 28px;
+    translate: 0 40px;
+    opacity: 0;
+    transition: translate var(--spring-time) var(--spring), opacity 0.2s, visibility 0s 0.2s;
+  }
+  .pa[data-shape="ipad"][data-sheet] > .up { opacity: 0; }
+  .pa[data-sheet="more"] > .up[data-up="more"], .pa[data-sheet="add"] > .up[data-up="add"], .pa[data-sheet="search"] > .up[data-up="search"], .pa[data-sheet="macs"] > .up[data-up="macs"], .pa[data-sheet="settings"] > .up[data-up="settings"] { opacity: 1 !important; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"], [data-shape="open"]) > .up::before { display: none; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"], [data-shape="open"]) .touch-keys { height: 330px; padding-inline: 8px; }
+  .pa[data-shape="open"] .touch-keys { height: 292px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"], [data-shape="open"], [data-shape="closed"]) .touch-keys button { flex: 1 1 33px; }
+  .pa:is([data-shape="ipad"], [data-shape="tall"]) .touch-keys button { height: 56px; }
+  .pa .touch-keys .space { flex-grow: 6 !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .pa, .pa * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<Device time="{time|9:41}" tall="{tall|100vh}">
+<div class="pa" data-begins="{at|home}" data-project="{project|FlowADE}" data-thread="{thread}" data-open="{open}" data-picked="{picked}" data-writing="{writing}" data-types="{types}" data-speaking="{speaking}" data-box="{box}" data-link="{link}" data-sheet="{sheet}" data-does="{is}">
+  <main class="home">
+    <header><button class="mac" data-sheet-of="macs">Mac Studio<Icon name="updown" /></button><button class="round" data-sheet-of="search" title="Search"><Icon name="search" /></button><button class="round" data-sheet-of="settings" title="Settings"><Icon name="settings" /></button></header>
+    <p class="away" style="margin-top: 0"><b>Mac Studio can’t be reached.</b> This is how it was at 9:32. You can read everything here, and what you write is sent when it is back.</p>
+    <button class="only-wide" data-does="new"><Icon name="plus" />New thread</button>
+    <section class="wants" data-thread="Rename release script" data-project="FlowADE"><button><Face is="needs-you" /><b>Rename release script</b><small>8m</small></button><p>Wants to run a command</p><pre>bun run ship --dry-run</pre><div><Button>Deny</Button><Button kind="primary">Allow once</Button></div></section>
+    <section class="wants" data-thread="Sync over cellular" data-project="Field notes"><button><Face is="needs-you" /><b>Sync over cellular</b><small>1h</small></button><p>Should large photos wait for Wi-Fi?</p><div><Button>Yes, wait</Button><Button>No, send them</Button></div></section>
+    <section class="of" data-project="FlowADE"><h2><Tile size="small">f</Tile>FlowADE</h2><TouchRow about="Drawing Compare" time="now"><Face slot="mark" is="working" />Pairing on iPhone</TouchRow><TouchRow state="sub" about="Running the tests" time="now"><Face slot="mark" is="working" />Compare the codes</TouchRow><TouchRow time="6m"><Face slot="mark" is="done" />Scan the code</TouchRow><TouchRow state="strong" about="Wants to run a command" time="8m"><Face slot="mark" is="needs-you" />Rename release script</TouchRow><TouchRow time="2h"><Face slot="mark" is="done" />Write up pairing</TouchRow></section>
+    <section class="of" data-project="Shop"><h2><Tile size="small" color="green">s</Tile>Shop</h2><TouchRow about="Running the tests" time="now"><Face slot="mark" is="working" />Checkout on small screens</TouchRow><TouchRow time="1d"><Face slot="mark" is="done" />Receipt emails</TouchRow></section>
+    <section class="of" data-project="Field notes"><h2><Tile size="small" color="blue">n</Tile>Field notes</h2><TouchRow state="strong" about="Asks you something" time="1h"><Face slot="mark" is="needs-you" />Sync over cellular</TouchRow><TouchRow time="3d"><Face slot="mark" is="done" />Offline maps</TouchRow></section>
+  </main>
+
+  <main class="in">
+    <header><button class="round back" data-does="home" title="All threads"><Icon name="chevron" /><span class="only-tall"><Icon name="panel" /></span></button><div class="where"><b></b><small><i></i><span></span><Icon name="branch" /><span class="branch">main</span></small></div><button class="round" data-sheet-of="more" title="More"><Icon name="more" /></button></header>
+    <div class="screen">
+      <div class="pm talk" data-in="thread"></div>
+
+      <div class="pm" data-in="design" data-of="FlowADE"><div class="bar"><b>Mobile pairing</b><small>3 pages</small><button class="round" title="Play"><Icon name="play" /></button></div><div class="board"><button data-opens="page"><PhoneScreen name="Scan" of="scan" /></button><button class="at-it" data-opens="page"><PhoneScreen name="Compare" of="compare" /></button><button data-opens="page"><PhoneScreen name="Paired" of="paired" /></button></div></div>
+      <div class="pm" data-in="design" data-of="Shop"><div class="bar"><b>Checkout</b><small>2 pages</small></div><div class="board"><button><PhoneScreen name="Cart" of="cart" /></button><button><PhoneScreen name="Pay" of="pay" /></button></div></div>
+      <div class="pm alone" data-in="design" data-open="page"><div class="bar"><button class="round back" data-does="shut" title="All pages"><Icon name="chevron" /></button><b>Compare</b><small>Tap a part</small><button class="round" title="Comment"><Icon name="comment" /></button></div><PhoneScreen of="compare"><i class="chosen"></i></PhoneScreen></div>
+
+      <div class="pm" data-in="code"><div class="bar"><b>Files</b><button class="round" title="Find a file"><Icon name="search" /></button></div><div class="rows"><TouchRow icon="folder">design</TouchRow><TouchRow icon="folder-open">src</TouchRow><div class="inside"><TouchRow icon="folder-open">pairing</TouchRow><div style="padding-left: 28px"><TouchRow icon="file" to="file" about="Changed 4 minutes ago">code.ts</TouchRow><TouchRow icon="file" to="file">devices.ts</TouchRow><TouchRow icon="file" to="file">scan.ts</TouchRow></div><TouchRow icon="folder">threads</TouchRow></div><TouchRow icon="file" to="file">package.json</TouchRow><TouchRow icon="file" to="file">README.md</TouchRow></div></div>
+      <div class="pm text" data-in="code" data-open="file"><div class="bar"><button class="round back" data-does="shut" title="Files"><Icon name="chevron" /></button><b>code.ts</b><button class="round" title="Edit"><Icon name="pencil" /></button></div><Line n="1"><code>import</code> * <code>as</code> shared <code>from</code> "./keys";</Line><Line n="2"></Line><Line n="3">// No 0, O, 1 or I.</Line><Line n="4"><code>const</code> LETTERS = "23456789ABC";</Line><Line n="5"></Line><Line n="6"><code>export function</code> codeOf(key) &#123;</Line><Line n="7">  <code>const</code> hash = shared.hash(key);</Line><Line n="8">  <code>return</code> pick(hash, LETTERS, 6);</Line><Line n="9">&#125;</Line><Line n="10"></Line><Line n="11"><code>export const</code> inPairs = (code) =></Line><Line n="12">  code.match(/.&#123;1,3&#125;/g).join(" ");</Line></div>
+
+      <div class="pm" data-in="changes"><div class="bar"><b>4 files</b><span class="counts"><span class="plus">+128</span><span class="minus">−46</span></span><button class="round" title="Fetch"><Icon name="fetch" /></button></div><div class="kinds"><button aria-pressed="true">Code</button><button aria-pressed="false">Design</button></div>
+        <div class="rows" data-kind="Code"><TouchRow to="diff" about="src/pairing"><span slot="mark" class="tick on"><Icon name="check" /></span>code.ts<span slot="end" class="counts"><span class="plus">+42</span><span class="minus">−8</span></span></TouchRow><TouchRow to="diff" about="src/pairing, new"><span slot="mark" class="tick on"><Icon name="check" /></span>devices.ts<span slot="end" class="counts"><span class="plus">+61</span></span></TouchRow><TouchRow to="diff" about="src/pairing"><span slot="mark" class="tick on"><Icon name="check" /></span>scan.ts<span slot="end" class="counts"><span class="plus">+25</span><span class="minus">−36</span></span></TouchRow><TouchRow to="diff" about="In the folder"><span slot="mark" class="tick"><Icon name="check" /></span>package.json<span slot="end" class="counts"><span class="minus">−2</span></span></TouchRow><section class="commit"><p>Pair by comparing six characters</p><Button kind="primary">Commit 3 files to main</Button></section></div>
+        <div class="rows" data-kind="Design" hidden><TouchRow about="Mobile pairing"><span slot="mark" class="tick on"><Icon name="check" /></span>Compare</TouchRow><TouchRow about="A component, on 2 pages"><span slot="mark" class="tick on"><Icon name="check" /></span>Code</TouchRow><section class="commit"><p>Ask for the same code, not a match</p><Button kind="primary">Commit 2 designs to main</Button></section></div></div>
+      <div class="pm text" data-in="changes" data-open="diff"><div class="bar"><button class="round back" data-does="shut" title="Every file"><Icon name="chevron" /></button><b>code.ts</b><span class="counts"><span class="plus">+42</span><span class="minus">−8</span></span><button class="round" title="Put it back"><Icon name="back" /></button></div><Diff file="code.ts"><Line n="3">// No 0, O, 1 or I.</Line><Line n="4" is="removed">const LETTERS = "0123456789";</Line><Line n="4" is="added">const LETTERS = "23456789ABC";</Line><Line n="5"></Line><Line n="6">export function codeOf(key) &#123;</Line><Line n="7">  const hash = shared.hash(key);</Line><Line n="8" is="removed">  return pick(hash, LETTERS, 4);</Line><Line n="8" is="added">  return pick(hash, LETTERS, 6);</Line><Line n="9">&#125;</Line><Line n="10"></Line><Line n="11" is="added">export const inPairs = (code) =></Line><Line n="12" is="added">  code.match(/.&#123;1,3&#125;/g).join(" ");</Line></Diff></div>
+
+      <div class="pm" data-in="notes"><div class="bar"><b>Notes</b><button class="round" title="New note"><Icon name="plus" /></button></div><div class="rows"><TouchRow to="note" icon="pin" time="2h" about="Both show the same six characters">Remote pairing</TouchRow><TouchRow to="note" time="1d" about="Two calls to release are left">Release checklist</TouchRow><TouchRow to="note" icon="artifact" time="2d" about="An artifact">Threads this week</TouchRow><TouchRow to="note" icon="folder">Interviews</TouchRow><TouchRow to="note" time="6d" about="What people try first">First five minutes</TouchRow></div></div>
+      <div class="pm" data-in="notes" data-open="note"><div class="bar"><button class="round back" data-does="shut" title="Notes"><Icon name="chevron" /></button><b></b><button class="round" title="Share"><Icon name="share" /></button><button class="round" title="Edit"><Icon name="pencil" /></button></div><article class="note"><h1>Remote pairing</h1><p class="by">Claude changed this 2 hours ago</p><p>A phone gets to know a Mac once. After that they find each other by themselves.</p><h2>How it goes</h2><p>The Mac shows a code to scan. Then both show the same six characters, and you say that they match.</p><h2>Still to do</h2><label><span class="tick on"><Icon name="check" /></span>Leave out 0, O, 1 and I</label><label><span class="tick"><Icon name="check" /></span>Say it when the code is too old</label><label><span class="tick"><Icon name="check" /></span>Take a phone away again</label></article></div>
+
+      <div class="pm shell" data-in="terminal"><s>~/Github/flowade</s> <i>main</i>
+❯ bun test src/pairing
+
+<i>✓</i> codes have six characters
+<i>✓</i> none are easy to mix up
+<i>✓</i> both sides get the same one
+<i>✓</i> an old code is refused
+
+ 14 pass
+ 0 fail
+Ran 14 tests across 3 files.
+
+<s>~/Github/flowade</s> <i>main</i>
+❯ <span style="background: var(--term-ink)"> </span></div>
+
+      <div class="pm none" data-in="none"><div style="padding-top: 150px"><Blank icon="agent" title="Nothing here yet" detail="Ask for something below, and it shows here." /></div></div>
+    </div>
+    <nav class="tabs" aria-label="Modes"><button data-mode="thread"><Icon name="chat" /><span>Thread</span></button><button data-mode="design" data-new="true"><Icon name="design" /><span>Design</span></button><button data-mode="code"><Icon name="code" /><span>Code</span></button><button data-mode="changes"><Icon name="branch" /><span>Changes</span></button><button data-mode="notes"><Icon name="note" /><span>Notes</span></button><button data-mode="terminal"><Icon name="terminal" /><span>Terminal</span></button><button data-sheet-of="add" title="Add a mode"><Icon name="plus" /></button></nav>
+  </main>
+
+  <div class="holds"><div class="place"><button class="head" title="Hide the message box"></button><Alive hint="What should I do?" says="Make the two groups a little further apart, and show me on the phone."><Chip slot="with"><Tile size="small">f</Tile><Icon name="component" /><span class="about">Code</span></Chip></Alive></div></div>
+  <div class="board-keys"><TouchKeys /></div>
+
+  <div class="dim"></div>
+  <section class="up" data-up="more" aria-label="This thread"><h2>Pairing on iPhone</h2><TouchRow icon="stop">Stop the agent</TouchRow><TouchRow icon="steps" about="Claude Opus 5.6, high effort">Model and effort</TouchRow><TouchRow icon="hand" about="Can edit files, asks before commands">What it may do</TouchRow><hr /><TouchRow icon="fetch" about="main, 2 new commits to pull">Fetch and pull</TouchRow><TouchRow icon="branch">New branch</TouchRow><TouchRow icon="pull">Open a pull request</TouchRow><hr /><TouchRow icon="pencil">Rename</TouchRow><TouchRow icon="lift" about="Works beside this one, and reports to it">New sub thread</TouchRow><TouchRow icon="copy">Continue in a new thread</TouchRow><TouchRow icon="laptop" about="Shows this thread on Mac Studio">Open on the Mac</TouchRow><TouchRow state="danger-row" icon="trash">Delete</TouchRow></section>
+  <section class="up" data-up="add" aria-label="Add a mode"><h2>Add to FlowADE</h2><TouchRow icon="globe" about="Pages as they are on the Mac, with its sign-ins">Web</TouchRow><TouchRow icon="pull" about="From every project">Pull requests</TouchRow></section>
+  <section class="up" data-up="macs" aria-label="Your Macs"><h2>Your Macs</h2><TouchRow state="current" icon="laptop" about="Connected, same Wi-Fi">Mac Studio</TouchRow><TouchRow icon="laptop" about="Asleep since yesterday">MacBook Air</TouchRow><hr /><TouchRow icon="plus">Pair another Mac</TouchRow></section>
+  <section class="up" data-up="settings" aria-label="Settings"><h2>On this device</h2><div class="touch-row"><Icon name="inbox" /><span><b>When an agent needs me</b><small>Also on the lock screen</small></span><Switch on="true" label="When an agent needs me" /></div><div class="touch-row"><Icon name="check" /><span><b>When a thread is done</b><small></small></span><Switch label="When a thread is done" /></div><div class="touch-row"><Icon name="user" /><span><b>Face ID before allowing</b><small>Commands, commits and merges</small></span><Switch on="true" label="Face ID before allowing" /></div><hr /><TouchRow icon="sun" about="As on Mac Studio">Theme</TouchRow><TouchRow icon="laptop" about="Everything. Changed on the Mac">What this device may do</TouchRow><TouchRow icon="file" about="Threads and notes, 38 MB">Kept for when the Mac is away</TouchRow></section>
+  <section class="up" data-up="search" aria-label="Search"><div class="find"><Icon name="search" />pairing</div><TouchRow time="now" about="A thread in FlowADE"><Face slot="mark" is="working" /><mark>Pairing</mark> on iPhone</TouchRow><TouchRow time="2h" about="A thread in FlowADE"><Face slot="mark" is="done" />Write up <mark>pairing</mark></TouchRow><TouchRow icon="note" time="2h" about="A note in FlowADE">Remote <mark>pairing</mark></TouchRow><TouchRow icon="design" time="now" about="A design with 3 pages">Mobile <mark>pairing</mark></TouchRow><TouchRow icon="folder" about="3 files in src">src/<mark>pairing</mark></TouchRow><TouchRow icon="chat" time="1h" about="“…the same way as pairing…”">Sync over cellular</TouchRow></section>
+
+  <template class="talks">
+    <div data-talk="Pairing on iPhone"><Said by="you">After the scan, both should show the same six characters.</Said><Said>I’ll put the code on both, and ask if it is the same.</Said><Did what="Read">src/pairing/code.ts</Did><Did what="Edited" added="+42" removed="−8">code.ts</Did><Did icon="terminal" what="Ran">bun test src/pairing</Did><Said>The code works on both sides. Now I’m drawing the page for it.</Said><div class="live"><Did icon="design" what="Drawing" state="running">Compare</Did></div></div>
+    <div data-talk="Compare the codes"><Said>Pairing on iPhone asked me to check that both sides always make the same code.</Said><div class="live"><Did icon="terminal" what="Running" state="running">bun test src/pairing</Did></div></div>
+    <div data-talk="Rename release script"><Said by="you">Rename the release script to ship.</Said><Did what="Edited" added="+10" removed="−6">4 files</Did><Said>It’s renamed. I’d like to try it once, without publishing anything.</Said><Ask where="In ~/Github/flowade">bun run ship --dry-run</Ask></div>
+    <div data-talk="Checkout on small screens"><Said by="you">The pay button is under the keyboard on small phones.</Said><Did what="Edited" added="+12" removed="−3">checkout.css</Did><div class="live"><Did icon="terminal" what="Running" state="running">bun test checkout</Did></div></div>
+    <div data-talk="Sync over cellular"><Said by="you">Sync should work without Wi-Fi.</Said><Said>It does now. Photos over 10 MB would use a lot of data, though. Should they wait for Wi-Fi?</Said></div>
+    <div data-talk="*"><Said>That’s done. The changes are committed on main.</Said></div>
+  </template>
+</div>
+</Device>
+
+<script>
+for (const el of document.querySelectorAll(".pa")) {
+  const one = (what) => el.querySelector(what);
+  const every = (what) => [...el.querySelectorAll(what)];
+  const [alive, text, talk] = [one(".alive"), one(".alive-text"), one(".talk")];
+  const { begins, writing, speaking, does, types, sheet, picked, box } = el.dataset;
+  const STANDS = { working: "draw", "needs-you": "ask", done: "rest", failed: "failed" };
+  let name = el.dataset.project;
+  let thread = el.dataset.thread || { FlowADE: "Pairing on iPhone", Shop: "Checkout on small screens", "Field notes": "Sync over cellular" }[name];
+  let mode = "thread";
+  let open = el.dataset.open || null;
+  for (const key of ["open", "picked", "box", "sheet", "speaking", "does"]) if (!el.dataset[key]) delete el.dataset[key];
+
+  /** How much room there is. */
+  const shape = () => {
+    const [w, h] = [el.offsetWidth, el.offsetHeight];
+    el.dataset.shape = w >= 900 ? (h >= 700 ? "ipad" : "open") : w >= 700 ? "tall" : w >= 430 ? "closed" : "phone";
+  };
+  shape();
+  const wide = () => /ipad|tall/.test(el.dataset.shape);
+  /** Threads are beside what is open, so there is no screen with only them. */
+  const beside = () => /ipad|open/.test(el.dataset.shape);
+  const LISTS = { code: "file", changes: "diff", notes: "note" };
+
+  const rowOf = (of) => every(".of .touch-row").find((row) => row.querySelector("b").textContent === of);
+  const standsOf = (of) => [...(rowOf(of)?.querySelector(".face").classList ?? [])].find((word) => word in STANDS);
+  const stand = (of, is, about = "") => {
+    const row = rowOf(of);
+    row.querySelector(".face").className = `face ${is}`;
+    row.classList.toggle("strong", is === "needs-you");
+    row.querySelector("small").textContent = about;
+    row.querySelector("time").textContent = "now";
+  };
+  const tidy = () => {
+    const small = el.dataset.at === "in" && mode !== "thread" && el.dataset.shape !== "open";
+    const away = small && el.dataset.box === "hidden" && el.dataset.keys === undefined;
+    alive.feel.tucked = away;
+    alive.inert = away;
+    one(".head").title = away ? "Show the message box" : "Hide the message box";
+    text.dataset.hint = el.dataset.link === "offline" ? "Write it now, sent later" : el.dataset.at === "home" ? "What should I do?" : small ? "Ask for a change" : "Reply";
+    const about = { design: open === "page" ? (el.dataset.picked ? "Code" : "Compare") : "Mobile pairing", code: open ? "code.ts" : "", changes: open ? "code.ts" : "", notes: open ? "Remote pairing" : "" }[mode];
+    one(".alive .chip").hidden = el.dataset.at === "in" && !about;
+    one(".about").textContent = el.dataset.at === "home" ? name : about;
+  };
+  const show = () => {
+    el.dataset.project = name;
+    el.dataset.mode = mode;
+    one(".where b").textContent = thread;
+    one(".where small span").textContent = name;
+    one('.up[data-up="more"] h2').textContent = thread;
+    every(".tabs > [data-mode]").forEach((tab) => {
+      const on = tab.dataset.mode === mode;
+      if (on) (tab.setAttribute("aria-current", "true"), delete tab.dataset.new);
+      else tab.removeAttribute("aria-current");
+      tab.setAttribute("aria-label", tab.textContent.trim());
+    });
+    const all = every(".pm");
+    const its = all.filter((one) => one.dataset.in === mode && (!one.dataset.of || one.dataset.of === name) && (mode === "thread" || mode === "terminal" || name === "FlowADE" || one.dataset.of === name));
+    const two = wide() && LISTS[mode] && its.length > 1;
+    const now = its.find((one) => (one.dataset.open || null) === (open ?? (two ? LISTS[mode] : null))) ?? its[0] ?? one(".none");
+    all.forEach((one) => (one.hidden = one !== now && !(two && one === its[0]) && !(el.dataset.shape === "open" && one === talk)));
+    all.forEach((one) => (one.classList.toggle("list-of", Boolean(two) && one === its[0]), one.classList.toggle("open-in", Boolean(two) && one === now)));
+    el.toggleAttribute("data-two", Boolean(two));
+    if (two) its[0].querySelector(`[data-to="${LISTS[mode]}"]`).classList.add("current");
+    every(".of .touch-row").forEach((row) => row.classList.toggle("current", beside() && row.querySelector("b").textContent === thread));
+    // A design opens on the page the agent is on.
+    const board = now.querySelector(".board");
+    const at = board?.querySelector(".at-it");
+    if (at) board.scrollLeft = at.offsetLeft - (board.clientWidth - at.offsetWidth) / 2;
+    tidy();
+  };
+  const read = (of) => {
+    thread = of;
+    const from = one(".talks").content;
+    talk.replaceChildren(...(rowOf(of)?.talk ?? from.querySelector(`[data-talk="${CSS.escape(of)}"]`) ?? from.querySelector('[data-talk="*"]')).cloneNode(true).childNodes);
+    if (el.dataset.link === "offline") {
+      const you = document.createElement("p");
+      you.className = "waits";
+      you.textContent = "Sent when Mac Studio is back";
+      const said = from.querySelector(".said-by.you").cloneNode();
+      said.textContent = "Make the characters larger, they are hard to read outside.";
+      talk.append(said, you);
+    }
+    if (el.dataset.at !== "home") alive.dataset.is = el.dataset.link === "offline" ? "sleep" : (STANDS[standsOf(of)] ?? "rest");
+    if (el.dataset.at !== "home" && /^(Checkout|Compare)/.test(of) && alive.dataset.is === "draw") alive.dataset.is = "run";
+  };
+  const keep = () => rowOf(thread) && (rowOf(thread).talk = talk.cloneNode(true));
+  const end = () => requestAnimationFrame(() => (talk.scrollTop = talk.scrollHeight));
+  const enter = (project, of, at = "thread") => {
+    name = project;
+    mode = at;
+    el.dataset.at = "in";
+    read(of);
+    show();
+    end();
+  };
+  const home = () => {
+    // On a Duo the threads are beside the thread.
+    if (beside()) return ((mode = "thread"), (open = null), show(), end());
+    el.dataset.at = "home";
+    alive.dataset.is = "rest";
+    text.blur();
+    tidy();
+  };
+  const up = (which) => (which ? (el.dataset.sheet = which) : delete el.dataset.sheet);
+
+  /** What you allowed or answered: it goes on. */
+  const answer = (of, says, denied) => {
+    const card = every(".wants").find((one) => one.dataset.thread === of);
+    if (card) (card.classList.add("gone"), setTimeout(() => card.remove(), 260));
+    if (thread !== of || el.dataset.at === "home") read(of);
+    talk.querySelector(".ask")?.remove();
+    const from = one(".talks").content;
+    const did = from.querySelector(".live .did").cloneNode(true);
+    did.querySelector(".icon").className = "icon icon-terminal";
+    did.childNodes[1].textContent = "Running";
+    did.querySelector("code").textContent = "bun run ship --dry-run";
+    const you = from.querySelector(".said-by.you").cloneNode();
+    you.textContent = says;
+    const command = of === "Rename release script" && !denied;
+    talk.append(command ? did : you);
+    stand(of, "working", command ? "Running a command" : "Going on");
+    if (el.dataset.at === "in") alive.dataset.is = command ? "run" : "think";
+    keep();
+    end();
+    setTimeout(() => {
+      stand(of, "done");
+      if (thread !== of) return;
+      did.classList.remove("running");
+      if (command) did.childNodes[1].textContent = "Ran";
+      const said = from.querySelector(".said-by:not(.you)").cloneNode();
+      said.textContent = denied ? "All right, I won’t run it. The rename is done." : command ? "It works. Nothing was published." : "Done, it does that now.";
+      talk.append(said);
+      if (el.dataset.at === "in") alive.dataset.is = "done";
+      keep();
+      end();
+    }, 3600);
+  };
+
+  el.addEventListener("click", (event) => {
+    const { target } = event;
+    const sheetOf = target.closest("[data-sheet-of]");
+    if (sheetOf) return up(sheetOf.dataset.sheetOf);
+    if (target.closest(".dim")) return el.dataset.sheet ? up() : (el.dataset.at = "in");
+    const sheet = target.closest(".up");
+    if (sheet) {
+      if (sheet.dataset.up === "settings") return;
+      if (target.closest(".icon-stop, .touch-row")?.textContent.includes("Stop")) alive.dataset.is = "rest";
+      return target.closest(".touch-row") && up();
+    }
+    const card = target.closest(".wants");
+    if (card) {
+      const pressed = target.closest(".button");
+      return pressed ? answer(card.dataset.thread, pressed.textContent, pressed.textContent === "Deny") : enter(card.dataset.project, card.dataset.thread);
+    }
+    const allowed = target.closest(".ask .button");
+    if (allowed) return answer(thread, allowed.textContent.trim(), allowed.textContent.trim() === "Deny");
+    const row = target.closest(".of .touch-row");
+    if (row) return enter(row.closest(".of").dataset.project, row.querySelector("b").textContent);
+    const does = target.closest("[data-does]")?.dataset.does;
+    if (does === "home") return home();
+    if (does === "new") return ((el.dataset.at = "in"), text.focus());
+    if (does === "shut") return ((open = null), delete el.dataset.picked, show());
+    const tab = target.closest(".tabs > [data-mode]");
+    if (tab) return ((open = null), (mode = tab.dataset.mode), text.blur(), show(), mode === "thread" && end());
+    if (target.closest(".head")) return ((el.dataset.box = el.dataset.box === "hidden" ? "shown" : "hidden"), tidy());
+    const tick = target.closest(".tick");
+    if (tick) {
+      tick.classList.toggle("on");
+      const kind = tick.closest("[data-kind]");
+      if (!kind) return;
+      const n = kind.querySelectorAll(".tick.on").length;
+      const word = kind.dataset.kind === "Code" ? "file" : "design";
+      kind.querySelector(".commit .button").textContent = `Commit ${n} ${word}${n === 1 ? "" : "s"} to main`;
+      return;
+    }
+    const kind = target.closest(".kinds > button");
+    if (kind) {
+      every(".kinds > button").forEach((one) => one.setAttribute("aria-pressed", one === kind));
+      return every("[data-kind]").forEach((one) => (one.hidden = one.dataset.kind !== kind.textContent));
+    }
+    if (target.closest(".alone .phone-screen .code")) return ((el.dataset.picked = "true"), tidy());
+    if (target.closest(".alone .phone-screen")) return (delete el.dataset.picked, tidy());
+    const opens = target.closest("[data-opens]")?.dataset.opens ?? target.closest("[data-to]")?.dataset.to;
+    if (opens) {
+      const row = target.closest(".list-of [data-to]");
+      if (row) row.closest(".rows").querySelectorAll(".current").forEach((one) => one.classList.remove("current"));
+      open = opens;
+      show();
+      return row && (row.parentElement.closest(".list-of").querySelectorAll(".current").forEach((one) => one.classList.remove("current")), row.classList.add("current"));
+    }
+  });
+  one(".head").addEventListener("mousedown", (event) => event.preventDefault());
+  text.addEventListener("focus", () => ((el.dataset.keys = "true"), tidy(), mode === "thread" && end()));
+  text.addEventListener("blur", () => writing || (delete el.dataset.keys, tidy()));
+  // While you speak it is all there, and the keyboard isn't.
+  new MutationObserver(() => el.toggleAttribute("data-speaks", /listen|finish/.test(alive.dataset.is))).observe(alive, { attributes: true, attributeFilter: ["data-is"] });
+  el.addEventListener("say", ({ detail }) => {
+    const from = one(".talks").content;
+    if (el.dataset.at === "home") {
+      const row = rowOf("Pairing on iPhone").cloneNode(true);
+      row.querySelector("b").textContent = thread = detail.length > 30 ? `${detail.slice(0, 30).trim()}…` : detail;
+      el.querySelector(`.of[data-project="${name}"] h2`).after(row);
+      stand(thread, "working", "Thinking");
+      const now = thread;
+      enter(name, now);
+      talk.replaceChildren();
+    }
+    const you = from.querySelector(".said-by.you").cloneNode();
+    you.textContent = detail;
+    talk.append(you);
+    alive.dataset.is = "think";
+    keep();
+    end();
+    text.blur();
+    setTimeout(() => {
+      const said = from.querySelector(".said-by:not(.you)").cloneNode();
+      said.textContent = "Done. Have a look.";
+      talk.append(said);
+      alive.dataset.is = "done";
+      stand(thread, "done");
+      keep();
+      end();
+    }, 4200);
+  });
+  el.addEventListener("halt", () => (alive.dataset.is = "rest"));
+
+  // The keyboard takes room from the thread, and its end stays in sight.
+  new ResizeObserver(end).observe(talk);
+  // Turning it, or opening a Duo, keeps what you were at.
+  new ResizeObserver(() => {
+    const was = el.dataset.shape;
+    shape();
+    if (el.dataset.shape === was) return;
+    if (beside()) el.dataset.at = "in";
+    show();
+  }).observe(el);
+  el.dataset.at = begins === "home" && !beside() ? "home" : "in";
+  if (begins === "home" && el.dataset.at === "in") enter(name, thread);
+  else if (begins === "home") (read(thread), show(), home());
+  else enter(name, thread, begins);
+  if (does) alive.dataset.is = does;
+  if (types) text.textContent = types;
+  if (writing) ((el.dataset.keys = "true"), tidy(), end());
+  if (speaking) alive.alive.speak();
+}
+</script>
+
+<examples>
+  <example name="iPad" width="1210"><RemoteApp tall="834px" /></example>
+  <example name="iPhone Duo, open" width="951"><RemoteApp tall="669px" at="design" /></example>
+  <example name="iPhone Duo, closed" width="466"><RemoteApp tall="678px" /></example>
+  <example name="iPhone" width="393"><RemoteApp tall="852px" /></example>
+</examples>

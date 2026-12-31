@@ -262,6 +262,12 @@ export const Thread = z.object({
   finishedAt: z.string().nullable().default(null),
   /** Null until the provider has said, and after a handoff. */
   context: ThreadContext.nullable().default(null),
+  /** The thread it is a sub thread of. Those have no sub threads of their own. */
+  parentId: z.string().nullable().default(null),
+  /** The thread whose agent started it, which can be deleted since. Null when the person did. */
+  startedBy: z.string().nullable().default(null),
+  /** What a sub thread the person started was told of its parent. */
+  brief: z.string().nullable().default(null),
 });
 export type Thread = z.infer<typeof Thread>;
 
@@ -273,6 +279,9 @@ export const ThreadRun = z.object({
   endedAt: z.string().nullable(),
 });
 export type ThreadRun = z.infer<typeof ThreadRun>;
+
+/** The most threads one thread's agent can have at work at once. */
+export const MAX_AT_WORK = 4;
 
 /** Whether a thread can be put away: nothing is running in it or stopped on an answer. */
 export const canFinish = ({ status, attention }: Pick<Thread, "status" | "attention">) =>
@@ -536,6 +545,8 @@ export const NoticeKind = z.enum([
   "compacting",
   "compacted",
   "compactFailed",
+  // A turn of a sub thread ended. `body` is the last thing its agent said.
+  "subThread",
   "error",
 ]);
 export type NoticeKind = z.infer<typeof NoticeKind>;
@@ -575,6 +586,8 @@ export const Item = z.discriminatedUnion("type", [
     images: z.array(Attachment).optional(),
     /** The names of what the person sent along from a design. */
     about: z.array(z.string()).optional(),
+    /** The thread whose agent wrote it. Without it the person did. */
+    from: z.object({ threadId: z.string(), title: z.string() }).optional(),
   }),
   /**
    * What the agent thought before a step: Claude's thinking or Codex's reasoning summary.
@@ -652,6 +665,9 @@ export const Item = z.discriminatedUnion("type", [
     at: z.string().nullable().optional(),
     /** More to read, such as the summary a compaction left. */
     body: z.string().optional(),
+    /** For a sub thread: which one, and whether this thread's agent has heard of it. */
+    threadId: z.string().optional(),
+    told: z.boolean().optional(),
   }),
 ]);
 export type Item = z.infer<typeof Item>;
@@ -1294,6 +1310,14 @@ export const methods = {
   },
   /** Has a small model sort what is in no folder by what it is for. */
   "design.sort": { params: z.object({ id: z.string() }), result: Canvas },
+  /**
+   * Has a small model find designs, pages and components by what is meant. `from` is the search
+   * that asks: something newer from it stops what it asked before. `asked` is false when no model answered.
+   */
+  "design.find": {
+    params: z.object({ text: z.string().min(1).max(300), projectId: z.string().nullable(), from: z.enum(["list", "jump"]) }),
+    result: z.object({ hits: z.array(SearchHit), asked: z.boolean() }),
+  },
   /** The tokens a folder's designs share, design/styles.css, and how often each is used. */
   "design.styles": { params: z.object({ projectId: z.string(), root: z.string() }), result: DesignStyles },
   /** Writes them. Refused when the file isn't what `was` says, so an agent's edit isn't lost. */
@@ -1564,8 +1588,17 @@ export const methods = {
       /** The names of what was sent along from a design, which stay with the message. */
       about: z.array(z.string()).optional(),
       pin: DesignPin.optional(),
+      /** Makes it a sub thread of this one. It works in the same folder, whatever `branch` says. */
+      parentId: z.string().optional(),
+      /** What a sub thread is told of its parent. */
+      brief: z.string().optional(),
     }),
     result: Thread,
+  },
+  /** A brief for a sub thread, written by a small model from the parent's conversation. Empty when none can. */
+  "threads.brief": {
+    params: z.object({ id: z.string() }),
+    result: z.object({ brief: z.string() }),
   },
   /** Keeps a pasted image, sent as base64, for a message about to be sent. */
   "attachments.save": {
