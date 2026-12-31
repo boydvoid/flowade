@@ -23,6 +23,7 @@ import { hostCall } from "./host";
 import { handleFilesEvent } from "./files";
 import { startHop } from "./finish-hop";
 import { handleFolderEvent } from "./folders";
+import { handleBoardEvent } from "./board-events";
 import { handleNoteEvent } from "./notes";
 import { handleThemeEvent } from "./themes";
 
@@ -296,6 +297,7 @@ export function useThreadEvents() {
       if (handleFilesEvent(client, payload.method, payload.params)) return;
       if (handleFolderEvent(client, payload.method, payload.params)) return;
       if (handleThemeEvent(client, payload.method, payload.params)) return;
+      if (handleBoardEvent(client, payload.method, payload.params)) return;
       if (handleNoteEvent(client, payload.method, payload.params)) return;
       if (payload.method !== "thread.event") return;
       const parsed = ThreadEventMessage.safeParse(payload.params);

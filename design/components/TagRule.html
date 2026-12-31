@@ -1,0 +1,53 @@
+<!-- One filter on the board, read as a sentence: Priority is Urgent or High. Pressing "is" makes it "is not", and pressing the tags changes them. Several filters all have to hold. -->
+<style>
+  .tag-rule {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 26px;
+    border-radius: var(--radius-control);
+    background: var(--lifted);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tag-rule > button {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 5px;
+    border-radius: var(--radius-control);
+  }
+  .tag-rule > button:hover {
+    background: var(--fill);
+  }
+  .tag-rule > .rule-type {
+    padding-left: 9px;
+    color: var(--ink-2);
+  }
+  .tag-rule > .rule-how {
+    color: var(--ink-3);
+  }
+  .tag-rule > .rule-tags {
+    max-width: 210px;
+    font-weight: 550;
+  }
+  .tag-rule > .rule-tags > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag-rule > .rule-off {
+    padding: 0 7px 0 5px;
+    color: var(--ink-3);
+  }
+  .tag-rule > .rule-off .icon {
+    --size: 11px;
+  }
+</style>
+
+<span class="tag-rule" data-type="{type}"><button class="rule-type" title="Change this filter">{type}</button><button class="rule-how" title="Turn it around">{how|is}</button><button class="rule-tags" title="Change this filter"><span>{tags}</span></button><button class="rule-off" title="Remove this filter"><Icon name="close" /></button></span>
+
+<examples>
+  <example name="Either of two" width="260"><TagRule type="Priority" tags="Urgent or High" /></example>
+  <example name="Turned around" width="260"><TagRule type="Status" how="is not" tags="Done" /></example>
+</examples>

@@ -117,7 +117,7 @@ function ThreadHead({ threadId }: { threadId: string }) {
     <div className="flex flex-col gap-1">
       <div className="truncate font-semibold text-ink">{thread.title}</div>
       <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-2">
-        <StatusMark status={thread.status} />
+        <StatusMark status={thread.status} agent={thread.providerId} />
         <span className="truncate">
           {STATUS_LABELS[thread.status]} · {thread.model ?? thread.providerId} · {ago(thread.updatedAt)} ago
         </span>

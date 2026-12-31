@@ -1,0 +1,58 @@
+<!-- How far a card on the board is, as a ring that fills. is: backlog, todo, progress or done. It is the mark of the Status tags. -->
+<style>
+  .card-status {
+    display: block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--tag-granite);
+  }
+  .card-status > * {
+    display: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .card-status > .ring,
+  .card-status.backlog > .dashes {
+    display: block;
+  }
+  .card-status.backlog > .ring {
+    display: none;
+  }
+  .card-status > .dashes {
+    stroke-dasharray: 2.1 2.2;
+  }
+  .card-status.todo {
+    color: var(--tag-ochre);
+  }
+  .card-status.progress {
+    color: var(--tag-glacier);
+  }
+  .card-status.progress > .half {
+    display: block;
+    fill: currentColor;
+    stroke: none;
+  }
+  .card-status.done {
+    color: var(--ok);
+  }
+  .card-status.done > .ring {
+    fill: currentColor;
+  }
+  .card-status.done > .tick {
+    display: block;
+    stroke: var(--surface);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+
+<svg class="card-status {is|backlog}" viewBox="0 0 14 14" aria-hidden="true"><circle class="dashes" cx="7" cy="7" r="5.6" /><circle class="ring" cx="7" cy="7" r="5.6" /><path class="half" d="M7 3.6a3.4 3.4 0 0 1 0 6.8z" /><path class="tick" d="M4.6 7.2l1.7 1.7 3.2-3.5" /></svg>
+
+<examples>
+  <example name="Backlog" width="80"><CardStatus /></example>
+  <example name="To do" width="80"><CardStatus is="todo" /></example>
+  <example name="In progress" width="80"><CardStatus is="progress" /></example>
+  <example name="Done" width="80"><CardStatus is="done" /></example>
+</examples>

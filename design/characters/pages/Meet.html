@@ -1,0 +1,23 @@
+<!doctype html>
+<html data-theme="pure">
+<title>1. The three</title>
+<!-- Each agent as its own character: large, in every state, and at the size it has in a list. -->
+<style>
+  body { margin: 0; background: var(--surface); color: var(--ink); font: var(--text-size) / 1.5 var(--font); }
+  .meet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; box-sizing: border-box; min-height: 100vh; padding: 40px; align-content: center; }
+  .meet > section { display: flex; flex-direction: column; align-items: center; padding: 56px 28px 24px; border-radius: 16px; background: var(--lifted); box-shadow: 0 0 0 1px var(--line); text-align: center; }
+  .meet h2 { margin: 36px 0 4px; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+  .meet p { max-width: 270px; margin: 0; color: var(--ink-2); text-wrap: balance; }
+  .meet .large > .face, .meet .large > .face > svg { width: 270px; height: 270px; }
+  .meet .states { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-self: stretch; margin-top: 56px; color: var(--ink-3); font-size: 11.5px; }
+  .meet .states > span { display: grid; justify-items: center; gap: 9px; }
+  .meet .states .face, .meet .states .face > svg { width: 44px; height: 44px; }
+  .meet .rows { align-self: stretch; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); text-align: left; }
+</style>
+
+<main class="meet">
+  <section><div class="large"><Face agent="claude" is="working" /></div><h2>Claude</h2><p>A small sun, with eight soft rays.</p><div class="states"><span><Face agent="claude" is="working" />Working</span><span><Face agent="claude" is="needs-you" />Needs you</span><span><Face agent="claude" is="done" />Done</span><span><Face agent="claude" is="failed" />Failed</span><span><Face agent="claude" is="idle" />Asleep</span></div><div class="rows"><Row time="now" detail="Claude Opus 5.6"><Face slot="mark" agent="claude" is="working" />Rename release script</Row><Row time="2h" detail="Claude Opus 5.6"><Face slot="mark" agent="claude" is="done" />Compare the codes</Row></div></section>
+  <section><div class="large"><Face agent="codex" is="working" /></div><h2>Codex</h2><p>A robot with an antenna.</p><div class="states"><span><Face agent="codex" is="working" />Working</span><span><Face agent="codex" is="needs-you" />Needs you</span><span><Face agent="codex" is="done" />Done</span><span><Face agent="codex" is="failed" />Failed</span><span><Face agent="codex" is="idle" />Asleep</span></div><div class="rows"><Row time="now" detail="Codex GPT-5.6"><Face slot="mark" agent="codex" is="working" />Pairing on iPhone</Row><Row time="2h" detail="Codex GPT-5.6"><Face slot="mark" agent="codex" is="done" />Sign the Windows build</Row></div></section>
+  <section><div class="large"><Face agent="antigravity" is="working" /></div><h2>Antigravity</h2><p>It floats, with its shadow under it.</p><div class="states"><span><Face agent="antigravity" is="working" />Working</span><span><Face agent="antigravity" is="needs-you" />Needs you</span><span><Face agent="antigravity" is="done" />Done</span><span><Face agent="antigravity" is="failed" />Failed</span><span><Face agent="antigravity" is="idle" />Asleep</span></div><div class="rows"><Row time="now" detail="Antigravity Gemini Pro"><Face slot="mark" agent="antigravity" is="working" />Write up pairing</Row><Row time="2h" detail="Antigravity Gemini Pro"><Face slot="mark" agent="antigravity" is="done" />Show what is in stock</Row></div></section>
+</main>
+</html>

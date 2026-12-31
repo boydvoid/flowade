@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { SettingsState } from "@shared/protocol";
-import { Settings, type ProjectLook, type SettingsPatch } from "@shared/settings";
+import { Settings, withCharacters, type ProjectLook, type SettingsPatch } from "@shared/settings";
 import { hostCall } from "./host";
 import { listen } from "./native";
 
@@ -44,9 +44,10 @@ function before(): SettingsPatch | null {
 }
 
 /** Settings with a change made to them, as the host makes it. */
-export function changed(settings: Settings, { projects, ...sections }: SettingsPatch): Settings {
+export function changed(settings: Settings, { projects, characters, ...sections }: SettingsPatch): Settings {
   const next: Record<string, unknown> = { ...settings };
   for (const [name, patch] of Object.entries(sections)) if (patch) next[name] = { ...(next[name] as object), ...patch };
+  if (characters) next.characters = withCharacters(settings.characters, characters);
   if (projects) {
     const looks = { ...settings.projects };
     for (const [name, look] of Object.entries(projects)) {

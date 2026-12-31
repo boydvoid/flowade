@@ -1,7 +1,7 @@
 // What a panel shows, by what it is of.
 import { lazy, Suspense, type ReactNode } from "react";
 import { viewKey } from "@/lib/designs";
-import { ProjectContext, usePanelKey, type PanelContent } from "@/lib/panels";
+import { ProjectContext, usePanelKey, useProjectId, type PanelContent } from "@/lib/panels";
 import { BrowserPanel } from "@/components/browser/browser-panel";
 import { ImportPage } from "@/components/agents/import";
 import { Inbox } from "@/components/inbox";
@@ -13,6 +13,7 @@ import { StylesPanel } from "@/components/design/styles";
 import { CodeIndex } from "@/components/code/code-index";
 
 // The editor and its Tiptap and Yjs code load when a note first opens.
+const BoardPanel = lazy(() => import("@/components/board/board").then((m) => ({ default: m.BoardPanel })));
 const ChangesPanel = lazy(() => import("@/components/changes/changes-panel").then((m) => ({ default: m.ChangesPanel })));
 const NoteList = lazy(() => import("@/components/notes/notes").then((m) => ({ default: m.NoteList })));
 const NotePanel = lazy(() => import("@/components/notes/notes").then((m) => ({ default: m.NotePanel })));
@@ -51,7 +52,14 @@ export function PanelBody({ content, projectId }: { content: PanelContent; proje
 
 function Body({ content }: { content: PanelContent }): ReactNode {
   const key = usePanelKey()!;
+  const projectId = useProjectId();
   switch (content.kind) {
+    case "board":
+      return (
+        <Suspense fallback={null}>
+          {projectId && <BoardPanel key={projectId} projectId={projectId} />}
+        </Suspense>
+      );
     case "thread":
       // Threads are in the chat.
       return null;

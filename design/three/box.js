@@ -4,7 +4,7 @@
 // components/Perch.html is the same body on a panel, with its head in the middle and data-size to draw it smaller.
 // Then everything, el.feel too, is in pixels of that size.
 // components/Jump.html is the same body under what ⌘K finds. It grows down from its head, which comes up when feel.rises is set.
-import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "./three.js";
+import { DataTexture, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "./three.js";
 
 const { sin, cos, abs, max, min, exp, PI } = Math;
 /** Room around the box for what sticks out of it: left and right, top, bottom. */
@@ -33,6 +33,16 @@ const SHAPES = {
   ask: { id: 10, eyes: [0, 41, 5.6, 5.2], move: () => ({ look: [0, 0] }) },
   done: { id: 11, face: 1, tight: 12, eyes: [9, 26, 5, 4.4], move: () => ({ look: [0, 0] }) },
 };
+/**
+ * Whose head it is: the character of the Face in the box, which is its body and what is on top. It is read from there, so a character is only drawn once.
+ * UNIT is how large a Face's 16 by 16 is here, and FOOT where the edge of the box is on it. Without an agent it has the round head.
+ */
+const UNIT = 4.2;
+const FOOT = 11.1;
+/** The part of it that is measured, from the middle of its head, and how finely. */
+const [LEFT, HIGH, AREA, FINE] = [-40, -58, 80, 160];
+const ROUND = { is: 0, tight: 0, eyes: [0, 0, 0], sink: 0, map: null };
+const heads = new Map();
 /** How long it takes from one shape to the next, by way of a ball. */
 const FLOW = 0.55;
 
@@ -72,6 +82,9 @@ uniform vec4 uBox, uHead, uDrop, uLine;
 uniform float uPx, uTime, uRound, uOpen, uEar, uWork, uLive, uVoice[${VOICE}];
 uniform vec4 uHits[${HITS}];
 uniform int uFace, uFrom, uTo;
+uniform sampler2D uWas, uWho;
+uniform vec2 uIs, uSink;
+uniform float uMeet;
 uniform float uMorph, uBall, uTight;
 uniform vec4 uEyes, uTone;
 varying vec2 vAt;
@@ -108,15 +121,31 @@ float body(vec2 p) {
   }
   return d;
 }
+float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
+/* A character, from the middle of its head, y down: how far it is to its body, and to what is on top. */
+vec2 measured(sampler2D map, vec2 q) {
+  vec2 at = (q - vec2(${LEFT}., ${HIGH}.)) / ${AREA}. * ${FINE}. - .5, in_ = clamp(at, vec2(0.), vec2(${FINE - 2}.)), low = floor(in_), part = in_ - low;
+  vec2 a = texture2D(map, (low + .5) / ${FINE}.).xy, b = texture2D(map, (low + vec2(1.5, .5)) / ${FINE}.).xy;
+  vec2 c = texture2D(map, (low + vec2(.5, 1.5)) / ${FINE}.).xy, d = texture2D(map, (low + 1.5) / ${FINE}.).xy;
+  return mix(mix(a, b, part.x), mix(c, d, part.x), part.y) + length(at - in_) * ${AREA / FINE};
+}
+/* What is on top goes in while the headphones are on, and one that is high up comes down to the box. */
+float headOf(sampler2D map, float is, float sink, vec2 q) {
+  if (is < .5) return length(q) - 30.;
+  q.y -= sink * uEar;
+  vec2 far = measured(map, q);
+  return melt(far.x, far.y + 26. * uEar, 2.5);
+}
 float head(vec2 p) {
   /* The head is round, a little wide when it moves quickly. */
   vec2 q = p - vec2(uHead.x, uBox.y + 30. - uHead.y);
   q.x -= q.y * uHead.z;
   q /= vec2(uHead.w, 2. - uHead.w);
-  return length(q) - 30.;
+  float now = headOf(uWho, uIs.y, uSink.y, q);
+  if (uMeet >= 1.) return now;
+  return mix(mix(headOf(uWas, uIs.x, uSink.x, q), now, uMeet), length(q) - 20., .7 * sin(uMeet * 3.1416)); /* From one agent to the next it gathers itself. */
 }
 /* Its shapes, from where its head comes out of the edge, y up. The edge is at 0. */
-float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
 /* Round at both ends: r1 at the bottom, r2 at the top. */
 float cone(vec2 p, float low, float high, float r1, float r2) {
   p.y -= low; p.x = abs(p.x); float h = high - low, b = (r1 - r2) / h, a = sqrt(1. - b * b), k = dot(p, vec2(-b, a));
@@ -216,6 +245,7 @@ float lines(vec2 q) {
 float phones(vec2 p) {
   vec2 q = p - vec2(uHead.x, uBox.y + 30. - uHead.y);
   q.x -= q.y * uHead.z;
+  q.y += uEyes.y;
   float loud = uVoice[0], r = mix(24., 38., uEar);
   float band = q.y < 0. ? abs(length(q) - r) - 2.8 : length(vec2(abs(q.x) - r, q.y)) - 2.8;
   vec2 cup = vec2(abs(q.x) - r + 2. - loud * 2., q.y + 2.);
@@ -281,7 +311,7 @@ void main() {
   f -= vec2(uEyes.x, -uEyes.y);
   if (uTo == 9 && uMorph > .5) { float i = clamp(floor(f.x / 37. + .5), -1., 1.); f.x -= i * 37.; f.y += hop(i) - (i == 0. ? 0. : 2.); }
   f.x -= f.y * uHead.z; f.y = -f.y;
-  float side = f.x < 0. ? -1. : 1.; f.x -= side * 9.6;
+  float side = f.x < uLook.x * 5.2 ? -1. : 1.; f.x -= side * 9.6;
   f.x -= side * uEyes.z;
   f -= uLook * vec2(5.2, 3.6);
   float size = uFace == 1 ? 7.4 : uFace == 3 ? 7. : 8.2;
@@ -296,6 +326,13 @@ void main() {
   gl_FragColor = vec4(c * there, there + under * (1. - there));
 }`;
 
+/** What three.js calls these. */
+const RGBA = 1023;
+const FLOAT = 1015;
+/** In place of a character, for the round head. */
+const nothing = new DataTexture(new Float32Array(4), 1, 1, RGBA, FLOAT);
+nothing.needsUpdate = true;
+
 let renderer;
 let scene;
 let camera;
@@ -308,7 +345,7 @@ function start() {
   camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   scene = new Scene();
   set = {
-    uPx: 1, uTime: 0, uRound: 22, uOpen: 1, uEar: 0, uWork: 0, uLive: 1, uFace: 0, uFrom: 0, uTo: 0, uMorph: 1, uBall: 0, uTight: 0, uEyes: new Vector4(), uTone: new Vector4(), uVoice: Array(VOICE).fill(0),
+    uPx: 1, uTime: 0, uRound: 22, uOpen: 1, uEar: 0, uWork: 0, uLive: 1, uFace: 0, uFrom: 0, uTo: 0, uWas: null, uWho: null, uIs: new Vector2(), uSink: new Vector2(), uMeet: 1, uMorph: 1, uBall: 0, uTight: 0, uEyes: new Vector4(), uTone: new Vector4(), uVoice: Array(VOICE).fill(0),
     uCanvas: new Vector2(), uLook: new Vector2(), uPuff: new Vector2(), uColor: new Vector3(), uInk: new Vector3(),
     uBox: new Vector4(), uHead: new Vector4(), uDrop: new Vector4(), uLine: new Vector4(), uHits: Array.from({ length: HITS }, () => new Vector4()),
   };
@@ -348,6 +385,91 @@ class Spring {
   }
 }
 
+/** How far every point is from a shape: under 0 inside it. `ink` is how much of each point it covers. */
+function distances(ink) {
+  const far = (inside) => {
+    const out = new Float64Array(FINE * FINE);
+    for (let i = 0; i < out.length; i++) {
+      const cover = inside ? 1 - ink[i] : ink[i];
+      out[i] = cover <= 0 ? 1e9 : max(0, 0.5 - cover) ** 2;
+    }
+    const line = new Float64Array(FINE);
+    const at = new Int32Array(FINE);
+    const from = new Float64Array(FINE + 1);
+    const along = (start, step) => {
+      for (let i = 0; i < FINE; i++) line[i] = out[start + i * step];
+      let k = 0;
+      at[0] = 0;
+      from[0] = -Infinity;
+      from[1] = Infinity;
+      for (let i = 1; i < FINE; i++) {
+        let cross;
+        while ((cross = (line[i] + i * i - line[at[k]] - at[k] ** 2) / (2 * (i - at[k]))) <= from[k]) k--;
+        at[++k] = i;
+        from[k] = cross;
+        from[k + 1] = Infinity;
+      }
+      k = 0;
+      for (let i = 0; i < FINE; i++) {
+        while (from[k + 1] < i) k++;
+        out[start + i * step] = (i - at[k]) ** 2 + line[at[k]];
+      }
+    };
+    for (let i = 0; i < FINE; i++) along(i, FINE);
+    for (let i = 0; i < FINE; i++) along(i * FINE, 1);
+    return out;
+  };
+  const [out, in_] = [far(false), far(true)];
+  let all = Float32Array.from(out, (one, i) => (min(400, Math.sqrt(one)) - min(400, Math.sqrt(in_[i]))) * (AREA / FINE));
+  // A little softer than it was drawn, as everything on the box is.
+  for (let turn = 0; turn < 3; turn++)
+    all = all.map((one, i) => {
+      const [x, y] = [i % FINE, Math.floor(i / FINE)];
+      if (!x || !y || x === FINE - 1 || y === FINE - 1) return one;
+      return (4 * one + 2 * (all[i - 1] + all[i + 1] + all[i - FINE] + all[i + FINE]) + all[i - FINE - 1] + all[i - FINE + 1] + all[i + FINE - 1] + all[i + FINE + 1]) / 16;
+    });
+  return all;
+}
+
+/** The head for the character that is in the box now. */
+function headIn(el) {
+  const face = el.querySelector(":scope > .face");
+  if (!face || !el.dataset.agent) return ROUND;
+  // The box says whose it is, and the shape the person picked for it.
+  for (const key of ["agent", "body", "top"]) {
+    if (el.dataset[key]) face.dataset[key] = el.dataset[key];
+    else delete face.dataset[key];
+  }
+  const key = [el.dataset.agent, el.dataset.body, el.dataset.top].join();
+  if (heads.has(key)) return heads.get(key);
+  const [body, top, look] = ["body", "top", "look"].map((part) => {
+    const { d, transform } = getComputedStyle(face.querySelector(`.face-${part}`));
+    return { path: /"(.*)"/.exec(d)?.[1] ?? "", move: new DOMMatrix(transform === "none" ? "" : transform) };
+  });
+  const eye = look.move.transformPoint({ x: 8, y: 7.4 });
+  // Eyes that are low on it would be over the text, so all of it comes up.
+  const lift = max(0, (eye.y - 9.6) * UNIT);
+  const up = (FOOT - eye.y) * UNIT - 9 + lift;
+  const pen = Object.assign(document.createElement("canvas"), { width: FINE, height: FINE }).getContext("2d", { willReadFrequently: true });
+  const parts = [body, top].map(({ path, move }) => {
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, FINE, FINE);
+    const by = FINE / AREA;
+    pen.setTransform(new DOMMatrix([by, 0, 0, by, -LEFT * by, -HIGH * by]).multiply(new DOMMatrix([UNIT, 0, 0, UNIT, -8 * UNIT, -FOOT * UNIT - lift])).multiply(move));
+    pen.fill(new Path2D(path));
+    const { data } = pen.getImageData(0, 0, FINE, FINE);
+    return distances(Float32Array.from({ length: FINE * FINE }, (_, i) => data[i * 4 + 3] / 255));
+  });
+  const both = new Float32Array(FINE * FINE * 4);
+  for (let i = 0; i < FINE * FINE; i++) both.set([parts[0][i], parts[1][i], 0, 1], i * 4);
+  const map = new DataTexture(both, FINE, FINE, RGBA, FLOAT);
+  map.needsUpdate = true;
+  const less = look.move.a;
+  const head = { is: 1, tight: 17, eyes: [up, 9.6 * (less - 1), 8.2 * (less - 1)], sink: between(0, up + 1, 20), map };
+  heads.set(key, head);
+  return head;
+}
+
 const all = new Map();
 
 function find() {
@@ -355,7 +477,7 @@ function find() {
     if (!all.has(el)) {
       el.feel ??= {};
       all.set(el, {
-        canvas: el.querySelector(":scope > canvas"), middle: el.matches(".perch"), down: el.matches(".jump"), own: all.size * 1.9, was: null, since: 0, voice: Array(VOICE).fill(0), heard: 0, last: 0, busyFor: 0, from: null, to: null, before: -9, morphAt: -9, dripped: 0, tone: new Spring(0, 120, 20), toned: [0, 0, 0],
+        canvas: el.querySelector(":scope > canvas"), middle: el.matches(".perch"), down: el.matches(".jump"), own: all.size * 1.9, was: null, since: 0, voice: Array(VOICE).fill(0), heard: 0, last: 0, busyFor: 0, from: null, to: null, who: null, whoWas: null, metAt: -9, before: -9, morphAt: -9, dripped: 0, tone: new Spring(0, 120, 20), toned: [0, 0, 0],
         x: new Spring(el.matches(".perch") ? 0 : 62, 90, 15), rise: new Spring(20, 210, 15), tall: new Spring(el.offsetHeight, 260, 21), open: new Spring(1, 260, 24), ear: new Spring(0, 200, 17), lean: new Spring(0, 120, 14),
         work: new Spring(0, 60, 15), lookX: new Spring(0, 220, 26), lookY: new Spring(0, 220, 26), wide: new Spring(0, 240, 11), high: new Spring(0, 240, 11),
       });
@@ -439,12 +561,19 @@ function draw(el, it, now) {
   // It goes from where the last one was.
   const [was, will] = [[it.from, it.before], [it.to, it.morphAt]].map(([name, at]) => ({ x: 0, y: 0, lean: 0, ...SHAPES[name]?.move((now - at) * live) }));
   const moved = (way) => was[way] + (will[way] - was[way]) * morph;
+  // Whose head it is. When it is another agent's from now on, one melts into the other.
+  const its = headIn(el);
+  if (its !== it.who) Object.assign(it, { whoWas: it.who ?? its, who: its, metAt: it.who ? now : -9 });
+  const { whoWas: before, who } = it;
+  const met = still.matches ? 1 : between(0, (now - it.metAt) / FLOW, 1);
+  const meet = met * met * (3 - 2 * met);
   // From its own eyes: over, up, further apart and larger.
   const eyesOf = (name) => {
     const { eyes, face } = SHAPES[name] ?? {};
-    return eyes ? [eyes[0], eyes[1] - 3, eyes[2] - 9.6, eyes[3] - (face === 1 ? 7.4 : 8.2)] : [0, 0, 0, 0];
+    return eyes ? [eyes[0], eyes[1] - 3, eyes[2] - 9.6, eyes[3] - (face === 1 ? 7.4 : 8.2)] : [0, ...before.eyes.map((was, i) => was + (who.eyes[i] - was) * meet)];
   };
   const eyes = eyesOf(it.from).map((was, i) => was + (eyesOf(it.to)[i] - was) * morph);
+  eyes[1] -= (before.sink + (who.sink - before.sink) * meet) * between(0, it.ear.at, 1) * (it.to ? 0 : 1);
   // Each drop of paint makes a ring in the box.
   const drip = Math.floor((now + it.own) * 0.8 + 0.08); // When the drop is back at the edge.
   if (it.to === "paint" && gone === 1 && drip !== it.dripped && live) (feel.hits ??= []).push({ x: x + 28, y: 4, at: now, push: 0.9 });
@@ -492,10 +621,15 @@ function draw(el, it, now) {
   set.uFace.value = shape ? (shape.face ?? 0) : (is.face ?? 0);
   set.uFrom.value = SHAPES[it.from]?.id ?? 0;
   set.uTo.value = SHAPES[it.to]?.id ?? 0;
+  set.uWas.value = before.map ?? nothing;
+  set.uWho.value = who.map ?? nothing;
+  set.uIs.value.set(before.is, who.is);
+  set.uSink.value.set(before.sink, who.sink);
+  set.uMeet.value = meet;
   set.uMorph.value = morph;
   set.uBall.value = gone < 1 ? 0.75 * sin(gone * PI) : 0;
   // It flows into the box as the head does, a little tighter, so its shape can still be read.
-const tight = (name) => (name ? (SHAPES[name].tight ?? 5) : 0);
+  const tight = (name) => (name ? (SHAPES[name].tight ?? 5) : before.tight + (who.tight - before.tight) * meet);
   set.uTight.value = tight(it.from) * (1 - morph) + tight(it.to) * morph;
   set.uEyes.value.set(eyes[0] - eyes[1] * lean, eyes[1], eyes[2], eyes[3]); // Its eyes lean with it.
   set.uEar.value = between(0, it.ear.to(is.ear ?? 0, dt), 1.15);

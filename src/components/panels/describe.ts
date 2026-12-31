@@ -1,12 +1,13 @@
 // What a panel is, in words: its tab label and icon, and the line the chat sends the
 // agent about it.
-import { Code, FileCode, FileText, Folder, Frame, GitBranch, Globe, Hash, Inbox, MessageSquare, Palette, Settings, type LucideIcon } from "lucide-react";
+import { Code, FileCode, FileText, Folder, Frame, GitBranch, Globe, Hash, Inbox, MessageSquare, Palette, Settings, SquareKanban, type LucideIcon } from "lucide-react";
 import type { Canvas, Note, Project, Thread } from "@shared/protocol";
 import { canvasText, designIcon, stylesText, viewKey, useCanvases, useSelections, type Selection } from "@/lib/designs";
+import { useBoardView } from "@/lib/board-view";
 import { siteOf } from "@/lib/address";
 import { useCodeSelections, useUnsaved, type CodeSelection } from "@/lib/files";
 import { useNotes } from "@/lib/notes";
-import type { Panel, PanelContent } from "@/lib/panels";
+import { usePanels, type Panel, type PanelContent } from "@/lib/panels";
 import { useProjects, useThreads } from "@/lib/threads";
 import { fileKey, nameOf } from "@/lib/tree";
 
@@ -22,8 +23,9 @@ export function useDescribe(): (panel: Panel) => Described {
   const selections = useSelections((s) => s.byCanvas);
   const lines = useCodeSelections((s) => s.byFile);
   const unsaved = useUnsaved((s) => s.keys);
+  const card = useBoardView(usePanels((s) => s.project)).open;
   return (panel) =>
-    panel.content.kind === "file" ? describeFile(panel.content, lines, unsaved, projectAt(panel.content.root, projects, threads)) : describe({ content: panel.content }, threads, notes, canvases, selections);
+    panel.content.kind === "file" ? describeFile(panel.content, lines, unsaved, projectAt(panel.content.root, projects, threads)) : describe({ content: panel.content }, threads, notes, canvases, selections, card);
 }
 
 /** More of a selection than this is left for the agent to read in the file. */
@@ -61,6 +63,8 @@ function describe(
   notes: Note[],
   canvases: Canvas[],
   selections: Record<string, Selection | null>,
+  /** The key of the card that is open on the board. */
+  card: string | null,
 ): Described {
   const content = panel.content;
   switch (content.kind) {
@@ -97,6 +101,15 @@ function describe(
         text: `${what}${where ? ` in ${where}` : ""}. Use git${content.pull ? " and gh" : ""} in that folder to see them.`,
       };
     }
+    case "board":
+      return {
+        icon: SquareKanban,
+        label: card ?? "Board",
+        projectId: null,
+        text: card
+          ? `the card ${card}, open on the project's board. Read it with the FlowADE read_card tool and change it with edit_card.`
+          : "the project's board. The FlowADE list_cards tool lists its cards.",
+      };
     case "notes":
       return { icon: FileText, label: "Notes", projectId: null, text: "the list of notes. The FlowADE list_notes tool lists them." };
     case "inbox":

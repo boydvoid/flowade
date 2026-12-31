@@ -227,7 +227,7 @@ function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean
         {/* One highlight that slides to the open thread. */}
         {current && <motion.span data-lit layoutId="sidebar-list-current" transition={ease} className="absolute inset-0 rounded-control bg-fill-strong" />}
         <span data-mark className="relative flex shrink-0 scale-[0.87]">
-          <StatusMark status={thread.status} />
+          <StatusMark status={thread.status} agent={thread.providerId} />
         </span>
         {renaming ? (
           <RenameField id={thread.id} title={thread.title} />

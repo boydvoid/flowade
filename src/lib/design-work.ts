@@ -13,6 +13,8 @@ export type OnDesign = {
   /** Its thread. */
   id: string;
   title: string;
+  /** Its provider's id. */
+  agent: string | null;
   is: Work["is"];
   status: ThreadStatus | "failed";
   hue: number | null;
@@ -34,7 +36,7 @@ const TO_IT = /^(draw|layout|read)$/;
 const FOR_IT = /^(think|run|search|web|team)$/;
 
 /** The agents on the designs of a project, the one that began first first. */
-export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id" | "title" | "cwd">[], canvases: Canvas[], projectId: string | null): OnDesign[] {
+export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id" | "title" | "cwd" | "providerId">[], canvases: Canvas[], projectId: string | null): OnDesign[] {
   const all = Object.entries(works)
     .toSorted(([, a], [, b]) => a.turn - b.turn)
     .flatMap(([id, work]): Omit<OnDesign, "hue">[] => {
@@ -45,7 +47,7 @@ export function onDesigns(works: Record<string, Work>, threads: Pick<Thread, "id
       const cut = file.lastIndexOf("/design/");
       const [root, path] = [file.slice(0, cut), file.slice(cut + 1)];
       const mine = canvases.filter((one) => one.root === root && (!projectId || one.projectId === projectId));
-      const one = { id, title: thread?.title ?? "", is: work.is, status: STATUS[work.is] ?? ("running" as const), root, path };
+      const one = { id, title: thread?.title ?? "", agent: thread?.providerId ?? null, is: work.is, status: STATUS[work.is] ?? ("running" as const), root, path };
       if (path === "design/styles.css") return mine.length ? [{ ...one, canvas: null, frame: null, says: work.says, where: "Styles" }] : [];
       for (const canvas of mine) {
         if (!path.startsWith(`design/${canvas.slug}/`)) continue;

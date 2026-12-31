@@ -1862,12 +1862,177 @@
       "height": 3043,
       "file": "SkillsSettings.html",
       "folderId": "settings"
+    },
+    {
+      "id": "CardStatus.html",
+      "name": "CardStatus",
+      "x": 0,
+      "y": 50845,
+      "width": 640,
+      "height": 104,
+      "file": "CardStatus.html",
+      "folderId": "board"
+    },
+    {
+      "id": "Tag.html",
+      "name": "Tag",
+      "x": 760,
+      "y": 50845,
+      "width": 640,
+      "height": 194,
+      "file": "Tag.html",
+      "folderId": "board"
+    },
+    {
+      "id": "TagLine.html",
+      "name": "TagLine",
+      "x": 1520,
+      "y": 50845,
+      "width": 640,
+      "height": 203,
+      "file": "TagLine.html",
+      "folderId": "board"
+    },
+    {
+      "id": "TagRule.html",
+      "name": "TagRule",
+      "x": 0,
+      "y": 51168,
+      "width": 640,
+      "height": 116,
+      "file": "TagRule.html",
+      "folderId": "board"
+    },
+    {
+      "id": "TagGroup.html",
+      "name": "TagGroup",
+      "x": 760,
+      "y": 51168,
+      "width": 640,
+      "height": 198,
+      "file": "TagGroup.html",
+      "folderId": "board"
+    },
+    {
+      "id": "TagMenu.html",
+      "name": "TagMenu",
+      "x": 1520,
+      "y": 51168,
+      "width": 920,
+      "height": 699,
+      "file": "TagMenu.html",
+      "folderId": "board"
+    },
+    {
+      "id": "BoardCard.html",
+      "name": "BoardCard",
+      "x": 0,
+      "y": 51987,
+      "width": 924,
+      "height": 605,
+      "file": "BoardCard.html",
+      "folderId": "board"
+    },
+    {
+      "id": "BoardColumn.html",
+      "name": "BoardColumn",
+      "x": 1044,
+      "y": 51987,
+      "width": 640,
+      "height": 318,
+      "file": "BoardColumn.html",
+      "folderId": "board"
+    },
+    {
+      "id": "BoardDraft.html",
+      "name": "BoardDraft",
+      "x": 1804,
+      "y": 51987,
+      "width": 640,
+      "height": 359,
+      "file": "BoardDraft.html",
+      "folderId": "board"
+    },
+    {
+      "id": "BoardPanel.html",
+      "name": "BoardPanel",
+      "x": 0,
+      "y": 52721,
+      "width": 800,
+      "height": 650,
+      "file": "BoardPanel.html",
+      "folderId": "board"
+    },
+    {
+      "id": "BoardTags.html",
+      "name": "BoardTags",
+      "x": 920,
+      "y": 52721,
+      "width": 964,
+      "height": 470,
+      "file": "BoardTags.html",
+      "folderId": "board"
+    },
+    {
+      "id": "ThreadCard.html",
+      "name": "ThreadCard",
+      "x": 2004,
+      "y": 52721,
+      "width": 640,
+      "height": 120,
+      "file": "ThreadCard.html",
+      "folderId": "board"
+    },
+    {
+      "id": "ThreadCards.html",
+      "name": "ThreadCards",
+      "x": 0,
+      "y": 54008,
+      "width": 640,
+      "height": 242,
+      "file": "ThreadCards.html",
+      "folderId": "board"
+    },
+    {
+      "id": "Board.html",
+      "name": "Board",
+      "x": 760,
+      "y": 54008,
+      "width": 1224,
+      "height": 1547,
+      "file": "Board.html",
+      "folderId": "board"
+    },
+    {
+      "id": "TagMark.html",
+      "name": "TagMark",
+      "x": 2104,
+      "y": 54008,
+      "width": 420,
+      "height": 106,
+      "file": "TagMark.html",
+      "folderId": "board"
+    },
+    {
+      "id": "AgentShapes.html",
+      "name": "AgentShapes",
+      "x": 0,
+      "y": 55675,
+      "width": 920,
+      "height": 1700,
+      "file": "AgentShapes.html",
+      "folderId": "marks"
     }
   ],
   "folders": [
     {
       "id": "agent",
       "name": "Agent",
+      "parentId": null
+    },
+    {
+      "id": "board",
+      "name": "Board",
       "parentId": null
     },
     {

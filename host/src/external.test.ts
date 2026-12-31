@@ -64,7 +64,7 @@ describe("notes through External access", () => {
   test("rights turn tools off, and off means the agent is told why", async () => {
     const ext = external();
     ext.setSettings({ write: false });
-    expect(ext.tools().map((t) => t.name)).toEqual(["list_projects", "search", "list_notes", "read_note", "link_thread"]);
+    expect(ext.tools().map((t) => t.name)).toEqual(["list_projects", "search", "list_notes", "read_note", "link_thread", "list_cards", "read_card", "list_card_tags"]);
     const result = await ext.call("create_note", { title: "x", body: "" }, outside);
     expect(result).toMatchObject({ isError: true, text: expect.stringContaining("Settings → External access") });
     ext.setSettings({ enabled: false });

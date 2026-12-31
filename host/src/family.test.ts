@@ -319,7 +319,7 @@ test("threads from before are neither sub threads nor started by an agent", asyn
   const { id } = await person();
   store.close();
   const db = new Database(join(dir, "flowade.db"));
-  db.exec("DROP INDEX threads_parent; ALTER TABLE threads DROP COLUMN parent_id; ALTER TABLE threads DROP COLUMN started_by; ALTER TABLE threads DROP COLUMN brief; ALTER TABLE threads DROP COLUMN next_agent; ALTER TABLE threads DROP COLUMN handoff_from; DROP TABLE thread_agents; PRAGMA user_version = 17;");
+  db.exec("DROP INDEX threads_parent; ALTER TABLE threads DROP COLUMN parent_id; ALTER TABLE threads DROP COLUMN started_by; ALTER TABLE threads DROP COLUMN brief; ALTER TABLE threads DROP COLUMN next_agent; ALTER TABLE threads DROP COLUMN handoff_from; DROP TABLE thread_agents; DROP TABLE boards; DROP TABLE card_tag_types; DROP TABLE card_tags; DROP TABLE cards; DROP TABLE cards_tagged; DROP TABLE card_events; PRAGMA user_version = 17;");
   db.close();
   store = new Store(dir);
   expect(store.thread(id)).toMatchObject({ parentId: null, startedBy: null, brief: null });

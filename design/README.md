@@ -86,6 +86,30 @@ Design has a sidebar with the designs, their pages and the components, and a sea
 
 The window is `components/ModesWindow.html`, with `ProjectGroup` and `ModeTab`. In the app it is `src/components/modes/`, with the modes in `src/lib/modes.ts`, where things go in `src/lib/places.ts`, what each project had open in `src/lib/panels.ts`, and the settings in `src/lib/settings.ts`.
 
+## Each agent's character
+
+`characters/` gives each agent a face of its own, so you see whose thread it is without reading. A character is one of twelve bodies with one of twelve things on top, which makes 144. Claude is a sun, Codex a block with an antenna, and Antigravity a ball that floats. Forty agents have theirs already, and one that FlowADE doesn't know gets one that is free. They differ in shape and never in color, since the color says where a thread stands.
+
+The kit is in the styles of `components/Face.html`, and a new agent is its name on two lines there: one for its body and one for what is on top. `agent` on `Face` picks an agent's, and `body` and `top` another. `Icon` has `agent-claude`, `agent-codex` and `agent-antigravity` for a tag, and plain `agent` is for agents in general.
+
+The box you write in has the head of its thread's agent (`agent` on `Alive`), and melts from one to the next when you pick another. `three/box.js` measures the `Face` in the box for it, so nothing is drawn twice. What the box turns into while an agent works is the same for all of them.
+
+In Settings, Agents (`components/AgentShapes.html`) gives any agent another character. It is `characters` in settings.json, and shows everywhere at once.
+
+In the app the names are in `shared/characters.ts` and the shapes in `src/lib/characters.ts`, which the faces and the box are both made from. A new agent is a line in the first.
+
+## Board
+
+`board/` is a board for each project, where its agents put what they have to do, and you too. It is a mode, `components/Board.html`, beside Thread and Design. In the app it is `src/components/board/`.
+
+A card has a number, a name, a text and tags, and nothing else. Its status, who has it, its thread, its priority and its labels are all tags (`Tag`), as in Flowiki, so tags are the only way to filter. Each tag is of a type. A card has at most one Status, Assignee, Thread, Priority and Type, and any number of Labels. A card without a status is in the Backlog. The types Status, Assignee and Thread are FlowADE's own, and a Thread tag comes and goes with its thread. `TagMenu` is the same for filtering and for a card, and `BoardTags` has every tag of the project.
+
+A filter reads as a sentence (`TagRule`): Priority is Urgent or High. Tags of one type are either-or, different types all have to hold, and "is" turns into "is not" when it is pressed. A new card gets the tags the board is filtered by.
+
+Cards and List are the same cards laid out in two ways, by `data-view` on the board. The columns can be any type a card has one of. Grouped by thread they show what each agent has to do, and dragging a card to a thread gives it to that agent. `BoardPanel` is one card beside the board. Start this card, there or with the play button on a card, sends it to the thread it has, or to a new one, and moves it to In progress. The board stays, so several can be started one after the other.
+
+In a thread, the plan an agent makes is its cards (`ThreadCards`), which fill in as it goes. Agents have tools to read the board by tags, read a card, make cards, change one, and list and make tags (`host/src/board-tools.ts`).
+
 ## Remote
 
 `remote/` is FlowADE on an iPad, an iPhone Duo and an iPhone, for the Mac it is paired with. The Mac does the work, and everything it has is there: every project with its threads, designs, code, changes, notes and terminal. It is drawn for the iPad first, and each smaller screen takes away what it has no room for.

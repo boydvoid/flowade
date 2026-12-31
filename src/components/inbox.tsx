@@ -24,7 +24,7 @@ import { Button, EmptyState } from "@/components/ui";
 import { hostCall } from "@/lib/host";
 import { rowQuestions } from "@/lib/questions";
 import { useApp } from "@/lib/store";
-import { ago, needsAnswer, projectColor, useInbox, useProjects } from "@/lib/threads";
+import { ago, needsAnswer, projectColor, useInbox, useProjects, useThreads } from "@/lib/threads";
 
 const SOURCE_ICONS: Record<InboxItem["source"]["kind"], LucideIcon> = {
   thread: MessageSquare,
@@ -151,7 +151,11 @@ function Source({ item }: { item: InboxItem }) {
   );
 }
 
+/** The agent of the thread an item is from. */
+const useAgentOf = ({ source }: InboxItem) => useThreads().data?.find((t) => source.kind === "thread" && t.id === source.id)?.providerId ?? null;
+
 function WaitingRow({ item }: { item: InboxItem }) {
+  const agent = useAgentOf(item);
   const open = useOpen();
   const menu = useInboxMenu();
   const [replying, setReplying] = useState(false);
@@ -183,7 +187,7 @@ function WaitingRow({ item }: { item: InboxItem }) {
     <ItemMenu entries={() => menu(item)}>
     <div className="flex flex-col gap-2 border-b border-line px-4 py-3 data-[state=open]:bg-sunken">
       <div className="flex min-w-0 items-center gap-3">
-        <StatusMark status="needsYou" />
+        <StatusMark status="needsYou" agent={agent} />
         <button type="button" onClick={() => open(item)} className="flex min-w-0 flex-1 flex-col text-left">
           <span className="truncate text-ink hover:underline">{item.title}</span>
           <span
@@ -258,6 +262,7 @@ function WaitingRow({ item }: { item: InboxItem }) {
 }
 
 function UpdateRow({ item }: { item: InboxItem }) {
+  const agent = useAgentOf(item);
   const open = useOpen();
   const menu = useInboxMenu();
   const read = Boolean(item.readAt);
@@ -267,7 +272,7 @@ function UpdateRow({ item }: { item: InboxItem }) {
         <X size={9} strokeWidth={3.5} />
       </span>
     ) : item.kind === "finished" ? (
-      <StatusMark status="done" />
+      <StatusMark status="done" agent={agent} />
     ) : (
       <span className="flex size-[15px] shrink-0 items-center justify-center">
         <span className={`size-[7px] rounded-full ${read ? "bg-ink-3" : "bg-accent"}`} />

@@ -4,7 +4,7 @@
 import { readFileSync, realpathSync, renameSync, watch, writeFileSync, type FSWatcher } from "node:fs";
 import { join } from "node:path";
 import type { SettingsState } from "../../shared/protocol";
-import { readSettings, Settings, type SettingsPatch } from "../../shared/settings";
+import { readSettings, Settings, withCharacters, type SettingsPatch } from "../../shared/settings";
 
 type Deps = {
   dir: string;
@@ -151,9 +151,10 @@ export class SettingsFile {
     }
   }
 
-  private with({ projects, ...sections }: SettingsPatch): Settings {
+  private with({ projects, characters, ...sections }: SettingsPatch): Settings {
     const next: Record<string, unknown> = { ...this.settings };
     for (const [name, patch] of Object.entries(sections)) if (patch) next[name] = { ...(next[name] as object), ...patch };
+    if (characters) next.characters = withCharacters(this.settings.characters, characters);
     if (projects) {
       const looks = { ...this.settings.projects };
       for (const [name, look] of Object.entries(projects)) {

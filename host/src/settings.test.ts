@@ -94,3 +94,13 @@ test("it says when the file changed", async () => {
   settings.close();
   expect(seen).toEqual(["riso"]);
 });
+
+test("an agent's character is kept until it goes back to its own", () => {
+  const settings = open();
+  settings.set({ characters: { codex: { body: "ghost", top: "crown" }, claude: { body: "hex", top: "hat" } } });
+  settings.set({ characters: { claude: null } });
+  expect(read().characters).toEqual({ codex: { body: "ghost", top: "crown" } });
+  writeFileSync(file(), '{ "characters": { "codex": { "body": "goat", "top": "crown" } } }');
+  expect(settings.state().error).toContain("“characters → codex → body” can’t be \"goat\"");
+  expect(settings.get().characters.codex?.body).toBe("ghost");
+});

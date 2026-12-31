@@ -129,7 +129,7 @@ function ThreadMenu({ current, onPick }: { current: string | null; onPick: (id: 
             onClick={() => onPick(thread.id)}
           >
             <span className="flex shrink-0 scale-[0.87]">
-              <StatusMark status={thread.status} />
+              <StatusMark status={thread.status} agent={thread.providerId} />
             </span>
             <span className="min-w-0 flex-1 truncate">{thread.title}</span>
             <time>{ago(thread.updatedAt)}</time>

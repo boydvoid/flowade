@@ -25,6 +25,7 @@ import {
 import { useSkillMenu, type SkillsOf } from "./skill-menu";
 import { useAppearance } from "@/lib/appearance";
 import { useAtWork } from "@/lib/at-work";
+import { useCharacter } from "@/lib/characters";
 import { newFeel, pressed, sent as sentOff, type Mood } from "@/lib/box/feel";
 import type { Shape } from "@/lib/blob/shapes";
 import { spring } from "@/lib/motion";
@@ -554,6 +555,7 @@ export function Composer({
   const skills = useSkillMenu({ of: skillsOf, text, setText, box });
   const mood = useMood(threadId, busy);
   feel.is = voice ?? mood;
+  const who = useCharacter(skillsOf?.providerId);
   const tucked = useContext(Tucked);
   const away = Boolean(tucked?.is);
   feel.tucked = away;
@@ -712,10 +714,10 @@ export function Composer({
               "rounded-card border bg-lifted shadow-panel transition-colors duration-150",
               over ? "border-dashed border-accent bg-accent-soft" : "border-line-strong focus-within:border-ink-3",
             )
-          : cn("transition-[margin] duration-350 ease-[cubic-bezier(0.3,0.8,0.3,1)] motion-reduce:transition-none", voice === "listen" ? "mt-[62px]" : voice || OWN.includes(mood) ? "mt-9" : "mt-[66px]"),
+          : cn("transition-[margin] duration-350 ease-[cubic-bezier(0.3,0.8,0.3,1)] motion-reduce:transition-none", voice === "listen" ? "mt-[62px]" : voice || OWN.includes(mood) ? (who ? "mt-[54px]" : "mt-9") : "mt-[66px]"),
       )}
     >
-      {!plain && <BoxBody box={frame} feel={feel} over={over} tone={voice ? undefined : TONES[mood]} onPlain={() => setUndrawn(true)} />}
+      {!plain && <BoxBody box={frame} feel={feel} over={over} tone={voice ? undefined : TONES[mood]} who={who} onPlain={() => setUndrawn(true)} />}
       {!away && !voice && skills.menu}
       {/* Its head. A plain box has none, so it gets one while it is away. */}
       {tucked && (away || !plain) && (

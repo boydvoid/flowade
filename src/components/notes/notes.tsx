@@ -507,7 +507,7 @@ function NoteDetails({ note, project }: { note: Note; project: Project | undefin
             onClick={() => openThread(thread.id)}
             className="-mx-1.5 flex h-7 min-w-0 items-center gap-2 rounded-xs px-1.5 text-left hover:bg-fill"
           >
-            <StatusMark status={thread.status} />
+            <StatusMark status={thread.status} agent={thread.providerId} />
             <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink">{thread.title}</span>
             <span className="shrink-0 text-[11.5px] text-ink-3">
               {shortName(list.find((p) => p.id === thread.providerId), thread.providerId)}

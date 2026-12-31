@@ -10,6 +10,9 @@ import { join } from "node:path";
 import type { Socket } from "bun";
 import type { AgentCall, AgentReply } from "../../shared/browser";
 import { elsewhereApp, MAX_AT_WORK, Mode, THREAD_AGENTS, type Artifact, type Decision, type ExternalClient, type ExternalSettings, type Note, type Thread } from "../../shared/protocol";
+import type { Card } from "../../shared/board";
+import { Boards } from "./board";
+import { BOARD_TOOLS, runBoardTool } from "./board-tools";
 import { BROWSER_TOOLS } from "./browser-tools";
 import type { Inbox } from "./inbox";
 import type { Notes } from "./notes";
@@ -51,6 +54,10 @@ export type ExternalDeps = {
   store: Store;
   /** Note bodies go through here, so open editors see an agent's edit as it lands. */
   notes: Notes;
+  /** Left out, changes to cards are kept and nobody is told. */
+  boards?: Boards;
+  /** Shows a card in the transcript of the thread that made it. */
+  showCard?: (threadId: string, card: Card) => void;
   /** An artifact was saved. */
   artifactSaved?: (artifact: Artifact) => void;
   /** Puts an artifact in the transcript of the thread it was made in. */
@@ -268,6 +275,7 @@ export const TOOLS: ToolDef[] = [
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
     right: "threads",
   },
+  ...BOARD_TOOLS,
   ...BROWSER_TOOLS,
 ];
 
@@ -337,7 +345,11 @@ export class External {
   private server: { stop(): void } | null = null;
   private endpoint: string | null = null;
 
-  constructor(private deps: ExternalDeps) {}
+  private boards: Boards;
+
+  constructor(private deps: ExternalDeps) {
+    this.boards = deps.boards ?? new Boards({ store: deps.store });
+  }
 
   // ── Settings ──
 
@@ -431,6 +443,7 @@ export class External {
     try {
       if (tool.right === "browser") return await this.browse(tool, args, caller);
       if (tool.right === "threads") return await this.thread(name, args, caller.threadId!);
+      if (BOARD_TOOLS.includes(tool)) return this.board(name, args, caller);
       return await this.run(name, args, caller);
     } catch (error) {
       return fail(error instanceof Error ? error.message : String(error));
@@ -577,6 +590,14 @@ export class External {
       default:
         return fail(`FlowADE has no tool named ${name}.`);
     }
+  }
+
+  /** What an agent does with the board. The cards it makes show in its thread, as its plan. */
+  private board(name: string, args: Record<string, unknown>, caller: Caller): ToolResult {
+    const { store, showCard, liveThreads } = this.deps;
+    const { reply, made } = runBoardTool(name, args, { author: this.author(caller), client: caller.client, threadId: caller.threadId }, { boards: this.boards, store });
+    if (made && caller.threadId && liveThreads().some((live) => live.thread.id === caller.threadId)) showCard?.(caller.threadId, made);
+    return json(reply);
   }
 
   /** Starts threads for the agent of thread `me`, and follows them. */

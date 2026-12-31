@@ -1,0 +1,30 @@
+<!doctype html>
+<html data-theme="pure">
+<title>8. In a thread</title>
+<!-- The plan an agent made is its cards. They fill in where it wrote them, and open on the board. -->
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+</style>
+
+<ModesWindow board="true" thread="Pairing on iPhone" />
+
+<div class="its-own" hidden>
+  <div data-talk="Pairing on iPhone">
+    <Said by="you">Let people pair an iPhone with their Mac.</Said>
+    <Steps says="Read 6 files, changed a design" />
+    <Said>I split it into three cards and began with the Mac.</Said>
+    <ThreadCards done="1" of="3"><ThreadCard id="FLO-19" is="done">Show the code on the Mac for two minutes</ThreadCard><ThreadCard id="FLO-20" is="progress">Let the phone in once both sides say yes</ThreadCard><ThreadCard id="FLO-22" is="todo">Make a new code when the last one ran out</ThreadCard></ThreadCards>
+    <Said by="you">Put a card on the board for the iPad too. Not now.</Said>
+    <Did icon="board" what="Added a card">FLO-26 Pair an iPad the same way</Did>
+    <Said>It’s in the backlog, for nobody yet. I’m going on with letting the phone in.</Said>
+  </div>
+</div>
+
+<script>
+  // The thread this page is about, in place of the window's own.
+  document.querySelector('.talks [data-talk="Pairing on iPhone"]').replaceWith(document.querySelector(".its-own [data-talk]"));
+</script>
+</html>

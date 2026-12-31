@@ -245,7 +245,7 @@ function mentionItems(query: string, threads: Thread[], notes: Note[], noteId: s
         group: "Threads",
         label: t.title,
         icon: MessageSquare,
-        mark: <StatusMark status={t.status} />,
+        mark: <StatusMark status={t.status} agent={t.providerId} />,
         apply: link("thread", t.id, t.title),
       })),
     ...notes

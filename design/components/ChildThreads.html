@@ -61,7 +61,7 @@ for (const el of document.querySelectorAll(".child-threads > summary")) el.addEv
 </script>
 
 <examples>
-  <example name="Open" width="372"><ChildThreads open="true" tally="1 of 3 done"><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ChildThreads></example>
-  <example name="With another agent" width="372"><ChildThreads open="true" tally="0 of 2 done"><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="now"><Face slot="mark" is="working" />Review the pairing<span slot="end" class="child-agent">Codex</span></Row></ChildThreads></example>
+  <example name="Open" width="372"><ChildThreads open="true" tally="1 of 3 done"><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" agent="claude" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" agent="claude" is="done" />Scan the code</Row></ChildThreads></example>
+  <example name="With another agent" width="372"><ChildThreads open="true" tally="0 of 2 done"><Row time="now"><Face slot="mark" agent="claude" is="working" />Compare the codes</Row><Row time="now"><Face slot="mark" is="working" />Review the pairing<span slot="end" class="child-agent">Codex</span></Row></ChildThreads></example>
   <example name="Folded" width="372"><ChildThreads tally="1 of 3 done" /></example>
 </examples>

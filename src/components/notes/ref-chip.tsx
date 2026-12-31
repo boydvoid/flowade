@@ -32,7 +32,7 @@ export function RefChip({ node, selected }: ReactNodeViewProps) {
       } ${selected ? "ring-2 ring-accent/50" : ""}`}
     >
       {thread ? (
-        <StatusMark status={thread.status} />
+        <StatusMark status={thread.status} agent={thread.providerId} />
       ) : kind === "design" ? (
         <Hash size={12} strokeWidth={1.75} className="shrink-0 text-ink-3" />
       ) : (

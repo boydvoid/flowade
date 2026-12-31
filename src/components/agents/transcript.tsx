@@ -54,6 +54,7 @@ import {
   summarize,
   type Step,
 } from "@/lib/steps";
+import { ThreadCards } from "@/components/board/thread-cards";
 import { withDesigns } from "@/lib/shown-designs";
 
 const Prose = lazy(() => import("./prose"));
@@ -153,6 +154,8 @@ export function Transcript({
                 <ShownArtifact item={item} threadId={threadId} running={running} />
               </Suspense>
             );
+          case "cards":
+            return <ThreadCards key={item.id} item={item} threadId={threadId} />;
           case "approval":
             return (
               <Approval

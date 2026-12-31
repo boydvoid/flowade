@@ -73,7 +73,7 @@ export function Details({
                 <span className="min-w-0 flex-1 truncate text-ink">{f.name}</span>
                 {agents.filter((one) => one.frame?.id === f.id).map((one) => (
                   <span key={one.id} data-agent-tone title={one.says} style={{ "--agent": toneOf(one.is, one.hue) } as React.CSSProperties} className="flex shrink-0">
-                    <StatusMark status={one.status} />
+                    <StatusMark status={one.status} agent={one.agent} />
                   </span>
                 ))}
               </button>

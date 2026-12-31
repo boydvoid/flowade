@@ -1,6 +1,6 @@
 // The modes of the project, over the screen (design/components/ModeTab.html). The one you are in is joined to the
 // screen under it. A dot says that an agent did something in another one, and Changes has how much code isn't committed.
-import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareTerminal, X, type LucideIcon } from "lucide-react";
+import { Code, FileText, Frame, GitBranch, Globe, MessageSquare, PanelLeft, Plus, SquareKanban, SquareTerminal, X, type LucideIcon } from "lucide-react";
 import { BranchMenu, FetchButtons } from "@/components/branch-menu";
 import { ItemMenu } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
@@ -15,6 +15,7 @@ import { ToolButton } from "./tool-button";
 
 export const MODES: Record<Mode, { name: string; icon: LucideIcon }> = {
   thread: { name: "Thread", icon: MessageSquare },
+  board: { name: "Board", icon: SquareKanban },
   design: { name: "Design", icon: Frame },
   code: { name: "Code", icon: Code },
   changes: { name: "Changes", icon: GitBranch },
