@@ -78,7 +78,7 @@
   }
 </style>
 
-<div class="thread-family" data-open="{open}"><button class="family-fold" aria-label="Child threads" aria-expanded="false"><Icon name="chevron" /></button><slot name="thread"></slot><div class="family-children" role="group" aria-label="Child threads"><slot></slot></div></div>
+<div class="thread-family" data-open="{open}"><button class="family-fold" aria-label="Sub threads" aria-expanded="false"><Icon name="chevron" /></button><slot name="thread"></slot><div class="family-children" role="group" aria-label="Sub threads"><slot></slot></div></div>
 
 <script>
 {
@@ -95,7 +95,7 @@
       const count = document.createElement("span");
       count.className = `family-count${asks ? " asks" : ""}`;
       count.textContent = asks || rows.length;
-      count.title = asks ? `${asks} of its child threads need${asks === 1 ? "s" : ""} you` : `${rows.length} child thread${rows.length === 1 ? "" : "s"}`;
+      count.title = asks ? `${asks} of its sub threads need${asks === 1 ? "s" : ""} you` : `${rows.length} sub thread${rows.length === 1 ? "" : "s"}`;
       parent.querySelector(".name").after(count);
     };
     const open = (to) => {
@@ -123,6 +123,6 @@
   <example name="Open" width="248"><ThreadFamily open="true"><Row slot="thread" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes<Origin slot="end" from="branch" title="On its own branch, pairing/compare-the-codes" /></Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ThreadFamily></example>
   <example name="Folded, and one needs you" width="248"><ThreadFamily><Row slot="thread" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row></ThreadFamily></example>
   <example name="Folded" width="248"><ThreadFamily><Row slot="thread" time="2h"><Face slot="mark" is="done" />Splits and tabs</Row><Row time="2h"><Face slot="mark" is="done" />Drag a tab out</Row><Row time="3h"><Face slot="mark" is="done" />Remember the sizes</Row></ThreadFamily></example>
-  <example name="Under the pointer" width="248"><ThreadFamily><Row slot="thread" time="4m" state="hovered" quick="New child thread" quickicon="plus"><Face slot="mark" is="done" />Write up pairing</Row></ThreadFamily></example>
+  <example name="Under the pointer" width="248"><ThreadFamily><Row slot="thread" time="4m" state="hovered" quick="New sub thread" quickicon="plus"><Face slot="mark" is="done" />Write up pairing</Row></ThreadFamily></example>
   <example name="No children" width="248"><ThreadFamily><Row slot="thread" time="4m"><Face slot="mark" is="done" />Write up pairing</Row></ThreadFamily></example>
 </examples>

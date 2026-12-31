@@ -27,6 +27,7 @@ import { ProjectContext } from "@/lib/panels";
 import { ProjectPick } from "@/components/project-pick";
 import { ThreadFolder, Transcript } from "./transcript";
 import { ForkNotice } from "./continued";
+import { Brief, Family } from "./family";
 
 const SignInSheet = lazy(() =>
   import("@/components/settings/sign-in-sheet").then((m) => ({ default: m.SignInSheet })),
@@ -135,6 +136,7 @@ export function ThreadView({
     <ProjectContext.Provider value={thread.projectId}>
     <div data-thread className="flex min-h-0 min-w-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
+        <Family thread={thread} />
         <div
           ref={scroller}
           data-said
@@ -145,6 +147,7 @@ export function ThreadView({
           className="flex flex-1 items-start justify-center overflow-y-auto px-4"
         >
           <div className="w-full max-w-[640px] pt-4 pb-8">
+            {thread.brief && <Brief text={thread.brief} parentId={thread.parentId} />}
             <ThreadFolder.Provider value={thread.cwd}>
             <Transcript
               threadId={thread.id}

@@ -332,6 +332,13 @@ const MIGRATIONS = [
   CREATE INDEX artifacts_note ON artifacts(note_id);
   CREATE INDEX artifacts_thread ON artifacts(thread_id);
   `,
+  // 18: sub threads, and threads that another thread's agent started. The ones from before are neither.
+  `
+  ALTER TABLE threads ADD COLUMN parent_id TEXT;
+  ALTER TABLE threads ADD COLUMN started_by TEXT;
+  ALTER TABLE threads ADD COLUMN brief TEXT;
+  CREATE INDEX threads_parent ON threads(parent_id);
+  `,
 ];
 
 /** The last settings.json without a mistake in it. */
@@ -398,6 +405,9 @@ type ThreadRow = {
   pin: string | null;
   finished_at: string | null;
   context: string | null;
+  parent_id: string | null;
+  started_by: string | null;
+  brief: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -436,6 +446,9 @@ const toThread = (row: ThreadRow): Thread => ({
   pin: parsed(DesignPin, row.pin),
   finishedAt: row.finished_at,
   context: parsed(ThreadContext, row.context),
+  parentId: row.parent_id,
+  startedBy: row.started_by,
+  brief: row.brief,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -491,7 +504,7 @@ const COLUMNS: Record<string, string> = {
 };
 
 export type ThreadPatch = Partial<
-  Omit<Thread, "id" | "spaceId" | "projectId" | "device" | "seenAt" | "createdAt" | "updatedAt">
+  Omit<Thread, "id" | "spaceId" | "projectId" | "device" | "seenAt" | "createdAt" | "updatedAt" | "parentId" | "startedBy" | "brief">
 > & {
   handoffPending?: boolean;
 };
@@ -669,7 +682,10 @@ export class Store {
       | "pin"
       | "finishedAt"
       | "context"
-    > & { effort?: Effort | null; pin?: DesignPin | null; imported?: { createdAt: string; updatedAt: string; from?: string } },
+      | "parentId"
+      | "startedBy"
+      | "brief"
+    > & Partial<Pick<Thread, "effort" | "pin" | "parentId" | "startedBy" | "brief">> & { imported?: { createdAt: string; updatedAt: string; from?: string } },
   ): Thread {
     const now = new Date().toISOString();
     const importedAt = thread.imported ? now : null;
@@ -704,8 +720,8 @@ export class Store {
       );
     // Its messages are indexed as they are written, so it has no backlog.
     this.db
-      .query("UPDATE threads SET indexed_at = ?, effort = ?, pin = ? WHERE id = ?")
-      .run(now, thread.effort ?? null, thread.pin ? JSON.stringify(thread.pin) : null, thread.id);
+      .query("UPDATE threads SET indexed_at = ?, effort = ?, pin = ?, parent_id = ?, started_by = ?, brief = ? WHERE id = ?")
+      .run(now, thread.effort ?? null, thread.pin ? JSON.stringify(thread.pin) : null, thread.parentId ?? null, thread.startedBy ?? null, thread.brief ?? null, thread.id);
     return this.thread(thread.id)!;
   }
 
@@ -1472,9 +1488,10 @@ export class Store {
 
   // ── Deleting ──
 
-  /** Removes a thread, its transcript, the artifacts shown in it, its links and its Inbox rows. */
+  /** Removes a thread, its transcript, the artifacts shown in it, its links and its Inbox rows. Its sub threads stay, as threads of their own. */
   deleteThread(id: string) {
     this.db.transaction(() => {
+      this.db.query("UPDATE threads SET parent_id = NULL WHERE parent_id = ?").run(id);
       this.db.query("DELETE FROM links WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM artifacts WHERE thread_id = ? AND note_id IS NULL").run(id);
       this.db.query("UPDATE artifacts SET thread_id = NULL WHERE thread_id = ?").run(id);

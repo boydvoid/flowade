@@ -3,6 +3,8 @@ import { tmpdir } from "node:os";
 import pkg from "../../package.json";
 import { switchesFor, switchesKey } from "../../shared/extensions";
 import { Designs } from "./design/designs";
+import { Meaning } from "./design/meaning";
+import { DesignText } from "./design/text";
 import type { Themes } from "../../shared/protocol";
 import { adapters } from "./adapters";
 import { Artifacts } from "./artifacts";
@@ -72,6 +74,7 @@ const external: External = new External({
   liveThreads: () => engine.liveThreads(),
   compact: (threadId, request) => engine.compactAfterTurn(threadId, request),
   browse: (call) => desktop.call(call) as Promise<AgentReply>,
+  threads: engine,
 });
 const artifacts = new Artifacts({
   store,
@@ -93,7 +96,21 @@ const importer = new Importer({
 });
 const designs = new Designs({ projects: () => store.projects(), dataDir: store.dir });
 const continuity = new Continuity({ store, engine, importer });
-const search = new Search(store, () => designs.list());
+const designText = new DesignText();
+const search = new Search(store, () => designs.list(), designText);
+/** Asks a small model of the first agent that has one. Null when none is signed in. */
+const smallModel = async () => {
+  const { providers } = await listProviders();
+  const found = providers.find((p) => p.state === "connected" && p.path && p.adapter !== "acp" && adapters[p.adapter].ask);
+  const ask = found && found.adapter !== "acp" ? adapters[found.adapter].ask : undefined;
+  if (!found || !ask) return null;
+  const env = await loginEnv();
+  return (system: string, text: string, within: number, signal?: AbortSignal) => ask(found, env, system, text, within, signal);
+};
+const meaning = new Meaning(() => designs.list(), designText, async () => {
+  const ask = await smallModel();
+  return ask && ((system, text, signal) => ask(system, text, 30_000, signal));
+});
 const files = new Files(() => store.projects().flatMap((p) => p.folders), (change) => notify("files.changed", change));
 engine.recover();
 for (const thread of store.threads()) inbox.adoptThread(thread);
@@ -196,14 +213,12 @@ const handlers: Handlers = {
   "design.move": async ({ id, folderId }) => designs.move(id, folderId),
   "design.arrange": async (params) => designs.arrange(params),
   "design.sort": async ({ id }) => {
-    const { providers } = await listProviders();
-    const found = providers.find((p) => p.state === "connected" && p.path && p.adapter !== "acp" && adapters[p.adapter].ask);
-    const ask = found && found.adapter !== "acp" ? adapters[found.adapter].ask : undefined;
-    if (!found || !ask) throw new Error("Sorting needs Claude Code to be signed in. You can still make folders yourself.");
-    const env = await loginEnv();
+    const ask = await smallModel();
+    if (!ask) throw new Error("Sorting needs Claude Code to be signed in. You can still make folders yourself.");
     // Every component is in the answer, so a few hundred take a while.
-    return designs.sort(id, (system, text) => ask(found, env, system, text, 180_000));
+    return designs.sort(id, (system, text) => ask(system, text, 180_000));
   },
+  "design.find": async (params) => meaning.find(params),
   "design.styles": async ({ projectId, root }) => designs.styles(projectId, root),
   "design.saveStyles": async (params) => designs.saveStyles(params),
   "design.renameToken": async (params) => designs.renameToken(params),
@@ -286,6 +301,7 @@ const handlers: Handlers = {
   "threads.dismissOrigin": async ({ id }) => (continuity.dismissOrigin(id), ok),
   "threads.importOriginal": async ({ id }) => ({ thread: await continuity.importOriginal(id) }),
   "threads.create": async (params) => engine.create(params),
+  "threads.brief": async ({ id }) => ({ brief: await engine.briefOf(id) }),
   "threads.send": async ({ id, text, context, images, effort, about }) => (await engine.send(id, text, context, images, effort, about), ok),
   "attachments.save": async ({ data, mime }) => attachments.save(data, mime),
   "attachments.import": async ({ path }) => attachments.import(path),

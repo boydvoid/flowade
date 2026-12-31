@@ -1,0 +1,25 @@
+<!doctype html>
+<html data-theme="pure" style="color-scheme: dark">
+<title>Pairing 2. On the Mac: the same code</title>
+<!-- In Settings, under Devices. The Mac decides what the device may do. -->
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+  .over {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    background: var(--scrim);
+  }
+  .over > * {
+    max-width: 640px;
+  }
+</style>
+
+<ModesWindow mode="settings" />
+<div class="over"><PairMac step="match" title="Same on your iPhone?" says="The iPhone shows six characters too. Check all of them."><Button slot="yes" kind="primary">They match</Button></PairMac></div>
+</html>

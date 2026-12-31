@@ -1444,6 +1444,16 @@
       "folderId": "lists"
     },
     {
+      "id": "DesignFinder.html",
+      "name": "DesignFinder",
+      "x": 2680,
+      "y": 33825,
+      "width": 1480,
+      "height": 640,
+      "file": "DesignFinder.html",
+      "folderId": "lists"
+    },
+    {
       "id": "Sidebar.html",
       "name": "Sidebar",
       "x": 3880,
@@ -1654,6 +1664,16 @@
       "folderId": "window"
     },
     {
+      "id": "ThreadMenu.html",
+      "name": "ThreadMenu",
+      "x": 2840,
+      "y": 43305,
+      "width": 1200,
+      "height": 400,
+      "file": "ThreadMenu.html",
+      "folderId": "menus-and-dialogs"
+    },
+    {
       "id": "ModeTab.html",
       "name": "ModeTab",
       "x": 2160,
@@ -1694,10 +1714,120 @@
       "folderId": "design-tools"
     },
     {
+      "id": "Device.html",
+      "name": "Device",
+      "x": 0,
+      "y": 45446,
+      "width": 1290,
+      "height": 834,
+      "file": "Device.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "RemoteApp.html",
+      "name": "RemoteApp",
+      "x": 580,
+      "y": 45446,
+      "width": 1290,
+      "height": 834,
+      "file": "RemoteApp.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "PhoneLock.html",
+      "name": "PhoneLock",
+      "x": 1160,
+      "y": 45446,
+      "width": 460,
+      "height": 940,
+      "file": "PhoneLock.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "PhonePair.html",
+      "name": "PhonePair",
+      "x": 1740,
+      "y": 45446,
+      "width": 460,
+      "height": 940,
+      "file": "PhonePair.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "TouchRow.html",
+      "name": "TouchRow",
+      "x": 2320,
+      "y": 45446,
+      "width": 430,
+      "height": 300,
+      "file": "TouchRow.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "TouchKeys.html",
+      "name": "TouchKeys",
+      "x": 2870,
+      "y": 45446,
+      "width": 460,
+      "height": 380,
+      "file": "TouchKeys.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "PairMac.html",
+      "name": "PairMac",
+      "x": 3450,
+      "y": 45446,
+      "width": 700,
+      "height": 900,
+      "file": "PairMac.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "FakeCode.html",
+      "name": "FakeCode",
+      "x": 4270,
+      "y": 45446,
+      "width": 270,
+      "height": 290,
+      "file": "FakeCode.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "ShownDesigns.html",
+      "name": "ShownDesigns",
+      "x": 540,
+      "y": 9586,
+      "width": 680,
+      "height": 300,
+      "file": "ShownDesigns.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "ShownDesign.html",
+      "name": "ShownDesign",
+      "x": 540,
+      "y": 9586,
+      "width": 640,
+      "height": 240,
+      "file": "ShownDesign.html",
+      "folderId": "notes"
+    },
+    {
+      "id": "ShownPage.html",
+      "name": "ShownPage",
+      "x": 540,
+      "y": 9586,
+      "width": 400,
+      "height": 220,
+      "file": "ShownPage.html",
+      "folderId": "notes"
+    },
+    {
       "id": "SkillMenu.html",
       "name": "SkillMenu",
       "x": 0,
-      "y": 45446,
+      "y": 46506,
       "width": 784,
       "height": 964,
       "file": "SkillMenu.html",
@@ -1707,7 +1837,7 @@
       "id": "HookLine.html",
       "name": "HookLine",
       "x": 904,
-      "y": 45446,
+      "y": 46506,
       "width": 624,
       "height": 381,
       "file": "HookLine.html",
@@ -1717,7 +1847,7 @@
       "id": "TrustHooks.html",
       "name": "TrustHooks",
       "x": 1648,
-      "y": 45446,
+      "y": 46506,
       "width": 784,
       "height": 1056,
       "file": "TrustHooks.html",
@@ -1727,7 +1857,7 @@
       "id": "SkillsSettings.html",
       "name": "SkillsSettings",
       "x": 0,
-      "y": 46622,
+      "y": 47682,
       "width": 944,
       "height": 3043,
       "file": "SkillsSettings.html",
@@ -1783,6 +1913,11 @@
     {
       "id": "notes",
       "name": "Notes",
+      "parentId": null
+    },
+    {
+      "id": "remote",
+      "name": "Remote",
       "parentId": null
     },
     {

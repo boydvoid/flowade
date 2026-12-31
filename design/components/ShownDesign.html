@@ -1,0 +1,73 @@
+<!-- One design in ShownDesigns. Pressing its name opens it in Design, and the arrow has its pictures in or out. open="true" has them out. Put a ShownPage in it for each page. detail counts the pages, or names a few components. -->
+<style>
+  .shown-design + .shown-design {
+    border-top: 1px solid var(--line);
+  }
+  .shown-design > header {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    padding-right: 7px;
+  }
+  .shown-design > header > button:first-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 100%;
+    padding-left: 13px;
+    text-align: left;
+  }
+  .shown-design > header > button:first-child:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .shown-design > header .icon {
+    color: var(--accent-ink);
+  }
+  .shown-design > header strong {
+    flex: none;
+    font-weight: 600;
+  }
+  .shown-design > header small {
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 0.92em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shown-design > header > button:last-child .icon {
+    color: var(--ink-3);
+    rotate: 0deg;
+    transition: rotate 0.15s;
+  }
+  .shown-design[data-open="true"] > header > button:last-child .icon {
+    rotate: 90deg;
+  }
+  .shown-design > div {
+    display: none;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 13px 11px;
+  }
+  .shown-design[data-open="true"] > div {
+    display: flex;
+  }
+  .shown-design > div:empty,
+  .shown-design:not(:has(.shown-page)) > header > button:last-child {
+    display: none;
+  }
+</style>
+
+<article class="shown-design" data-open="{open}"><header><button title="Open in Design"><Icon name="{icon|design}" /><strong>{name}</strong><small>{detail}</small></button><IconButton icon="chevron" title="Pictures" /></header><div><slot></slot></div></article>
+
+<script>
+for (const el of document.querySelectorAll(".shown-design"))
+  el.querySelector("header > button:last-child").addEventListener("click", () => (el.dataset.open = el.dataset.open !== "true"));
+</script>
+
+<examples>
+  <example name="Pictures out" width="560"><ShownDesign name="Mobile pairing" detail="2 pages" open="true"><ShownPage name="Scan" /><ShownPage name="Compare" /></ShownDesign></example>
+  <example name="Pictures in" width="560"><ShownDesign name="Mobile pairing" detail="2 pages"><ShownPage name="Scan" /><ShownPage name="Compare" /></ShownDesign></example>
+</examples>

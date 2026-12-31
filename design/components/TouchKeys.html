@@ -1,0 +1,58 @@
+<!-- The keyboard of an iPhone, so a page shows the room there is while you write. In a design its keys type in what has the keyboard. -->
+<style>
+  .touch-keys {
+    display: grid;
+    align-content: start;
+    gap: 11px;
+    height: 292px;
+    padding: 10px 4px 0;
+    border-radius: 26px 26px 0 0;
+    background: light-dark(#d3d5da, #232325);
+    color: light-dark(#000000, #ffffff);
+    font: 22px/1 system-ui, sans-serif;
+  }
+  .touch-keys > div {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  .touch-keys button {
+    flex: 0 0 33px;
+    height: 43px;
+    border-radius: 8px;
+    background: light-dark(#ffffff, #5b5b5f);
+    box-shadow: 0 1px 0 #00000040;
+    text-align: center;
+  }
+  .touch-keys button:active,
+  .touch-keys .wide {
+    background: light-dark(#b4b8c1, #3e3e42);
+  }
+  .touch-keys .wide {
+    flex: 1;
+    font-size: 15px;
+  }
+  .touch-keys .space {
+    flex: 5;
+    font-size: 15px;
+  }
+</style>
+
+<div class="touch-keys" aria-label="Keyboard"><div><button data-key="q">q</button><button data-key="w">w</button><button data-key="e">e</button><button data-key="r">r</button><button data-key="t">t</button><button data-key="y">y</button><button data-key="u">u</button><button data-key="i">i</button><button data-key="o">o</button><button data-key="p">p</button></div><div><button data-key="a">a</button><button data-key="s">s</button><button data-key="d">d</button><button data-key="f">f</button><button data-key="g">g</button><button data-key="h">h</button><button data-key="j">j</button><button data-key="k">k</button><button data-key="l">l</button></div><div><button class=wide data-key=shift aria-label=Shift>⇧</button><button data-key="z">z</button><button data-key="x">x</button><button data-key="c">c</button><button data-key="v">v</button><button data-key="b">b</button><button data-key="n">n</button><button data-key="m">m</button><button class=wide data-key=back aria-label=Delete>⌫</button></div><div><button class="wide">123</button><button class="space" data-key=" ">space</button><button class="wide" data-key="return">return</button></div></div>
+
+<script>
+for (const el of document.querySelectorAll(".touch-keys")) {
+  // The text keeps the keyboard while a key is pressed.
+  el.addEventListener("mousedown", (event) => event.preventDefault());
+  el.addEventListener("click", ({ target }) => {
+    const { key } = target.dataset;
+    if (key === "back") document.execCommand("delete");
+    else if (key === "return") document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    else if (key && key !== "shift") document.execCommand("insertText", false, key);
+  });
+}
+</script>
+
+<examples>
+  <example name="Default" width="393"><TouchKeys /></example>
+</examples>

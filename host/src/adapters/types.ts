@@ -99,8 +99,8 @@ export interface Adapter {
   extensions?(provider: Provider, env: Record<string, string>, cwd: string): Promise<Extensions>;
   /** Lets hooks run from now on, for an agent that leaves out those the person hasn't trusted. Fails when a hook isn't that version any more. */
   trustHooks?(provider: Provider, env: Record<string, string>, cwd: string, hooks: { id: string; version: string }[]): Promise<void>;
-  /** A short answer from a small, fast model, with none of the person's settings or tools. Used to name threads and sort components. `within` is how long it gets, in milliseconds. */
-  ask?(provider: Provider, env: Record<string, string>, system: string, text: string, within?: number): Promise<string>;
+  /** A short answer from a small, fast model, with none of the person's settings or tools. Used to name threads, and to sort and find designs. `within` is how long it gets, in milliseconds, and `signal` stops it sooner. */
+  ask?(provider: Provider, env: Record<string, string>, system: string, text: string, within?: number, signal?: AbortSignal): Promise<string>;
   /** Sessions the CLI ran on this device, for Import. Interactive ones only, not automation runs. */
   sessions?(provider: Provider, env: Record<string, string>): Promise<Omit<FoundSession, "providerId">[]>;
   /** A found session's conversation as transcript items, shown when an imported thread first opens. */

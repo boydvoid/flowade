@@ -1097,8 +1097,11 @@ async function listExtensions(bin: string, env: Record<string, string>, cwd: str
 }
 
 /** One answer from the smallest model. It isn't saved, so it never shows up as a session. */
-async function askSmall(bin: string, env: Record<string, string>, system: string, text: string, within = 30_000): Promise<string> {
+async function askSmall(bin: string, env: Record<string, string>, system: string, text: string, within = 30_000, signal?: AbortSignal): Promise<string> {
+  signal?.throwIfAborted();
   const abort = new AbortController();
+  const stop = () => abort.abort();
+  signal?.addEventListener("abort", stop);
   const timer = setTimeout(() => abort.abort(), within);
   try {
     const q = query({
@@ -1126,6 +1129,7 @@ async function askSmall(bin: string, env: Record<string, string>, system: string
     throw new Error("Claude gave no answer");
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
   }
 }
 
@@ -1309,7 +1313,7 @@ export const claude: Adapter = {
   models: async (provider, env) => (provider.path ? listModels(provider.path, env) : []),
   start: (options) => new ClaudeSession(options),
   extensions: async (provider, env, cwd) => listExtensions(provider.path!, env, cwd),
-  ask: async (provider, env, system, text, within) => askSmall(provider.path!, env, system, text, within),
+  ask: async (provider, env, system, text, within, signal) => askSmall(provider.path!, env, system, text, within, signal),
   sessions: async (_provider, env) => findSessions(env),
   history: async (_provider, _env, session) =>
     historyItems(await getSessionMessages(session.id, { dir: session.cwd }), session.cwd),

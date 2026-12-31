@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "id": "2c6c5924-0933-428d-bc72-3305f5dec112",
+  "name": "Remote, on iPad, iPhone Duo and iPhone",
+  "frames": [
+    {
+      "id": "pages/iPadTry.html",
+      "name": "iPad 1. Try it",
+      "file": "pages/iPadTry.html",
+      "x": 0,
+      "y": 0,
+      "width": 1210,
+      "height": 834,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadDesign.html",
+      "name": "iPad 2. Design",
+      "file": "pages/iPadDesign.html",
+      "x": 1330,
+      "y": 0,
+      "width": 1210,
+      "height": 834,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadChanges.html",
+      "name": "iPad 3. Changes",
+      "file": "pages/iPadChanges.html",
+      "x": 2660,
+      "y": 0,
+      "width": 1210,
+      "height": 834,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadNotes.html",
+      "name": "iPad 4. Notes",
+      "file": "pages/iPadNotes.html",
+      "x": 3990,
+      "y": 0,
+      "width": 1210,
+      "height": 834,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadUpright.html",
+      "name": "iPad 5. Upright",
+      "file": "pages/iPadUpright.html",
+      "x": 0,
+      "y": 954,
+      "width": 834,
+      "height": 1210,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadThreads.html",
+      "name": "iPad 6. Upright, with the threads",
+      "file": "pages/iPadThreads.html",
+      "x": 954,
+      "y": 954,
+      "width": 834,
+      "height": 1210,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadWriting.html",
+      "name": "iPad 7. Upright, writing",
+      "file": "pages/iPadWriting.html",
+      "x": 1908,
+      "y": 954,
+      "width": 834,
+      "height": 1210,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/iPadLight.html",
+      "name": "iPad 8. In light",
+      "file": "pages/iPadLight.html",
+      "x": 2862,
+      "y": 954,
+      "width": 1210,
+      "height": 834,
+      "folderId": "ipad"
+    },
+    {
+      "id": "pages/DuoThread.html",
+      "name": "Duo 1. Open: threads and a thread",
+      "file": "pages/DuoThread.html",
+      "x": 0,
+      "y": 2284,
+      "width": 951,
+      "height": 669,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoDesign.html",
+      "name": "Duo 2. Open: a thread and its design",
+      "file": "pages/DuoDesign.html",
+      "x": 1071,
+      "y": 2284,
+      "width": 951,
+      "height": 669,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoChanges.html",
+      "name": "Duo 3. Open: a thread and its changes",
+      "file": "pages/DuoChanges.html",
+      "x": 2142,
+      "y": 2284,
+      "width": 951,
+      "height": 669,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoWriting.html",
+      "name": "Duo 4. Open: writing",
+      "file": "pages/DuoWriting.html",
+      "x": 3213,
+      "y": 2284,
+      "width": 951,
+      "height": 669,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoClosed.html",
+      "name": "Duo 5. Closed",
+      "file": "pages/DuoClosed.html",
+      "x": 0,
+      "y": 3073,
+      "width": 466,
+      "height": 678,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoClosedThread.html",
+      "name": "Duo 6. Closed: a thread",
+      "file": "pages/DuoClosedThread.html",
+      "x": 586,
+      "y": 3073,
+      "width": 466,
+      "height": 678,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoClosedDesign.html",
+      "name": "Duo 7. Closed: the design",
+      "file": "pages/DuoClosedDesign.html",
+      "x": 1172,
+      "y": 3073,
+      "width": 466,
+      "height": 678,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/DuoClosedWriting.html",
+      "name": "Duo 8. Closed: writing",
+      "file": "pages/DuoClosedWriting.html",
+      "x": 1758,
+      "y": 3073,
+      "width": 466,
+      "height": 678,
+      "folderId": "duo"
+    },
+    {
+      "id": "pages/TryIt.html",
+      "name": "iPhone 1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/NeedsYou.html",
+      "name": "iPhone 2. It needs you",
+      "file": "pages/NeedsYou.html",
+      "x": 513,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/AtWork.html",
+      "name": "iPhone 3. At work",
+      "file": "pages/AtWork.html",
+      "x": 1026,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Writing.html",
+      "name": "iPhone 4. Writing",
+      "file": "pages/Writing.html",
+      "x": 1539,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Speaking.html",
+      "name": "iPhone 5. Speaking",
+      "file": "pages/Speaking.html",
+      "x": 2052,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Design.html",
+      "name": "iPhone 6. Design",
+      "file": "pages/Design.html",
+      "x": 2565,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Picked.html",
+      "name": "iPhone 7. A part of a page",
+      "file": "pages/Picked.html",
+      "x": 3078,
+      "y": 3871,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Code.html",
+      "name": "iPhone 8. Code",
+      "file": "pages/Code.html",
+      "x": 0,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Changes.html",
+      "name": "iPhone 9. Changes",
+      "file": "pages/Changes.html",
+      "x": 513,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Diff.html",
+      "name": "iPhone 10. One change",
+      "file": "pages/Diff.html",
+      "x": 1026,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Notes.html",
+      "name": "iPhone 11. Notes",
+      "file": "pages/Notes.html",
+      "x": 1539,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Note.html",
+      "name": "iPhone 12. A note",
+      "file": "pages/Note.html",
+      "x": 2052,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Terminal.html",
+      "name": "iPhone 13. Terminal",
+      "file": "pages/Terminal.html",
+      "x": 2565,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Search.html",
+      "name": "iPhone 14. Search",
+      "file": "pages/Search.html",
+      "x": 3078,
+      "y": 4843,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/More.html",
+      "name": "iPhone 15. More for a thread",
+      "file": "pages/More.html",
+      "x": 0,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Settings.html",
+      "name": "iPhone 16. Settings",
+      "file": "pages/Settings.html",
+      "x": 513,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Away.html",
+      "name": "iPhone 17. The Mac is away",
+      "file": "pages/Away.html",
+      "x": 1026,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Lock.html",
+      "name": "iPhone 18. On the lock screen",
+      "file": "pages/Lock.html",
+      "x": 1539,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Shop.html",
+      "name": "iPhone 19. Another project",
+      "file": "pages/Shop.html",
+      "x": 2052,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/Light.html",
+      "name": "iPhone 20. In light",
+      "file": "pages/Light.html",
+      "x": 2565,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/LightThread.html",
+      "name": "iPhone 21. A thread in light",
+      "file": "pages/LightThread.html",
+      "x": 3078,
+      "y": 5815,
+      "width": 393,
+      "height": 852,
+      "folderId": "iphone"
+    },
+    {
+      "id": "pages/OnTheMac.html",
+      "name": "Pairing 1. On the Mac",
+      "file": "pages/OnTheMac.html",
+      "x": 0,
+      "y": 6787,
+      "width": 1440,
+      "height": 900,
+      "folderId": "pairing"
+    },
+    {
+      "id": "pages/OnTheMacMatch.html",
+      "name": "Pairing 2. On the Mac: the same code",
+      "file": "pages/OnTheMacMatch.html",
+      "x": 1560,
+      "y": 6787,
+      "width": 1440,
+      "height": 900,
+      "folderId": "pairing"
+    },
+    {
+      "id": "pages/Scan.html",
+      "name": "Pairing 3. Scan",
+      "file": "pages/Scan.html",
+      "x": 3120,
+      "y": 6787,
+      "width": 393,
+      "height": 852,
+      "folderId": "pairing"
+    },
+    {
+      "id": "pages/Match.html",
+      "name": "Pairing 4. The same code",
+      "file": "pages/Match.html",
+      "x": 3633,
+      "y": 6787,
+      "width": 393,
+      "height": 852,
+      "folderId": "pairing"
+    },
+    {
+      "id": "pages/Paired.html",
+      "name": "Pairing 5. Done",
+      "file": "pages/Paired.html",
+      "x": 4146,
+      "y": 6787,
+      "width": 393,
+      "height": 852,
+      "folderId": "pairing"
+    }
+  ],
+  "folders": [
+    {
+      "id": "ipad",
+      "name": "iPad",
+      "parentId": null
+    },
+    {
+      "id": "duo",
+      "name": "iPhone Duo",
+      "parentId": null
+    },
+    {
+      "id": "iphone",
+      "name": "iPhone",
+      "parentId": null
+    },
+    {
+      "id": "pairing",
+      "name": "Pairing",
+      "parentId": null
+    }
+  ]
+}

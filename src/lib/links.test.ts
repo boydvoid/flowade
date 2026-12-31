@@ -1,7 +1,8 @@
 import { expect, mock, test } from "bun:test";
 
 mock.module("./browser", () => ({ openWeb: () => {} }));
-const { inFolder, readLink } = await import("./links");
+const { inFolder } = await import("./links");
+const { readLink } = await import("./read-link");
 
 test("a link is a website, a file with maybe a line, or nothing", () => {
   expect(readLink("https://a.co/x#y")).toEqual({ url: "https://a.co/x#y" });

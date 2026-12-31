@@ -1,0 +1,19 @@
+<!-- The designs an agent drew or linked, at the end of its answer. Put a ShownDesign in it for each, the ones it linked first. Only the first has its pictures out. -->
+<style>
+  .shown-designs {
+    margin: 0 0 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    font-size: 13px;
+  }
+</style>
+
+<section class="shown-designs" aria-label="Designs"><slot></slot></section>
+
+<examples>
+  <example name="A design, and a component it changed" width="600"><ShownDesigns><ShownDesign name="Mobile pairing" detail="3 pages" open="true"><ShownPage name="Scan" /><ShownPage name="Compare" /><ShownPage name="Paired" /></ShownDesign><ShownDesign icon="component" name="Components" detail="Button, Code" /></ShownDesigns></example>
+  <example name="Many pages" width="600"><ShownDesigns><ShownDesign name="Remote" detail="42 pages" open="true"><ShownPage name="iPad 1. Try it" wide="true" /><ShownPage name="iPad 2. Design" wide="true" /><ShownPage name="iPhone 1. Try it" /><ShownPage name="iPhone 2. It needs you" /></ShownDesign></ShownDesigns></example>
+  <example name="Only the styles" width="600"><ShownDesigns><ShownDesign icon="palette" name="Styles" detail="" /></ShownDesigns></example>
+</examples>

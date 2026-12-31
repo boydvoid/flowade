@@ -1,9 +1,10 @@
 // ⌘K search in the UI: what was typed becomes words and filter chips, the host answers
 // with hits and counts, and opening a message asks its transcript to scroll to it.
+import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { create } from "zustand";
-import type { SearchFilters, SearchKind } from "@shared/protocol";
-import { markPlaces } from "@shared/words";
+import type { SearchFilters, SearchHit, SearchKind } from "@shared/protocol";
+import { isSmall, markPlaces } from "@shared/words";
 import { hostCall } from "./host";
 
 /** One filter as its chip shows it. `token` is what typing it looks like. */
@@ -114,6 +115,57 @@ export function useSearch(text: string, projectId: string | null, kind: SearchKi
     placeholderData: keepPreviousData,
     staleTime: 5_000,
   });
+}
+
+/**
+ * Whether a model should look for what these words mean: when they are more than a name, or
+ * when one long enough to say something is on no design.
+ */
+export function asksMeaning(text: string, found: number): boolean {
+  const telling = text.toLowerCase().split(/\s+/).filter((word) => word && !isSmall(word));
+  return telling.length > 1 || (found === 0 && telling.some((word) => word.length > 3));
+}
+
+export type DesignHit = Extract<SearchHit, { kind: "design" }>;
+export const designHitKey = (hit: DesignHit) => `design:${hit.canvasId}:${hit.frameId ?? ""}`;
+
+/** How many found by their words come before what a model found, so that is never far down. */
+export const BEFORE_MEANING = 8;
+
+/** Those found by their words that come after that, without the ones a model found too. */
+export function afterMeaning(plain: DesignHit[], meant: DesignHit[]): DesignHit[] {
+  const known = new Set(meant.map(designHitKey));
+  return plain.slice(BEFORE_MEANING).filter((hit) => !known.has(designHitKey(hit)));
+}
+
+/** How long nothing is typed before a model is asked. */
+const SETTLED = 700;
+
+/**
+ * Designs that fit what was typed by meaning, which come after those found by their words
+ * (`plain`, undefined until they are there). Without a model, or when it fails, there are none.
+ */
+export function useMeaning(text: string, projectId: string | null, plain: DesignHit[] | undefined, from: "list" | "jump") {
+  const trimmed = text.trim().slice(0, 300);
+  const wanted = plain !== undefined && asksMeaning(trimmed, plain.length) ? trimmed : "";
+  const [settled, setSettled] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(setSettled, wanted ? SETTLED : 0, wanted);
+    return () => clearTimeout(timer);
+  }, [wanted]);
+  const asked = useQuery({
+    queryKey: ["design-meaning", settled, projectId],
+    queryFn: () => hostCall("design.find", { text: settled, projectId, from }),
+    enabled: settled !== "" && settled === wanted,
+    // An answer is kept a while. When there was none, it is asked again the next time.
+    staleTime: (query) => (query.state.data?.asked ? 300_000 : 0),
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+  if (!wanted || settled !== wanted) return { hits: [], looking: wanted !== "" };
+  const known = new Set(plain!.slice(0, BEFORE_MEANING).map(designHitKey));
+  const hits = (asked.data?.hits ?? []).filter((hit): hit is DesignHit => hit.kind === "design" && !known.has(designHitKey(hit)));
+  return { hits, looking: asked.isFetching && !hits.length };
 }
 
 /** Splits text with match markers into plain and matched parts. */
