@@ -1,4 +1,5 @@
 <!-- One thing in a list: a mark, its name, and how long ago it changed.
+     detail is a quiet line under the name, such as the model a thread is on.
      state: current (open in the focused tab), strong (waiting on you, or unread), hovered. -->
 <style>
   .row {
@@ -22,6 +23,19 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .row:has(> .name[data-detail]) {
+    height: 42px;
+  }
+  .row > .name[data-detail]::after {
+    content: attr(data-detail);
+    display: block;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.3;
+    text-overflow: ellipsis;
   }
   .row time {
     flex: none;
@@ -104,7 +118,7 @@
 
 <button class="row {state}">
   <slot name="mark"><Icon name="{icon|note}" /></slot>
-  <span class="name"><slot></slot></span>
+  <span class="name" data-detail="{detail}"><slot></slot></span>
   <slot name="end"></slot>
   <span class="quick" title="{quick}"><Icon name="{quickicon|check}" /></span>
   <span class="more" title="More"><Icon name="more" /></span>
@@ -121,6 +135,8 @@
   <example name="Renaming" width="240"><div class="row"><Icon name="note" /><input value="Build plan" aria-label="Name" /></div></example>
   <example name="Long name" width="240"><Row time="2d"><Status slot="mark" is="done" />Import from other apps, and keep both copies in step</Row></example>
   <example name="Continued elsewhere" width="240"><Row time="1h"><Status slot="mark" is="done" />Splits and tabs<Dot slot="end" title="Continued elsewhere" /></Row></example>
+  <example name="With its model" width="240"><Row time="now" detail="Claude Opus 5.6"><Status slot="mark" is="working" />Network pairing</Row></example>
+  <example name="Another agent is next" width="240"><Row state="current" time="now" detail="Claude Opus 5.6, then Codex"><Status slot="mark" is="working" />Network pairing</Row></example>
   <example name="Unread" width="240"><Row state="strong" time="1h"><Dot slot="mark" />The shop folder has moved</Row></example>
   <example name="With Finish" width="240"><Row state="hovered" time="2h" quick="Finish"><Status slot="mark" is="done" />Splits and tabs</Row></example>
 </examples>

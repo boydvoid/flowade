@@ -1,4 +1,4 @@
-<!-- The child threads of the thread you are in, at the top of its chat. Put a Row in it for each. tally says how they stand. It folds to one line, and the plus starts another. -->
+<!-- The child threads of the thread you are in, at the top of its chat. Put a Row in it for each. tally says how they stand. One on another agent than the parent has that agent's name in its end slot, as child-agent. It folds to one line, and the plus starts another. -->
 <style>
   .child-threads {
     position: sticky;
@@ -46,6 +46,11 @@
     padding-left: 28px;
     color: var(--ink);
   }
+  .child-agent {
+    flex: none;
+    color: var(--ink-3);
+    font-size: 11px;
+  }
 </style>
 
 <details class="child-threads" open="{open}"><summary><Icon name="chevron" /><b>Sub threads</b><span class="child-tally">{tally}</span><IconButton icon="plus" does="new-child" title="New sub thread" /></summary><div class="child-rows"><slot></slot></div></details>
@@ -57,5 +62,6 @@ for (const el of document.querySelectorAll(".child-threads > summary")) el.addEv
 
 <examples>
   <example name="Open" width="372"><ChildThreads open="true" tally="1 of 3 done"><Row time="1m" state="strong"><Face slot="mark" is="needs-you" />Camera access</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row></ChildThreads></example>
+  <example name="With another agent" width="372"><ChildThreads open="true" tally="0 of 2 done"><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="now"><Face slot="mark" is="working" />Review the pairing<span slot="end" class="child-agent">Codex</span></Row></ChildThreads></example>
   <example name="Folded" width="372"><ChildThreads tally="1 of 3 done" /></example>
 </examples>

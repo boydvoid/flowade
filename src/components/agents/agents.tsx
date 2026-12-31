@@ -85,7 +85,7 @@ export function ThreadView({
 }) {
   const data = useThread(id);
   const projects = useProjects();
-  const { list: providers, usable } = useRunnableProviders();
+  const { list: providers, usable, modelsFor } = useRunnableProviders();
   const { send, respond, answer, trust, stop, update } = useThreadActions(id);
   const [signIn, setSignIn] = useState<Provider | null>(null);
   const [modelMenu, setModelMenu] = useState(false);
@@ -123,6 +123,10 @@ export function ThreadView({
   const project = projects.data?.find((p) => p.id === thread.projectId);
   const provider = providers.find((p) => p.id === thread.providerId);
   const name = shortName(provider, thread.providerId);
+  // The agent the next message is for: the one at work, or the one that takes over after it.
+  const { next } = thread;
+  const to = next ?? thread;
+  const toName = shortName(providers.find((p) => p.id === to.providerId), to.providerId);
   const pending = items.findLast((item) => item.type === "approval" && item.decision === null);
   const asking = items.some((item) => item.type === "question" && item.state === "waiting");
   const run = (promise: Promise<unknown>) =>
@@ -130,7 +134,7 @@ export function ThreadView({
 
   const switchEntries: MenuEntry[] = usable
     .filter((p) => p.id !== thread.providerId)
-    .map((p) => ({ key: p.id, label: p.name, onSelect: () => void run(update.mutateAsync({ providerId: p.id })) }));
+    .map((p) => ({ key: p.id, label: p.name, onSelect: () => void run(update.mutateAsync({ providerId: p.id, model: defaultModel(modelsFor(p.id)) })) }));
 
   return (
     <ProjectContext.Provider value={thread.projectId}>
@@ -206,7 +210,7 @@ export function ThreadView({
             <Composer
               threadId={thread.id}
               keep={thread.id}
-              skillsOf={{ providerId: thread.providerId, threadId: thread.id, project: project ?? null, agentName: name }}
+              skillsOf={{ providerId: to.providerId, threadId: thread.id, project: project ?? null, agentName: toName }}
               top={
                 <>
                   <span className="flex min-w-0 items-center gap-0.5">
@@ -220,11 +224,11 @@ export function ThreadView({
                 </>
               }
               drafts={drafts ?? Boolean(composerTop)}
-              placeholder={pending ? "Reply, or press Return to allow" : asking ? "Answer in your own words" : "Reply, or ask for something else"}
+              placeholder={next ? `Ask ${toName}, once ${name} is done` : pending ? "Reply, or press Return to allow" : asking ? "Answer in your own words" : "Reply, or ask for something else"}
               // A message that waits for an answer about hooks can be stopped too.
               running={thread.status === "running" || thread.attention?.kind === "trust"}
               onStop={() => void run(stop.mutateAsync())}
-              onEmptySubmit={() => pending && void run(respond.mutateAsync({ approvalId: pending.id, decision: "allowOnce" }))}
+              onEmptySubmit={() => pending && !next && void run(respond.mutateAsync({ approvalId: pending.id, decision: "allowOnce" }))}
               onSubmit={(text, images) => {
                 setError(null);
                 pinned.current = true;
@@ -239,15 +243,14 @@ export function ThreadView({
                 <>
                   <ProviderModelPicker
                     placement="above"
-                    providerId={thread.providerId}
-                    model={thread.model}
+                    providerId={to.providerId}
+                    model={to.model}
                     open={modelMenu}
                     onOpenChange={setModelMenu}
-                    onChange={(providerId, model) =>
-                      void run(
-                        update.mutateAsync(providerId === thread.providerId ? { model } : { providerId, model }),
-                      )
-                    }
+                    onChange={(providerId, model) => {
+                      setError(null);
+                      void run(update.mutateAsync(providerId === thread.providerId && !next ? { model } : { providerId, model }));
+                    }}
                   />
                   <ModePicker placement="above" mode={thread.mode} onChange={(mode) => void run(update.mutateAsync({ mode }))} />
                 </>
@@ -257,10 +260,10 @@ export function ThreadView({
                   <ContextMeter thread={thread} compacting={items.some((item) => item.type === "notice" && item.kind === "compacting")} />
                   <EffortPicker
                     placement="above"
-                    providerId={thread.providerId}
-                    model={thread.model}
-                    effort={thread.effort}
-                    onChange={(effort) => void run(update.mutateAsync({ effort }))}
+                    providerId={to.providerId}
+                    model={to.model}
+                    effort={to.effort}
+                    onChange={(effort) => void run(update.mutateAsync(next ? { providerId: next.providerId, model: next.model, effort } : { effort }))}
                   />
                 </>
               }

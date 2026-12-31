@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Socket } from "bun";
 import type { AgentCall, AgentReply } from "../../shared/browser";
-import { elsewhereApp, MAX_AT_WORK, Mode, type Artifact, type Decision, type ExternalClient, type ExternalSettings, type Note, type Thread } from "../../shared/protocol";
+import { elsewhereApp, MAX_AT_WORK, Mode, THREAD_AGENTS, type Artifact, type Decision, type ExternalClient, type ExternalSettings, type Note, type Thread } from "../../shared/protocol";
 import { BROWSER_TOOLS } from "./browser-tools";
 import type { Inbox } from "./inbox";
 import type { Notes } from "./notes";
@@ -74,6 +74,11 @@ const opt = (value: unknown) => (typeof value === "string" && value.trim() ? val
 const NEW_THREAD = {
   prompt: { type: "string", description: "What the thread should do. It is all the new agent knows, so say what the work is about, where it is, and what to end with." },
   name: { type: "string", description: "What the thread is called in the sidebar, in 2 to 6 words. Left out, FlowADE thinks of one." },
+  agent: {
+    type: "string",
+    enum: [...THREAD_AGENTS],
+    description: "Which agent does it: Claude Code, Codex (OpenAI) or Antigravity (Google). Leave it out for the same as yours. Name another one only when the person asks for it, since what you write then goes to another company.",
+  },
   mode: { type: "string", enum: Mode.options, description: "What it may do, up to what this thread may. Left out, it is the same as this thread." },
 };
 
@@ -302,7 +307,7 @@ function summary(thread: Thread) {
             : attention?.kind === "problem"
               ? "ran into a problem"
               : "done";
-  return { id: thread.id, name: thread.title, kind: thread.parentId ? "sub thread" : "thread", status: stands, ...(attention ? { about: attention.text } : {}), mode: thread.mode, outcome: thread.outcome, updated_at: thread.updatedAt };
+  return { id: thread.id, name: thread.title, kind: thread.parentId ? "sub thread" : "thread", agent: thread.providerId, status: stands, ...(attention ? { about: attention.text } : {}), mode: thread.mode, outcome: thread.outcome, updated_at: thread.updatedAt };
 }
 
 const json = (value: unknown): ToolResult => ({ text: JSON.stringify(value, null, 2) });
@@ -584,8 +589,10 @@ export class External {
       case "start_sub_thread": {
         const mode = args.mode === undefined ? null : Mode.safeParse(args.mode);
         if (mode && !mode.success) return fail(`\`mode\` is one of ${Mode.options.join(", ")}.`);
+        const agent = THREAD_AGENTS.find((one) => one === args.agent);
+        if (args.agent !== undefined && !agent) return fail(`\`agent\` is one of ${THREAD_AGENTS.join(", ")}.`);
         const sub = name === "start_sub_thread";
-        const made = await threads.startFrom(me, { prompt: str(args.prompt), name: opt(args.name), mode: mode?.data ?? null, sub });
+        const made = await threads.startFrom(me, { prompt: str(args.prompt), name: opt(args.name), mode: mode?.data ?? null, agent: agent ?? null, sub });
         return json({
           ...summary(made),
           note: sub

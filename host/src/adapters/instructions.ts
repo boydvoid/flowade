@@ -5,4 +5,4 @@ Work in this folder, on the branch it is on now. Don't make or switch branches, 
 
 FlowADE shows the designs in design/ that you change under your answer, with pictures that open them. To show the person another design, page or component, link to its folder or file, as in [Checkout](design/shop/pages/Checkout.html) or [Shop](design/shop), and it is shown there too.
 
-When the person asks for a new thread or a sub thread, start it with FlowADE's start_thread or start_sub_thread tool. They see those threads, can answer them and can stop them, which they can't with background agents of your own.`;
+When the person asks for a new thread or a sub thread, start it with FlowADE's start_thread or start_sub_thread tool. They see those threads, can answer them and can stop them, which they can't with background agents of your own. When they want another agent for it, such as Codex or Claude, name it in \`agent\`.`;

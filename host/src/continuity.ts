@@ -63,7 +63,7 @@ export class Continuity {
     if (thread.origin?.at === original.updatedAt) return;
     let count: number | null = null;
     try {
-      const items = await engine.sessionItems(thread.providerId, { id: original.id, cwd: original.cwd });
+      const items = await engine.sessionItems(original.providerId, { id: original.id, cwd: original.cwd });
       const fresh = items ? freshItems(items, store.items(thread.id), null) : null;
       count = fresh ? fresh.filter((item) => item.type === "user" || item.type === "text").length : null;
     } catch (error) {

@@ -1,5 +1,5 @@
 // How a call to one of FlowADE's own MCP tools reads in a transcript, for any provider.
-import type { ItemOf } from "../../../shared/protocol";
+import { elsewhereApp, THREAD_AGENTS, type ItemOf } from "../../../shared/protocol";
 
 /** What a read only thread may use: the tools that change nothing of the person's. */
 export const READ_TOOLS = [
@@ -35,6 +35,12 @@ const text = (value: unknown) => (typeof value === "string" && value.trim() ? va
 
 const firstLine = (value: unknown) => text(value)?.split("\n")[0]!.slice(0, 80) ?? null;
 
+/** " with Codex", when the agent said who is to do it. */
+const withAgent = (agent: unknown) => {
+  const known = THREAD_AGENTS.find((one) => one === agent);
+  return known ? ` with ${elsewhereApp(known)}` : "";
+};
+
 export function describeFlowadeTool(tool: string, input: Record<string, unknown>): Shape {
   switch (tool) {
     case "context":
@@ -42,9 +48,9 @@ export function describeFlowadeTool(tool: string, input: Record<string, unknown>
     case "compact_context":
       return { kind: "other", title: "Asked to compact its context", target: null };
     case "start_thread":
-      return { kind: "task", title: "Started a thread", target: text(input.name) ?? firstLine(input.prompt) };
+      return { kind: "task", title: `Started a thread${withAgent(input.agent)}`, target: text(input.name) ?? firstLine(input.prompt) };
     case "start_sub_thread":
-      return { kind: "task", title: "Started a sub thread", target: text(input.name) ?? firstLine(input.prompt) };
+      return { kind: "task", title: `Started a sub thread${withAgent(input.agent)}`, target: text(input.name) ?? firstLine(input.prompt) };
     case "list_threads":
       return { kind: "read", title: "Checked on its threads", target: null };
     case "read_thread":

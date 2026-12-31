@@ -184,6 +184,8 @@
   background: var(--body);
   font-weight: 600;
 }
+/* The model it is on is under its name. */
+.modes-window .threads [data-row][data-tall] { height: 44px; }
 /* A thread with its sub threads under it. */
 .modes-window .thread-family { position: relative; }
 .modes-window .family-children {
@@ -205,7 +207,7 @@
   place-items: center;
   position: absolute;
   z-index: 2;
-  top: 6px;
+  top: 12px;
   left: 6px;
   width: 20px;
   height: 20px;

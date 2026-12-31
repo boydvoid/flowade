@@ -270,7 +270,7 @@ test("Stop drops what is held, and the next message is held anew with all the ag
   const agent = fakeAgent(hook("new"));
   const engine = engineWith(agent);
   const { id } = await create(engine, "Fix the build", { providerId: "claude" });
-  agent.emit({ type: "item", item: { type: "text", id: "t1", text: "The linker fails." } });
+  turn(agent, "The linker fails.");
   await engine.update(id, { providerId: "codex" });
   await engine.send(id, "Keep going");
   await engine.send(id, "And the tests");

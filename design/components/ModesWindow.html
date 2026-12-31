@@ -210,6 +210,9 @@
     border-radius: 12px;
     color: var(--ink);
   }
+  .modes-window .threads .row:has(> .name[data-detail]) {
+    height: 44px;
+  }
   .modes-window .threads .row time {
     color: var(--ink-2);
   }
@@ -685,9 +688,9 @@
     <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="panel" does="hide" title="Hide the sidebar (⌘B)" /></header>
     <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
     <div class="threads">
-      <ProjectGroup name="FlowADE" letter="f" open="true" waiting="1"><Row time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row><Row time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row time="6m"><Face slot="mark" is="done" />Scan the code</Row><Row time="2h"><Face slot="mark" is="done" />Write up pairing</Row><Row time="2d"><Face slot="mark" is="failed" />Sign the Windows build</Row></ProjectGroup>
-      <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row time="now"><Face slot="mark" is="working" />Checkout on small screens</Row><Row time="3h"><Face slot="mark" is="done" />Show what is in stock</Row><Row time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup>
-      <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row time="1h" state="strong"><Face slot="mark" is="needs-you" />Sync over cellular</Row><Row time="3d"><Face slot="mark" is="done" />Offline maps</Row></ProjectGroup>
+      <ProjectGroup name="FlowADE" letter="f" open="true" waiting="1"><Row detail="Claude Opus 5.6" time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row><Row detail="Codex GPT-5.6" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row detail="Claude Opus 5.6" time="6m"><Face slot="mark" is="done" />Scan the code</Row><Row detail="Claude Opus 5.6" time="2h"><Face slot="mark" is="done" />Write up pairing</Row><Row detail="Codex GPT-5.6" time="2d"><Face slot="mark" is="failed" />Sign the Windows build</Row></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" is="working" />Checkout on small screens</Row><Row detail="Claude Opus 5.6" time="3h"><Face slot="mark" is="done" />Show what is in stock</Row><Row detail="Claude Opus 5.6" time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row detail="Codex GPT-5.6" time="1h" state="strong"><Face slot="mark" is="needs-you" />Sync over cellular</Row><Row detail="Claude Sonnet 5.6" time="3d"><Face slot="mark" is="done" />Offline maps</Row></ProjectGroup>
     </div>
     <footer><IconButton icon="folder-plus" title="Add a project" /><IconButton icon="inbox" title="Inbox, from every project" /><IconButton icon="settings" does="settings" title="Settings (⌘,)" /></footer>
   </nav>

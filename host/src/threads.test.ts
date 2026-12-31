@@ -302,7 +302,9 @@ describe("threads", () => {
     const fake = fakeAdapter();
     const engine = engineWith(fake);
     const { id } = await newThread(engine);
+    fake.emit({ type: "turnStarted" });
     fake.emit({ type: "item", item: { type: "text", id: "t1", text: "I looked at the build." } });
+    fake.emit({ type: "turnEnded" });
     const thread = await engine.update(id, { providerId: "codex" });
     expect(thread).toMatchObject({ providerId: "codex", sessionId: null });
     expect(fake.sessions[0]!.closed).toBe(true);
@@ -313,6 +315,155 @@ describe("threads", () => {
     // Only the first message after the switch carries the conversation.
     await engine.send(id, "Thanks");
     expect(fake.sessions[1]!.sent[1]).toBe("Thanks");
+  });
+
+  /** One turn of whichever agent has the thread. */
+  const turnOf = (fake: ReturnType<typeof fakeAdapter>, sessionId: string, text: string) => {
+    fake.emit({ type: "turnStarted" });
+    fake.emit({ type: "session", sessionId });
+    fake.emit({ type: "item", item: { type: "text", id: `t:${text}`, text } });
+    fake.emit({ type: "turnEnded" });
+  };
+  const handoffs = (id: string) => store.items(id).flatMap((item) => (item.type === "notice" && item.kind === "handoff" ? [item.title] : []));
+
+  test("an agent that gets the thread back resumes its session and hears only what it missed", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const { id } = await newThread(engine);
+    turnOf(fake, "claude-1", "Claude fixed the build.");
+    await engine.update(id, { providerId: "codex", model: "gpt" });
+    await engine.send(id, "Review it");
+    turnOf(fake, "codex-1", "Codex found a typo.");
+    // Both sessions are the thread's, so Import offers neither.
+    expect([...store.sessionIds()].toSorted()).toEqual(["claude-1", "codex-1"]);
+
+    expect(await engine.update(id, { providerId: "claude" })).toMatchObject({ sessionId: "claude-1" });
+    await engine.send(id, "Fix the typo");
+    expect(fake.sessions[2]!.options.resume).toBe("claude-1");
+    const back = fake.sessions[2]!.sent[0]!;
+    expect(back).toContain("Me: Review it");
+    expect(back).toContain("Codex: Codex found a typo.");
+    expect(back).not.toContain("Claude fixed the build.");
+    expect(back.endsWith("Fix the typo")).toBe(true);
+    turnOf(fake, "claude-1", "Claude fixed the typo.");
+
+    expect(await engine.update(id, { providerId: "codex" })).toMatchObject({ sessionId: "codex-1", model: "gpt" });
+    await engine.send(id, "Look again");
+    const again = fake.sessions[3]!.sent[0]!;
+    expect(again).toContain("Claude Code: Claude fixed the typo.");
+    expect(again).not.toContain("Codex found a typo.");
+    expect(again).not.toContain("Claude fixed the build.");
+    expect(handoffs(id)).toEqual(["Handed to Codex", "Handed to Claude Code", "Handed to Codex"]);
+  });
+
+  test("a third agent is told who said what", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const { id } = await newThread(engine);
+    turnOf(fake, "claude-1", "First.");
+    await engine.update(id, { providerId: "codex" });
+    await engine.send(id, "Go on");
+    turnOf(fake, "codex-1", "Second.");
+    const told = handoffPreamble(store.items(id), "another agent");
+    expect(told).toContain("Claude Code and Codex, other coding agents,");
+    expect(told).toContain("Claude Code: First.");
+    expect(told).toContain("Codex: Second.");
+  });
+
+  test("choosing another agent and going back before writing changes nothing", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const { id } = await newThread(engine);
+    turnOf(fake, "claude-1", "Done.");
+    await engine.update(id, { providerId: "codex" });
+    await engine.update(id, { providerId: "claude" });
+    await engine.send(id, "Go on");
+    expect(fake.sessions[1]).toMatchObject({ sent: ["Go on"], options: { resume: "claude-1" } });
+    expect(handoffs(id)).toEqual([]);
+  });
+
+  test("a job for another agent waits until the one at work is done", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const { id } = await newThread(engine);
+    fake.emit({ type: "turnStarted" });
+    fake.emit({ type: "session", sessionId: "claude-1" });
+    expect(await engine.update(id, { providerId: "codex", model: "gpt" })).toMatchObject({ providerId: "claude", next: { providerId: "codex", name: "Codex" } });
+    await engine.send(id, "Now review it");
+    await engine.send(id, "And the tests");
+    expect(fake.sessions).toHaveLength(1);
+    expect(fake.sessions[0]).toMatchObject({ closed: false, sent: ["Fix the build\nIt fails on CI"] });
+    expect(store.items(id).findLast((item) => item.type === "user")).toMatchObject({ to: "Codex" });
+    // They are for Codex, so they can't go to Claude after all.
+    await expect(engine.update(id, { providerId: "claude" })).rejects.toThrow("waiting for Codex");
+
+    fake.emit({ type: "item", item: { type: "text", id: "t1", text: "The build works." } });
+    fake.emit({ type: "turnEnded" });
+    await Bun.sleep(20);
+    expect(store.thread(id)).toMatchObject({ providerId: "codex", model: "gpt", next: null });
+    expect(fake.sessions[0]!.closed).toBe(true);
+    const [first, second] = fake.sessions[1]!.sent;
+    expect(first).toContain("Claude Code: The build works.");
+    expect(first!.split("Now review it")).toHaveLength(2);
+    expect(first!.endsWith("Now review it")).toBe(true);
+    expect(second).toBe("And the tests");
+    turnOf(fake, "codex-1", "Looks good.");
+
+    // Claude never got what was written for Codex while it worked.
+    await engine.update(id, { providerId: "claude" });
+    await engine.send(id, "Ship it");
+    const back = fake.sessions[2]!.sent[0]!;
+    expect(back).toContain("Me: Now review it");
+    expect(back).toContain("Codex: Looks good.");
+    expect(back).not.toContain("The build works.");
+  });
+
+  test("Stop ends the turn and drops what waited for the next agent, which has the thread then", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const { id } = await newThread(engine);
+    fake.emit({ type: "turnStarted" });
+    await engine.update(id, { providerId: "codex" });
+    await engine.send(id, "Now review it");
+    await engine.stop(id);
+    fake.emit({ type: "turnEnded" });
+    await Bun.sleep(20);
+    expect(fake.sessions).toHaveLength(1);
+    expect(store.thread(id)).toMatchObject({ providerId: "codex", next: null, status: "done" });
+  });
+
+  test("the next agent takes over when the one at work crashes, or FlowADE closed on it", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    const { id } = await newThread(engine);
+    fake.emit({ type: "turnStarted" });
+    await engine.update(id, { providerId: "codex" });
+    await engine.send(id, "Now review it");
+    fake.emit({ type: "exit", code: 1 });
+    await Bun.sleep(20);
+    expect(fake.sessions[1]!.sent[0]).toEndWith("Now review it");
+
+    fake.emit({ type: "turnStarted" });
+    await engine.update(id, { providerId: "claude" });
+    const restarted = engineWith(fakeAdapter());
+    restarted.recover();
+    expect(store.thread(id)).toMatchObject({ providerId: "claude", next: null, status: "needsYou" });
+  });
+
+  test("an agent's last turn isn't taken for work done elsewhere when it gets the thread back", async () => {
+    const fake = fakeAdapter();
+    const engine = engineWith(fake);
+    fake.adapter.history = async (_, __, session) =>
+      session.id === "claude-1" ? [{ type: "user", id: "disk:1", text: "Fix the build\nIt fails on CI", at: "" }, { type: "text", id: "disk:2", text: "Done." }] : [];
+    const { id } = await newThread(engine);
+    turnOf(fake, "claude-1", "Done.");
+    await engine.update(id, { providerId: "codex" });
+    await engine.send(id, "Review it");
+    turnOf(fake, "codex-1", "Fine.");
+    await engine.update(id, { providerId: "claude" });
+    await engine.send(id, "Go on");
+    expect(store.items(id).flatMap((item) => (item.type === "text" ? [item.text] : []))).toEqual(["Done.", "Fine."]);
+    expect(store.items(id).some((item) => item.type === "notice" && item.kind === "continued")).toBe(false);
   });
 
   test("what was sent along from a design keeps its names on the message", async () => {

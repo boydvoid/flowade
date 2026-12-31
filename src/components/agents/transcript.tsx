@@ -138,7 +138,7 @@ export function Transcript({
           case "user":
             return (
               <Reveal key={item.id} id={item.id}>
-                <UserMessage text={item.text} images={item.images} about={item.about} from={item.from} />
+                <UserMessage text={item.text} images={item.images} about={item.about} from={item.from} to={item.to} />
               </Reveal>
             );
           case "text":
@@ -466,16 +466,25 @@ function UserMessage({
   images,
   about,
   from,
+  to,
 }: {
   text: string;
   images?: Attachment[];
   about?: string[];
   from?: ItemOf<"user">["from"];
+  /** The agent it is for, when another one was at work. */
+  to?: string;
 }) {
   return (
     <div className="flex justify-end pl-16">
       <div className={`flex max-w-full flex-col gap-2 rounded-card px-3 py-2 ${from ? "border border-line-strong" : "bg-fill"}`}>
         {from && <FromThread from={from} />}
+        {to && (
+          <span className="flex items-center gap-1.5 text-[12px] text-ink-3">
+            <ArrowRightLeft size={12} strokeWidth={1.75} className="shrink-0" />
+            For {to}
+          </span>
+        )}
         {about && about.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {about.map((name, i) => (

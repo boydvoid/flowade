@@ -6,7 +6,7 @@
 import { realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import type { FoundSession, ImportFolder, ImportScan, Model, Project, Provider, Thread } from "../../shared/protocol";
+import { DEFAULT_MODE, type FoundSession, type ImportFolder, type ImportScan, type Model, type Project, type Provider, type Thread } from "../../shared/protocol";
 import type { Adapter } from "./adapters/types";
 import type { Inbox } from "./inbox";
 import type { Store } from "./store";
@@ -228,7 +228,7 @@ export class Importer {
           title: session.title,
           providerId: session.providerId,
           model: await modelFor(session),
-          mode: "canEdit",
+          mode: DEFAULT_MODE,
           cwd,
           branch,
           worktree: false,

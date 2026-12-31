@@ -339,6 +339,25 @@ const MIGRATIONS = [
   ALTER TABLE threads ADD COLUMN brief TEXT;
   CREATE INDEX threads_parent ON threads(parent_id);
   `,
+  // 19: a thread's agents take turns. The one at work is in the thread's own row, and this has
+  // where each of the others left off.
+  `
+  ALTER TABLE threads ADD COLUMN next_agent TEXT;
+  ALTER TABLE threads ADD COLUMN handoff_from TEXT;
+  CREATE TABLE thread_agents (
+    thread_id TEXT NOT NULL,
+    provider_id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    model TEXT,
+    effort TEXT,
+    context TEXT,
+    -- The last item of the transcript it knows of.
+    knows TEXT,
+    history_last TEXT,
+    history_at TEXT,
+    PRIMARY KEY (thread_id, provider_id)
+  );
+  `,
 ];
 
 /** The last settings.json without a mistake in it. */
@@ -392,6 +411,8 @@ type ThreadRow = {
   session_id: string | null;
   device: string;
   handoff_pending: number;
+  handoff_from: string | null;
+  next_agent: string | null;
   attention: string | null;
   outcome: string | null;
   seen_at: string | null;
@@ -449,6 +470,7 @@ const toThread = (row: ThreadRow): Thread => ({
   parentId: row.parent_id,
   startedBy: row.started_by,
   brief: row.brief,
+  next: parsed(Thread.shape.next, row.next_agent),
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 });
@@ -469,6 +491,15 @@ export type SessionCursor = {
   last: string | null;
   /** When the session was last read. */
   at: string | null;
+};
+
+/** Where an agent of a thread left off when another one took over. */
+export type ParkedAgent = Pick<Thread, "model" | "effort" | "context"> & {
+  providerId: string;
+  sessionId: string;
+  /** The last item of the transcript it knows of. Null when there was none. */
+  knows: string | null;
+  cursor: SessionCursor;
 };
 
 /** What the store knows about a copied session's original. */
@@ -496,6 +527,8 @@ const COLUMNS: Record<string, string> = {
   status: "status",
   sessionId: "session_id",
   handoffPending: "handoff_pending",
+  handoffFrom: "handoff_from",
+  next: "next_agent",
   attention: "attention",
   outcome: "outcome",
   pin: "pin",
@@ -507,6 +540,7 @@ export type ThreadPatch = Partial<
   Omit<Thread, "id" | "spaceId" | "projectId" | "device" | "seenAt" | "createdAt" | "updatedAt" | "parentId" | "startedBy" | "brief">
 > & {
   handoffPending?: boolean;
+  handoffFrom?: string | null;
 };
 
 export class Store {
@@ -656,6 +690,49 @@ export class Store {
     return row?.handoff_pending === 1;
   }
 
+  /** The agent that had the thread before the one that is still to be told of it. */
+  handoffFrom(id: string): string | null {
+    const row = this.db.query("SELECT handoff_from FROM threads WHERE id = ?").get(id) as { handoff_from: string | null } | null;
+    return row?.handoff_from ?? null;
+  }
+
+  // ── The other agents of a thread ──
+
+  parkAgent(id: string, agent: ParkedAgent) {
+    this.db
+      .query(
+        `INSERT OR REPLACE INTO thread_agents (thread_id, provider_id, session_id, model, effort, context, knows, history_last, history_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(id, agent.providerId, agent.sessionId, agent.model, agent.effort, agent.context && JSON.stringify(agent.context), agent.knows, agent.cursor.last, agent.cursor.at);
+  }
+
+  parkedAgent(id: string, providerId: string): ParkedAgent | null {
+    const row = this.db.query("SELECT * FROM thread_agents WHERE thread_id = ? AND provider_id = ?").get(id, providerId) as {
+      session_id: string;
+      model: string | null;
+      effort: string | null;
+      context: string | null;
+      knows: string | null;
+      history_last: string | null;
+      history_at: string | null;
+    } | null;
+    if (!row) return null;
+    return {
+      providerId,
+      sessionId: row.session_id,
+      model: row.model,
+      effort: Effort.safeParse(row.effort).data ?? null,
+      context: parsed(ThreadContext, row.context),
+      knows: row.knows,
+      cursor: { last: row.history_last, at: row.history_at },
+    };
+  }
+
+  forgetAgent(id: string, providerId: string) {
+    this.db.query("DELETE FROM thread_agents WHERE thread_id = ? AND provider_id = ?").run(id, providerId);
+  }
+
   /** Records that the person opened the thread. Not activity, so updated_at stays. */
   markSeen(id: string) {
     this.db.query("UPDATE threads SET seen_at = ? WHERE id = ?").run(new Date().toISOString(), id);
@@ -685,6 +762,7 @@ export class Store {
       | "parentId"
       | "startedBy"
       | "brief"
+      | "next"
     > & Partial<Pick<Thread, "effort" | "pin" | "parentId" | "startedBy" | "brief">> & { imported?: { createdAt: string; updatedAt: string; from?: string } },
   ): Thread {
     const now = new Date().toISOString();
@@ -730,6 +808,7 @@ export class Store {
     const rows = this.db
       .query(
         `SELECT session_id AS id FROM threads WHERE session_id IS NOT NULL
+         UNION SELECT session_id FROM thread_agents
          UNION SELECT imported_from FROM threads WHERE imported_from IS NOT NULL`,
       )
       .all() as { id: string }[];
@@ -1496,6 +1575,7 @@ export class Store {
       this.db.query("DELETE FROM artifacts WHERE thread_id = ? AND note_id IS NULL").run(id);
       this.db.query("UPDATE artifacts SET thread_id = NULL WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM inbox WHERE source_kind = 'thread' AND source_id = ?").run(id);
+      this.db.query("DELETE FROM thread_agents WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM threads WHERE id = ?").run(id);
     })();
     this.dropDocs("thread_id = ?", id);

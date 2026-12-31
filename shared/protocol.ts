@@ -82,6 +82,9 @@ export const PERSONAL_PROJECT = "project-personal";
 export const Mode = z.enum(["readOnly", "askEdits", "canEdit", "fullAccess"]);
 export type Mode = z.infer<typeof Mode>;
 
+/** What a thread the person starts may do, until they pick something else. */
+export const DEFAULT_MODE: Mode = "fullAccess";
+
 export const ThreadStatus = z.enum([
   // A turn is running.
   "running",
@@ -271,8 +274,11 @@ export const Thread = z.object({
   startedBy: z.string().nullable().default(null),
   /** What a sub thread the person started was told of its parent. */
   brief: z.string().nullable().default(null),
+  /** The agent that takes over once the one at work is done, and gets what is written until then. */
+  next: z.object({ providerId: z.string(), name: z.string(), model: z.string().nullable(), effort: Effort.nullable() }).nullable().default(null),
 });
 export type Thread = z.infer<typeof Thread>;
+export type NextAgent = NonNullable<Thread["next"]>;
 
 /** A stretch of a thread's time: its agent working, or it waiting on the person. `endedAt` is null while it lasts. */
 export const ThreadRun = z.object({
@@ -296,6 +302,9 @@ export const canCompact = ({ sessionId }: Pick<Thread, "sessionId">) => sessionI
 export const compactTakesNote = (providerId: string) => providerId.startsWith("claude");
 /** Whether the provider can think of a name for a thread. */
 export const canName = (providerId: string) => providerId.startsWith("claude");
+
+/** The agents a thread can run on, by provider id. */
+export const THREAD_AGENTS = ["claude", "codex", "antigravity"] as const;
 
 /** 950, 31k or 1.2M. */
 export function tokenCount(tokens: number): string {
@@ -591,6 +600,8 @@ export const Item = z.discriminatedUnion("type", [
     about: z.array(z.string()).optional(),
     /** The thread whose agent wrote it. Without it the person did. */
     from: z.object({ threadId: z.string(), title: z.string() }).optional(),
+    /** The name of the agent it is for, when it was written while another one was at work. */
+    to: z.string().optional(),
   }),
   /**
    * What the agent thought before a step: Claude's thinking or Codex's reasoning summary.
@@ -699,6 +710,8 @@ export const Item = z.discriminatedUnion("type", [
     /** For a sub thread: which one, and whether this thread's agent has heard of it. */
     threadId: z.string().optional(),
     told: z.boolean().optional(),
+    /** For a handoff: the names of the agents before and after it. */
+    handoff: z.object({ from: z.string(), to: z.string() }).optional(),
   }),
 ]);
 export type Item = z.infer<typeof Item>;
