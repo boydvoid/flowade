@@ -6,7 +6,7 @@ import { ArrowUp, Check, MessageCircle, PanelRight, Plus, Trash2, X, type Lucide
 import { AgentIcon } from "@/components/agent-icon";
 import { Button } from "@/components/ui";
 import { useOpenChat } from "@/lib/sent";
-import type { Canvas, CanvasFrame, DesignComment, DesignPin } from "@shared/protocol";
+import { DEFAULT_MODE, type Canvas, type CanvasFrame, type DesignComment, type DesignPin } from "@shared/protocol";
 import { defaultModel, ThreadView, usePreferredProvider } from "@/components/agents/agents";
 import { Composer, ProviderModelPicker, shortName, useRunnableProviders } from "@/components/agents/composer";
 import { STATUS_LABELS, StatusMark } from "@/components/agents/parts";
@@ -356,7 +356,7 @@ function NewChat({
               images,
               providerId: providerId!,
               model: choice?.model ?? defaultModel(modelsFor(providerId!)),
-              mode: "canEdit",
+              mode: DEFAULT_MODE,
               branch: { kind: "current" },
               context: askText(canvas, selection),
               pin: pinOf(canvas, selection) ?? undefined,

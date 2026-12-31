@@ -82,6 +82,9 @@ export const PERSONAL_PROJECT = "project-personal";
 export const Mode = z.enum(["readOnly", "askEdits", "canEdit", "fullAccess"]);
 export type Mode = z.infer<typeof Mode>;
 
+/** What a thread the person starts may do, until they pick something else. */
+export const DEFAULT_MODE: Mode = "fullAccess";
+
 export const ThreadStatus = z.enum([
   // A turn is running.
   "running",

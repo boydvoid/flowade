@@ -3,7 +3,7 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ease, spring } from "@/lib/motion";
 import { Pin, Plus, X } from "lucide-react";
-import { PERSONAL_PROJECT, type BranchChoice, type Effort, type Mode, type Thread } from "@shared/protocol";
+import { DEFAULT_MODE, PERSONAL_PROJECT, type BranchChoice, type Effort, type Mode, type Thread } from "@shared/protocol";
 import { Menu } from "@/components/menu";
 import { ThreadView, defaultModel, usePreferredProvider } from "@/components/agents/agents";
 import { BranchPicker, Composer, EffortPicker, ModePicker, ProviderModelPicker, shortName, useRunnableProviders } from "@/components/agents/composer";
@@ -197,7 +197,7 @@ function NewChat({ context, above, focus, parent }: { parent?: Thread; focus: bo
   const preferred = usePreferredProvider();
   const { list, modelsFor } = useRunnableProviders();
   const [choice, setChoice] = useState<{ providerId: string | null; model: string | null }>({ providerId: parent?.providerId ?? null, model: parent?.model ?? null });
-  const [mode, setMode] = useState<Mode>(parent?.mode ?? "canEdit");
+  const [mode, setMode] = useState<Mode>(parent?.mode ?? DEFAULT_MODE);
   const [effort, setEffort] = useState<Effort | null>(parent?.effort ?? null);
   const brief = useRef("");
   const [error, setError] = useState<string | null>(null);
