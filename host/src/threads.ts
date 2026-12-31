@@ -14,6 +14,7 @@ import type {
   Item,
   ItemOf,
   Mode,
+  NextAgent,
   Provider,
   Thread,
   ThreadContext,
@@ -100,6 +101,8 @@ type Outgoing = {
   words: string;
   /** The person wrote nothing with the images. */
   wordless: boolean;
+  /** Its item in the transcript. */
+  itemId?: string;
   /** Nobody wrote it: it only brings the agent news of its sub threads. */
   wake?: boolean;
 };
@@ -118,8 +121,10 @@ type Held = {
   answered: boolean;
   /** The person was asked, which can have taken any time. */
   asked: boolean;
-  /** Until the session that compacts has ended that, as nobody asked about its hooks. */
+  /** Until the session at work is through: it compacts and nobody asked about its hooks, or another agent takes over after it. */
   waits: boolean;
+  /** Another agent took over for these. */
+  handed?: boolean;
   /** What the thread was before. */
   status: "idle" | "done";
   /** Settles once they went, or wait for the person. */
@@ -192,10 +197,26 @@ export function titleFrom(prompt: string, max = 60): string {
   return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
-/** What a new provider is told when a thread is handed to it. */
-export function handoffPreamble(items: Item[], from: string, max = 24_000): string {
+/**
+ * What an agent is told when a thread is handed to it. `from` is who had it, for a thread that
+ * doesn't say. An agent that had a turn before gets only what it doesn't know: what came after the
+ * item `knows` and isn't its own. Empty when that is nothing. `except` are messages it gets anyway.
+ */
+export function handoffPreamble(
+  items: Item[],
+  from: string,
+  { max = 24_000, back, except }: { max?: number; back?: { name: string; knows: string | null }; except?: Set<string> } = {},
+): string {
   const lines: string[] = [];
-  for (const item of items) {
+  const others = new Set<string>();
+  const known = back ? items.findIndex((item) => item.id === back.knows) : -1;
+  const first = items.find((item): item is ItemOf<"notice"> => item.type === "notice" && item.kind === "handoff");
+  from = first?.handoff?.from ?? from;
+  for (const [at, item] of items.entries()) {
+    if (item.type === "notice" && item.kind === "handoff") from = item.handoff?.to ?? item.title.replace(/^Handed to /, "");
+    if (at <= known || except?.has(item.id)) continue;
+    if (item.type !== "user" && from === back?.name) continue;
+    if (item.type === "text" || item.type === "tool") others.add(from);
     if (item.type === "user") lines.push(`${item.from ? `Another agent, in “${item.from.title}”` : "Me"}: ${item.text}`);
     else if (item.type === "text" && item.text.trim()) lines.push(`${from}: ${item.text}`);
     else if (item.type === "question") {
@@ -207,9 +228,13 @@ export function handoffPreamble(items: Item[], from: string, max = 24_000): stri
     } else if (item.type === "tool") lines.push(`(${from} ${item.title.toLowerCase()}${item.target ? ` ${item.target}` : ""})`);
   }
   let conversation = lines.join("\n\n");
+  if (back && !conversation) return "";
   if (conversation.length > max) conversation = `…${conversation.slice(-max)}`;
+  const who = others.size > 1 ? `${[...others].join(" and ")}, other coding agents,` : `${[...others][0] ?? from}, another coding agent,`;
   return [
-    `You're taking over a conversation I was having with ${from}, another coding agent, in this same folder. Here it is so far:`,
+    back
+      ? `Since your last turn I went on with ${who} in this same folder, so files may have changed. This is what you missed:`
+      : `You're taking over a conversation I was having with ${who} in this same folder. Here it is so far:`,
     "",
     "<conversation>",
     conversation,
@@ -276,8 +301,8 @@ const STOPPED = (item: ItemOf<"notice">): ItemOf<"notice"> => ({ ...item, kind: 
 export class Engine {
   private live = new Map<string, Live>();
   private held = new Map<string, Held>();
-  /** Who a thread was handed from, for the next message's preamble. */
-  private handoffFrom = new Map<string, string>();
+  /** Threads another agent has just taken over, while the session of the one before it is read a last time. */
+  private parking = new Map<string, Promise<void>>();
   /** Threads whose provider session is being read. */
   private loading = new Map<string, Promise<number>>();
   /** When each thread's session was last read, so opening it again doesn't read it again at once. */
@@ -373,7 +398,7 @@ export class Engine {
     }
     this.readAt.set(id, Date.now());
     // Deleted, or FlowADE started a turn, while the session was read.
-    if (store.closed || !store.thread(id) || own()) return 0;
+    if (store.closed || store.thread(id)?.sessionId !== thread.sessionId || own()) return 0;
     const now = new Date().toISOString();
 
     if (first) {
@@ -424,8 +449,10 @@ export class Engine {
 
   /** The CLI finishes writing the session just after a turn ends. */
   private settle(id: string) {
+    const agent = this.deps.store.thread(id)?.providerId;
     const done: Promise<void> = Bun.sleep(1_500)
-      .then(() => this.accountFor(id))
+      // Another agent's turn is accounted for apart.
+      .then(() => (!this.deps.store.closed && this.deps.store.thread(id)?.providerId === agent ? this.accountFor(id) : undefined))
       .finally(() => this.settling.get(id) === done && this.settling.delete(id));
     this.settling.set(id, done);
   }
@@ -461,6 +488,13 @@ export class Engine {
     const { store } = this.deps;
     // Before anything below writes to a transcript.
     store.recoverRuns();
+    this.recoverTurns();
+    // The agent at work is through, so the one after it has the thread.
+    for (const { id, next } of store.threads()) if (next) this.handOver(id, next, true);
+  }
+
+  private recoverTurns() {
+    const { store } = this.deps;
     const unsent: string[] = JSON.parse(store.setting(HELD_THREADS) ?? "[]");
     if (unsent.length) store.setSetting(HELD_THREADS, "[]");
     for (const thread of store.threads()) {
@@ -689,35 +723,41 @@ export class Engine {
       return;
     }
     if (!existsSync(this.require(id).cwd)) throw new Error("This thread worked in a folder that isn't there any more. Start a new one to go on.");
-    this.dropGoOn(id);
+    // Said to the agent after this one, it changes nothing for this one.
+    if (!this.require(id).next) this.dropGoOn(id);
     if (!from) this.wakes.delete(id);
+    this.sayHandoff(id);
     // The earlier conversation goes above the first new message, and so does anything done
     // in the session's own app since it was last read.
     await this.pull(id, { within: 10_000 });
     this.busy.add(id);
     if (this.require(id).finishedAt) this.save(id, { finishedAt: null }, false);
-    if (effort !== undefined && effort !== this.require(id).effort) {
+    const { next } = this.require(id);
+    if (next && effort !== undefined) this.save(id, { next: { ...next, effort } }, false);
+    else if (effort !== undefined && effort !== this.require(id).effort) {
       this.save(id, { effort }, false);
       await this.live.get(id)?.session.setEffort(effort);
     }
     const thread = this.require(id);
     const { images: pictures, note } = forAgent(images);
     // A message that waits already has it.
-    const handoff = store.handoffPending(id) && !this.held.has(id) ? handoffPreamble(store.items(id), this.handoffFrom.get(id) ?? "another agent") : "";
+    const handoff = store.handoffPending(id) && !this.held.has(id) && !thread.next ? this.toldOf(thread) : "";
     const words = note ? `${note}\n\n${text}` : text;
     // An agent only sees a skill or a command in a message that begins with it.
     const sent = calledIn(text)
       ? { ahead: handoff + [context, note].filter(Boolean).join("\n\n") || null, text: text.trimStart() }
       : { ahead: null, text: handoff + (context ? `${context}\n\n${words}` : words) };
-    const out: Outgoing = { ...sent, images: pictures, words, wordless: !text.trim() };
+    const itemId = `user:${Bun.randomUUIDv7()}`;
+    const out: Outgoing = { ...sent, images: pictures, words, wordless: !text.trim(), itemId };
     this.add(id, {
       type: "user",
-      id: `user:${Bun.randomUUIDv7()}`,
+      id: itemId,
       text,
       at: new Date().toISOString(),
       ...(images.length ? { images } : {}),
       ...(about?.length ? { about } : {}),
       ...(from ? { from: { threadId: from.id, title: from.title } } : {}),
+      ...(thread.next ? { to: thread.next.name } : {}),
     });
     await this.deliver(thread, out);
   }
@@ -731,7 +771,7 @@ export class Engine {
       return waiting.under;
     }
     const live = this.live.get(id);
-    if (live && !live.checked && this.midway(live)) {
+    if (live && (!live.checked || thread.next) && this.midway(live)) {
       this.hold(id, out, thread, true);
       return;
     }
@@ -817,6 +857,116 @@ export class Engine {
     }
   }
 
+  // ── Agents taking turns ──
+
+  /**
+   * Gives the thread to another agent. The one that had it keeps its session, to go on from when it
+   * gets the thread back. The new one hears what it missed with its first message, which goes at once
+   * if it waited for this. Returns whether one did. `cutOff`: FlowADE closed during the last turn.
+   */
+  private handOver(id: string, to: NextAgent, cutOff = false): boolean {
+    const { store } = this.deps;
+    const thread = this.require(id);
+    const live = this.live.get(id);
+    const held = this.held.get(id);
+    const items = store.items(id);
+    // One that never began a turn since it was handed the thread doesn't count as having had it.
+    const had = !store.handoffPending(id) && !live?.carries?.handoff;
+    const from = had ? thread.providerId : store.handoffFrom(id);
+    if (had) {
+      const unsaid = live?.carries || (JSON.parse(store.setting(UNSAID) ?? "{}") as Record<string, string>)[id];
+      if (thread.sessionId && !unsaid) {
+        const waits = held?.waits ? items.findIndex((item) => item.id === held.messages[0]?.itemId) : -1;
+        const unread = cutOff || this.busy.has(id);
+        const { providerId, sessionId, model, effort, context } = thread;
+        // Until its last turn is accounted for, the words tell where it was.
+        const cursor = unread ? { last: null, at: null } : store.sessionCursor(id);
+        store.parkAgent(id, { providerId, sessionId, model, effort, context, knows: (waits > 0 ? items[waits - 1] : items.at(-1))?.id ?? null, cursor });
+        if (unread) this.accountForParked(id, providerId, { id: sessionId, cwd: thread.cwd });
+      } else store.forgetAgent(id, thread.providerId);
+    }
+    // Dropped from `live` first, so the closing session's last events are ignored.
+    this.live.delete(id);
+    live?.session.close();
+    // The next agent is told everything it doesn't know.
+    this.keepUnsaid(id, null);
+    this.readAt.delete(id);
+    const back = store.parkedAgent(id, to.providerId);
+    store.setSessionCursor(id, back?.cursor ?? { last: null, at: null });
+    // Back to the one that had it, before the other did anything.
+    const returned = back !== null && to.providerId === from;
+    this.save(id, {
+      providerId: to.providerId,
+      model: to.model,
+      effort: to.effort,
+      sessionId: back?.sessionId ?? null,
+      context: back && back.model === to.model ? back.context : null,
+      handoffPending: !returned,
+      handoffFrom: returned ? null : from,
+      next: null,
+    });
+    if (!held?.waits) {
+      if (!held) this.busy.delete(id);
+      return false;
+    }
+    this.sayHandoff(id);
+    const told = this.toldOf(this.require(id), new Set(held.messages.flatMap(({ itemId }) => itemId ?? [])));
+    if (told) held.messages[0] = withAhead(held.messages[0]!, told.trimEnd());
+    held.waits = false;
+    held.handed = true;
+    held.under = this.beginLater(id, held);
+    return true;
+  }
+
+  /** Marks in the transcript that another agent goes on from here, once its first message goes. */
+  private sayHandoff(id: string) {
+    const { store } = this.deps;
+    const thread = this.require(id);
+    if (thread.next) return;
+    const last = store.items(id).findLast((item): item is ItemOf<"notice"> => item.type === "notice" && item.kind === "handoff");
+    const from = last?.handoff?.to ?? elsewhereApp(store.handoffFrom(id) ?? thread.providerId);
+    const to = elsewhereApp(thread.providerId);
+    if (from === to) return;
+    this.add(id, {
+      type: "notice",
+      id: `notice:${Bun.randomUUIDv7()}`,
+      kind: "handoff",
+      title: `Handed to ${to}`,
+      detail: thread.sessionId ? "It goes on from its last turn, and was told what happened since." : "It was given the conversation so far.",
+      resetsAt: null,
+      handoff: { from, to },
+    });
+  }
+
+  /** What the agent that takes a thread over is told of it. */
+  private toldOf(thread: Thread, except?: Set<string>): string {
+    const { store } = this.deps;
+    const from = store.handoffFrom(thread.id);
+    const parked = thread.sessionId ? store.parkedAgent(thread.id, thread.providerId) : null;
+    const back = parked ? { name: elsewhereApp(thread.providerId), knows: parked.knows } : undefined;
+    return handoffPreamble(store.items(thread.id), from ? elsewhereApp(from) : "another agent", { back, except });
+  }
+
+  /** The last turn of an agent that no longer has the thread, so it isn't taken for work done elsewhere when it does again. */
+  private accountForParked(id: string, providerId: string, session: { id: string; cwd: string }) {
+    const { store } = this.deps;
+    const compacted = store.items(id).findLast((item) => item.type === "user" || (item.type === "notice" && item.kind === "compacted"))?.type === "notice";
+    const read = async () => {
+      const provider = await this.deps.provider(providerId);
+      if (!provider || !this.deps.adapters[provider.adapter]?.history) return;
+      await Bun.sleep(1_500);
+      if (store.closed) return;
+      const history = await this.sessionItems(providerId, session);
+      const parked = store.closed ? null : store.parkedAgent(id, providerId);
+      if (!history || parked?.sessionId !== session.id) return;
+      store.parkAgent(id, { ...parked, cursor: { last: history.at(-1)?.id ?? (compacted ? COMPACTED : null), at: new Date().toISOString() } });
+    };
+    const done: Promise<void> = read()
+      .catch((error) => console.error(`[handoff] reading the session of ${id} failed:`, error))
+      .finally(() => this.parking.get(id) === done && this.parking.delete(id));
+    this.parking.set(id, done);
+  }
+
   /** The session that compacted is done, so what waited for that can go, in one whose hooks were asked about. */
   private afterCompacting(id: string) {
     const held = this.held.get(id);
@@ -855,8 +1005,8 @@ export class Engine {
 
   /** Sends what waited, in the order it was written. `out`: hooks the person said to leave out. */
   private async go(id: string, held: Held, out: string[]) {
-    if (held.asked) {
-      // The person may have gone on in the agent's own app before they answered.
+    if (held.asked || held.handed) {
+      // The person may have gone on in the agent's own app before they answered, or since its last turn.
       await this.settling.get(id);
       await this.readSession(id, undefined, true);
     }
@@ -1381,7 +1531,9 @@ export class Engine {
       running.sent = false;
       this.carryBack(id, running);
       if (this.atWork.has(id)) this.through(id, running, true);
-      this.settle(id);
+      const { next } = this.require(id);
+      if (next) this.handOver(id, next);
+      else this.settle(id);
     }
   }
 
@@ -1414,37 +1566,31 @@ export class Engine {
       return this.save(id, { ...(patch.title ? { title: patch.title } : {}), ...(patch.effort !== undefined ? { effort: patch.effort } : {}) }, false);
     }
     if (patch.providerId && patch.providerId !== thread.providerId) {
-      const [from, to] = await Promise.all([
-        this.deps.provider(thread.providerId),
-        this.usableProvider(patch.providerId),
-      ]);
+      const to = await this.usableProvider(patch.providerId);
+      if (patch.mode && patch.mode !== thread.mode) await this.update(id, { mode: patch.mode });
+      // An imported thread's earlier conversation is part of what is handed over.
+      await this.loadHistory(id);
+      await this.parking.get(id);
+      thread = this.require(id);
+      const waiting = this.held.get(id);
+      if (waiting?.waits && thread.next?.providerId !== to.id)
+        throw new Error(`A message is still waiting for ${thread.next?.name ?? elsewhereApp(thread.providerId)}. Stop the thread first, or wait until it has it.`);
+      const before = this.deps.store.parkedAgent(id, to.id);
+      const model = patch.model !== undefined ? patch.model : (before?.model ?? null);
+      // Levels differ between agents, so one starts at its default, or at what it had here.
+      const effort = patch.effort !== undefined ? patch.effort : before?.model === model ? before.effort : null;
+      const next: NextAgent = { providerId: to.id, name: elsewhereApp(to.id), model, effort };
       const live = this.live.get(id);
+      // The agent at work finishes first.
+      if (live && this.midway(live)) return this.save(id, { next }, false);
       this.denyOwn(id);
       this.dropHeld(id);
-      // The new agent gets the whole conversation.
-      this.keepUnsaid(id, null);
-      live?.session.close();
-      this.live.delete(id);
-      this.handoffFrom.set(id, from?.name ?? thread.providerId);
-      this.add(id, {
-        type: "notice",
-        id: `notice:${Bun.randomUUIDv7()}`,
-        kind: "handoff",
-        title: `Handed to ${to.name}`,
-        detail: `${to.name} gets this conversation with your next message.`,
-        resetsAt: null,
-      });
-      return this.save(id, {
-        providerId: patch.providerId,
-        model: patch.model ?? null,
-        // Levels differ between providers, so the new one starts at its default.
-        effort: patch.effort ?? null,
-        mode: patch.mode ?? thread.mode,
-        sessionId: null,
-        handoffPending: true,
-        context: null,
-        status: thread.status === "running" ? "done" : this.require(id).status,
-      });
+      this.handOver(id, next);
+      return this.require(id);
+    }
+    if (patch.providerId && thread.next) {
+      if (this.held.get(id)?.waits) throw new Error(`A message is still waiting for ${thread.next.name}. Stop the thread first, or wait until it has it.`);
+      thread = this.save(id, { next: null }, false);
     }
     const live = this.live.get(id);
     if (patch.model !== undefined && patch.model !== thread.model) await live?.session.setModel(patch.model);
@@ -1488,7 +1634,6 @@ export class Engine {
     live?.session.close();
     this.letGo(id);
     this.keepUnsaid(id, null);
-    this.handoffFrom.delete(id);
     this.unnamed.delete(id);
     this.busy.delete(id);
     this.readAt.delete(id);
@@ -1638,7 +1783,7 @@ export class Engine {
       case "turnStarted":
         live.running = true;
         if (live.carries) {
-          if (live.carries.handoff) this.handoffFrom.delete(id);
+          if (live.carries.handoff) this.deps.store.updateThread(id, { handoffFrom: null }, false);
           this.keepUnsaid(id, null);
           live.carries = null;
         }
@@ -1674,7 +1819,13 @@ export class Engine {
         // An agent that goes on by itself isn't done, so the person isn't told it is.
         if (!next?.goOn && !goOn) this.refreshStatus(id, live);
         live.compactTurn = null;
-        if (this.afterCompacting(id)) {
+        const after = this.require(id).next;
+        // Whoever comes next waits until this agent has done all it was asked.
+        if (after && !next && !goOn && !live.session.busy?.()) {
+          if (!this.handOver(id, after)) this.through(id, live, stopped);
+          return;
+        }
+        if (!after && this.afterCompacting(id)) {
           this.settle(id);
           return;
         }
@@ -1727,14 +1878,15 @@ export class Engine {
         if (live.compactRow?.open) this.add(id, STOPPED(live.compactRow.item));
         this.live.delete(id);
         this.carryBack(id, live);
-        if (this.busy.has(id)) this.settle(id);
+        const after = this.require(id).next;
+        if (this.busy.has(id) && !after) this.settle(id);
         const ran = live.running;
         if (ran) {
           live.running = false;
           this.refreshStatus(id, live);
         }
-        // What waited for it to compact goes now, so the thread isn't through yet.
-        if (!this.afterCompacting(id) && (ran || this.atWork.has(id))) this.through(id, live, live.stopped);
+        // What waited for it goes now, so the thread isn't through yet.
+        if (!(after ? this.handOver(id, after) : this.afterCompacting(id)) && (ran || this.atWork.has(id))) this.through(id, live, live.stopped);
         return;
     }
   }

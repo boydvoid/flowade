@@ -1,4 +1,4 @@
-<!-- A message in a thread. by: agent, or you. Images you sent go in it too. -->
+<!-- A message in a thread. by: agent, or you. Images you sent go in it too. for: the agent it waits for, when another one was at work. -->
 <style>
   .said-by {
     margin: 0 0 14px;
@@ -15,6 +15,19 @@
   .said-by .image {
     margin: 2px 0 8px;
   }
+  .said-by > .for {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-3);
+    font-size: 0.92em;
+  }
+  .said-by > .for:not(:has(b:not(:empty))) {
+    display: none;
+  }
+  .said-by > .for b {
+    font-weight: inherit;
+  }
   .said-by code {
     padding: 1px 4px;
     border-radius: var(--radius-small);
@@ -23,10 +36,11 @@
   }
 </style>
 
-<div class="said-by {by|agent}"><slot></slot></div>
+<div class="said-by {by|agent}"><span class="for"><Icon name="handoff" /><span>For <b>{for}</b></span></span><slot></slot></div>
 
 <examples>
   <example name="You" width="420"><Said by="you">Rename the release script to ship.</Said></example>
+  <example name="You, to the next agent" width="420"><Said by="you" for="Codex">Then review what changed.</Said></example>
   <example name="Agent" width="420"><Said><code>release</code> is called from two places.</Said></example>
   <example name="You, with an image" width="420"><Said by="you"><Picture />The badge overlaps the name here.</Said></example>
 </examples>
