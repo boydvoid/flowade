@@ -1,0 +1,124 @@
+<!-- The skills an agent has, over the box, from the moment a message begins with /. /compact is first, then the skills that are on, by where they are from.
+     It goes in the with slot of Alive. Typing on makes the list shorter, the arrows go along it, Return, Tab or a click puts the skill in the box, and Escape closes it.
+     What can follow a skill is at the right of the chosen one. typed is what is in the box when it begins, and at the skill that is chosen then. -->
+<style>
+  .skill-menu {
+    position: absolute;
+    z-index: 8;
+    right: 0;
+    bottom: calc(100% + 54px);
+    left: 0;
+    cursor: default;
+  }
+  .alive .alive-with:has(> .skill-menu:only-child) {
+    margin: 0;
+  }
+  .skill-menu > .menu {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: min(400px, 100vh - 230px);
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .skill-menu .skills-of:not(:has(.menu-item:not([hidden]))) {
+    display: none;
+  }
+  .skill-menu .skills-of + .skills-of {
+    margin-top: 6px;
+  }
+  .skill-menu .menu-item > span {
+    color: var(--ink-2);
+  }
+  .skill-menu .menu-item b {
+    display: inline-block;
+    min-width: 168px;
+    margin-right: 12px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .skill-menu .menu-item.active {
+    background: var(--accent-soft);
+  }
+  .skill-menu .menu-item > small {
+    display: none;
+    max-width: 180px;
+    overflow: hidden;
+    color: var(--accent-ink);
+    font-size: 1em;
+    text-overflow: ellipsis;
+  }
+  .skill-menu .menu-item.active > small {
+    display: block;
+  }
+</style>
+
+<div class="skill-menu" data-typed="{typed}" data-at="{at}" hidden><Menu>
+  <div class="skills-of"><MenuLabel>Command</MenuLabel><MenuItem hint="[what to keep]"><b>/compact</b>Swaps the conversation for a summary, to free up room.</MenuItem></div>
+  <div class="skills-of"><MenuLabel>This project</MenuLabel><MenuItem hint="[version]"><b>/release-notes</b>Writes the release notes from the commits since the last tag.</MenuItem></div>
+  <div class="skills-of"><MenuLabel>Personal</MenuLabel><MenuItem hint="[unattended]"><b>/df-backlog</b>Works every item on the backlog you are not needed for, and commits each one.</MenuItem><MenuItem hint="[reason for the change] [files: &lt;path>...]"><b>/df-commit</b>Commits uncommitted work once the whole task is done, as one commit or a few whole parts.</MenuItem><MenuItem hint="[request, image, or screen]"><b>/df-design</b>For a new page, a restyle, a mockup, or a critique of a screen.</MenuItem><MenuItem hint="[bug|change|refactor|investigate] [request]"><b>/df-eng-workflow</b>For a bug, a new feature, a refactor, or how something works. Proves done with evidence.</MenuItem><MenuItem hint="[what the next session will focus on]"><b>/df-handoff</b>Writes one file a fresh session continues from, and gives its opening prompt.</MenuItem><MenuItem hint="[what to settle]"><b>/df-interview</b>Asks about the open decisions of a task in rounds, then writes a record.</MenuItem></div>
+  <div class="skills-of"><MenuLabel>Plugins</MenuLabel><MenuItem><b>/frontend-design</b>Guidance for screens with a look of their own.</MenuItem></div>
+</Menu></div>
+
+<script>
+for (const el of document.querySelectorAll(".alive .skill-menu")) {
+  const alive = el.closest(".alive");
+  const text = alive.querySelector(".alive-text");
+  const menu = el.querySelector(".menu");
+  const items = [...el.querySelectorAll(".menu-item")];
+  const nameOf = (item) => item.querySelector("b").textContent;
+  const shown = () => items.filter((item) => !item.hidden);
+
+  const light = (chosen) => {
+    items.forEach((item) => item.classList.toggle("active", item === chosen));
+    if (!chosen) return;
+    // Only the list moves, with the name of the group in sight.
+    const { offsetTop: top, offsetHeight: tall } = chosen;
+    menu.scrollTop = Math.max(Math.min(menu.scrollTop, top - 30), top + tall + 5 - menu.clientHeight);
+  };
+  const find = (at) => {
+    const typed = /^\/(\S*)$/.exec(text.textContent)?.[1].toLowerCase();
+    items.forEach((item) => (item.hidden = typed === undefined || !nameOf(item).slice(1).includes(typed)));
+    el.hidden = !shown().length;
+    light(shown().find((item) => nameOf(item) === `/${at}`) ?? shown()[0]);
+  };
+  const take = (item) => {
+    text.textContent = `${nameOf(item)} `;
+    el.hidden = true;
+    text.focus({ preventScroll: true });
+    getSelection().selectAllChildren(text);
+    getSelection().collapseToEnd();
+  };
+
+  text.addEventListener("input", () => find());
+  el.addEventListener("mousedown", (event) => event.preventDefault());
+  el.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const item = event.target.closest(".menu-item");
+    if (item) take(item);
+  });
+  // Before the box has the key, which would send the message.
+  alive.addEventListener(
+    "keydown",
+    (event) => {
+      if (el.hidden || event.isComposing || event.target !== text) return;
+      const all = shown();
+      const at = all.findIndex((item) => item.classList.contains("active"));
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step) light(all[(at + step + all.length) % all.length]);
+      else if (event.key === "Tab" || (event.key === "Enter" && !event.shiftKey)) take(all[at]);
+      else if (event.key === "Escape") el.hidden = true;
+      else return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
+
+  if (el.dataset.typed) text.textContent = el.dataset.typed;
+  find(el.dataset.at);
+}
+</script>
+
+<examples>
+  <example name="After /" width="720"><div style="padding-top: 420px"><Alive hint="Ask for anything, or type / for a skill"><SkillMenu slot="with" typed="/" at="release-notes" /></Alive></div></example>
+  <example name="Typing on" width="720"><div style="padding-top: 146px"><Alive hint="Ask for anything, or type / for a skill"><SkillMenu slot="with" typed="/com" at="df-commit" /></Alive></div></example>
+</examples>

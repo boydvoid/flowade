@@ -161,7 +161,7 @@ export function afterItem(work: Work, item: Item, cwd: string): Work {
 export function afterThread(work: Work | null, { status, attention }: Pick<Thread, "status" | "attention">): Work | null {
   const over = work?.is === "done" || work?.is === "failed";
   if (status === "running") return !work || over ? starting() : work.is === "ask" ? { ...work, is: "think", says: "Working", target: null } : work;
-  if (attention?.kind === "approval" || attention?.kind === "choice") return { ...(work && !over ? work : starting()), is: "ask", says: "Needs you", target: null };
+  if (attention?.kind === "approval" || attention?.kind === "choice" || attention?.kind === "trust") return { ...(work && !over ? work : starting()), is: "ask", says: "Needs you", target: null };
   if (!work || over) return work;
   if (attention?.kind === "problem") return { ...work, is: "failed", says: "Stopped", target: null };
   return status === "idle" ? null : { ...work, is: "done", says: "Done", target: null };

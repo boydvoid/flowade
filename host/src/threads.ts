@@ -19,6 +19,7 @@ import type {
   ThreadContext,
   ThreadEvent,
 } from "../../shared/protocol";
+import { calledIn, isHookOn, type Hook, type Switches } from "../../shared/extensions";
 import { canCompact, canFinish, elsewhereApp, tokenCount } from "../../shared/protocol";
 import { isWaiting, settled } from "./adapters/questions";
 import type { Adapter, AdapterEvent, McpLaunch, Session } from "./adapters/types";
@@ -30,6 +31,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { PERSONAL_PROJECT, personalFolder, type Store, type ThreadPatch } from "./store";
 import { NAMING_PROMPT, nameIn, namingText } from "./naming";
+import { isLeftOut, leaveOut, leftOutIds, letIn, withBefore } from "./trusted-hooks";
 
 export type EngineDeps = {
   store: Store;
@@ -43,6 +45,8 @@ export type EngineDeps = {
   inbox?: Inbox;
   /** How a session reaches FlowADE's own MCP server, or null when External access is off. */
   mcp?: (thread: Thread, provider: Provider) => McpLaunch | null;
+  /** The skills and hooks the person switched on or off for a thread's agent and project. */
+  switches?: (thread: Thread) => Switches;
 };
 
 type Live = {
@@ -73,7 +77,52 @@ type Live = {
   stopped: boolean;
   /** Its row in the transcript while it runs, and until the tokens it left are known. */
   compactRow: { item: ItemOf<"notice">; before: number | null; open: boolean; counted: boolean } | null;
+  /** The skills and hooks that were switched when it started, to tell whether they still are. */
+  switches: string;
+  /** The person was asked about hooks they haven't trusted, before it started. */
+  checked: boolean;
+  /** A message went to the agent and its turn hasn't ended, or not even begun. */
+  sent: boolean;
+  /** The person trusted a hook of its agent since it started. */
+  stale: boolean;
+  /** What went with its first message, until the turn begins: the conversation of another agent, and what the session before it hadn't passed on. */
+  carries: { handoff: boolean; unsaid: string | null } | null;
 };
+
+/** A message on its way to the agent. */
+type Outgoing = {
+  /** What FlowADE tells the agent before it. Null when it is in `text` already. */
+  ahead: string | null;
+  text: string;
+  images: Attachment[];
+  /** Only what the person wrote, with what its videos are. */
+  words: string;
+  /** The person wrote nothing with the images. */
+  wordless: boolean;
+};
+
+/** Messages waiting for a session to start: a moment, or until the person says what to do with the agent's hooks. */
+type Held = {
+  messages: Outgoing[];
+  item: ItemOf<"trust"> | null;
+  /** The person's answer is being carried out. */
+  answered: boolean;
+  /** The person was asked, which can have taken any time. */
+  asked: boolean;
+  /** Until the session that compacts has ended that, as nobody asked about its hooks. */
+  waits: boolean;
+  /** What the thread was before. */
+  status: "idle" | "done";
+  /** Settles once they went, or wait for the person. */
+  under: Promise<void>;
+};
+
+/** The threads with messages that wait, for when FlowADE closes on them. */
+const HELD_THREADS = "threads.held";
+/** What went ahead of a message and hasn't reached the agent, by the thread. */
+const UNSAID = "threads.unsaid";
+
+const HELD = "A message is still waiting to be sent, so the conversation can't be compacted yet";
 
 /** `goOn` is what an agent that compacted itself goes on with. */
 type Compaction = { keep: string | null; goOn: string | null };
@@ -217,6 +266,7 @@ const STOPPED = (item: ItemOf<"notice">): ItemOf<"notice"> => ({ ...item, kind: 
 
 export class Engine {
   private live = new Map<string, Live>();
+  private held = new Map<string, Held>();
   /** Who a thread was handed from, for the next message's preamble. */
   private handoffFrom = new Map<string, string>();
   /** Threads whose provider session is being read. */
@@ -228,6 +278,8 @@ export class Engine {
    * accounted for. What lands in the session meanwhile is FlowADE's own, not someone else's.
    */
   private busy = new Set<string>();
+  /** Threads whose last turn is about to be accounted for. */
+  private settling = new Map<string, Promise<void>>();
   /** Approvals FlowADE asked for itself, not the provider. */
   private ownApprovals = new Map<string, { threadId: string; answer: (decision: Decision) => void }>();
 
@@ -283,10 +335,12 @@ export class Engine {
     return adapter.history(provider, await this.deps.env(), session);
   }
 
-  private async readSession(id: string, usedAt?: string): Promise<number> {
+  /** `waiting`: a message waits to be sent, so nothing of FlowADE's own is under way although the thread counts as busy. */
+  private async readSession(id: string, usedAt?: string, waiting = false): Promise<number> {
     const { store } = this.deps;
     const thread = store.thread(id);
-    if (!thread?.sessionId || this.busy.has(id) || this.live.get(id)?.running) return 0;
+    const own = () => (!waiting && this.busy.has(id)) || this.live.get(id)?.running;
+    if (!thread?.sessionId || own()) return 0;
     const first = this.needsHistory(id);
     const provider = await this.deps.provider(thread.providerId);
     // An installed provider whose sessions FlowADE can't read has nothing to catch up on.
@@ -303,7 +357,7 @@ export class Engine {
     }
     this.readAt.set(id, Date.now());
     // Deleted, or FlowADE started a turn, while the session was read.
-    if (!store.thread(id) || this.busy.has(id) || this.live.get(id)?.running) return 0;
+    if (store.closed || !store.thread(id) || own()) return 0;
     const now = new Date().toISOString();
 
     if (first) {
@@ -352,6 +406,14 @@ export class Engine {
     return fresh.length;
   }
 
+  /** The CLI finishes writing the session just after a turn ends. */
+  private settle(id: string) {
+    const done: Promise<void> = Bun.sleep(1_500)
+      .then(() => this.accountFor(id))
+      .finally(() => this.settling.get(id) === done && this.settling.delete(id));
+    this.settling.set(id, done);
+  }
+
   /** After FlowADE's own turn: the session as it stands is all accounted for. */
   private async accountFor(id: string) {
     // It runs a moment after the turn, and FlowADE may have closed by then.
@@ -366,7 +428,9 @@ export class Engine {
     } catch (error) {
       console.error(`[continue] reading the session of ${id} after its turn failed:`, error);
     } finally {
-      if (!this.live.get(id)?.running) this.busy.delete(id);
+      const live = this.live.get(id);
+      // The next message is on its way already.
+      if (!live?.running && !live?.sent && !this.held.has(id)) this.busy.delete(id);
     }
   }
 
@@ -381,10 +445,22 @@ export class Engine {
     const { store } = this.deps;
     // Before anything below writes to a transcript.
     store.recoverRuns();
+    const unsent: string[] = JSON.parse(store.setting(HELD_THREADS) ?? "[]");
+    if (unsent.length) store.setSetting(HELD_THREADS, "[]");
     for (const thread of store.threads()) {
       const items = store.items(thread.id);
       const stuck = items.filter((item): item is ItemOf<"approval"> => item.type === "approval" && item.decision === null);
       const asked = items.filter(isWaiting);
+      const held = items.filter((item): item is ItemOf<"trust"> => item.type === "trust" && item.state === "waiting");
+      if (held.length || unsent.includes(thread.id)) {
+        for (const item of held) store.appendItem(thread.id, { ...item, state: "dropped" });
+        for (const item of items) if (item.type === "notice" && item.kind === "compacting") store.appendItem(thread.id, STOPPED(item));
+        const title = "FlowADE closed before this message was sent";
+        store.appendItem(thread.id, { type: "notice", id: `notice:${Bun.randomUUIDv7()}`, kind: "interrupted", title, detail: "Send it again to go on.", resetsAt: null });
+        const after = store.updateThread(thread.id, { status: "needsYou", attention: { kind: "problem", text: title } });
+        this.deps.inbox?.syncThread(after, thread);
+        continue;
+      }
       if (thread.status !== "running" && stuck.length === 0 && asked.length === 0) continue;
       for (const question of asked) store.appendItem(thread.id, settled(question, "skip"));
       for (const approval of stuck) store.appendItem(thread.id, { ...approval, decision: "deny" });
@@ -530,6 +606,7 @@ export class Engine {
       console.error(`[names] ${error instanceof Error ? error.message : error}`);
       return;
     }
+    if (this.deps.store.closed) return;
     const now = this.deps.store.thread(id);
     if (!now || now.title !== waiting.title) return;
     if (name) this.save(id, { title: name }, false);
@@ -577,13 +654,14 @@ export class Engine {
     }
     const thread = this.require(id);
     const { images: pictures, note } = forAgent(images);
+    // A message that waits already has it.
+    const handoff = store.handoffPending(id) && !this.held.has(id) ? handoffPreamble(store.items(id), this.handoffFrom.get(id) ?? "another agent") : "";
     const words = note ? `${note}\n\n${text}` : text;
-    let prompt = context ? `${context}\n\n${words}` : words;
-    if (store.handoffPending(id)) {
-      prompt = handoffPreamble(store.items(id), this.handoffFrom.get(id) ?? "another agent") + prompt;
-      this.handoffFrom.delete(id);
-      store.updateThread(id, { handoffPending: false });
-    }
+    // An agent only sees a skill or a command in a message that begins with it.
+    const sent = calledIn(text)
+      ? { ahead: handoff + [context, note].filter(Boolean).join("\n\n") || null, text: text.trimStart() }
+      : { ahead: null, text: handoff + (context ? `${context}\n\n${words}` : words) };
+    const out: Outgoing = { ...sent, images: pictures, words, wordless: !text.trim() };
     this.add(id, {
       type: "user",
       id: `user:${Bun.randomUUIDv7()}`,
@@ -592,12 +670,236 @@ export class Engine {
       ...(images.length ? { images } : {}),
       ...(about?.length ? { about } : {}),
     });
-    let live: Live;
+    const waiting = this.held.get(id);
+    if (waiting) {
+      waiting.messages.push(out);
+      return waiting.under;
+    }
+    const live = this.live.get(id);
+    if (live && !live.checked && this.midway(live)) {
+      this.hold(id, out, thread, true);
+      return;
+    }
+    if (live && !this.outdated(thread, live)) {
+      this.pass(id, live, out);
+      return;
+    }
+    if (live) {
+      // What was switched holds from the next session on, which goes on from this one.
+      this.live.delete(id);
+      live.session.close();
+    }
+    const held = this.hold(id, out, thread, false);
+    held.under = this.begin(id, held);
+    await held.under;
+  }
+
+  private hold(id: string, message: Outgoing, thread: Thread, waits: boolean): Held {
+    const held: Held = { messages: [message], item: null, answered: false, asked: false, waits, status: thread.status === "idle" ? "idle" : "done", under: Promise.resolve() };
+    this.held.set(id, held);
+    this.keepHeld();
+    return held;
+  }
+
+  private letGo(id: string) {
+    if (this.held.delete(id)) this.keepHeld();
+  }
+
+  private keepHeld() {
+    this.deps.store.setSetting(HELD_THREADS, JSON.stringify([...this.held.keys()]));
+  }
+
+  private midway(live: Live): boolean {
+    return live.running || live.sent || Boolean(live.compactTurn || live.compactNext || live.session.busy?.());
+  }
+
+  /** Whether a session has other skills and hooks than the person wants by now. One in the middle of something goes on as it is. */
+  private outdated(thread: Thread, live: Live): boolean {
+    return !this.midway(live) && (!live.checked || live.stale || live.switches !== this.switchedNow(thread));
+  }
+
+  /** The person trusted hooks of an agent, which its open sessions don't have. */
+  hooksTrusted(providerId: string) {
+    for (const [id, live] of this.live) if (this.deps.store.thread(id)?.providerId === providerId) live.stale = true;
+  }
+
+  private switchedNow(thread: Thread): string {
+    return JSON.stringify(this.deps.switches?.(thread) ?? {});
+  }
+
+  /** Starts the session its messages wait for, unless the agent has hooks the person has to look at first. */
+  private async begin(id: string, held: Held) {
     try {
-      live = await this.ensure(thread);
+      const { asks: hooks, out } = await this.undecided(this.require(id));
+      if (this.held.get(id) !== held) return;
+      if (!hooks.length) return await this.go(id, held, out);
+      held.answered = false;
+      held.asked = true;
+      held.item = { type: "trust", id: `trust:${Bun.randomUUIDv7()}`, hooks, state: "waiting" };
+      this.add(id, held.item);
+      const text = `${plural(hooks.length, "hook needs", "hooks need")} your OK before this message goes`;
+      this.save(id, { status: "needsYou", attention: { kind: "trust", itemId: held.item.id, text } });
     } catch (error) {
+      if (this.held.get(id) !== held) return;
+      this.letGo(id);
       this.busy.delete(id);
       throw error;
+    }
+  }
+
+  /** The same for messages nobody waits on by now, so what goes wrong is said in the thread. */
+  private async beginLater(id: string, held: Held) {
+    try {
+      await this.begin(id, held);
+    } catch (error) {
+      const title = "This message wasn't sent";
+      this.add(id, { type: "notice", id: `notice:${Bun.randomUUIDv7()}`, kind: "error", title, detail: error instanceof Error ? error.message : String(error), resetsAt: null });
+      this.save(id, { status: "needsYou", attention: { kind: "problem", text: title } });
+    }
+  }
+
+  /** The session that compacted is done, so what waited for that can go, in one whose hooks were asked about. */
+  private afterCompacting(id: string) {
+    const held = this.held.get(id);
+    if (!held?.waits) return false;
+    held.waits = false;
+    const live = this.live.get(id);
+    this.live.delete(id);
+    live?.session.close();
+    held.under = this.beginLater(id, held);
+    return true;
+  }
+
+  /**
+   * Hooks that are on and not trusted: `asks` are those the agent would leave out of a session without
+   * a word, and `out` the ids of those the person said to leave out.
+   */
+  private async undecided(thread: Thread): Promise<{ asks: Hook[]; out: string[] }> {
+    const { store } = this.deps;
+    const agent = thread.providerId;
+    const provider = await this.usableProvider(agent);
+    const adapter = this.deps.adapters[provider.adapter]!;
+    if (!adapter.extensions || !adapter.trustHooks) return { asks: [], out: [] };
+    try {
+      const found = await adapter.extensions(provider, await this.deps.env(), thread.cwd);
+      if (store.closed) return { asks: [], out: [] };
+      const switches = this.deps.switches?.(thread) ?? {};
+      const hooks = withBefore(store, agent, found.hooks).filter((hook) => (hook.trust === "untrusted" || hook.trust === "changed") && hook.version && isHookOn(hook, switches));
+      const out = hooks.filter((hook) => isLeftOut(store, agent, hook));
+      return { asks: hooks.filter((hook) => !out.includes(hook)), out: out.map(({ id }) => id) };
+    } catch (error) {
+      // The agent leaves out what isn't trusted either way, so the message can go.
+      console.error(`[hooks] listing the hooks for ${thread.id} failed:`, error);
+      return { asks: [], out: store.closed ? [] : leftOutIds(store, agent) };
+    }
+  }
+
+  /** Sends what waited, in the order it was written. `out`: hooks the person said to leave out. */
+  private async go(id: string, held: Held, out: string[]) {
+    if (held.asked) {
+      // The person may have gone on in the agent's own app before they answered.
+      await this.settling.get(id);
+      await this.readSession(id, undefined, true);
+    }
+    const ready = await this.prepare(this.require(id));
+    if (this.held.get(id) !== held || this.deps.store.closed) return;
+    const live = this.open(this.require(id), ready, true, out);
+    this.letGo(id);
+    const [first, ...rest] = held.messages;
+    this.pass(id, live, this.withUnsaid(id, live, first!));
+    for (const message of rest) this.pass(id, live, message);
+  }
+
+  private keepUnsaid(id: string, text: string | null) {
+    const all: Record<string, string> = JSON.parse(this.deps.store.setting(UNSAID) ?? "{}");
+    if ((all[id] ?? null) === text) return;
+    if (text === null) delete all[id];
+    else all[id] = text;
+    this.deps.store.setSetting(UNSAID, JSON.stringify(all));
+  }
+
+  /** A new session's first message, with what the session before it was still to pass on. */
+  private withUnsaid(id: string, live: Live, message: Outgoing): Outgoing {
+    const unsaid = (JSON.parse(this.deps.store.setting(UNSAID) ?? "{}") as Record<string, string>)[id];
+    if (!unsaid) return message;
+    live.carries = { handoff: false, unsaid };
+    const before = (text: string | null) => [unsaid, text].filter(Boolean).join("\n\n");
+    return calledIn(message.text) ? { ...message, ahead: before(message.ahead) } : { ...message, text: before(message.text) };
+  }
+
+  /** What a message carried goes with the next one when its turn never began, in a new session, as this one may have it half. */
+  private carryBack(id: string, live: Live): boolean {
+    const { carries } = live;
+    if (!carries) return false;
+    live.carries = null;
+    if (carries.handoff) this.deps.store.updateThread(id, { handoffPending: true });
+    this.keepUnsaid(id, carries.unsaid);
+    // Others wait in it.
+    if (this.live.get(id) !== live || live.session.busy?.()) return true;
+    this.live.delete(id);
+    live.session.close();
+    return true;
+  }
+
+  /** The person looked at the hooks a message waits on: they may run, or it goes without them. */
+  async trust(id: string, itemId: string, trust: boolean) {
+    const held = this.held.get(id);
+    const item = held?.item;
+    if (!held || item?.id !== itemId || held.answered) throw new Error("That message is no longer waiting");
+    held.answered = true;
+    const thread = this.require(id);
+    try {
+      if (trust) {
+        const provider = await this.usableProvider(thread.providerId);
+        const hooks = item.hooks.map((hook) => ({ id: hook.id, version: hook.version! }));
+        await this.deps.adapters[provider.adapter]!.trustHooks!(provider, await this.deps.env(), thread.cwd, hooks);
+        letIn(this.deps.store, thread.providerId, item.hooks.map((hook) => hook.id));
+        withBefore(this.deps.store, thread.providerId, item.hooks.map((hook) => ({ ...hook, trust: "trusted" })));
+        this.hooksTrusted(thread.providerId);
+      } else leaveOut(this.deps.store, thread.providerId, item.hooks);
+    } catch (error) {
+      await this.askAnew(id, held);
+      held.answered = false;
+      throw error;
+    }
+    if (this.held.get(id) !== held) return;
+    this.settleHeld(id, held, trust ? "trusted" : "skipped");
+    // Others can have come in or been switched on since.
+    held.item = null;
+    await this.beginLater(id, held);
+  }
+
+  /** Shows the hooks a message waits on as they are by now, as one that changed can't be trusted as it was. */
+  private async askAnew(id: string, held: Held) {
+    const { asks } = await this.undecided(this.require(id)).catch(() => ({ asks: [] }));
+    if (!asks.length || !held.item || this.held.get(id) !== held) return;
+    held.item = { ...held.item, hooks: asks };
+    this.add(id, held.item);
+  }
+
+  /** Ends the asking. The thread is what it was, and nothing says a turn ended. */
+  private settleHeld(id: string, held: Held, state: "trusted" | "skipped" | "dropped") {
+    if (!held.item) return;
+    this.add(id, { ...held.item, state });
+    const thread = this.save(id, { status: held.status, attention: null }, false, false);
+    this.deps.inbox?.syncThread(thread, thread);
+  }
+
+  /** Lets go of messages that wait, which then were never sent. */
+  private dropHeld(id: string) {
+    const held = this.held.get(id);
+    if (!held) return;
+    this.letGo(id);
+    // The turn before it may still have to be accounted for, which ends this then.
+    if (!this.settling.has(id)) this.busy.delete(id);
+    if (held.item) this.settleHeld(id, held, "dropped");
+    else this.add(id, { type: "notice", id: `notice:${Bun.randomUUIDv7()}`, kind: "interrupted", title: "Stopped before this message was sent", detail: "Send it again to go on.", resetsAt: null });
+  }
+
+  private pass(id: string, live: Live, { ahead, text, images, words, wordless }: Outgoing) {
+    if (this.deps.store.handoffPending(id)) {
+      this.deps.store.updateThread(id, { handoffPending: false });
+      live.carries = { handoff: true, unsaid: live.carries?.unsaid ?? null };
     }
     // Replying answers whatever the thread was waiting on.
     live.question = null;
@@ -608,12 +910,14 @@ export class Engine {
     if (asked.length) {
       // The agent is stopped on its question, so the message goes back as the answer. A
       // message queued behind the question would only be read once the turn was over.
-      const said = text.trim() ? prompt : "See the images in my next message.";
+      const said = wordless ? "See the images in my next message." : [ahead, text].filter(Boolean).join("\n\n");
       for (const itemId of asked) live.session.answer(itemId, { text: said });
-      if (images.length) live.session.send(words, pictures);
+      if (images.length) live.session.send(words, images);
       return;
     }
-    live.session.send(prompt, pictures);
+    live.sent = true;
+    if (ahead) live.session.send(text, images, ahead);
+    else live.session.send(text, images);
   }
 
   // ── Context ──
@@ -622,10 +926,11 @@ export class Engine {
   async compact(id: string, keep?: string): Promise<{ waits: boolean }> {
     const thread = this.require(id);
     if (!canCompact(thread) || this.deps.store.handoffPending(id)) throw new Error("There is nothing to compact yet");
+    if (this.held.has(id)) throw new Error(HELD);
     const wanted: Compaction = { keep: keep?.trim() || null, goOn: null };
     const waits = () => {
       const live = this.live.get(id);
-      if (!live?.running && !live?.compactTurn) return false;
+      if (!live || !this.midway(live)) return false;
       if (!live.compactTurn) live.compactNext = { ...wanted, goOn: live.compactNext?.goOn ?? null };
       return true;
     };
@@ -641,7 +946,7 @@ export class Engine {
       if (attention?.kind === "question") live.question = attention.text;
       this.startCompacting(live, wanted);
     } catch (error) {
-      this.busy.delete(id);
+      if (!this.held.has(id)) this.busy.delete(id);
       throw error;
     }
     return { waits: false };
@@ -817,12 +1122,19 @@ export class Engine {
   async stop(id: string) {
     this.denyOwn(id);
     this.dropGoOn(id);
+    this.dropHeld(id);
     const running = this.live.get(id);
     if (running) {
       running.compactNext = null;
       running.stopped = running.running || Boolean(running.compactTurn);
     }
     await running?.session.interrupt();
+    // A turn that hadn't begun may never say that it ended.
+    if (running?.sent && !running.running) {
+      running.sent = false;
+      this.carryBack(id, running);
+      this.settle(id);
+    }
   }
 
   /** Puts a thread away under Finished, or takes it back out. Neither is activity. */
@@ -850,13 +1162,16 @@ export class Engine {
       if (patch.effort !== undefined && patch.effort !== thread.effort) await this.live.get(id)?.session.setEffort(patch.effort);
       return this.save(id, { ...(patch.title ? { title: patch.title } : {}), ...(patch.effort !== undefined ? { effort: patch.effort } : {}) }, false);
     }
-    const live = this.live.get(id);
     if (patch.providerId && patch.providerId !== thread.providerId) {
       const [from, to] = await Promise.all([
         this.deps.provider(thread.providerId),
         this.usableProvider(patch.providerId),
       ]);
+      const live = this.live.get(id);
       this.denyOwn(id);
+      this.dropHeld(id);
+      // The new agent gets the whole conversation.
+      this.keepUnsaid(id, null);
       live?.session.close();
       this.live.delete(id);
       this.handoffFrom.set(id, from?.name ?? thread.providerId);
@@ -877,9 +1192,10 @@ export class Engine {
         sessionId: null,
         handoffPending: true,
         context: null,
-        status: thread.status === "running" ? "done" : thread.status,
+        status: thread.status === "running" ? "done" : this.require(id).status,
       });
     }
+    const live = this.live.get(id);
     if (patch.model !== undefined && patch.model !== thread.model) await live?.session.setModel(patch.model);
     if (patch.mode && patch.mode !== thread.mode) await live?.session.setMode(patch.mode);
     if (patch.effort !== undefined && patch.effort !== thread.effort) await live?.session.setEffort(patch.effort);
@@ -908,6 +1224,8 @@ export class Engine {
     // Dropped from `live` first, so the closing session's last events are ignored.
     this.live.delete(id);
     live?.session.close();
+    this.letGo(id);
+    this.keepUnsaid(id, null);
     this.handoffFrom.delete(id);
     this.unnamed.delete(id);
     this.busy.delete(id);
@@ -943,9 +1261,26 @@ export class Engine {
   private async ensure(thread: Thread): Promise<Live> {
     const existing = this.live.get(thread.id);
     if (existing) return existing;
-    const provider = await this.usableProvider(thread.providerId);
+    const ready = await this.prepare(thread);
+    if (this.held.has(thread.id)) throw new Error(HELD);
+    return this.live.get(thread.id) ?? this.open(this.require(thread.id), ready, false, leftOutIds(this.deps.store, thread.providerId));
+  }
+
+  /** What a session needs that takes a moment to find out. */
+  private async prepare(thread: Thread) {
+    return { provider: await this.usableProvider(thread.providerId), env: await this.deps.env() };
+  }
+
+  /** Starts a session. `checked`: the person was asked about the agent's hooks. `out`: those they said to leave out. */
+  private open(thread: Thread, { provider, env }: { provider: Provider; env: Record<string, string> }, checked: boolean, out: string[]): Live {
     const adapter = this.deps.adapters[provider.adapter]!;
+    const switches = this.deps.switches?.(thread) ?? {};
     const live: Live = {
+      stale: false,
+      carries: null,
+      switches: this.switchedNow(thread),
+      checked: checked || !adapter.trustHooks,
+      sent: false,
       session: null as unknown as Session,
       texts: new Map(),
       thoughts: new Map(),
@@ -967,13 +1302,15 @@ export class Engine {
       live.session = adapter.start({
         provider,
         bin: provider.path!,
-        env: await this.deps.env(),
+        env,
         cwd: thread.cwd,
         model: thread.model,
         effort: thread.effort,
         mode: thread.mode,
         resume: thread.sessionId,
         mcp: this.deps.mcp?.(thread, provider) ?? null,
+        // Not only untrusted: Codex can start to trust them by itself.
+        switches: out.length ? { ...switches, hooks: { ...switches.hooks, ...Object.fromEntries(out.map((hook) => [hook, false])) } } : switches,
         emit: (event) => {
           // Events from a session that was replaced, such as after a handoff, are dropped.
           if (this.live.get(thread.id) === live) this.onEvent(thread.id, live, event);
@@ -1035,6 +1372,11 @@ export class Engine {
         return;
       case "turnStarted":
         live.running = true;
+        if (live.carries) {
+          if (live.carries.handoff) this.handoffFrom.delete(id);
+          this.keepUnsaid(id, null);
+          live.carries = null;
+        }
         live.problem = null;
         live.question = null;
         live.lastText = null;
@@ -1042,6 +1384,7 @@ export class Engine {
         return;
       case "turnEnded": {
         live.running = false;
+        live.sent = false;
         live.commands.clear();
         live.pending.clear();
         live.asked.clear();
@@ -1065,19 +1408,27 @@ export class Engine {
         // An agent that goes on by itself isn't done, so the person isn't told it is.
         if (!next?.goOn && !goOn) this.refreshStatus(id, live);
         live.compactTurn = null;
+        if (this.afterCompacting(id) || this.carryBack(id, live)) {
+          this.settle(id);
+          return;
+        }
         if (goOn) {
           live.question = null;
+          live.sent = true;
           live.session.send(goOnNote(goOn, live.compactRow?.item.kind === "compactFailed"));
           return;
         }
-        if (next) {
+        // A message the agent has yet to get to goes first.
+        if (next && !live.session.busy?.()) {
           this.startCompacting(live, next);
           return;
         }
-        // The CLI finishes writing the session just after the turn ends.
-        setTimeout(() => void this.accountFor(id), 1_500);
+        this.settle(id);
         return;
       }
+      case "unsaid":
+        this.keepUnsaid(id, event.text);
+        return;
       case "context":
         this.onContext(id, live, event.context);
         return;
@@ -1100,11 +1451,13 @@ export class Engine {
         this.flushTexts(id, live);
         if (live.compactRow?.open) this.add(id, STOPPED(live.compactRow.item));
         this.live.delete(id);
-        if (this.busy.has(id)) setTimeout(() => void this.accountFor(id), 1_500);
+        this.carryBack(id, live);
+        if (this.busy.has(id)) this.settle(id);
         if (live.running) {
           live.running = false;
           this.refreshStatus(id, live);
         }
+        this.afterCompacting(id);
         return;
     }
   }

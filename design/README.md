@@ -85,3 +85,11 @@ The window is `components/ModesWindow.html`, with `ProjectGroup` and `ModeTab`. 
 Type is Geist for the interface and Menlo for code.
 
 `agent/` shows an agent at work: a soft character that changes shape with what the agent does, on the canvas beside the part it is changing and in the chat. It is `components/Blob.html`, used by `AtWork` and `Doing`. On the canvas each thing it does also shows over the page, in `AtWork`, and `agent/pages/OnTheCanvas.html` has all of them. `three/blob.js` draws it with Three.js, which is beside it with its license, cut down to what the character needs. In the app the character is `src/components/blob.tsx` and `src/lib/blob/`, `src/lib/at-work.ts` follows what each agent does, and `src/components/design/agents-here.tsx` puts it on the canvas.
+
+## Skills and hooks
+
+Pages 16 to 19 of `modes/` show the skills and hooks of every agent. A message that begins with `/` opens `components/SkillMenu.html` over the box: `/compact`, then the skills that are on, by where they are from. Typing on makes the list shorter, and the chosen one says what can follow it. In the app it is `src/components/agents/skill-menu.tsx`.
+
+A hook only shows in a thread when it has something to say. `HookLine` is one line under the step it was about: blocked in the bad color, failed in the warn color, and a message in the accent. Codex leaves out a hook until you trust it, so `TrustHooks` asks before the message goes, and you can send it without them. A hook that changed since you trusted it shows both commands, Was and Now, with what differs marked. In a project Codex doesn't trust yet, trusting a hook trusts the project too, and the card says so. In the app both are `src/components/agents/hooks.tsx`.
+
+`SkillsSettings` is the page Skills and hooks in `ModesSettings`, for all agents at once: a switch for each agent that has a skill, and the hooks in the order they run. Each agent only lists its own. A skill can be switched in Claude and Codex, a hook in Codex, and Claude's hooks only all together. Antigravity can switch neither, so its own are only listed. The switches are for every project or for one, hold in FlowADE only, and count from the next message on. In the app it is `src/components/settings/skills-page.tsx`.

@@ -137,6 +137,42 @@
       "y": 4080,
       "width": 1440,
       "height": 900
+    },
+    {
+      "id": "pages/Skills.html",
+      "name": "16. Skills in the box",
+      "file": "pages/Skills.html",
+      "x": 0,
+      "y": 5100,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/HookSpoke.html",
+      "name": "17. A hook spoke up",
+      "file": "pages/HookSpoke.html",
+      "x": 1560,
+      "y": 5100,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/HooksToTrust.html",
+      "name": "18. Hooks to trust",
+      "file": "pages/HooksToTrust.html",
+      "x": 3120,
+      "y": 5100,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/SkillsAndHooks.html",
+      "name": "19. Skills and hooks",
+      "file": "pages/SkillsAndHooks.html",
+      "x": 0,
+      "y": 6120,
+      "width": 1440,
+      "height": 900
     }
   ]
 }

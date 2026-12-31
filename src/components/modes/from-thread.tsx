@@ -10,7 +10,7 @@ import { useThreadActions, useThreads } from "@/lib/threads";
 
 /** What a thread asks, so one that was put aside comes back when it asks something else. */
 const asked = ({ id, attention }: Thread) =>
-  attention?.kind === "approval" ? `${id}:${attention.approvalId}` : attention?.kind === "choice" ? `${id}:${attention.itemId}` : null;
+  attention?.kind === "approval" ? `${id}:${attention.approvalId}` : attention?.kind === "choice" || attention?.kind === "trust" ? `${id}:${attention.itemId}` : null;
 
 /** `own`: the thread of the chat asks here too, while it isn't on the screen. */
 export function FromThread({ own = false }: { own?: boolean }) {
@@ -39,7 +39,7 @@ function Card({ thread, more, onAside }: { thread: Thread; more: number; onAside
           <StatusMark status="needsYou" />
         </span>
         <span className="min-w-0 flex-1 truncate">
-          <b className="font-semibold">{thread.title}</b> {attention.kind === "approval" ? "needs your OK" : "has a question"}
+          <b className="font-semibold">{thread.title}</b> {attention.kind === "approval" ? "needs your OK" : attention.kind === "trust" ? "waits to send your message" : "has a question"}
         </span>
         <button type="button" title="Not now" onClick={onAside} className="flex size-6 shrink-0 items-center justify-center rounded-control text-ink-2 hover:bg-fill hover:text-ink">
           <X size={13} strokeWidth={1.75} />

@@ -22,6 +22,7 @@ import {
   ThumbPlaceholder,
   useFileDrop,
 } from "./images";
+import { useSkillMenu, type SkillsOf } from "./skill-menu";
 import { useAppearance } from "@/lib/appearance";
 import { useAtWork } from "@/lib/at-work";
 import { newFeel, pressed, sent as sentOff, type Mood } from "@/lib/box/feel";
@@ -497,6 +498,7 @@ export function Composer({
   beforeSend,
   initial = "",
   threadId,
+  skillsOf,
   plain: small = false,
   keep,
   drafts = Boolean(top),
@@ -507,6 +509,8 @@ export function Composer({
   drafts?: boolean;
   /** The thread it writes to, whose agent it is. */
   threadId?: string;
+  /** Whose skills a slash lists. */
+  skillsOf?: SkillsOf;
   /** Only a box, where there is no room for the agent. */
   plain?: boolean;
   /** The text it starts with. */
@@ -547,6 +551,7 @@ export function Composer({
   const plain = small || undrawn || chosen === "plain";
   const row = useFit();
   const { voice, listening, blocked, time, start, finish, discard } = useDictation({ box, text, setText, feel, onError: setRefused });
+  const skills = useSkillMenu({ of: skillsOf, text, setText, box });
   const mood = useMood(threadId, busy);
   feel.is = voice ?? mood;
   const tucked = useContext(Tucked);
@@ -711,6 +716,7 @@ export function Composer({
       )}
     >
       {!plain && <BoxBody box={frame} feel={feel} over={over} tone={voice ? undefined : TONES[mood]} onPlain={() => setUndrawn(true)} />}
+      {!away && !voice && skills.menu}
       {/* Its head. A plain box has none, so it gets one while it is away. */}
       {tucked && (away || !plain) && (
         <button
@@ -776,6 +782,7 @@ export function Composer({
             placeholder={over ? "Drop images or videos to attach them" : voice === "listen" ? "Listening" : placeholder}
             onChange={(event) => {
               setText(event.target.value);
+              skills.look();
               const { inputType, data } = event.nativeEvent as InputEvent;
               pressed(feel, inputType?.startsWith("delete") ? "less" : /[\s.,!?]/.test(data ?? " ") ? "word" : "letter");
             }}
@@ -788,7 +795,10 @@ export function Composer({
               event.preventDefault();
               attach(files.map(keepBlob));
             }}
+            onSelect={skills.look}
+            {...skills.aria}
             onKeyDown={(event) => {
+              if (skills.onKey(event)) return;
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 if (voice !== "finish") void submit();

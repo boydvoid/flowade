@@ -40,10 +40,12 @@ import { useAtWork } from "@/lib/at-work";
 import { Counts, DiffCard } from "./parts";
 import { CompactRow } from "./context-meter";
 import { ContinuedDivider } from "./continued";
+import { HookLine, TrustHooks } from "./hooks";
 import { QuestionItem } from "./question";
 import { ImageThumb } from "./images";
 import { ease, spring } from "@/lib/motion";
 import { openFile, useProjectFolders } from "@/lib/files";
+import { isAroundStep } from "@/lib/extensions";
 import { useReveal } from "@/lib/search";
 import {
   foldSteps,
@@ -79,6 +81,7 @@ export function Transcript({
   providerName,
   onRespond,
   onAnswer,
+  onTrust,
   notice,
   running = false,
 }: {
@@ -90,6 +93,8 @@ export function Transcript({
   onRespond: (approvalId: string, decision: Decision) => void;
   /** Null answers skip the question. */
   onAnswer: (itemId: string, answers: Answers | null) => Promise<unknown>;
+  /** Whether hooks a message waits on may run. */
+  onTrust: (itemId: string, trust: boolean) => Promise<unknown>;
   notice: NoticeActions;
 }) {
   // Only the last notice offers its fix; older ones are history.
@@ -106,7 +111,7 @@ export function Transcript({
   const doing = running || ended;
   return (
     <div className="flex flex-col gap-3">
-      {blocks.map((block) => {
+      {blocks.map((block, at) => {
         if (block.kind === "steps") {
           return (
             <Steps
@@ -149,6 +154,16 @@ export function Transcript({
             return (
               <QuestionItem key={item.id} item={item} onAnswer={onAnswer} />
             );
+          case "hook": {
+            // The agent doesn't say which step it was, so it is under the one it came after.
+            const before = blocks.slice(0, at).findLast((one) => one.kind === "steps" || one.item.type !== "hook");
+            const last = before?.kind === "steps" ? before.steps.at(-1) : undefined;
+            // A step that was blocked isn't one that went well. Codex doesn't show a blocked one at all.
+            const its = last !== undefined && isAroundStep(item.event) && !(item.outcome === "blocked" && last.type === "tool" && last.status === "done");
+            return <HookLine key={item.id} item={item} under={its} />;
+          }
+          case "trust":
+            return <TrustHooks key={item.id} item={item} agentName={providerName} onTrust={onTrust} />;
           case "notice":
             return (
               <Notice

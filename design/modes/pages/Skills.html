@@ -1,0 +1,45 @@
+<!doctype html>
+<html data-theme="pure">
+<title>16. Skills in the box</title>
+<!-- A message that begins with / lists the agent's skills. Type on, or go along them with the arrows. -->
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+</style>
+
+<ModesWindow thread="What is left for 1.8" />
+
+<div class="its-own" hidden>
+  <Row time="now"><Face slot="mark" is="idle" />What is left for 1.8</Row>
+  <div data-talk="What is left for 1.8">
+    <Said by="you">The last release is out. What is left for 1.8?</Said>
+    <Steps says="Ran 2 commands, read 3 files" />
+    <Said>Nothing is open. The nine commits since the last tag are on main, and the build is green.</Said>
+    <Said by="you">Which of them will people notice?</Said>
+    <Said>Three. Pairing with a phone, fetching and pulling from the window, and videos in messages. The other six are fixes and work on the build.</Said>
+    <Said by="you">Is anything missing in the docs?</Said>
+    <Did icon="pencil" what="Edited" added="+12" removed="−3">README.md</Did>
+    <Said>Pairing wasn’t in the README. It has a short part now, with how to begin and what the phone can do. The rest of the docs match what the app does now.</Said>
+    <Said by="you">Try the build once more.</Said>
+    <Did icon="terminal" what="Ran">bun run app:build</Did>
+    <Said>It builds, and the app opens. Everything is ready for the release.</Said>
+  </div>
+  <SkillMenu typed="/" at="release-notes" />
+</div>
+
+<script>
+  // The thread this page is about, in the window, and the menu on its box.
+  const its = document.querySelector(".its-own");
+  document.querySelector('.project-group[data-project="FlowADE"] > summary').after(its.querySelector(".row"));
+  document.querySelector(".talks").append(its.querySelector("[data-talk]"));
+  document.querySelector(".box .alive-on").append(its.querySelector(".skill-menu"));
+  addEventListener("load", () => {
+    const text = document.querySelector(".box .alive-text");
+    text.focus({ preventScroll: true });
+    getSelection().selectAllChildren(text);
+    getSelection().collapseToEnd();
+  });
+</script>
+</html>

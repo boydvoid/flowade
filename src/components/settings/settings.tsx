@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Cloud, FileText, Laptop, Link, Palette, Plug, SunMoon, type LucideIcon } from "lucide-react";
+import { Cloud, FileText, Laptop, Link, Palette, Plug, Sparkles, SunMoon, type LucideIcon } from "lucide-react";
 import { PERSONAL_PROJECT } from "@shared/protocol";
 import { version } from "../../../package.json";
 import { ProjectTile, useInOrder } from "@/components/project-pick";
@@ -13,10 +13,12 @@ import { ExternalPage } from "./external-page";
 import { FilePage } from "./file-page";
 import { LookPage } from "./look-page";
 import { ProvidersPage } from "./providers-page";
+import { SkillsPage } from "./skills-page";
 
 const tabs: { id: SettingsTab; label: string; icon: LucideIcon }[] = [
   { id: "appearance", label: "Appearance", icon: SunMoon },
   { id: "providers", label: "Providers", icon: Plug },
+  { id: "skills", label: "Skills and hooks", icon: Sparkles },
   { id: "artifacts", label: "Artifacts", icon: Palette },
   { id: "external", label: "External access", icon: Link },
   { id: "device", label: "This device", icon: Laptop },
@@ -31,7 +33,7 @@ export function Settings({ tab }: { tab: SettingsTab }) {
   const wrong = useSettings((s) => Boolean(s.file?.error));
   const its = (name: string) => {
     const look = looks[name];
-    return look?.theme ? THEMES.find((t) => t.id === look.theme)?.name : look ? "Its own" : null;
+    return look?.theme ? THEMES.find((t) => t.id === look.theme)?.name : look?.mode || look?.colors ? "Its own" : null;
   };
   const page = (id: SettingsTab, icon: ReactNode, label: string, says?: ReactNode) => (
     <button
@@ -68,11 +70,13 @@ export function Settings({ tab }: { tab: SettingsTab }) {
           </span>
         </nav>
         <div key={tab} className="flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-y-auto px-7 py-8">
-          <div className={`flex w-full flex-col gap-3 ${tab === "artifacts" ? "max-w-[1080px]" : "max-w-[720px]"}`}>
+          <div className={`flex w-full flex-col gap-3 ${tab === "artifacts" ? "max-w-[1080px]" : tab === "skills" ? "max-w-[840px]" : "max-w-[720px]"}`}>
             {tab === "providers" ? (
               <ProvidersPage />
             ) : tab === "appearance" ? (
               <AppearancePage />
+            ) : tab === "skills" ? (
+              <SkillsPage />
             ) : tab === "artifacts" ? (
               <ArtifactsPage />
             ) : tab === "external" ? (

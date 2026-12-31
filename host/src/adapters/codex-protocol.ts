@@ -15,7 +15,10 @@ export type SandboxPolicy =
       excludeSlashTmp: boolean;
     };
 
-export type UserInput = { type: "text"; text: string; text_elements: unknown[] };
+export type UserInput =
+  | { type: "text"; text: string; text_elements: unknown[] }
+  | { type: "localImage"; path: string }
+  | { type: "skill"; name: string; path: string };
 
 export type CodexErrorInfo = string | Record<string, unknown>;
 
@@ -160,3 +163,60 @@ export type CodexModel = {
 export type ModelListResponse = { data: CodexModel[]; nextCursor: string | null };
 export type ThreadStartResponse = { thread: { id: string } };
 export type TurnStartResponse = { turn: Turn };
+
+// Skills and hooks, from Codex CLI 0.180. `data` has one entry for each folder asked about.
+export type SkillMetadata = {
+  name: string;
+  description: string;
+  /** The older place for a short description. `interface` goes first. */
+  shortDescription?: string;
+  interface?: { shortDescription?: string };
+  path: string;
+  scope: "user" | "repo" | "system" | "admin";
+  enabled: boolean;
+  pluginId: string | null;
+};
+export type SkillsListEntry = { skills: SkillMetadata[]; errors: { path: string; message: string }[] };
+
+export type HookMetadata = {
+  key: string;
+  eventName: string;
+  /** "prompt" and "agent" exist too, but Codex doesn't say what is in them. */
+  handlerType: string;
+  /** Only with "command". */
+  command?: string;
+  /** Both only with "mcpTool". */
+  server?: string;
+  tool?: string;
+  matcher: string | null;
+  sourcePath: string;
+  source: string;
+  pluginId: string | null;
+  enabled: boolean;
+  currentHash: string;
+  trustStatus: "managed" | "untrusted" | "trusted" | "modified";
+};
+/** `config/read` with `includeLayers`. A project's layer says why Codex leaves it out, when it does. */
+export type ConfigReadResponse = { layers?: { name?: { type?: string }; disabledReason?: string | null }[] | null };
+
+export type HooksListEntry = { hooks: HookMetadata[]; warnings: string[]; errors: { path: string; message: string }[] };
+
+export type PluginSummary = {
+  id: string;
+  name: string;
+  installed: boolean;
+  enabled: boolean;
+  /** "remote" is one from the person's account. */
+  source: { type: string };
+  interface: { displayName: string | null } | null;
+};
+export type PluginInstalledResponse = { marketplaces: { plugins: PluginSummary[] }[] };
+
+export type HookRunSummary = {
+  id: string;
+  eventName: string;
+  status: "running" | "completed" | "failed" | "blocked" | "stopped";
+  statusMessage: string | null;
+  entries: { kind: "warning" | "stop" | "feedback" | "context" | "error"; text: string }[];
+};
+export type HookCompletedNotification = { threadId: string; turnId: string | null; run: HookRunSummary };

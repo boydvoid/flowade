@@ -6,7 +6,7 @@ import { Pin, Plus, X } from "lucide-react";
 import { PERSONAL_PROJECT, type BranchChoice, type Effort, type Mode } from "@shared/protocol";
 import { Menu } from "@/components/menu";
 import { ThreadView, defaultModel, usePreferredProvider } from "@/components/agents/agents";
-import { BranchPicker, Composer, EffortPicker, ModePicker, ProviderModelPicker, useRunnableProviders } from "@/components/agents/composer";
+import { BranchPicker, Composer, EffortPicker, ModePicker, ProviderModelPicker, shortName, useRunnableProviders } from "@/components/agents/composer";
 import { SentChips } from "@/components/agents/sent-chips";
 import { takeSent } from "@/lib/sent";
 import { inSight, usePlaces } from "@/lib/places";
@@ -187,7 +187,7 @@ function NewChat({ context, above, focus }: { focus: boolean; context: () => str
   const newThread = useApp((s) => s.newThread);
   const create = useCreateThread();
   const preferred = usePreferredProvider();
-  const { modelsFor } = useRunnableProviders();
+  const { list, modelsFor } = useRunnableProviders();
   const [choice, setChoice] = useState<{ providerId: string | null; model: string | null }>({ providerId: null, model: null });
   const [mode, setMode] = useState<Mode>("canEdit");
   const [effort, setEffort] = useState<Effort | null>(null);
@@ -216,6 +216,7 @@ function NewChat({ context, above, focus }: { focus: boolean; context: () => str
         {error && <p className="m-0 text-[12.5px] text-bad select-text">{error}</p>}
         <Composer
           keep="new"
+          skillsOf={providerId ? { providerId, projectId: project?.id, project: project ?? null, agentName: shortName(list.find((p) => p.id === providerId), providerId) } : undefined}
           top={
             <>
               <span className="flex min-w-0 items-center gap-0.5">

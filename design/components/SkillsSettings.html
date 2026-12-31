@@ -1,0 +1,357 @@
+<!-- The page "Skills and hooks" of ModesSettings: every agent's at once. A skill has a switch for each agent that has it, and hooks are in the order they run.
+     An agent only lists its own. Claude and Codex can have a skill off, Codex a hook off, and Claude all of its hooks at once. Antigravity can switch neither, so its skills have a tick.
+     The switches are for every project, or for the one chosen at the top, and a line says where one stands otherwise. A project's own skills and hooks show once it is chosen.
+     A hook that changed since you trusted it shows both commands, as in TrustHooks. for is the project it begins with. -->
+<style>
+  .skills-settings {
+    container-type: inline-size;
+    line-height: 1.5;
+  }
+  .skills-settings > .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0 24px;
+  }
+  .skills-settings > .top > .heading {
+    margin-bottom: 12px;
+  }
+  .skills-settings > .top > .heading p {
+    max-width: none;
+  }
+  .skills-settings .scope {
+    position: relative;
+  }
+  .skills-settings .scope > .menu {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 4px);
+    right: 0;
+    width: 200px;
+  }
+  .skills-settings .hooks-wait {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: var(--warn);
+  }
+  .skills-settings .hooks-wait .button {
+    margin-left: 6px;
+  }
+  .skills-settings h2 {
+    margin: 0;
+    font-size: 1.25em;
+    font-weight: 650;
+  }
+  .skills-settings h3 {
+    margin: 0;
+    padding: 18px 0 2px;
+    color: var(--ink-2);
+    font-size: 1em;
+    font-weight: 600;
+  }
+  .skills-settings .here {
+    color: var(--accent-ink);
+  }
+  .skills-settings .no-match {
+    margin: 14px 0 0;
+    color: var(--ink-2);
+  }
+
+  /* The skills, with a column for each agent. */
+  .skills-settings .agents-head,
+  .skills-settings .skill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 104px);
+    align-items: center;
+    justify-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .skills-settings .agents-head {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    height: 44px;
+    margin-top: 18px;
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .skills-settings .agents-head > h2 {
+    justify-self: start;
+  }
+  .skills-settings .skill {
+    min-height: 54px;
+    padding: 7px 0;
+  }
+  .skills-settings .skill > div {
+    justify-self: stretch;
+    padding-right: 24px;
+  }
+  .skills-settings .skill strong {
+    margin-right: 4px;
+    font-weight: 600;
+  }
+  .skills-settings .skill p {
+    margin: 0;
+    overflow: hidden;
+    color: var(--ink-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .skills-settings .skills-of:not(:has(.skill:not([hidden]))) {
+    display: none;
+  }
+
+  /* The hooks, on a line from the start of a session to the end of a turn. */
+  .skills-settings .hooks-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 40px 0 16px;
+    scroll-margin-top: 18px;
+  }
+  .skills-settings .also-stops {
+    margin: -10px 0 16px;
+    color: var(--ink-2);
+  }
+  .skills-settings .hooks-head > h2 {
+    margin-right: auto;
+  }
+  .skills-settings ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .skills-settings li {
+    position: relative;
+    padding: 0 0 20px 28px;
+  }
+  .skills-settings li:not(:has(.hook:not([hidden]))) {
+    display: none;
+  }
+  .skills-settings li::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .skills-settings li::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    bottom: -1px;
+    left: 6.5px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .skills-settings li:not(:has(~ li .hook:not([hidden])))::after {
+    display: none;
+  }
+  .skills-settings li > strong {
+    font-weight: 600;
+  }
+  .skills-settings .hook {
+    display: grid;
+    grid-template-columns: 80px 92px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 16px;
+    padding: 7px 0;
+  }
+  .skills-settings .hook > .on {
+    color: var(--ink-2);
+  }
+  .skills-settings .hook code {
+    font: 0.92em/1.65 var(--mono);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .skills-settings .hook .both {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+  }
+  .skills-settings .hook .both > span {
+    color: var(--ink-2);
+  }
+  .skills-settings .hook:not([data-trust]) .both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skills-settings .hook:not([data-trust]) :is(.both > span, .was, .to-trust, .acts > .button) {
+    display: none;
+  }
+  .skills-settings .hook[data-trust] :is(del, ins) {
+    padding: 1px 3px;
+    border-radius: var(--radius-small);
+    box-decoration-break: clone;
+  }
+  .skills-settings .hook[data-trust] del { background: var(--bad-soft); }
+  .skills-settings .hook[data-trust] ins { background: var(--ok-soft); }
+  .skills-settings .hook :is(del, ins) { text-decoration: none; }
+  .skills-settings .acts {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 32px;
+    height: 30px;
+    margin: -5px 0;
+  }
+  .skills-settings .to-trust {
+    color: var(--warn);
+  }
+
+  @container (width < 620px) {
+    .skills-settings .agents-head,
+    .skills-settings .skill {
+      grid-template-columns: minmax(0, 1fr) repeat(3, 76px);
+    }
+    .skills-settings .skill > div {
+      padding-right: 12px;
+    }
+    .skills-settings .hook {
+      grid-template-columns: 80px minmax(0, 1fr) auto;
+    }
+    .skills-settings .hook > :is(code, .both) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<div class="skills-settings" data-for="{for}">
+  <div class="top">
+    <Heading title="Skills and hooks">Switches hold in FlowADE only, from the next message on. Antigravity’s are listed, as it can’t switch them.</Heading>
+    <div class="scope"><Select title="Which projects the switches are for">For <b>every project</b></Select><Menu><MenuItem on="true">Every project</MenuItem><hr /><MenuItem>FlowADE</MenuItem><MenuItem>Shop</MenuItem><MenuItem>Field notes</MenuItem></Menu></div>
+  </div>
+  <div class="hooks-wait"><Icon name="alert" /><span></span><Button>Show</Button></div>
+  <Input icon="search" hint="Search skills and hooks" label="Search skills and hooks" />
+
+  <section class="skills">
+    <div class="agents-head"><h2>Skills</h2><span>Claude</span><span>Codex</span><span>Antigravity</span></div>
+    <div class="skills-of"><h3>This project</h3>
+      <div class="skill" data-of="FlowADE"><div><strong>release-notes</strong><span class="here"></span><p>Writes the release notes from the commits since the last tag.</p></div><Switch on="true" label="release-notes in Claude" /><Switch on="true" label="release-notes in Codex" /><i></i></div>
+    </div>
+    <div class="skills-of"><h3>Personal</h3>
+      <div class="skill"><div><strong>df-backlog</strong><span class="here"></span><p>Works every item on the backlog you are not needed for, and commits each one.</p></div><Switch on="true" label="df-backlog in Claude" /><Switch on="true" label="df-backlog in Codex" /><span title="Antigravity has it, and can’t switch it"><Icon name="check" /></span></div>
+      <div class="skill"><div><strong>df-commit</strong><span class="here"></span><p>Commits uncommitted work once the whole task is done, as one commit or a few whole parts.</p></div><Switch on="true" label="df-commit in Claude" /><Switch on="true" label="df-commit in Codex" /><span title="Antigravity has it, and can’t switch it"><Icon name="check" /></span></div>
+      <div class="skill"><div><strong>df-design</strong><span class="here"></span><p>For a new page, a restyle, a mockup, or a critique of a screen.</p></div><Switch on="true" label="df-design in Claude" /><Switch on="true" label="df-design in Codex" /><span title="Antigravity has it, and can’t switch it"><Icon name="check" /></span></div>
+      <div class="skill"><div><strong>df-eng-workflow</strong><span class="here"></span><p>For a bug, a new feature, a refactor, or how something works. Proves done with evidence.</p></div><Switch on="true" label="df-eng-workflow in Claude" /><Switch on="true" label="df-eng-workflow in Codex" /><span title="Antigravity has it, and can’t switch it"><Icon name="check" /></span></div>
+      <div class="skill"><div><strong>df-handoff</strong><span class="here"></span><p>Writes one file a fresh session continues from, and gives its opening prompt.</p></div><Switch on="true" label="df-handoff in Claude" /><Switch on="true" label="df-handoff in Codex" /><span title="Antigravity has it, and can’t switch it"><Icon name="check" /></span></div>
+      <div class="skill"><div><strong>df-interview</strong><span class="here"></span><p>Asks about the open decisions of a task in rounds, then writes a record.</p></div><Switch on="true" label="df-interview in Claude" /><Switch on="true" label="df-interview in Codex" /><span title="Antigravity has it, and can’t switch it"><Icon name="check" /></span></div>
+      <div class="skill"><div><strong>pixel-art</strong><span class="here"></span><p>Creates and reviews pixel art sprites, rigged animations, effects and tiles.</p></div><Switch label="pixel-art in Claude" /><i></i><i></i></div>
+    </div>
+    <div class="skills-of"><h3>Plugins</h3>
+      <div class="skill"><div><strong>frontend-design</strong><span class="here"></span><p>Guidance for screens with a look of their own.</p></div><Switch on="true" label="frontend-design in Claude" /><i></i><i></i></div>
+      <div class="skill"><div><strong>gh-address-comments</strong><span class="here"></span><p>Answers the review comments on this branch’s pull request.</p></div><i></i><Switch on="true" label="gh-address-comments in Codex" /><i></i></div>
+    </div>
+    <p class="no-match">No skill matches.</p>
+  </section>
+
+  <section class="hooks">
+    <header class="hooks-head"><h2>Hooks, in the order they run</h2><span class="here"></span><span>Run Claude’s hooks</span><Switch on="true" label="Run Claude’s hooks" /></header>
+    <p class="also-stops">Turning Claude’s hooks off also stops guards and tools that its plugins add, which Claude doesn’t list here.</p>
+    <ol>
+      <li><strong>When a session begins</strong>
+        <div class="hook"><span>Claude</span><span class="on"></span><code>node "$HOME/.claude/plugins/df-one-checkout/hook.mjs" session-start</code><div class="acts"></div></div>
+      </li>
+      <li><strong>Before a step</strong>
+        <div class="hook"><span>Claude</span><span class="on">Read, Bash</span><code>node "$HOME/.claude/plugins/df-secrets-guard/hook.mjs" pre-tool-use</code><div class="acts"></div></div>
+        <div class="hook"><span>Claude</span><span class="on">Edit, Write</span><code>node "$HOME/.claude/plugins/df-session-locks/hook.mjs" pre-tool-use</code><div class="acts"></div></div>
+        <div class="hook" data-trust="new"><span>Codex</span><span class="on">Bash</span><code>node "$HOME/.codex/hooks/secrets-guard.mjs" pre-tool-use</code><div class="acts"><span class="here"></span><span class="to-trust">New</span><Button>Trust</Button><Switch on="true" label="secrets-guard.mjs, before a step in Codex" /></div></div>
+        <div class="hook"><span>Codex</span><span class="on">apply_patch</span><code>node "$HOME/.codex/hooks/session-locks.mjs" pre-tool-use</code><div class="acts"><span class="here"></span><Switch on="true" label="session-locks.mjs, before a step in Codex" /></div></div>
+        <div class="hook"><span>Antigravity</span><span class="on">Every step</span><code>node hooks/secrets-guard.mjs pre-tool-use</code><div class="acts"></div></div>
+        <div class="hook"><span>Antigravity</span><span class="on">Every step</span><code>node hooks/session-locks.mjs pre-tool-use</code><div class="acts"></div></div>
+      </li>
+      <li><strong>After a step</strong>
+        <div class="hook" data-of="FlowADE"><span>Claude</span><span class="on">Edit, Write</span><code>bunx prettier --write "$CLAUDE_FILE_PATHS"</code><div class="acts"></div></div>
+        <div class="hook" data-of="FlowADE" data-trust="changed"><span>Codex</span><span class="on">apply_patch</span><div class="both"><span>Was</span><code class="was">bunx prettier <del>--check</del> "$CODEX_CHANGED_FILES"</code><span>Now</span><code>bunx prettier <ins>--write</ins> "$CODEX_CHANGED_FILES" <ins>&amp;&amp; git add "$CODEX_CHANGED_FILES"</ins></code></div><div class="acts"><span class="here"></span><span class="to-trust">Changed</span><Button>Trust</Button><Switch on="true" label="prettier, after a step in Codex" /></div></div>
+      </li>
+      <li><strong>When the turn ends</strong>
+        <div class="hook"><span>Claude</span><span class="on"></span><code>node "$HOME/.claude/plugins/df-wait-turn/hook.mjs" stop</code><div class="acts"></div></div>
+        <div class="hook"><span>Antigravity</span><span class="on"></span><code>node hooks/wait-turn.mjs stop</code><div class="acts"></div></div>
+      </li>
+    </ol>
+    <p class="no-match">No hook matches.</p>
+  </section>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".skills-settings")) {
+  const one = (what) => el.querySelector(what);
+  const every = (what) => [...el.querySelectorAll(what)];
+  const [scope, menu, field] = [one(".scope > .select"), one(".scope > .menu"), one(".input input")];
+  const switches = every(".switch-button");
+  const nameOf = (button) => button.getAttribute("aria-label");
+  const word = (on) => (on ? "on" : "off");
+  const Word = (on) => (on ? "On" : "Off");
+  /** What is on in every project, and what a project has otherwise. */
+  const all = Object.fromEntries(switches.map((button) => [nameOf(button), button.getAttribute("aria-checked") === "true"]));
+  const own = { FlowADE: {}, Shop: { "df-backlog in Claude": false, "pixel-art in Claude": true }, "Field notes": {} };
+  /** The project the switches are for, or nothing for every project. */
+  let project = el.dataset.for;
+
+  const standsOtherwise = (button) => {
+    const name = nameOf(button);
+    const who = button.closest(".skill") ? ` for ${name.split(" in ").at(-1)}` : "";
+    if (project) return name in own[project] ? [`${Word(own[project][name])}${who} here, ${word(all[name])} elsewhere`] : [];
+    return Object.keys(own).flatMap((one) => (name in own[one] ? [`${Word(own[one][name])}${who} in ${one}`] : []));
+  };
+  const open = (on) => {
+    menu.hidden = !on;
+    scope.setAttribute("aria-expanded", String(on));
+  };
+  const show = () => {
+    const says = field.value.trim().toLowerCase();
+    scope.querySelector("b").textContent = project ?? "every project";
+    menu.querySelectorAll(".menu-item").forEach((item) => (item.querySelector(".mark").dataset.on = String(item.textContent.trim() === (project ?? "Every project"))));
+    for (const button of switches) button.setAttribute("aria-checked", String(own[project]?.[nameOf(button)] ?? all[nameOf(button)]));
+    for (const here of every(".here")) here.textContent = [...here.closest(".skill, .hook, .hooks-head").querySelectorAll(".switch-button")].flatMap(standsOtherwise).join(", ");
+    for (const row of every(".skill, .hook")) {
+      const text = `${row.closest("li")?.querySelector("strong").textContent ?? ""} ${row.textContent}`.toLowerCase();
+      row.hidden = (!!row.dataset.of && row.dataset.of !== project) || !text.includes(says);
+    }
+    for (const part of every(".skills, .hooks")) part.querySelector(".no-match").hidden = !!part.querySelector(":is(.skill, .hook):not([hidden])");
+    const wait = every(".hook[data-trust]").filter((row) => !row.dataset.of || row.dataset.of === project).length;
+    one(".hooks-wait").hidden = !wait;
+    one(".hooks-wait span").textContent = wait === 1 ? "A Codex hook waits for your trust" : `${wait} Codex hooks wait for your trust`;
+  };
+
+  el.addEventListener("click", ({ target }) => {
+    const button = target.closest("button");
+    if (!button) return;
+    if (button === scope) return open(menu.hidden);
+    if (button.matches(".switch-button")) {
+      const on = button.getAttribute("aria-checked") !== "true";
+      if (!project) all[nameOf(button)] = on;
+      else if (on === all[nameOf(button)]) delete own[project][nameOf(button)];
+      else own[project][nameOf(button)] = on;
+    } else if (button.matches(".menu-item")) {
+      const name = button.textContent.trim();
+      project = name in own ? name : undefined;
+      open(false);
+    } else if (button.closest(".hooks-wait")) return one(".hook[data-trust]:not([hidden])")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    else if (button.closest(".acts")) delete button.closest(".hook").dataset.trust;
+    show();
+  });
+  field.addEventListener("input", show);
+  addEventListener("pointerdown", ({ target }) => !target.closest?.(".scope") && open(false));
+  el.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || menu.hidden) return;
+    open(false);
+    scope.focus();
+  });
+  open(false);
+  show();
+}
+</script>
+
+<examples>
+  <example name="For every project" width="880"><div style="padding: 28px; background: var(--surface)"><SkillsSettings /></div></example>
+  <example name="For one project, with a hook that changed" width="880"><div style="padding: 28px; background: var(--surface)"><SkillsSettings for="FlowADE" /></div></example>
+</examples>

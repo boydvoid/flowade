@@ -10,6 +10,7 @@ import { isBuilt, type Artifact, type Note } from "@shared/protocol";
 import { ArtifactFrame, ArtifactHeader as Header, FullView } from "@/components/artifact-frame";
 import { toast } from "@/components/overlays";
 import { ProviderModelPicker, shortName, useRunnableProviders } from "@/components/agents/composer";
+import { TrustHooks } from "@/components/agents/hooks";
 import { QuestionCard } from "@/components/agents/question";
 import { TOOL_ICONS } from "@/components/agents/transcript";
 import { Counts } from "@/components/agents/parts";
@@ -153,7 +154,7 @@ function Live({ artifact, noteId, onRemove }: { artifact: Artifact; noteId: stri
   const { list } = useRunnableProviders();
   const thread = data.data?.thread;
   const items = data.data?.items ?? [];
-  const { stop, send, respond, answer } = useThreadActions(artifact.threadId ?? "");
+  const { stop, send, respond, answer, trust } = useThreadActions(artifact.threadId ?? "");
   const ask = useAskArtifact();
   const openThread = useApp((s) => s.openThread);
   const [changing, setChanging] = useState(false);
@@ -167,6 +168,7 @@ function Live({ artifact, noteId, onRemove }: { artifact: Artifact; noteId: stri
   const byline = [provider, thread?.model, ago(artifact.updatedAt)].filter(Boolean).join(" · ");
   const pending = items.findLast((item) => item.type === "approval" && item.decision === null);
   const asked = items.findLast((item) => item.type === "question" && item.state === "waiting");
+  const hooks = items.findLast((item) => item.type === "trust" && item.state === "waiting");
   // Steps since the latest request: everything after the last message the person sent.
   const lastAsk = items.findLastIndex((item) => item.type === "user");
   const steps = items.slice(lastAsk + 1).filter((item) => item.type === "tool");
@@ -302,7 +304,11 @@ function Live({ artifact, noteId, onRemove }: { artifact: Artifact; noteId: stri
               onAnswer={(answers) => answer.mutateAsync({ itemId: asked.id, answers })}
             />
           )}
-          {running && !built && (
+          {hooks?.type === "trust" && (
+            <TrustHooks item={hooks} agentName={provider ?? "The agent"} onTrust={(itemId, may) => trust.mutateAsync({ itemId, trust: may })} />
+          )}
+          {trust.error && <p className="m-0 text-[12.5px] text-bad select-text">{trust.error.message}</p>}
+          {running && !built && !hooks && (
             <div className="flex flex-col gap-2 rounded-control bg-sunken p-3">
               <div className="h-2 w-full animate-pulse rounded-full bg-fill-strong" />
               <div className="h-2 w-4/5 animate-pulse rounded-full bg-fill-strong" />

@@ -1,6 +1,6 @@
 <!-- Settings, on the screen of ModesWindow. What is chosen is for every project, and a project can have its own look on top of it.
      All of it is one file, settings.json, which can be read and changed here too. Everything applies at once.
-     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, a project's name, or file. -->
+     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, skills, a project's name, or file. -->
 <style>
   .modes-settings {
     position: absolute;
@@ -71,6 +71,10 @@
     margin: 0 auto;
     padding: 30px 28px 48px;
   }
+  /* A column for each agent takes more room. */
+  .modes-settings .settings-page[data-kind="skills"] {
+    max-width: 880px;
+  }
   .modes-settings .side-by-side {
     display: flex;
     flex-wrap: wrap;
@@ -79,7 +83,7 @@
     gap: 10px;
     min-height: 32px;
   }
-  .modes-settings .settings-page h2 {
+  .modes-settings .side-by-side h2 {
     margin: 0;
     font-size: 1em;
     font-weight: 650;
@@ -189,6 +193,7 @@
   <nav aria-label="Settings">
     <h2>Every project</h2>
     <button data-page="look"><Icon name="sun" />Appearance</button>
+    <button data-page="skills"><Icon name="component" />Skills and hooks</button>
     <h2>One project</h2>
     <button data-page="FlowADE"><Tile size="small">f</Tile>FlowADE<small></small></button>
     <button data-page="Shop"><Tile size="small" color="green">s</Tile>Shop<small></small></button>
@@ -206,6 +211,7 @@
       <p class="only-project about colors-about"></p>
       <div class="only-project wells"><label><input type="color" data-color="window" /><span>Window<small></small></span></label><label><input type="color" data-color="screen" /><span>Screen<small></small></span></label><label><input type="color" data-color="text" /><span>Text<small></small></span></label><label><input type="color" data-color="accent" /><span>Accent<small></small></span></label></div>
     </section>
+    <section class="settings-page" data-kind="skills"><SkillsSettings /></section>
     <section class="settings-page" data-kind="file">
       <Heading title="settings.json">Every setting is in this file. Change it here or in any editor, and FlowADE follows as soon as it is saved. Sign-ins are never in it.</Heading>
       <textarea class="settings-file" spellcheck="false" aria-label="settings.json"></textarea>
@@ -236,7 +242,7 @@ for (const el of document.querySelectorAll(".modes-settings")) {
   let page = el.dataset.at;
   const now = () => frame.dataset.project || "FlowADE";
   const own = (project) => settings.projects?.[project] ?? {};
-  const isProject = () => page !== "look" && page !== "file";
+  const isProject = () => !["look", "skills", "file"].includes(page);
   const lookOf = (project) => ({ ...settings.appearance, ...own(project) });
   const sideOf = (mode) => (SIDES.indexOf(mode) > 0 ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
@@ -275,7 +281,7 @@ for (const el of document.querySelectorAll(".modes-settings")) {
       const says = button.querySelector("small");
       if (says) says.textContent = own(button.dataset.page).theme ? NAMES[own(button.dataset.page).theme] : own(button.dataset.page).colors ? "Its own" : "";
     });
-    every(".settings-page").forEach((section) => (section.hidden = (section.dataset.kind === "file") !== (page === "file")));
+    every(".settings-page").forEach((section) => (section.hidden = section.dataset.kind !== (isProject() ? "look" : page)));
     one(".heading h1").textContent = project ?? "Appearance";
     const differs = !project && Object.keys(own(now())).length > 0;
     one(".says").textContent = project

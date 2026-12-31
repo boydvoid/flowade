@@ -1,0 +1,36 @@
+<!doctype html>
+<html data-theme="pure">
+<title>18. Hooks to trust</title>
+<!-- Codex leaves out hooks you haven't trusted, so it asks before the message goes. One that changed shows both commands. -->
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+</style>
+
+<ModesWindow thread="Add the price table" />
+
+<div class="its-own" hidden>
+  <Row time="now" state="strong"><Face slot="mark" is="needs-you" />Add the price table</Row>
+  <div data-talk="Add the price table">
+    <Said by="you">Add a price table to the landing page, with the three plans side by side.</Said>
+    <TrustHooks />
+  </div>
+  <span class="its-model"><b>Codex</b> GPT-5.6-Luna<Icon name="down" /></span>
+</div>
+
+<script>
+  // The thread this page is about, in the window, with its own agent on the box.
+  const its = document.querySelector(".its-own");
+  document.querySelector('.project-group[data-project="FlowADE"] > summary').after(its.querySelector(".row"));
+  document.querySelector(".talks").append(its.querySelector("[data-talk]"));
+  document.querySelector('.box [title="Provider and model"]').replaceChildren(...its.querySelector(".its-model").childNodes);
+  // Either answer sends the message, so it gets to work.
+  document.addEventListener("click", ({ target }) => {
+    if (!target.closest(".trust-hooks .choices > .button")) return;
+    document.querySelector(".box .alive").dataset.is = "think";
+    document.querySelector(".threads .row.current .face").className = "face working";
+  });
+</script>
+</html>

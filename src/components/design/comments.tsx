@@ -8,14 +8,14 @@ import { Button } from "@/components/ui";
 import { useOpenChat } from "@/lib/sent";
 import type { Canvas, CanvasFrame, DesignComment, DesignPin } from "@shared/protocol";
 import { defaultModel, ThreadView, usePreferredProvider } from "@/components/agents/agents";
-import { Composer, ProviderModelPicker, useRunnableProviders } from "@/components/agents/composer";
+import { Composer, ProviderModelPicker, shortName, useRunnableProviders } from "@/components/agents/composer";
 import { STATUS_LABELS, StatusMark } from "@/components/agents/parts";
 import { askConfirm, toast } from "@/components/overlays";
 import { askText, hitName, pickedIn, pinOf, useCommentActions, useComments, type Selection } from "@/lib/designs";
 import { hostCall } from "@/lib/host";
 import { ease, pop } from "@/lib/motion";
 import { usePanels } from "@/lib/panels";
-import { ago, useCreateThread, useThreads } from "@/lib/threads";
+import { ago, useCreateThread, useProjects, useThreads } from "@/lib/threads";
 import { toScreen, type Box, type Viewport } from "@/lib/viewport";
 
 /** What the bubble on the canvas holds: something being written, or a comment or chat that is there. `text` is what it starts with. */
@@ -332,7 +332,8 @@ function NewChat({
 }) {
   const create = useCreateThread();
   const preferred = usePreferredProvider();
-  const { modelsFor } = useRunnableProviders();
+  const { list, modelsFor } = useRunnableProviders();
+  const project = useProjects().data?.find((p) => p.id === canvas.projectId);
   const [choice, setChoice] = useState<{ providerId: string; model: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const providerId = choice?.providerId ?? preferred?.id ?? null;
@@ -341,6 +342,7 @@ function NewChat({
       <Composer
         plain
         autoFocus
+        skillsOf={providerId ? { providerId, projectId: canvas.projectId, project: project ?? null, agentName: shortName(list.find((p) => p.id === providerId), providerId) } : undefined}
         initial={text}
         placeholder={providerId ? `Ask about ${aboutText(canvas, selection)}` : "Connect a provider in Settings first"}
         busy={create.isPending}

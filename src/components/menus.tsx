@@ -144,7 +144,7 @@ export function useThreadMenu() {
         icon: FoldVertical,
         onSelect: () => compact.mutate({ id: thread.id }),
       },
-      thread.status === "running" && {
+      (thread.status === "running" || thread.attention?.kind === "trust") && {
         label: "Stop",
         icon: Square,
         onSelect: () => void hostCall("threads.stop", { id: thread.id }),

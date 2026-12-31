@@ -1,5 +1,7 @@
 // The agent host. The Rust core starts it as a sidecar and talks to it over stdio.
+import { tmpdir } from "node:os";
 import pkg from "../../package.json";
+import { switchesFor, switchesKey } from "../../shared/extensions";
 import { Designs } from "./design/designs";
 import type { Themes } from "../../shared/protocol";
 import { adapters } from "./adapters";
@@ -24,6 +26,7 @@ import { Store } from "./store";
 import { shipHandlers } from "./ship";
 import { openIn } from "./system";
 import { Engine } from "./threads";
+import { letIn, withBefore } from "./trusted-hooks";
 
 const VERSION = pkg.version;
 
@@ -47,7 +50,17 @@ const engine: Engine = new Engine({
   notify: (threadId, event) => notify("thread.event", { threadId, event }),
   inbox,
   mcp: (thread, found) => external.launch({ client: found.name, threadId: thread.id }),
+  switches: (thread) => switchesFor(store.settings.get(), store.project(thread.projectId), thread.providerId),
 });
+/**
+ * Where an agent looks for the skills and hooks of a project. With none, that is a folder
+ * outside every project: in the home folder, the person's own would pass for a project's.
+ */
+const folderOf = (projectId?: string | null) => (projectId ? store.project(projectId)?.folders[0] : undefined) ?? tmpdir();
+const runnable = async (id: string) => {
+  const found = await provider(id);
+  return found?.path && found.adapter !== "acp" ? { found, adapter: adapters[found.adapter] } : null;
+};
 const desktop = new Desktop((call) => notify("desktop.call", call));
 const external: External = new External({
   store,
@@ -113,6 +126,20 @@ const handlers: Handlers = {
     const adapter = found && found.adapter !== "acp" ? adapters[found.adapter] : null;
     if (!found || !adapter || found.state !== "connected") return { models: [] };
     return { models: await adapter.models(found, await loginEnv()) };
+  },
+  "extensions.list": async ({ providerId, threadId, projectId }) => {
+    const agent = await runnable(providerId);
+    const cwd = (threadId ? store.thread(threadId)?.cwd : undefined) ?? folderOf(projectId);
+    const extensions = await agent?.adapter.extensions?.(agent.found, await loginEnv(), cwd);
+    return { extensions: extensions ? { ...extensions, hooks: withBefore(store, providerId, extensions.hooks) } : null };
+  },
+  "extensions.trust": async ({ providerId, projectId, hooks }) => {
+    const agent = await runnable(providerId);
+    if (!agent?.adapter.trustHooks) throw new Error("This agent doesn't ask which hooks may run");
+    await agent.adapter.trustHooks(agent.found, await loginEnv(), folderOf(projectId), hooks);
+    letIn(store, providerId, hooks.map(({ id }) => id));
+    engine.hooksTrusted(providerId);
+    return ok;
   },
   "projects.list": async () => {
     const projects = store.projects();
@@ -209,16 +236,23 @@ const handlers: Handlers = {
   "projects.start": async ({ name, into }) => store.openFolder(await startRepo(name, into)),
   "projects.create": async (fields) => store.createProject(fields),
   "projects.update": async ({ id, ...patch }) => {
-    const was = store.project(id)?.name;
+    const was = store.project(id);
     const project = store.updateProject(id, patch);
-    if (was) store.settings.renameProject(was, project.name, namesBut(id));
+    if (was) {
+      store.settings.renameProject(was.name, project.name, namesBut(id));
+      // Where its skills and hooks are switched.
+      if (was.folders[0] && project.folders[0]) store.settings.renameProject(switchesKey(was), switchesKey(project), []);
+    }
     inbox.checkProject(project);
     return project;
   },
   "projects.delete": async ({ id }) => {
-    const was = store.project(id)?.name;
+    const was = store.project(id);
     engine.deleteProject(id);
-    if (was) store.settings.forgetProject(was, namesBut(id));
+    if (was) {
+      store.settings.forgetProject(was.name, namesBut(id));
+      store.settings.forgetProject(switchesKey(was), namesBut(id));
+    }
     return ok;
   },
   "threads.delete": async ({ id }) => (engine.delete(id), ok),
@@ -259,6 +293,7 @@ const handlers: Handlers = {
   "attachments.read": async ({ path }) => attachments.read(path),
   "threads.answer": async ({ id, itemId, answers }) => (engine.answer(id, itemId, answers), ok),
   "threads.respond": async ({ id, approvalId, decision }) => (engine.respond(id, approvalId, decision), ok),
+  "threads.trust": async ({ id, itemId, trust }) => (await engine.trust(id, itemId, trust), ok),
   "threads.seen": async ({ id }) => (engine.seen(id), ok),
   "threads.compact": async ({ id, keep }) => engine.compact(id, keep),
   "threads.stop": async ({ id }) => (await engine.stop(id), ok),

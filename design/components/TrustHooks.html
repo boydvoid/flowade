@@ -1,0 +1,129 @@
+<!-- Asks about the hooks an agent leaves out until you trust them, before a message goes to it. Each says when it runs, on what, where it is from and its command.
+     One that changed since you trusted it shows both commands, Was and Now, with what differs marked. Other hooks go inside, as li.
+     is: asks, trusted or skipped. An answer leaves one line in the thread. agent is whose hooks they are.
+     project="new": the agent doesn't trust the project yet, so trusting its hooks does that too. -->
+<style>
+  .trust-hooks {
+    container-type: inline-size;
+    margin: 16px 0 14px;
+  }
+  .trust-hooks:not([data-is="asks"]) {
+    margin-top: 0;
+  }
+  .trust-hooks > .asks {
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+  }
+  .trust-hooks:not([data-is="asks"]) > .asks,
+  .trust-hooks:not([data-is="trusted"]) > .when-trusted,
+  .trust-hooks:not([data-is="skipped"]) > .when-skipped {
+    display: none;
+  }
+  .trust-hooks h3 {
+    margin: 0;
+    font-size: 1.25em;
+    font-weight: 650;
+  }
+  .trust-hooks p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .trust-hooks h3 + p {
+    margin: 4px 0 14px;
+  }
+  .trust-hooks ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trust-hooks li {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 6px 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.5;
+  }
+  .trust-hooks li strong {
+    font-weight: 600;
+  }
+  .trust-hooks li :is(span, p) {
+    color: var(--ink-2);
+  }
+  .trust-hooks li p.changed {
+    color: var(--warn);
+  }
+  .trust-hooks code {
+    font: 0.92em/1.65 var(--mono);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .trust-hooks .both {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+  }
+  .trust-hooks :is(del, ins) {
+    padding: 1px 3px;
+    border-radius: var(--radius-small);
+    /* A line through --check would hide its dashes. */
+    text-decoration: none;
+    box-decoration-break: clone;
+  }
+  .trust-hooks del { background: var(--bad-soft); }
+  .trust-hooks ins { background: var(--ok-soft); }
+  .trust-hooks .and-project {
+    margin-bottom: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .trust-hooks:not([data-project="new"]) .and-project {
+    display: none;
+  }
+  .trust-hooks .choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  @container (width < 520px) {
+    .trust-hooks li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<section class="trust-hooks" data-is="{is|asks}" data-project="{project|known}">
+  <div class="asks">
+    <h3>Trust these hooks?</h3>
+    <p>{agent|Codex} leaves them out until you do. Your message waits for your answer.</p>
+    <ul><slot>
+      <li><div><strong>Before a step</strong> <span>Bash</span><p>New, personal</p></div><code>node "$HOME/.codex/hooks/secrets-guard.mjs" pre-tool-use</code></li>
+      <li><div><strong>After a step</strong> <span>apply_patch</span><p class="changed">Changed, this project</p></div><div class="both"><span>Was</span><code>bunx prettier <del>--check</del> "$CODEX_CHANGED_FILES"</code><span>Now</span><code>bunx prettier <ins>--write</ins> "$CODEX_CHANGED_FILES" <ins>&amp;&amp; git add "$CODEX_CHANGED_FILES"</ins></code></div></li>
+    </slot></ul>
+    <p class="and-project">{agent|Codex} doesn’t trust this project yet. Trusting these hooks trusts the project too, so {agent|Codex} also uses the settings the project has for it.</p>
+    <div class="choices"><Button>Send without them</Button><Button kind="primary">Trust and send</Button></div>
+  </div>
+  <div class="when-trusted"><Did icon="check" what="You trusted 2 hooks" /></div>
+  <div class="when-skipped"><Did icon="denied" what="Sent without 2 hooks. FlowADE asks again when one changes." /></div>
+</section>
+
+<script>
+// On the page, as a window shows a copy of its thread.
+document.addEventListener("click", ({ target }) => {
+  const button = target.closest(".trust-hooks .choices > .button");
+  if (button) button.closest(".trust-hooks").dataset.is = button.matches(".primary") ? "trusted" : "skipped";
+});
+</script>
+
+<examples>
+  <example name="One is new, one changed" width="720"><TrustHooks /></example>
+  <example name="In a project the agent doesn't trust yet" width="720"><TrustHooks project="new" /></example>
+  <example name="Trusted" width="720"><TrustHooks is="trusted" /></example>
+  <example name="Sent without them" width="720"><TrustHooks is="skipped" /></example>
+  <example name="In a narrow chat" width="400"><TrustHooks /></example>
+</examples>

@@ -46,7 +46,9 @@ type Chunk = { content: ContentBlock; messageId?: string | null };
 export type SessionUpdate =
   | (Chunk & { sessionUpdate: "agent_message_chunk" | "agent_thought_chunk" })
   | (ToolCallUpdate & { sessionUpdate: "tool_call" | "tool_call_update" })
-  | { sessionUpdate: "usage_update"; used: number; size: number };
+  | { sessionUpdate: "usage_update"; used: number; size: number }
+  /** What can follow a slash: Antigravity's own commands and every skill, with nothing to tell them apart. */
+  | { sessionUpdate: "available_commands_update"; availableCommands: { name: string }[] };
 
 export type SessionNotification = { sessionId: string; update: SessionUpdate };
 
