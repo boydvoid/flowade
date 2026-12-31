@@ -1,6 +1,7 @@
 // The agent host. The Rust core starts it as a sidecar and talks to it over stdio.
 import { tmpdir } from "node:os";
 import pkg from "../../package.json";
+import { promptOf } from "../../shared/board";
 import { switchesFor, switchesKey } from "../../shared/extensions";
 import { Designs } from "./design/designs";
 import { Meaning } from "./design/meaning";
@@ -22,6 +23,8 @@ import { forgetClaudeModels } from "./adapters/claude";
 import { notify, serve, type Handlers } from "./rpc";
 import { Importer } from "./importer";
 import { Inbox } from "./inbox";
+import { Boards } from "./board";
+import { startedFrom } from "./board-tools";
 import { Notes } from "./notes";
 import { Search } from "./search";
 import { Store } from "./store";
@@ -42,6 +45,7 @@ const notes = new Notes({
   update: (id, update, origin) => notify("note.update", { id, update, origin }),
   artifact: (artifact, deleted) => notify("artifact.changed", { artifact, deleted }),
 });
+const boards = new Boards({ store, changed: (projectId, by) => notify("board.changed", { projectId, by }) });
 const provider = async (id: string) =>
   (await listProviders()).providers.find((candidate) => candidate.id === id) ?? null;
 const engine: Engine = new Engine({
@@ -67,6 +71,8 @@ const desktop = new Desktop((call) => notify("desktop.call", call));
 const external: External = new External({
   store,
   notes,
+  boards,
+  showCard: (threadId, card) => engine.showCard(threadId, card),
   artifactSaved: (artifact) => notify("artifact.changed", { artifact, deleted: false }),
   show: (threadId, artifact) => engine.showArtifact(threadId, artifact),
   inbox,
@@ -180,6 +186,18 @@ const handlers: Handlers = {
   "external.get": async () => ({ settings: external.settings(), command: external.command(), clients: external.clients() }),
   "desktop.reply": async ({ id, result, error }) => (desktop.reply(id, result, error), ok),
   "external.set": async (patch) => external.setSettings(patch),
+  "board.get": async ({ projectId }) => boards.get(projectId),
+  "cards.create": async ({ projectId, ...fields }) => boards.create(projectId, fields),
+  "cards.update": async ({ id, ...patch }) => boards.update(id, patch),
+  "cards.delete": async ({ id }) => (boards.delete(id), ok),
+  "cards.undelete": async ({ id }) => boards.undelete(id),
+  "cards.start": async ({ id }) => boards.start(id, (threadId, card) => engine.send(threadId, promptOf(card), startedFrom(card, false))),
+  "cards.history": async ({ id }) => ({ events: boards.history(id) }),
+  "tags.create": async ({ projectId, ...fields }) => boards.createTag(projectId, fields),
+  "tags.update": async ({ id, ...patch }) => boards.updateTag(id, patch),
+  "tags.delete": async ({ id }) => (boards.deleteTag(id), ok),
+  "tagTypes.create": async ({ projectId, ...fields }) => boards.createType(projectId, fields),
+  "tagTypes.delete": async ({ id }) => (boards.deleteType(id), ok),
   "notes.list": async ({ projectId, query }) => ({ notes: store.notes({ projectId, query }) }),
   "notes.history": async ({ id }) => ({ versions: store.noteHistory(id) }),
   "notes.restore": async ({ id, versionId }) => notes.restore(id, versionId),
@@ -270,7 +288,12 @@ const handlers: Handlers = {
     }
     return ok;
   },
-  "threads.delete": async ({ id }) => (engine.delete(id), ok),
+  "threads.delete": async ({ id }) => {
+    const was = store.thread(id);
+    engine.delete(id);
+    if (was) boards.threadGone(was.projectId);
+    return ok;
+  },
   ...shipHandlers(engine),
   "files.list": async (params) => files.list(params),
   "files.marks": async (params) => files.marks(params),
@@ -300,7 +323,13 @@ const handlers: Handlers = {
   "threads.catchUp": async ({ force }) => (void continuity.catchUp(force ?? false), ok),
   "threads.dismissOrigin": async ({ id }) => (continuity.dismissOrigin(id), ok),
   "threads.importOriginal": async ({ id }) => ({ thread: await continuity.importOriginal(id) }),
-  "threads.create": async (params) => engine.create(params),
+  "threads.create": async ({ cardId, ...params }) => {
+    if (!cardId) return engine.create(params);
+    const { card } = boards.find(cardId);
+    const thread = await engine.create({ ...params, context: [params.context, startedFrom(card)].filter(Boolean).join("\n\n") });
+    boards.hand(cardId, thread.id);
+    return thread;
+  },
   "threads.brief": async ({ id }) => ({ brief: await engine.briefOf(id) }),
   "threads.send": async ({ id, text, context, images, effort, about }) => (await engine.send(id, text, context, images, effort, about), ok),
   "attachments.save": async ({ data, mime }) => attachments.save(data, mime),

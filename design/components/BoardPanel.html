@@ -1,0 +1,160 @@
+<!-- One card, beside the board. Every line under its name is a tag, and pressing one changes it. The text is what the agent goes by, and what happened to the card is under it.
+     Start this card sends it to a thread as a message: to the one it has, or to a new one. A card that is being worked on, or done, has no such button.
+     The status, assignee, thread and tags slots hold Tags. history holds what happened, one p each. -->
+<style>
+  .board-panel {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: 348px;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+  }
+  .board-panel > header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    height: 44px;
+    padding: 0 10px 0 20px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .board-panel > header > span {
+    flex: 1;
+  }
+  .board-panel-in {
+    flex: 1;
+    min-height: 0;
+    padding: 0 20px 24px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .board-panel h2 {
+    margin: 0 -6px 12px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    text-wrap: pretty;
+    outline: none;
+  }
+  .board-panel h2:hover {
+    background: var(--fill);
+  }
+  .board-panel [contenteditable]:focus {
+    background: var(--fill);
+    user-select: text;
+    cursor: text;
+  }
+  .board-fact {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    align-items: start;
+    min-height: 32px;
+    padding: 3px 0;
+  }
+  .board-fact > dt {
+    color: var(--ink-3);
+    line-height: 26px;
+  }
+  .board-fact > dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    margin: 0;
+  }
+  .board-panel dl {
+    margin: 0;
+  }
+  .board-fact .tag:hover {
+    background: color-mix(in srgb, var(--tag) 26%, transparent);
+  }
+  .board-fact .icon-button {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+  .board-text {
+    margin: 14px -6px 18px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1.55;
+    outline: none;
+  }
+  .board-text > p {
+    margin: 0 0 9px;
+  }
+  .board-text > ul {
+    margin: 0 0 9px;
+    padding-left: 18px;
+  }
+  .board-text:empty::before {
+    content: "What should be done, and how you will know that it is";
+    color: var(--ink-3);
+  }
+  .board-text .waits {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--bad);
+  }
+  .board-history {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  .board-history > p {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 7px;
+  }
+  .board-history time {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-size: 11px;
+  }
+  .board-panel > footer {
+    display: flex;
+    gap: 8px;
+    flex: none;
+    padding: 12px 20px 16px;
+  }
+  .board-panel > footer > .does {
+    display: flex;
+    flex: 1;
+  }
+  .board-panel > footer .button {
+    flex: 1;
+  }
+  .board-panel:is([data-status="done"], [data-status="progress"][data-thread]) > footer > [data-does="start"],
+  .board-panel:not([data-thread]) > footer > [data-does="open-thread"] {
+    display: none;
+  }
+</style>
+
+<aside class="board-panel" aria-label="The card" data-card="{id}" data-thread="{thread}" data-status="{status}">
+  <header><span>{id}</span><IconButton icon="copy" does="copy" title="Copy {id}" /><IconButton icon="trash" does="delete" title="Delete this card" /><IconButton icon="close" does="close-card" title="Close (Esc)" /></header>
+  <div class="board-panel-in">
+    <h2 contenteditable="plaintext-only" spellcheck="false">{title}</h2>
+    <dl>
+      <div class="board-fact" data-type="Status"><dt>Status</dt><dd><slot name="status"></slot></dd></div>
+      <div class="board-fact" data-type="Assignee"><dt>Assignee</dt><dd><slot name="assignee"></slot></dd></div>
+      <div class="board-fact" data-type="Thread"><dt>Thread</dt><dd><slot name="thread"></slot></dd></div>
+      <div class="board-fact" data-type="Tags"><dt>Tags</dt><dd><slot name="tags"></slot><IconButton icon="plus" does="add-tag" title="Add a tag" /></dd></div>
+    </dl>
+    <div class="board-text" contenteditable="true" spellcheck="false"><slot></slot></div>
+    <div class="board-history"><slot name="history"></slot></div>
+  </div>
+  <footer><span class="does" data-does="start"><Button kind="primary"><Icon name="play" />Start this card</Button></span><span class="does" data-does="open-thread"><Button><Icon name="chat" />Open the thread</Button></span></footer>
+</aside>
+
+<examples>
+  <example name="An agent works on it" width="348"><div style="display: flex; height: 560px"><BoardPanel id="FLO-21" title="Put a gap in the middle of the six characters" thread="Compare the codes" status="progress"><Tag slot="status" type="Status" name="In progress" color="glacier"><CardStatus slot="mark" is="progress" /></Tag><Tag slot="assignee" type="Assignee" name="Claude" color="slate"><Icon slot="mark" name="agent-claude" /></Tag><Tag slot="thread" type="Thread" name="Compare the codes"><Face slot="mark" agent="claude" is="working" /></Tag><Tag slot="tags" type="Priority" name="High" color="ochre" remove="true" /><Tag slot="tags" name="Mobile" color="heather" remove="true" /><p>Two groups of three are easier to compare than six in a row.</p><p slot="history">Claude made this card<time>14m</time></p></BoardPanel></div></example>
+  <example name="Nobody has it" width="348"><div style="display: flex; height: 460px"><BoardPanel id="FLO-23" title="Explain pairing on the website"><Tag slot="status" type="Status" name="To do" color="ochre"><CardStatus slot="mark" is="todo" /></Tag><Tag slot="tags" name="Website" color="glacier" remove="true" /><p slot="history">You made this card<time>1d</time></p></BoardPanel></div></example>
+</examples>

@@ -18,6 +18,9 @@ export const READ_TOOLS = [
   "read_thread",
   "message_thread",
   "stop_thread",
+  "list_cards",
+  "read_card",
+  "list_card_tags",
   "browser_tabs",
   "browser_open",
   "browser_read",
@@ -73,6 +76,18 @@ export function describeFlowadeTool(tool: string, input: Record<string, unknown>
       return { kind: "edit", title: "Edited a note", target: text(input.title) };
     case "delete_note":
       return { kind: "other", title: "Deleted a note", target: null };
+    case "list_cards":
+      return { kind: "read", title: "Looked at the board", target: null };
+    case "read_card":
+      return { kind: "read", title: "Read the card", target: text(input.id) };
+    case "list_card_tags":
+      return { kind: "read", title: "Looked at the board's tags", target: null };
+    case "create_card":
+      return { kind: "other", title: "Added a card", target: text(input.title) };
+    case "edit_card":
+      return { kind: "other", title: text(input.status) ? `Moved a card to ${text(input.status)}` : "Changed a card", target: text(input.id) };
+    case "create_card_tag":
+      return { kind: "other", title: "Made a tag", target: text(input.name) };
     case "link_thread":
       return { kind: "other", title: "Linked this thread to a note", target: null };
     case "save_artifact":

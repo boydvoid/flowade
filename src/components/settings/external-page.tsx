@@ -50,8 +50,8 @@ function Row({ title, detail, children, last }: { title: ReactNode; detail: Reac
 }
 
 const RIGHTS: { key: Exclude<keyof ExternalSettings, "sites">; title: string; detail: string }[] = [
-  { key: "read", title: "Read projects and notes", detail: "Search, list and open." },
-  { key: "write", title: "Create and edit notes", detail: "Each edit is kept in the note's history, so it can be undone." },
+  { key: "read", title: "Read projects, notes and boards", detail: "Search, list and open." },
+  { key: "write", title: "Create and edit notes and cards", detail: "Each edit to a note is kept in its history, so it can be undone. Cards are how agents keep their task list on the board." },
   { key: "link", title: "Link a thread to a note or design", detail: "The link shows in the thread's details and on the note." },
   {
     key: "deleteFreely",

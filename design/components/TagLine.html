@@ -1,0 +1,53 @@
+<!-- One tag in TagMenu or BoardTags. count is how many cards have it, on="true" ticks it. none="true" is for cards that have no tag of this type. color and the mark slot are as in Tag. -->
+<style>
+  .tag-line {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: none;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .tag-line:is(:hover, .active) {
+    background: var(--fill);
+  }
+  .tag-line > .tag-mark {
+    width: 16px;
+  }
+  .tag-line[data-none] .tag-dot {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink-3);
+  }
+  .tag-line[data-none] {
+    color: var(--ink-2);
+  }
+  .tag-line > .tag-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag-line > small {
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tag-line > .icon-check {
+    visibility: hidden;
+  }
+  .tag-line[aria-checked="true"] > .icon-check {
+    visibility: visible;
+  }
+</style>
+
+<button class="tag-line" role="menuitemcheckbox" aria-checked="{on|false}" data-tag="{name}" data-color="{color|granite}" data-none="{none}" style="--tag: var(--tag-{color|granite})"><TagMark><slot name="mark"></slot></TagMark><span class="tag-name">{name}</span><small>{count}</small><Icon name="check" /></button>
+
+<examples>
+  <example name="Default" width="230"><TagLine name="High" color="ochre" count="5" /></example>
+  <example name="Chosen" width="230"><TagLine name="Mobile" color="heather" count="4" on="true" /></example>
+  <example name="A thread" width="230"><TagLine name="Pairing on iPhone" count="3"><Face slot="mark" is="working" /></TagLine></example>
+  <example name="Cards without one" width="230"><TagLine name="No priority" none="true" count="2" /></example>
+</examples>

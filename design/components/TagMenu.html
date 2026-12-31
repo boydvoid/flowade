@@ -1,0 +1,188 @@
+<!-- Every tag of the project, by type: the types are at the left, and the tags of one at the right. Typing looks through all of them, and offers to make what isn't there.
+     It is the same to filter the board as to put tags on a card. type is the one it begins at, text is what is typed.
+     el.tagMenu.show({ type, chosen, counts, making, none }) sets it up. It tells what is around it with the events pick-tag, make-tag (both { type, name }) and close-menu. -->
+<style>
+  .tag-menu {
+    display: flex;
+    flex-direction: column;
+    width: 392px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    box-shadow: var(--floating);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .tag-menu > .input {
+    flex: none;
+    height: 38px;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+    outline: none;
+    background: none;
+  }
+  .tag-menu-in {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    height: 236px;
+  }
+  .tag-menu-types {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px;
+    border-right: 1px solid var(--line);
+  }
+  .tag-type {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: var(--ink-2);
+  }
+  .tag-type:hover {
+    color: var(--ink);
+  }
+  .tag-type[aria-current="true"] {
+    background: var(--fill-strong);
+    color: var(--ink);
+    font-weight: 550;
+  }
+  /* Something of it is chosen. */
+  .tag-type[data-has]::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .tag-menu-tags {
+    padding: 4px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .tag-menu-tags > section > h3 {
+    display: none;
+    margin: 0;
+    padding: 7px 8px 3px;
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .tag-menu[data-typed] .tag-menu-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tag-menu[data-typed] .tag-menu-types {
+    display: none;
+  }
+  .tag-menu[data-typed] .tag-menu-tags h3 {
+    display: block;
+  }
+</style>
+
+<div class="tag-menu" role="dialog" aria-label="Tags" data-type="{type|Status}" hidden="{hidden}">
+  <Input icon="search" value="{text}" hint="Find a tag" label="Find a tag" />
+  <div class="tag-menu-in">
+    <nav class="tag-menu-types" aria-label="Types of tags"><button class="tag-type">Status</button><button class="tag-type">Assignee</button><button class="tag-type">Thread</button><button class="tag-type">Priority</button><button class="tag-type">Type</button><button class="tag-type">Label</button></nav>
+    <div class="tag-menu-tags">
+      <section data-type="Status"><h3>Status</h3><TagLine name="Backlog" none="true"><CardStatus slot="mark" /></TagLine><TagLine name="To do" color="ochre"><CardStatus slot="mark" is="todo" /></TagLine><TagLine name="In progress" color="glacier"><CardStatus slot="mark" is="progress" /></TagLine><TagLine name="Done" color="leaf"><CardStatus slot="mark" is="done" /></TagLine></section>
+      <section data-type="Assignee"><h3>Assignee</h3><TagLine name="You" color="slate"><Icon slot="mark" name="user" /></TagLine><TagLine name="Claude" color="slate"><Icon slot="mark" name="agent-claude" /></TagLine><TagLine name="Codex" color="slate"><Icon slot="mark" name="agent-codex" /></TagLine><TagLine name="Antigravity" color="slate"><Icon slot="mark" name="agent-antigravity" /></TagLine><TagLine name="No one" none="true" /></section>
+      <section data-type="Thread"><h3>Thread</h3><TagLine name="Rename release script"><Face slot="mark" agent="claude" is="needs-you" /></TagLine><TagLine name="Pairing on iPhone"><Face slot="mark" agent="codex" is="working" /></TagLine><TagLine name="Compare the codes"><Face slot="mark" agent="claude" is="working" /></TagLine><TagLine name="Scan the code"><Face slot="mark" agent="claude" is="done" /></TagLine><TagLine name="Write up pairing"><Face slot="mark" agent="antigravity" is="done" /></TagLine><TagLine name="Sign the Windows build"><Face slot="mark" agent="codex" is="failed" /></TagLine><TagLine name="No thread" none="true" /></section>
+      <section data-type="Priority"><h3>Priority</h3><TagLine name="Urgent" color="alpenglow" /><TagLine name="High" color="ochre" /><TagLine name="Medium" color="slate" /><TagLine name="Low" color="granite" /><TagLine name="No priority" none="true" /></section>
+      <section data-type="Type"><h3>Type</h3><TagLine name="Feature" color="glacier" /><TagLine name="Bug" color="alpenglow" /><TagLine name="Task" color="granite" /><TagLine name="Documentation" color="pine" /><TagLine name="No type" none="true" /></section>
+      <section data-type="Label"><h3>Label</h3><TagLine name="Mobile" color="heather" /><TagLine name="Host" color="pine" /><TagLine name="Release" color="leaf" /><TagLine name="Website" color="glacier" /><TagLine name="No label" none="true" /></section>
+      <MenuItem icon="plus" kind="tag-make"></MenuItem>
+    </div>
+  </div>
+</div>
+
+<script>
+for (const menu of document.querySelectorAll(".tag-menu")) {
+  const field = menu.querySelector("input");
+  const make = menu.querySelector(".tag-make");
+  const types = [...menu.querySelectorAll(".tag-type")];
+  const sections = [...menu.querySelectorAll(".tag-menu-tags > section")];
+  const lines = () => [...menu.querySelectorAll(".tag-line")];
+  const seen = () => [...menu.querySelectorAll(".tag-menu-tags > section:not([hidden]) > .tag-line:not([hidden]), .tag-make:not([hidden])")];
+  const typeOf = (line) => line.closest("section").dataset.type;
+  const tell = (what, detail) => menu.dispatchEvent(new CustomEvent(what, { detail }));
+  let how = { making: true, none: true };
+  // FlowADE makes these itself, for the people, agents and threads there are.
+  const OWN = ["Status", "Assignee", "Thread"];
+  const light = (line) => {
+    menu.querySelectorAll(".active").forEach((other) => other.classList.remove("active"));
+    line?.classList.add("active");
+    line?.scrollIntoView({ block: "nearest" });
+  };
+  const draw = () => {
+    const typed = field.value.trim();
+    const { type } = menu.dataset;
+    menu.toggleAttribute("data-typed", !!typed);
+    for (const one of types) one.setAttribute("aria-current", one.textContent === type);
+    for (const line of lines()) line.hidden = (!how.none && "none" in line.dataset && !OWN.includes(typeOf(line))) || !line.dataset.tag.toLowerCase().includes(typed.toLowerCase());
+    for (const one of sections) one.hidden = typed ? !one.querySelector(".tag-line:not([hidden])") : one.dataset.type !== type;
+    const known = lines().some((line) => line.dataset.tag.toLowerCase() === typed.toLowerCase());
+    const into = OWN.includes(type) ? "Label" : type;
+    make.hidden = !typed || known || !how.making;
+    make.dataset.type = into;
+    make.querySelector("span").textContent = `Make “${typed}” a ${into.toLowerCase()} tag`;
+    light(typed ? seen()[0] : null);
+  };
+  const press = (line) => {
+    if (line === make) tell("make-tag", { type: make.dataset.type, name: field.value.trim() });
+    else tell("pick-tag", { type: typeOf(line), name: line.dataset.tag });
+  };
+  menu.tagMenu = {
+    /** chosen has "Type:Name" for each that is ticked, and counts how many cards have it. */
+    show({ type = menu.dataset.type, chosen = [], counts, ...rest } = {}, fresh = true) {
+      how = { ...how, ...rest };
+      menu.dataset.type = type;
+      if (fresh) field.value = "";
+      for (const line of lines()) {
+        const key = `${typeOf(line)}:${line.dataset.tag}`;
+        line.setAttribute("aria-checked", chosen.includes(key));
+        if (counts) line.querySelector("small").textContent = counts.get(key) ?? 0;
+        else line.querySelector("small").textContent = "";
+      }
+      for (const one of types) one.toggleAttribute("data-has", chosen.some((key) => key.startsWith(`${one.textContent}:`)));
+      draw();
+    },
+    line: (type, name) => lines().find((line) => typeOf(line) === type && line.dataset.tag === name),
+    names: (type) => lines().filter((line) => typeOf(line) === type).map((line) => line.dataset.tag),
+    none: (type) => lines().find((line) => typeOf(line) === type && "none" in line.dataset)?.dataset.tag,
+    types: types.map((one) => one.textContent),
+  };
+  field.addEventListener("input", draw);
+  menu.addEventListener("click", ({ target }) => {
+    const type = target.closest(".tag-type");
+    const line = target.closest(".tag-line, .tag-make");
+    if (type) (menu.dataset.type = type.textContent), draw();
+    else if (line) press(line);
+  });
+  menu.addEventListener("keydown", (event) => {
+    const all = seen();
+    const at = all.findIndex((line) => line.classList.contains("active"));
+    const type = types.findIndex((one) => one.textContent === menu.dataset.type);
+    const side = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (event.key === "ArrowDown") light(all[(at + 1) % all.length]);
+    else if (event.key === "ArrowUp") light(all.at(at < 0 ? -1 : at - 1));
+    else if (side && !field.value) (menu.dataset.type = types.at((type + side) % types.length).textContent), draw();
+    else if (event.key === "Enter" && event.target === field) all[at] && press(all[at]);
+    else if (event.key === "Escape") tell("close-menu");
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  draw();
+}
+</script>
+
+<examples>
+  <example name="By type" width="392"><TagMenu type="Thread" /></example>
+  <example name="Typing" width="392"><TagMenu text="re" /></example>
+  <example name="A new one" width="392"><TagMenu type="Label" text="Speech" /></example>
+</examples>

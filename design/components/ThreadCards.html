@@ -1,0 +1,38 @@
+<!-- The cards an agent works through, in its thread. It is the plan it made, and each fills in as it goes. Pressing one opens it on the board. done and of count them. -->
+<style>
+  .thread-cards {
+    margin: 4px 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--lifted);
+    overflow: hidden;
+  }
+  .thread-cards > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 6px 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .thread-cards > header > .icon {
+    color: var(--ink-3);
+  }
+  .thread-cards > header strong {
+    font-weight: 600;
+  }
+  .thread-cards > header small {
+    flex: 1;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .thread-cards > .thread-cards-in {
+    padding: 4px;
+  }
+</style>
+
+<section class="thread-cards" aria-label="The cards of this thread"><header><Icon name="board" /><strong>Cards</strong><small>{done|0} of {of} done</small><Button kind="quiet" size="small">Open the board</Button></header><div class="thread-cards-in"><slot></slot></div></section>
+
+<examples>
+  <example name="Partway" width="560"><ThreadCards done="1" of="3"><ThreadCard id="FLO-19" is="done">Show the code on the Mac for two minutes</ThreadCard><ThreadCard id="FLO-20" is="progress">Let the phone in once both sides say yes</ThreadCard><ThreadCard id="FLO-22" is="todo">Make a new code when the last one ran out</ThreadCard></ThreadCards></example>
+</examples>

@@ -4,6 +4,7 @@
 @import "./face.css";
 @import "./modes.css";
 @import "./changes.css";
+@import "./board.css";
 
 /* Tokens. They are the Classic theme, which only the app has. themes.css has the others,
    and :where() lets those win from any place. */
@@ -18,6 +19,15 @@
   --corner-card: 10px;
   --corner-panel: 10px;
   --corner-sheet: 14px;
+  /* What a tag on the board can be colored. */
+  --tag-granite: #8d9497;
+  --tag-slate: #5d6568;
+  --tag-alpenglow: #c2533a;
+  --tag-ochre: #a9741a;
+  --tag-leaf: #3eb65c;
+  --tag-pine: #1e6b49;
+  --tag-glacier: #3b78b5;
+  --tag-heather: #7759b2;
   /* The layers, darkest at the bottom in light and in dark. The window itself: sidebar and
      the gutter around the content panel. */
   --chrome: #e2e2e4;

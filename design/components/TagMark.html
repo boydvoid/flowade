@@ -1,0 +1,25 @@
+<!-- What stands before a tag's name, wherever the tag is: a dot in its color, or what is put in it, such as a CardStatus, a Face or an Icon. --tag is the color, from what is around it. -->
+<style>
+  .tag-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .tag-mark > .icon {
+    --size: 13px;
+  }
+  .tag-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tag);
+  }
+</style>
+
+<span class="tag-mark"><slot><i class="tag-dot"></i></slot></span>
+
+<examples>
+  <example name="A dot" width="80"><div style="--tag: var(--tag-heather); display: flex"><TagMark /></div></example>
+  <example name="A status" width="80"><div style="display: flex"><TagMark><CardStatus is="progress" /></TagMark></div></example>
+  <example name="A thread" width="80"><div style="display: flex"><TagMark><Face is="working" /></TagMark></div></example>
+</examples>

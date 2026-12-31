@@ -1,0 +1,31 @@
+<!-- A type of tag with its tags, in BoardTags. about says what it is for. own="true" is FlowADE's own, which nothing can be added to. -->
+<style>
+  .tag-group {
+    margin-bottom: 20px;
+    break-inside: avoid;
+  }
+  .tag-group > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 4px 0 8px;
+  }
+  .tag-group > header strong {
+    font-weight: 600;
+  }
+  .tag-group > header small {
+    flex: 1;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .tag-group[data-own="true"] > header .icon-button {
+    display: none;
+  }
+</style>
+
+<section class="tag-group" data-type="{name}" data-own="{own}"><header><strong>{name}</strong><small>{about}</small><IconButton icon="plus" title="New tag" /></header><slot></slot></section>
+
+<examples>
+  <example name="Your own" width="320"><TagGroup name="Priority" about="One on a card"><TagLine name="Urgent" color="alpenglow" count="2" /><TagLine name="High" color="ochre" count="5" /></TagGroup></example>
+</examples>

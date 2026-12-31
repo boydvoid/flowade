@@ -1,0 +1,64 @@
+<!-- The cards with one tag: a column on the board, and a part of its list. name is that tag, and its mark goes in the mark slot. -->
+<style>
+  .board-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-width: 236px;
+    max-width: 340px;
+    border-radius: 14px;
+  }
+  .board-column > header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 34px;
+    padding: 0 2px 0 6px;
+  }
+  .board-column > header strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .board-column > header small {
+    flex: 1;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .board-column > .board-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 60px;
+    padding: 2px;
+  }
+  .board-column.dropping {
+    background: var(--accent-soft);
+  }
+  [data-view="list"] .board-column {
+    flex: none;
+    max-width: none;
+    margin-bottom: 14px;
+  }
+  [data-view="list"] .board-column > header {
+    padding: 0 8px 0 12px;
+  }
+  [data-view="list"] .board-column > .board-cards {
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+</style>
+
+<section class="board-column" data-name="{name}" aria-label="{name}">
+  <header><TagMark><slot name="mark"></slot></TagMark><strong>{name}</strong><small>{count}</small><IconButton icon="plus" does="add-here" title="New card here" /></header>
+  <div class="board-cards"><slot></slot></div>
+</section>
+
+<examples>
+  <example name="On the board" width="280"><BoardColumn name="To do" count="2"><CardStatus slot="mark" is="todo" /><BoardCard id="FLO-18" title="Renew the Windows certificate" status="todo" who="You"><Tag kind="quiet" type="Priority" name="Urgent" color="alpenglow" /></BoardCard><BoardCard id="FLO-23" title="Explain pairing on the website" status="todo"><Tag kind="quiet" name="Website" color="glacier" /></BoardCard></BoardColumn></example>
+</examples>

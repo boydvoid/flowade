@@ -593,7 +593,7 @@ class ClaudeSession implements Session {
     if (name.startsWith(`mcp__${MCP_NAME}__`)) {
       const tool = name.slice(`mcp__${MCP_NAME}__`.length);
       if (this.mode === "readOnly" && !READ_TOOLS.includes(tool)) {
-        return { behavior: "deny", message: "This thread is read only, so it can't change FlowADE notes or click and type in web pages." };
+        return { behavior: "deny", message: "This thread is read only, so it can't change FlowADE's notes and cards or click and type in web pages." };
       }
       return { behavior: "allow", updatedInput: input };
     }

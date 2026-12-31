@@ -49,7 +49,7 @@ function Owners() {
 }
 
 /**
- * Keys that work anywhere. ⌘1 to ⌘7 go to a mode, ⌥⌘← and ⌥⌘→ to the one beside, and ⌘J puts the keyboard in the
+ * Keys that work anywhere. ⌘1 to ⌘8 go to a mode, ⌥⌘← and ⌥⌘→ to the one beside, and ⌘J puts the keyboard in the
  * box. ⌘N starts a thread, ⌥⌘↑ and ⌥⌘↓ go to the one before or after, and ⌘O chooses the project of a new one. ⌘K
  * jumps, ⌘P finds a file, ⌘S saves the open one, ⌘B is the sidebar, and ⌘, opens and closes Settings. ⌘T opens a web
  * page, ⇧⌘[ and ⇧⌘] or ⌃Tab go through them, and ⌘W closes one or leaves the mode.

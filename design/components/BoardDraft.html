@@ -1,0 +1,61 @@
+<!-- A card you are writing, at the top of its column. It begins with the tags of where you are: the column's, and those the board is filtered by. Return adds it and begins the next one, and Esc stops. -->
+<style>
+  .board-draft {
+    display: grid;
+    gap: 10px;
+    flex: none;
+    padding: 11px 12px 10px;
+    border-radius: 12px;
+    background: var(--lifted);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .board-draft textarea {
+    display: block;
+    width: 100%;
+    min-height: 19px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ink);
+    font-weight: 550;
+    line-height: 1.4;
+    resize: none;
+    field-sizing: content;
+  }
+  .board-draft textarea::placeholder {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  .board-draft-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .board-draft-tags > .icon-button {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+  .board-draft > footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-3);
+    font-size: 11.5px;
+  }
+  [data-view="list"] .board-draft {
+    margin: 2px 2px 8px;
+  }
+</style>
+
+<form class="board-draft">
+  <textarea rows="1" placeholder="What should be done" aria-label="What should be done">{text}</textarea>
+  <div class="board-draft-tags"><slot></slot><IconButton icon="plus" does="draft-tag" title="Add a tag" /></div>
+  <footer><span>Return adds it</span><Button kind="primary" size="small">Add</Button></footer>
+</form>
+
+<examples>
+  <example name="Empty" width="280"><BoardDraft /></example>
+  <example name="With tags" width="280"><BoardDraft text="Say when the Mac is out of reach"><Tag name="Mobile" color="heather" remove="true" /></BoardDraft></example>
+</examples>

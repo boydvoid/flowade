@@ -20,6 +20,8 @@ export type PanelContent =
   | { kind: "notes" }
   | { kind: "note"; id: string }
   | { kind: "projects" }
+  /** The board of the project the person is in. How it is laid out is in ./board. */
+  | { kind: "board" }
   | { kind: "design" }
   /** A design's pages on its canvas. For the components: the list of them, or one by its file, such as "Button.html". */
   | { kind: "canvas"; id: string; component?: string }
@@ -167,7 +169,7 @@ const freshRoom = (project: string | null): Room => ({
   panes: [],
   focused: null,
   threadId: null,
-  on: project === PERSONAL_PROJECT ? ["note"] : ["design", "code", "changes", "note"],
+  on: project === PERSONAL_PROJECT ? ["note"] : ["board", "design", "code", "changes", "note"],
   at: null,
   terminal: { open: false, tabs: [], active: null },
 });
@@ -385,10 +387,15 @@ export const usePanels = create<PanelsState>()(
     },
     {
       name: "flowade.panels",
-      version: 9,
+      version: 10,
       // Before version 9 there were other windows, with splits of tabs or a workbench. What was open in one goes in its place.
       migrate: (saved, version) => {
-        if (version >= 9) return saved as PanelsState;
+        if (version >= 10) return saved as PanelsState;
+        // Version 10 has the board, which the projects that were left before it get too.
+        if (version === 9) {
+          const { rooms, ...rest } = saved as PanelsState;
+          return { ...rest, rooms: Object.fromEntries(Object.entries(rooms).map(([id, room]) => [id, id === PERSONAL_PROJECT || room.on.includes("board") ? room : { ...room, on: ["board", ...room.on] }])) } as PanelsState;
+        }
         // Before version 8 each project had a layout of its own.
         const { layouts = {}, ...was } = saved as Partial<PanelsState> & { layouts?: Record<string, Layout> };
         const { panels = [], panes = [], focused = null, project = null, rooms = {} } = was;

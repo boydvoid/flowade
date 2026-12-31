@@ -3,7 +3,7 @@
   <img alt="FlowADE" src="design/resources/assets/logo/logo-light.svg" height="48">
 </picture>
 
-FlowADE is a local-first Agentic Development Environment (the ADE in its name): agents, projects, notes, design, code, changes, web pages and terminals in one desktop app.
+FlowADE is a local-first Agentic Development Environment (the ADE in its name): agents, projects, a board of tasks, notes, design, code, changes, web pages and terminals in one desktop app.
 
 ![Meet FlowADE](docs/flowade.png)
 

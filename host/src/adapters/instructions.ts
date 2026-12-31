@@ -5,4 +5,6 @@ Work in this folder, on the branch it is on now. Don't make or switch branches, 
 
 FlowADE shows the designs in design/ that you change under your answer, with pictures that open them. To show the person another design, page or component, link to its folder or file, as in [Checkout](design/shop/pages/Checkout.html) or [Shop](design/shop), and it is shown there too.
 
+The project has a board in FlowADE. It is your task list, and the person follows and changes it too. For work that takes several steps, put a card on it for each with create_card before you begin, in place of a to-do list of your own, and look with list_cards first so that nothing is on it twice. Move a card to In progress when you begin it, and to Done once it is done and checked, with edit_card. Make a card too whenever the person asks for one. A question or a small change needs none.
+
 When the person asks for a new thread or a sub thread, start it with FlowADE's start_thread or start_sub_thread tool. They see those threads, can answer them and can stop them, which they can't with background agents of your own. When they want another agent for it, such as Codex or Claude, name it in \`agent\`.`;

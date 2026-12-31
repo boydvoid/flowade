@@ -1,0 +1,585 @@
+<!-- The board of a project: what its agents have to do, and you. It is a mode, so it has the whole screen. An agent puts a card here for each thing it is going to do, and moves it as it goes.
+     Everything a card says about itself is a tag, so tags are the only way to filter: tags of one type are "or", and different types all have to hold.
+     view: cards, list or tags, which has every tag of the project. by is the type of tag its columns are: Status, Assignee, Thread, Priority or Type. Dragging a card to another column gives it that tag.
+     filter is what it begins with, as "Priority:Urgent,High;Status:!Done". open is the id of the card beside it, adding="true" is writing one, picking="filter" has the tags open, and is="empty" has no cards yet.
+     It tells the window with the event open-thread, with the thread's name as its detail. Starting a card leaves the board on the screen, so that several can be started one after the other. el.board.filter(type, name) and el.board.open(id) are for the window. F filters and C begins a card. -->
+<style>
+  .cards-board {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cards-board > .board-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 52px;
+    padding: 0 14px 0 20px;
+  }
+  .board-head > .rules {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .board-head .filter-by {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 28px;
+    margin-left: -8px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-2);
+  }
+  .board-head .filter-by:is(:hover, [aria-expanded="true"]) {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .board-head .clear {
+    flex: none;
+    padding: 0 6px;
+    color: var(--ink-2);
+  }
+  .board-head .clear:hover {
+    color: var(--ink);
+  }
+  .board-head .counted {
+    flex: none;
+    margin-right: 4px;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .board-head .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+  .board-head .icon-button[aria-pressed="true"] {
+    background: var(--fill-strong);
+    color: var(--ink);
+  }
+  .board-head > .button {
+    height: 28px;
+    margin-left: 4px;
+  }
+  /* The columns don't say how far a card is when they are something else, so the cards do. */
+  .cards-board[data-view="cards"]:not([data-by="Status"]) .board-card > .card-status {
+    display: block;
+    grid-area: title;
+    margin-top: 2px;
+  }
+  .cards-board[data-view="cards"]:not([data-by="Status"]) .board-card-title {
+    padding-left: 22px;
+  }
+  .cards-board > .board-main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .cards-board .board-columns {
+    display: flex;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 18px 110px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .cards-board[data-view="list"] .board-columns {
+    flex-direction: column;
+    gap: 0;
+    padding: 0 8px 110px;
+  }
+  .cards-board[data-view="tags"] :is(.filter-by, .board-columns, .board-panel, .rules > *, .counted, .group-by),
+  .cards-board:not([data-view="tags"]) .board-tags {
+    display: none;
+  }
+  .cards-board .none-found {
+    margin: 64px auto;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .cards-board .none-found .clear {
+    display: block;
+    margin: 6px auto;
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .cards-board > .blank {
+    margin: auto;
+    padding-bottom: 130px;
+  }
+  .cards-board > :is(.tag-menu, .menu) {
+    position: absolute;
+    z-index: 4;
+  }
+  .cards-board > .menu {
+    width: 190px;
+  }
+  /* The box the agent is in lies over the end of the panel's text, never over its buttons. */
+  .cards-board .board-panel {
+    animation: panel-in var(--ease-time) var(--ease);
+  }
+  @keyframes panel-in {
+    from { opacity: 0; translate: 12px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cards-board .board-panel { animation: none; }
+  }
+</style>
+
+<div class="cards-board" data-view="{view|cards}" data-by="{by|Status}" data-filter="{filter}" data-open="{open}" data-adding="{adding}" data-picking="{picking}" data-is="{is}">
+  <div class="board-head">
+    <button class="filter-by" title="Filter by tag (F)" aria-haspopup="dialog" aria-expanded="false"><Icon name="filter" />Filter by tag</button>
+    <div class="rules"></div>
+    <span class="counted"></span>
+    <span class="group-by"><Select kind="quiet" title="What the columns are">Group by <b>Status</b></Select></span>
+    <Segments label="View"><Segment on="true"><Icon name="board" />Cards</Segment><Segment><Icon name="rows" />List</Segment></Segments>
+    <IconButton icon="tag" does="tags" title="The tags of this project" />
+    <Button kind="primary"><Icon name="plus" />New card</Button>
+  </div>
+  <Blank icon="board" title="No cards yet" detail="Agents put what they are going to do here, and move it along as they go. Ask for a card in any thread, or write the first one."><Button kind="primary">New card</Button></Blank>
+  <div class="board-main">
+    <div class="board-columns">
+      <BoardColumn name="Backlog"><CardStatus slot="mark" /><BoardCard id="FLO-26" title="Pair an iPad the same way" time="1d"><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Mobile" color="heather" /></BoardCard><BoardCard id="FLO-25" title="Say when the Mac is out of reach" time="1d"><Tag kind="quiet" type="Priority" name="Medium" color="slate" /><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Mobile" color="heather" /></BoardCard><BoardCard id="FLO-16" title="Release notes from the finished cards" who="You" time="4d"><Tag kind="quiet" type="Priority" name="Low" color="granite" /><Tag kind="quiet" name="Release" color="leaf" /></BoardCard></BoardColumn>
+      <BoardColumn name="To do"><CardStatus slot="mark" is="todo" /><BoardCard id="FLO-24" title="Try ship once without publishing" status="todo" who="Claude" thread="Rename release script" is="needs-you" time="8m"><Tag kind="quiet" type="Priority" name="High" color="ochre" /><Tag kind="quiet" type="Type" name="Task" color="granite" /><Tag kind="quiet" name="Release" color="leaf" /></BoardCard><BoardCard id="FLO-18" title="Renew the Windows certificate" status="todo" who="You" time="2d"><Tag kind="quiet" type="Priority" name="Urgent" color="alpenglow" /><Tag kind="quiet" type="Type" name="Task" color="granite" /><Tag kind="quiet" name="Release" color="leaf" /></BoardCard><BoardCard id="FLO-22" title="Make a new code when the last one ran out" status="todo" who="Codex" thread="Pairing on iPhone" is="working" time="14m"><Tag kind="quiet" type="Priority" name="Medium" color="slate" /><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Host" color="pine" /></BoardCard><BoardCard id="FLO-23" title="Explain pairing on the website" status="todo" time="1d"><Tag kind="quiet" type="Priority" name="Low" color="granite" /><Tag kind="quiet" type="Type" name="Documentation" color="pine" /><Tag kind="quiet" name="Website" color="glacier" /></BoardCard></BoardColumn>
+      <BoardColumn name="In progress"><CardStatus slot="mark" is="progress" /><BoardCard id="FLO-21" title="Put a gap in the middle of the six characters" status="progress" who="Claude" thread="Compare the codes" is="working" time="now"><Tag kind="quiet" type="Priority" name="High" color="ochre" /><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Mobile" color="heather" /></BoardCard><BoardCard id="FLO-20" title="Let the phone in once both sides say yes" status="progress" who="Codex" thread="Pairing on iPhone" is="working" time="now"><Tag kind="quiet" type="Priority" name="High" color="ochre" /><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Host" color="pine" /></BoardCard><BoardCard id="FLO-17" title="Sign the Windows build" status="progress" who="Codex" thread="Sign the Windows build" is="failed" blocked="FLO-18" time="2d"><Tag kind="quiet" type="Priority" name="Urgent" color="alpenglow" /><Tag kind="quiet" type="Type" name="Bug" color="alpenglow" /><Tag kind="quiet" name="Release" color="leaf" /></BoardCard></BoardColumn>
+      <BoardColumn name="Done"><CardStatus slot="mark" is="done" /><BoardCard id="FLO-19" title="Show the code on the Mac for two minutes" status="done" who="Codex" thread="Pairing on iPhone" is="working" time="9m"><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Host" color="pine" /></BoardCard><BoardCard id="FLO-15" title="Read the code with the camera" status="done" who="Claude" thread="Scan the code" is="done" time="6m"><Tag kind="quiet" type="Priority" name="High" color="ochre" /><Tag kind="quiet" type="Type" name="Feature" color="glacier" /><Tag kind="quiet" name="Mobile" color="heather" /></BoardCard><BoardCard id="FLO-14" title="Write up how pairing works" status="done" who="Antigravity" thread="Write up pairing" is="done" time="2h"><Tag kind="quiet" type="Type" name="Documentation" color="pine" /></BoardCard></BoardColumn>
+    </div>
+    <BoardPanel />
+    <BoardTags tag="High"><TagGroup name="Status" about="The columns, in this order" own="true"><TagLine name="Backlog" none="true"><CardStatus slot="mark" /></TagLine><TagLine name="To do" color="ochre"><CardStatus slot="mark" is="todo" /></TagLine><TagLine name="In progress" color="glacier"><CardStatus slot="mark" is="progress" /></TagLine><TagLine name="Done" color="leaf"><CardStatus slot="mark" is="done" /></TagLine></TagGroup><TagGroup name="Thread" about="Kept by FlowADE" own="true"><TagLine name="Rename release script"><Face slot="mark" agent="claude" is="needs-you" /></TagLine><TagLine name="Pairing on iPhone"><Face slot="mark" agent="codex" is="working" /></TagLine><TagLine name="Compare the codes"><Face slot="mark" agent="claude" is="working" /></TagLine><TagLine name="Scan the code"><Face slot="mark" agent="claude" is="done" /></TagLine><TagLine name="Write up pairing"><Face slot="mark" agent="antigravity" is="done" /></TagLine><TagLine name="Sign the Windows build"><Face slot="mark" agent="codex" is="failed" /></TagLine></TagGroup><TagGroup name="Assignee" about="You and your agents" own="true"><TagLine name="You" color="slate"><Icon slot="mark" name="user" /></TagLine><TagLine name="Claude" color="slate"><Icon slot="mark" name="agent-claude" /></TagLine><TagLine name="Codex" color="slate"><Icon slot="mark" name="agent-codex" /></TagLine><TagLine name="Antigravity" color="slate"><Icon slot="mark" name="agent-antigravity" /></TagLine></TagGroup><TagGroup name="Priority" about="One on a card"><TagLine name="Urgent" color="alpenglow" /><TagLine name="High" color="ochre" /><TagLine name="Medium" color="slate" /><TagLine name="Low" color="granite" /></TagGroup><TagGroup name="Type" about="One on a card"><TagLine name="Feature" color="glacier" /><TagLine name="Bug" color="alpenglow" /><TagLine name="Task" color="granite" /><TagLine name="Documentation" color="pine" /></TagGroup><TagGroup name="Label" about="As many as you like"><TagLine name="Mobile" color="heather" /><TagLine name="Host" color="pine" /><TagLine name="Release" color="leaf" /><TagLine name="Website" color="glacier" /></TagGroup><Button kind="quiet" size="small"><Icon name="plus" />New type</Button></BoardTags>
+  </div>
+  <TagMenu hidden="true" />
+  <Menu><MenuItem on="true">Status</MenuItem><MenuItem>Assignee</MenuItem><MenuItem>Thread</MenuItem><MenuItem>Priority</MenuItem><MenuItem>Type</MenuItem></Menu>
+  <div class="board-spare" hidden>
+    <TagRule /><BoardColumn /><BoardCard /><BoardDraft /><Tag remove="true" />
+    <div data-about="FLO-21"><p>Six characters in a row are hard to compare between two screens. Two groups of three are easier.</p><ul><li>The gap is in what is shown, never in what is sent.</li><li>The same on the Mac and on the phone.</li><li>VoiceOver reads them one by one.</li></ul><p data-when="now">Claude is changing <code>pair.ts</code></p><p data-when="4m">Claude moved it to In progress</p><p data-when="14m">Claude made this card</p></div>
+    <div data-about="FLO-17"><p class="waits" contenteditable="false">Waits for FLO-18, Renew the Windows certificate</p><p>The build stops at signing: the certificate ran out on 29 December. Everything before that passes.</p><p data-when="2d">Codex said what it waits for</p><p data-when="2d">Codex moved it to In progress</p><p data-when="3d">You asked for this card</p></div>
+    <div data-about="FLO-24"><p>Run <code>bun run ship --dry-run</code> and see that every step is there, without publishing.</p><p data-when="8m">Claude asks to run the command</p><p data-when="12m">Claude made this card</p></div>
+    <div data-about="FLO-23"><p>A short page: what pairing is for, how to begin, and what the phone can do.</p><p data-when="1d">You made this card</p></div>
+    <div data-about="FLO-20"><p>Both screens show the same six characters. The phone is only let in when the person says so on both.</p><p data-when="9m">Codex moved it to In progress</p><p data-when="21m">Codex made this card</p></div>
+    <div data-about="*"><p data-when="1d">You made this card</p></div>
+  </div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".cards-board")) {
+  const one = (what) => el.querySelector(what);
+  const spare = one(".board-spare");
+  const copy = (what) => spare.querySelector(`:scope > ${what}`).cloneNode(true);
+  const [columns, panel, menu, groups, rulesAt, filterBy] = [".board-columns", ".board-panel", ".tag-menu", ":scope > .menu", ".rules", ".filter-by"].map(one);
+  const { tagMenu } = menu;
+  const STATUS = { Backlog: "backlog", "To do": "todo", "In progress": "progress", Done: "done" };
+  /** A card has one of these at most. It can have any number of the others. */
+  const SINGLE = ["Status", "Assignee", "Thread", "Priority", "Type"];
+  /** The agent of each thread, for who has a card that is given to it. */
+  const AGENTS = { "Rename release script": "Claude", "Pairing on iPhone": "Codex", "Compare the codes": "Claude", "Scan the code": "Claude", "Write up pairing": "Antigravity", "Sign the Windows build": "Codex" };
+  let all = [...columns.querySelectorAll(".board-card")];
+  if (el.dataset.is === "empty") all = [];
+  let next = 27;
+  let rules = [];
+  let opened = null;
+  let draft = null;
+  /** What a picked tag is for: filter, a card, or the draft. */
+  let picking = null;
+
+  // The tags of a card.
+  const nameOfStatus = (card) => Object.keys(STATUS).find((name) => STATUS[name] === card.dataset.status);
+  const others = (card) => [...card.querySelectorAll(".board-card-tags > .tag")];
+  const namesOf = (card, type) => {
+    const { who, thread } = card.dataset;
+    const names = type === "Status" ? [nameOfStatus(card)] : type === "Assignee" ? [who] : type === "Thread" ? [thread] : others(card).filter((tag) => tag.dataset.type === type).map((tag) => tag.dataset.tag);
+    const has = names.filter(Boolean);
+    return has.length ? has : [tagMenu.none(type)];
+  };
+  const keysOf = (card) => tagMenu.types.flatMap((type) => namesOf(card, type).map((name) => `${type}:${name}`));
+  const makeTag = (type, name, { quiet, remove } = {}) => {
+    const line = tagMenu.line(type, name);
+    const tag = copy(".tag");
+    tag.classList.toggle("quiet", !!quiet);
+    Object.assign(tag.dataset, { type, tag: name, remove: !!remove });
+    tag.title = `${type}: ${name}`;
+    tag.style.cssText = `--tag: var(--tag-${line?.dataset.color ?? "granite"})`;
+    tag.querySelector(".tag-name").textContent = name;
+    if (line) tag.querySelector(".tag-mark").replaceChildren(line.querySelector(".tag-mark").firstElementChild.cloneNode(true));
+    return tag;
+  };
+  const put = (data, key, value) => (value ? (data[key] = value) : delete data[key]);
+  const give = (card, type, name) => {
+    const none = name === tagMenu.none(type);
+    if (type === "Status") {
+      card.dataset.status = STATUS[name] ?? "todo";
+      card.querySelector(":scope > .card-status").setAttribute("class", `card-status ${card.dataset.status}`);
+    } else if (type === "Assignee" || type === "Thread") {
+      const { dataset } = card;
+      if (type === "Thread") {
+        put(dataset, "thread", none ? "" : name);
+        if (!none) dataset.who = AGENTS[name] ?? "Claude";
+        const face = tagMenu.line(type, name)?.querySelector(".face");
+        put(dataset, "is", [...(face?.classList ?? [])].find((word) => word !== "face"));
+        card.querySelector(".board-card-holder .face").className = `face ${dataset.is ?? "idle"}`;
+      } else {
+        put(dataset, "who", none ? "" : name);
+        // It is no longer the thread's when someone else has it.
+        if (dataset.thread && AGENTS[dataset.thread] !== name) delete dataset.thread, delete dataset.is;
+      }
+      put(card.querySelector(".board-card-holder .face").dataset, "agent", dataset.who);
+      card.querySelector(".of-thread").textContent = dataset.thread ?? "";
+      card.querySelector(".of-who").textContent = dataset.who ?? "No one yet";
+    } else {
+      const had = others(card).find((tag) => tag.dataset.type === type && tag.dataset.tag === name);
+      if (had || none || SINGLE.includes(type)) for (const tag of others(card)) if (tag === had || (!had && tag.dataset.type === type)) tag.remove();
+      if (!had && !none) {
+        const at = others(card).find((tag) => tagMenu.types.indexOf(tag.dataset.type) > tagMenu.types.indexOf(type));
+        card.querySelector(".board-card-tags").insertBefore(makeTag(type, name, { quiet: true }), at ?? null);
+      }
+    }
+  };
+
+  // Filters: any of the tags of one type, and every type.
+  const matches = (card) => rules.every(({ type, not, names }) => namesOf(card, type).some((name) => names.includes(name)) !== not);
+  const either = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
+  const drawRules = () => {
+    rulesAt.replaceChildren(
+      ...rules.map((rule) => {
+        const chip = copy(".tag-rule");
+        chip.dataset.type = rule.type;
+        chip.querySelector(".rule-type").textContent = rule.type;
+        chip.querySelector(".rule-how").textContent = rule.not ? "is not" : "is";
+        chip.querySelector(".rule-tags > span").textContent = either(rule.names);
+        return chip;
+      }),
+    );
+    if (rules.length) rulesAt.append(Object.assign(document.createElement("button"), { className: "clear", textContent: "Clear" }));
+  };
+  const toggleRule = (type, name) => {
+    const rule = rules.find((one) => one.type === type);
+    if (!rule) rules.push({ type, not: false, names: [name] });
+    else if (rule.names.includes(name)) rule.names = rule.names.filter((one) => one !== name);
+    else rule.names.push(name);
+    rules = rules.filter((one) => one.names.length);
+  };
+
+  // The columns are the tags of one type.
+  const columnOf = (name) => [...columns.children].find((column) => column.dataset.name === name);
+  const makeColumns = () => {
+    const by = el.dataset.by;
+    const none = tagMenu.none(by);
+    // Backlog comes first. For the other types, what has no tag is last.
+    columns.replaceChildren(
+      ...tagMenu.names(by).map((name) => {
+        const column = copy(".board-column");
+        column.dataset.name = name;
+        column.setAttribute("aria-label", name);
+        column.querySelector("strong").textContent = name;
+        const line = tagMenu.line(by, name);
+        const mark = column.querySelector(".tag-mark");
+        mark.style.cssText = `--tag: var(--tag-${line.dataset.color})`;
+        mark.replaceChildren(line.querySelector(".tag-mark").firstElementChild.cloneNode(true));
+        if (name === none && by !== "Status") mark.hidden = true;
+        return column;
+      }),
+    );
+    one(".group-by b").textContent = by;
+    for (const item of groups.querySelectorAll(".menu-item")) item.querySelector(".mark").dataset.on = item.querySelector("span").textContent === by;
+  };
+  const counts = () => {
+    const out = new Map();
+    for (const card of all) for (const key of keysOf(card)) out.set(key, (out.get(key) ?? 0) + 1);
+    return out;
+  };
+  const draw = () => {
+    const { by, view } = el.dataset;
+    const shown = all.filter(matches);
+    for (const column of columns.querySelectorAll(".board-column")) {
+      const cards = shown.filter((card) => namesOf(card, by)[0] === column.dataset.name);
+      column.querySelector(".board-cards").replaceChildren(...(draft?.at === column.dataset.name ? [draft.form] : []), ...cards);
+      column.querySelector("small").textContent = cards.length || "";
+      // On the board an empty status is still somewhere to drag to.
+      column.hidden = !cards.length && draft?.at !== column.dataset.name && (view === "list" || by !== "Status");
+    }
+    columns.querySelector(".none-found")?.remove();
+    if (all.length && !shown.length && !draft) {
+      const none = Object.assign(document.createElement("div"), { className: "none-found", textContent: "No card has these tags" });
+      none.append(Object.assign(document.createElement("button"), { className: "clear", textContent: "Clear the filters" }));
+      for (const column of columns.children) column.hidden = true;
+      columns.append(none);
+    }
+    const empty = !all.length && !draft && view !== "tags";
+    one(":scope > .blank").hidden = !empty;
+    one(".board-main").hidden = empty;
+    one(".counted").textContent = !all.length ? "" : rules.length ? `${shown.length} of ${all.length}` : `${all.length} cards`;
+    for (const [at, segment] of [...el.querySelectorAll(".board-head .segment")].entries()) segment.setAttribute("aria-pressed", view === ["cards", "list"][at]);
+    one('[data-does="tags"]').setAttribute("aria-pressed", view === "tags");
+    const count = counts();
+    for (const line of el.querySelectorAll(".board-tags .tag-line")) line.querySelector("small").textContent = count.get(`${line.closest(".tag-group").dataset.type}:${line.dataset.tag}`) ?? 0;
+    one(".board-tags").showTag();
+    drawPanel();
+  };
+
+  // The card beside the board.
+  const notes = new Map();
+  const drawPanel = () => {
+    for (const card of all) card.classList.toggle("open", card === opened);
+    panel.hidden = !opened;
+    if (!opened) return;
+    const { card: id, thread } = opened.dataset;
+    put(panel.dataset, "thread", thread);
+    panel.dataset.status = opened.dataset.status;
+    panel.querySelector("header > span").textContent = id;
+    for (const fact of panel.querySelectorAll(".board-fact")) {
+      const { type } = fact.dataset;
+      const add = fact.querySelector("[data-does]");
+      const tags = type === "Tags" ? others(opened).map((tag) => makeTag(tag.dataset.type, tag.dataset.tag, { remove: true })) : namesOf(opened, type).map((name) => makeTag(type, name));
+      fact.querySelector("dd").replaceChildren(...tags, ...(add ? [add] : []));
+    }
+    if (panel.dataset.card === id) return;
+    panel.dataset.card = id;
+    panel.querySelector("h2").textContent = opened.querySelector(".board-card-title").textContent;
+    const about = notes.get(id) ?? (spare.querySelector(`[data-about="${id}"]`) ?? spare.querySelector('[data-about="*"]')).cloneNode(true);
+    const events = [...about.querySelectorAll("[data-when]")].map((event) => {
+      const line = document.createElement("p");
+      line.innerHTML = `<span>${event.innerHTML}</span>`;
+      line.append(Object.assign(document.createElement("time"), { textContent: event.dataset.when }));
+      return line;
+    });
+    panel.querySelector(".board-history").replaceChildren(...events);
+    panel.querySelector(".board-text").replaceChildren(...[...about.children].filter((part) => !part.dataset.when));
+  };
+  const open = (card) => ((opened = card ?? null), delete panel.dataset.card, draw());
+
+  // Picking tags, for a filter, a card or the draft.
+  const place = (what, anchor) => {
+    const [around, at] = [el.getBoundingClientRect(), anchor.getBoundingClientRect()];
+    what.hidden = false;
+    what.style.top = `${Math.min(at.bottom - around.top + 5, around.height - what.offsetHeight - 12)}px`;
+    what.style.left = `${Math.max(8, Math.min(at.left - around.left, around.width - what.offsetWidth - 12))}px`;
+  };
+  const chosen = () => {
+    if (picking.for === "filter") return rules.flatMap(({ type, names }) => names.map((name) => `${type}:${name}`));
+    if (picking.for === "draft") return draft.tags.map(([type, name]) => `${type}:${name}`);
+    return keysOf(opened);
+  };
+  const showTags = (fresh) => tagMenu.show({ type: menu.dataset.type, chosen: chosen(), counts: picking.for === "filter" ? counts() : undefined, making: picking.for !== "filter", none: picking.for === "filter" }, fresh);
+  const pick = (purpose, anchor, type = "Status") => {
+    picking = { for: purpose, anchor };
+    menu.dataset.type = type;
+    showTags(true);
+    place(menu, anchor);
+    filterBy.setAttribute("aria-expanded", purpose === "filter");
+    menu.querySelector("input").focus({ preventScroll: true });
+  };
+  const shut = () => {
+    menu.hidden = groups.hidden = true;
+    picking = null;
+    filterBy.setAttribute("aria-expanded", false);
+  };
+  const picked = (type, name) => {
+    if (picking.for === "filter") toggleRule(type, name), drawRules();
+    else if (picking.for === "draft") {
+      const had = draft.tags.some(([a, b]) => a === type && b === name);
+      draft.tags = draft.tags.filter(([a, b]) => !(a === type && (b === name || SINGLE.includes(type))));
+      if (!had) draft.tags.push([type, name]);
+      drawDraft();
+    } else give(opened, type, name);
+    draw();
+    // One is enough where a card has only one.
+    if (picking.for !== "filter" && SINGLE.includes(type)) {
+      const back = picking.for === "draft" && draft.form.querySelector("textarea");
+      shut();
+      back?.focus?.({ preventScroll: true });
+    } else showTags(false);
+  };
+  menu.addEventListener("pick-tag", ({ detail }) => picked(detail.type, detail.name));
+  menu.addEventListener("make-tag", ({ detail: { type, name } }) => {
+    // It is in the menu and among the project's tags from now on.
+    for (const into of [menu.querySelector(`section[data-type="${type}"]`), one(`.tag-group[data-type="${type}"]`)]) {
+      const line = into.querySelector(".tag-line:not([data-none])").cloneNode(true);
+      Object.assign(line.dataset, { tag: name, color: "granite" });
+      line.style.cssText = "--tag: var(--tag-granite)";
+      line.querySelector(".tag-name").textContent = name;
+      into.insertBefore(line, into.querySelector(".tag-line[data-none]"));
+    }
+    menu.querySelector("input").value = "";
+    picked(type, name);
+  });
+  menu.addEventListener("close-menu", () => {
+    const { anchor } = picking ?? {};
+    shut();
+    anchor?.focus?.({ preventScroll: true });
+  });
+
+  // Writing a card. It has the tags of where it is written.
+  const drawDraft = () => {
+    const at = draft.form.querySelector(".board-draft-tags");
+    at.replaceChildren(...draft.tags.map(([type, name]) => makeTag(type, name, { remove: true })), at.lastElementChild);
+  };
+  const begin = (at) => {
+    if (el.dataset.view === "tags") el.dataset.view = "cards";
+    const { by } = el.dataset;
+    const column = at ?? (by === "Status" ? "To do" : tagMenu.none(by));
+    const form = copy(".board-draft");
+    draft = { at: column, form, tags: rules.filter(({ not, names, type }) => !not && names.length === 1 && type !== by && names[0] !== tagMenu.none(type)).map(({ type, names }) => [type, names[0]]) };
+    if (by !== "Status" && column !== tagMenu.none(by)) draft.tags.push([by, column]);
+    drawDraft();
+    draw();
+    form.querySelector("textarea").focus({ preventScroll: true });
+  };
+  const add = () => {
+    const title = draft.form.querySelector("textarea").value.trim();
+    if (!title) return;
+    const { at } = draft;
+    const card = copy(".board-card");
+    const id = `FLO-${next++}`;
+    card.dataset.card = id;
+    card.querySelector(".board-card-title").textContent = title;
+    card.querySelector(".board-card-key").textContent = id;
+    card.querySelector("time").textContent = "now";
+    give(card, "Status", el.dataset.by === "Status" ? at : "To do");
+    for (const [type, name] of draft.tags) give(card, type, name);
+    all.unshift(card);
+    begin(at);
+  };
+  const stop = () => ((draft = null), draw());
+
+  // Its thread works on it, or a new one that is called what the card is and has a tag from now on.
+  const start = (card) => {
+    if (!card.dataset.thread) {
+      const title = card.querySelector(".board-card-title").textContent;
+      const line = menu.querySelector('section[data-type="Thread"] .tag-line').cloneNode(true);
+      line.dataset.tag = line.querySelector(".tag-name").textContent = title;
+      line.querySelector(".face").className = "face working";
+      menu.querySelector('section[data-type="Thread"] h3').after(line);
+      give(card, "Thread", title);
+      if (el.dataset.by === "Thread") makeColumns();
+    }
+    give(card, "Status", "In progress");
+    draw();
+  };
+
+  el.addEventListener("submit", (event) => (event.preventDefault(), add()));
+  el.addEventListener("click", ({ target }) => {
+    const on = (what) => target.closest(what);
+    const does = on("[data-does]")?.dataset.does;
+    const tag = on(".tag");
+    const rule = on(".tag-rule") && rules.find((one) => one.type === on(".tag-rule").dataset.type);
+    if (on(".tag-menu")) return;
+    if (on(".filter-by")) return picking ? shut() : pick("filter", filterBy, rules.at(-1)?.type ?? "Priority");
+    if (on(".rule-how")) return (rule.not = !rule.not), drawRules(), draw();
+    if (on(".rule-off")) return (rules = rules.filter((one) => one !== rule)), drawRules(), draw();
+    if (rule) return pick("filter", on(".tag-rule"), rule.type);
+    if (on(".clear")) return (rules = []), drawRules(), draw();
+    if (on(".group-by")) return groups.hidden ? place(groups, on(".group-by")) : shut();
+    if (on(".menu")) return (el.dataset.by = on(".menu-item").querySelector("span").textContent), shut(), makeColumns(), draw();
+    if (on(".segment")) return (el.dataset.view = [...on(".segments").children].indexOf(on(".segment")) ? "list" : "cards"), draw();
+    if (does === "tags") return (el.dataset.view = el.dataset.view === "tags" ? "cards" : "tags"), draw();
+    if (does === "add-here") return begin(on(".board-column").dataset.name);
+    if (on(".board-head > .button, .blank .button")) return begin();
+    if (does === "draft-tag") return pick("draft", on(".icon-button"), "Priority");
+    if (on(".board-draft") && on(".tag-off")) return (draft.tags = draft.tags.filter(([a, b]) => a !== tag.dataset.type || b !== tag.dataset.tag)), drawDraft();
+    if (does === "start" && on(".board-card")) return start(on(".board-card"));
+    if (on(".board-card")) return open(on(".board-card") === opened ? null : on(".board-card"));
+    if (!on(".board-panel")) return;
+    if (does === "close-card") return open(null);
+    if (does === "delete") return (all = all.filter((card) => card !== opened)), open(null);
+    if (does === "copy") return navigator.clipboard?.writeText(opened.dataset.card);
+    if (does === "add-tag") return pick("card", on(".icon-button"), "Label");
+    if (on(".tag-off")) return give(opened, tag.dataset.type, tag.dataset.tag), draw();
+    if (tag) return pick("card", tag, tag.dataset.type);
+    const title = opened.querySelector(".board-card-title").textContent;
+    if (does === "open-thread") el.dispatchEvent(new CustomEvent("open-thread", { detail: opened.dataset.thread, bubbles: true }));
+    if (does === "start") start(opened);
+  });
+  document.addEventListener("pointerdown", ({ target }) => !menu.contains(target) && !groups.contains(target) && !target.closest?.(".filter-by, .group-by") && (picking || !groups.hidden) && shut());
+  panel.querySelector("h2").addEventListener("input", ({ target }) => (opened.querySelector(".board-card-title").textContent = target.textContent));
+  el.addEventListener("keydown", (event) => {
+    const { key, target } = event;
+    if (target.closest(".board-draft") && key === "Enter" && !event.shiftKey && target.matches("textarea")) add();
+    else if (key === "Enter" && target.matches(".board-card")) open(target);
+    else if (key === "Enter" && target.matches("h2")) target.blur();
+    else if (key === "Escape" && draft) stop();
+    else return;
+    event.preventDefault();
+  });
+  addEventListener("keydown", (event) => {
+    if (!el.offsetParent || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+    if (document.activeElement?.closest("input, textarea, [contenteditable]")) return;
+    if (event.key === "Escape" && opened) open(null);
+    else if (event.key === "f") pick("filter", filterBy, "Priority");
+    else if (event.key === "c") begin();
+    else return;
+    event.preventDefault();
+  });
+
+  // Dragging a card gives it the tag of the column.
+  let dragged = null;
+  el.addEventListener("dragstart", ({ target }) => ((dragged = target.closest?.(".board-card")), dragged?.classList.add("dragged")));
+  el.addEventListener("dragend", () => {
+    dragged?.classList.remove("dragged");
+    dragged = null;
+    over(null);
+  });
+  const over = (column) => columns.querySelectorAll(".board-column").forEach((one) => one.classList.toggle("dropping", one === column));
+  el.addEventListener("dragover", (event) => {
+    const column = dragged && event.target.closest(".board-column");
+    if (dragged) over(column);
+    if (column) event.preventDefault();
+  });
+  el.addEventListener("drop", (event) => {
+    const column = event.target.closest(".board-column");
+    if (!dragged || !column) return;
+    event.preventDefault();
+    const { by } = el.dataset;
+    const { name } = column.dataset;
+    if (namesOf(dragged, by)[0] !== name) give(dragged, by, name);
+    const before = [...column.querySelectorAll(".board-card")].find((card) => card !== dragged && card.getBoundingClientRect().top + card.offsetHeight / 2 > event.clientY);
+    all = all.filter((card) => card !== dragged);
+    all.splice(before ? all.indexOf(before) : all.length, 0, dragged);
+    draw();
+  });
+
+  el.addEventListener("tag-color", ({ detail: { type, name, color } }) => {
+    const line = tagMenu.line(type, name);
+    if (line) line.dataset.color = color, line.style.setProperty("--tag", `var(--tag-${color})`);
+    for (const card of all) for (const tag of others(card)) if (tag.dataset.type === type && tag.dataset.tag === name) tag.style.setProperty("--tag", `var(--tag-${color})`);
+    makeColumns();
+    draw();
+  });
+  const filter = (type, name) => {
+    rules = [{ type, not: false, names: [name] }];
+    if (el.dataset.view === "tags") el.dataset.view = "cards";
+    drawRules();
+    draw();
+  };
+  el.addEventListener("tag-cards", ({ detail }) => filter(detail.type, detail.name));
+  el.board = { filter, open: (id) => ((rules = []), drawRules(), open(all.find((card) => card.dataset.card === id))) };
+
+  for (const part of (el.dataset.filter ?? "").split(";").filter(Boolean)) {
+    const [type, names] = part.split(":");
+    rules.push({ type, not: names.startsWith("!"), names: names.replace("!", "").split(",") });
+  }
+  groups.hidden = true;
+  makeColumns();
+  drawRules();
+  open(all.find((card) => card.dataset.card === el.dataset.open));
+  if (el.dataset.adding) {
+    begin();
+    draft.form.querySelector("textarea").value = el.dataset.adding === "true" ? "" : el.dataset.adding;
+  }
+  if (el.dataset.picking) addEventListener("load", () => pick(el.dataset.picking, el.dataset.picking === "filter" ? filterBy : panel.querySelector('[data-does="add-tag"]'), el.dataset.picking === "filter" ? "Priority" : "Label"));
+}
+</script>
+
+<examples>
+  <example name="As cards" width="1160"><div style="display: flex; height: 700px; background: var(--surface)"><Board /></div></example>
+  <example name="As a list" width="1160"><div style="display: flex; height: 700px; background: var(--surface)"><Board view="list" /></div></example>
+</examples>

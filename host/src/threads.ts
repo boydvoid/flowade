@@ -1453,6 +1453,14 @@ export class Engine {
     this.add(id, { type: "artifact", id: `artifact:${artifact.id}`, artifactId: artifact.id, title: artifact.title });
   }
 
+  /** Shows a card in the thread whose agent made it, with the others since the person last wrote. */
+  showCard(id: string, { id: cardId }: { id: string }) {
+    const items = this.deps.store.items(id);
+    const group = `cards:${items.findLast((item) => item.type === "user")?.id ?? "start"}`;
+    const before = items.find((item) => item.id === group);
+    this.add(id, { type: "cards", id: group, cardIds: [...(before?.type === "cards" ? before.cardIds : []), cardId] });
+  }
+
   /** What was said in a thread, for writing about its work. */
   saidIn(id: string): string {
     return namingText(this.require(id), this.deps.store.items(id), true);

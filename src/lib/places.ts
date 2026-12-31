@@ -1,4 +1,4 @@
-// Where things go in the window (design/components/ModesWindow.html): one place each for a design, a file, the
+// Where things go in the window (design/components/ModesWindow.html): one place each for the board, a design, a file, the
 // changes, a note, a web page and the terminal, one at a time on the whole screen. `at` is the one that shows, or
 // null for the thread. Here is which of them the project has. Each project has its own (Room in ./panels), and what
 // each one shows is in ./panels too, where a place is a pane with one of these ids.
@@ -8,10 +8,10 @@ import type { PanelContent } from "./panels";
 import { useTerminals } from "./terminals";
 
 /** Where something goes. "page" is for Settings, the Inbox and the like, which have the screen to themselves until they are closed. */
-export type Place = "design" | "code" | "changes" | "note" | "web" | "page";
+export type Place = "board" | "design" | "code" | "changes" | "note" | "web" | "page";
 /** The places that show what is in ./panels. */
 export type Tool = Exclude<Place, "page">;
-export const TOOLS: Tool[] = ["design", "code", "changes", "note", "web"];
+export const TOOLS: Tool[] = ["board", "design", "code", "changes", "note", "web"];
 /** Every mode but the thread, from left to right. Whether the terminal is one is in ./terminals. */
 export type Piece = Tool | "terminal";
 export const PIECES: Piece[] = [...TOOLS, "terminal"];
@@ -19,6 +19,8 @@ export const PIECES: Piece[] = [...TOOLS, "terminal"];
 /** Where something goes. Threads go in the chat. */
 export function placeOf(content: PanelContent): Place | null {
   switch (content.kind) {
+    case "board":
+      return "board";
     case "design":
     case "canvas":
     case "styles":
@@ -45,6 +47,7 @@ export function placeOf(content: PanelContent): Place | null {
 
 /** What a place shows until something is picked for it. */
 export function emptyOf(tool: Tool): PanelContent {
+  if (tool === "board") return { kind: "board" };
   if (tool === "design") return { kind: "design" };
   if (tool === "code") return { kind: "code" };
   if (tool === "changes") return { kind: "changes", threadId: null, root: null, file: null };

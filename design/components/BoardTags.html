@@ -1,0 +1,120 @@
+<!-- Every tag of the project by type, how many cards have it, and one to change beside them. A type is a list of tags: new ones can be added to Priority, Type and Label, and new types too.
+     Status, Assignee and Thread are FlowADE's own. The Status tags are the columns of the board, in this order. A Thread tag comes and goes with its thread.
+     The slot holds a TagGroup for each type. tag is the one that is chosen. It tells the board with the event tag-color, { type, name, color }. -->
+<style>
+  .board-tags {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .board-tags-list {
+    flex: 1;
+    columns: 2;
+    column-gap: 36px;
+    min-width: 0;
+    padding: 8px 32px 110px 20px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .board-tags .tag-line {
+    height: 32px;
+  }
+  .board-tags .tag-line > .icon-check {
+    display: none;
+  }
+  .board-tags .tag-line[aria-checked="true"] {
+    background: var(--fill-strong);
+    font-weight: 550;
+  }
+  .board-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: none;
+    width: 300px;
+    padding: 12px 20px;
+    border-left: 1px solid var(--line);
+  }
+  .board-tag .label {
+    margin-bottom: 7px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .board-tag .colors {
+    display: flex;
+    gap: 6px;
+  }
+  .board-tag .colors > button {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    background: var(--tag);
+  }
+  .board-tag .colors > button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .board-tag p {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .board-tag[data-own] .of-yours,
+  .board-tag:not([data-own]) .of-flowade {
+    display: none;
+  }
+</style>
+
+<div class="board-tags" data-tag="{tag|High}">
+  <div class="board-tags-list"><slot></slot></div>
+  <aside class="board-tag" aria-label="The tag">
+    <div><Tag type="Priority" name="High" color="ochre" /></div>
+    <div class="of-yours"><div class="label">Name</div><Input value="High" label="Name" /></div>
+    <div><div class="label">Color</div><div class="colors"><button title="Granite" data-color="granite" style="--tag: var(--tag-granite)"></button><button title="Slate" data-color="slate" style="--tag: var(--tag-slate)"></button><button title="Alpenglow" data-color="alpenglow" style="--tag: var(--tag-alpenglow)"></button><button title="Ochre" data-color="ochre" style="--tag: var(--tag-ochre)"></button><button title="Leaf" data-color="leaf" style="--tag: var(--tag-leaf)"></button><button title="Pine" data-color="pine" style="--tag: var(--tag-pine)"></button><button title="Glacier" data-color="glacier" style="--tag: var(--tag-glacier)"></button><button title="Heather" data-color="heather" style="--tag: var(--tag-heather)"></button></div></div>
+    <p class="used"></p>
+    <p class="of-flowade">FlowADE finds this one by its name, so only its color can change.</p>
+    <div style="display: flex; gap: 8px"><span data-does="show-cards" style="display: contents"><Button size="small">Show its cards</Button></span><span class="of-yours"><Button kind="quiet" size="small">Delete</Button></span></div>
+  </aside>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".board-tags")) {
+  const lines = [...el.querySelectorAll(".tag-line")];
+  const side = el.querySelector(".board-tag");
+  const typeOf = (line) => line.closest(".tag-group").dataset.type;
+  let line = lines.find((one) => one.dataset.tag === el.dataset.tag) ?? lines[0];
+  const show = () => {
+    if (!line) return;
+    const { tag: name, color } = line.dataset;
+    for (const one of lines) one.setAttribute("aria-checked", one === line);
+    side.toggleAttribute("data-own", ["Status", "Assignee", "Thread"].includes(typeOf(line)));
+    const pill = side.querySelector(".tag");
+    pill.style.setProperty("--tag", `var(--tag-${color})`);
+    pill.querySelector(".tag-name").textContent = name;
+    pill.querySelector(".tag-mark").replaceChildren(line.querySelector(".tag-mark").firstElementChild.cloneNode(true));
+    side.querySelector("input").value = name;
+    const count = Number(line.querySelector("small").textContent) || 0;
+    side.querySelector(".used").textContent = count ? `On ${count} ${count === 1 ? "card" : "cards"}` : "On no card yet";
+    for (const one of side.querySelectorAll(".colors > button")) one.setAttribute("aria-pressed", one.dataset.color === color);
+  };
+  el.showTag = show;
+  el.addEventListener("click", ({ target }) => {
+    const pressed = target.closest(".tag-line");
+    const color = target.closest(".colors > button")?.dataset.color;
+    if (pressed) line = pressed;
+    if (color) {
+      line.dataset.color = color;
+      line.style.setProperty("--tag", `var(--tag-${color})`);
+    }
+    if (pressed || color) show();
+    const about = { type: typeOf(line), name: line.dataset.tag, color: line.dataset.color };
+    if (color) el.dispatchEvent(new CustomEvent("tag-color", { detail: about, bubbles: true }));
+    if (target.closest('[data-does="show-cards"]')) el.dispatchEvent(new CustomEvent("tag-cards", { detail: about, bubbles: true }));
+  });
+  show();
+}
+</script>
+
+<examples>
+  <example name="A few types" width="900"><div style="display: flex; height: 380px"><BoardTags><TagGroup name="Status" about="The columns of the board" own="true"><TagLine name="To do" color="ochre" count="5"><CardStatus slot="mark" is="todo" /></TagLine><TagLine name="Done" color="leaf" count="3"><CardStatus slot="mark" is="done" /></TagLine></TagGroup><TagGroup name="Priority"><TagLine name="Urgent" color="alpenglow" count="2" /><TagLine name="High" color="ochre" count="5" /></TagGroup></BoardTags></div></example>
+</examples>

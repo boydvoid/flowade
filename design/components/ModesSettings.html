@@ -1,6 +1,6 @@
 <!-- Settings, on the screen of ModesWindow. What is chosen is for every project, and a project can have its own look on top of it.
      All of it is one file, settings.json, which can be read and changed here too. Everything applies at once.
-     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, skills, a project's name, or file. -->
+     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, agents, skills, a project's name, or file. -->
 <style>
   .modes-settings {
     position: absolute;
@@ -193,6 +193,7 @@
   <nav aria-label="Settings">
     <h2>Every project</h2>
     <button data-page="look"><Icon name="sun" />Appearance</button>
+    <button data-page="agents"><Icon name="agent" />Agents</button>
     <button data-page="skills"><Icon name="component" />Skills and hooks</button>
     <h2>One project</h2>
     <button data-page="FlowADE"><Tile size="small">f</Tile>FlowADE<small></small></button>
@@ -211,6 +212,7 @@
       <p class="only-project about colors-about"></p>
       <div class="only-project wells"><label><input type="color" data-color="window" /><span>Window<small></small></span></label><label><input type="color" data-color="screen" /><span>Screen<small></small></span></label><label><input type="color" data-color="text" /><span>Text<small></small></span></label><label><input type="color" data-color="accent" /><span>Accent<small></small></span></label></div>
     </section>
+    <section class="settings-page" data-kind="agents"><AgentShapes /></section>
     <section class="settings-page" data-kind="skills"><SkillsSettings /></section>
     <section class="settings-page" data-kind="file">
       <Heading title="settings.json">Every setting is in this file. Change it here or in any editor, and FlowADE follows as soon as it is saved. Sign-ins are never in it.</Heading>
@@ -235,6 +237,7 @@ for (const el of document.querySelectorAll(".modes-settings")) {
   let settings = {
     appearance: { theme: root.dataset.theme || "pure", mode: root.style.colorScheme || "system" },
     agents: { box: "character", readNotes: true, useBrowser: true, deleteWithoutAsking: false },
+    characters: {},
     editor: { wrapLines: false, minimap: false },
     links: { openInFlowADE: true },
     projects: { Shop: { theme: "pond" }, "Field notes": { theme: "folio", mode: "light" } },
@@ -242,7 +245,7 @@ for (const el of document.querySelectorAll(".modes-settings")) {
   let page = el.dataset.at;
   const now = () => frame.dataset.project || "FlowADE";
   const own = (project) => settings.projects?.[project] ?? {};
-  const isProject = () => !["look", "skills", "file"].includes(page);
+  const isProject = () => !["look", "agents", "skills", "file"].includes(page);
   const lookOf = (project) => ({ ...settings.appearance, ...own(project) });
   const sideOf = (mode) => (SIDES.indexOf(mode) > 0 ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
@@ -271,8 +274,15 @@ for (const el of document.querySelectorAll(".modes-settings")) {
     return sideOf(lookOf(now()).mode) === "dark" ? both.at(-1) : both[0];
   };
 
+  el.addEventListener("pick-character", ({ detail: { agent, ...character } }) => {
+    const { [agent]: _, ...others } = settings.characters ?? {};
+    settings.characters = character.body ? { ...others, [agent]: character } : others;
+    show();
+  });
+
   const show = () => {
     wear();
+    one(".agent-shapes").shapes?.wear(settings.characters ?? {});
     const project = isProject() ? page : null;
     const its = project ? own(project) : settings.appearance;
     every("nav button").forEach((button) => {

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "cffd2ac9-0cd9-4d29-8379-2ab8ba828f1f",
+  "name": "Board",
+  "frames": [
+    {
+      "id": "pages/TryIt.html",
+      "name": "1. Try it",
+      "file": "pages/TryIt.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/List.html",
+      "name": "2. As a list",
+      "file": "pages/List.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Filter.html",
+      "name": "3. Filtered by tags",
+      "file": "pages/Filter.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Open.html",
+      "name": "4. A card open",
+      "file": "pages/Open.html",
+      "x": 0,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/NewCard.html",
+      "name": "5. Writing a card",
+      "file": "pages/NewCard.html",
+      "x": 1560,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/ByThread.html",
+      "name": "6. Grouped by thread",
+      "file": "pages/ByThread.html",
+      "x": 3120,
+      "y": 1020,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Tags.html",
+      "name": "7. The tags",
+      "file": "pages/Tags.html",
+      "x": 0,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/InAThread.html",
+      "name": "8. In a thread",
+      "file": "pages/InAThread.html",
+      "x": 1560,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Empty.html",
+      "name": "9. Nothing yet",
+      "file": "pages/Empty.html",
+      "x": 3120,
+      "y": 2040,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Dark.html",
+      "name": "10. In dark",
+      "file": "pages/Dark.html",
+      "x": 0,
+      "y": 3060,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

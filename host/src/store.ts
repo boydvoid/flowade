@@ -24,6 +24,7 @@ import {
   type ThreadRun,
   PERSONAL_PROJECT,
 } from "../../shared/protocol";
+import { threadTagId } from "../../shared/board";
 import { ExternalSettings, type SettingsPatch } from "../../shared/settings";
 import { ArtifactTheme, BUILT_IN_THEMES } from "../../shared/themes";
 import { SettingsFile } from "./settings";
@@ -358,6 +359,61 @@ const MIGRATIONS = [
     PRIMARY KEY (thread_id, provider_id)
   );
   `,
+  // 20: the board of each project (./board.ts). A thread's tag has no row of its own: it is "thread:" and the thread's id.
+  `
+  CREATE TABLE boards (
+    project_id TEXT PRIMARY KEY,
+    -- What its cards' keys begin with, and the number of the last one.
+    prefix TEXT NOT NULL UNIQUE,
+    last_number INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE card_tag_types (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    position INTEGER NOT NULL
+  );
+  CREATE INDEX card_tag_types_project ON card_tag_types(project_id);
+  CREATE TABLE card_tags (
+    id TEXT PRIMARY KEY,
+    type_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    color TEXT NOT NULL,
+    value TEXT,
+    position INTEGER NOT NULL
+  );
+  CREATE INDEX card_tags_type ON card_tags(type_id);
+  CREATE TABLE cards (
+    id TEXT PRIMARY KEY,
+    space_id TEXT NOT NULL,
+    project_id TEXT NOT NULL,
+    key TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    position REAL NOT NULL,
+    created_by TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+  CREATE INDEX cards_project ON cards(project_id, position);
+  CREATE TABLE cards_tagged (
+    card_id TEXT NOT NULL,
+    tag_id TEXT NOT NULL,
+    PRIMARY KEY (card_id, tag_id)
+  );
+  CREATE INDEX cards_tagged_tag ON cards_tagged(tag_id);
+  CREATE TABLE card_events (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL,
+    author TEXT NOT NULL,
+    change TEXT NOT NULL,
+    at TEXT NOT NULL
+  );
+  CREATE INDEX card_events_card ON card_events(card_id);
+  `,
 ];
 
 /** The last settings.json without a mistake in it. */
@@ -546,7 +602,8 @@ export type ThreadPatch = Partial<
 export class Store {
   readonly dir: string;
   readonly settings: SettingsFile;
-  private db: Database;
+  /** For ./board.ts too, which keeps its own tables. */
+  readonly db: Database;
   /** Who made a change. A Workspace member id later; this device for now. */
   private author = `device:${deviceName()}`;
 
@@ -1576,6 +1633,7 @@ export class Store {
       this.db.query("UPDATE artifacts SET thread_id = NULL WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM inbox WHERE source_kind = 'thread' AND source_id = ?").run(id);
       this.db.query("DELETE FROM thread_agents WHERE thread_id = ?").run(id);
+      this.db.query("DELETE FROM cards_tagged WHERE tag_id = ?").run(threadTagId(id));
       this.db.query("DELETE FROM threads WHERE id = ?").run(id);
     })();
     this.dropDocs("thread_id = ?", id);
@@ -1593,6 +1651,11 @@ export class Store {
       // Notes outlive their project: they move to the Personal project, in their folders.
       this.db.query("UPDATE note_folders SET project_id = ? WHERE project_id = ?").run(PERSONAL_PROJECT, id);
       this.db.query("UPDATE notes SET project_id = ? WHERE project_id = ?").run(PERSONAL_PROJECT, id);
+      // The board goes with it.
+      this.db.query("DELETE FROM card_events WHERE card_id IN (SELECT id FROM cards WHERE project_id = ?)").run(id);
+      this.db.query("DELETE FROM cards_tagged WHERE card_id IN (SELECT id FROM cards WHERE project_id = ?)").run(id);
+      this.db.query("DELETE FROM card_tags WHERE type_id IN (SELECT id FROM card_tag_types WHERE project_id = ?)").run(id);
+      for (const table of ["cards", "card_tag_types", "boards"]) this.db.query(`DELETE FROM ${table} WHERE project_id = ?`).run(id);
       this.db.query("DELETE FROM projects WHERE id = ?").run(id);
     })();
   }

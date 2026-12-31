@@ -1,6 +1,7 @@
 // The messages the agent host answers. Both the host and the UI import this file,
 // so a change here is checked on both sides of the stdio boundary.
 import { z } from "zod";
+import { Board, Card, CardEvent, CardTag, TagColor, TagType } from "./board";
 import { Extensions, Hook } from "./extensions";
 import { ExternalSettings, Settings, SettingsPatch } from "./settings";
 import { ArtifactTheme } from "./themes";
@@ -618,6 +619,8 @@ export const Item = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), id: z.string(), text: z.string() }),
   /** An artifact the agent shows in the thread. What it is comes from `artifacts.get`. */
   z.object({ type: z.literal("artifact"), id: z.string(), artifactId: z.string(), title: z.string() }),
+  /** Cards the agent put on the board. What they are and how far comes from `board.get`. */
+  z.object({ type: z.literal("cards"), id: z.string(), cardIds: z.array(z.string()) }),
   z.object({
     type: z.literal("tool"),
     id: z.string(),
@@ -1216,6 +1219,67 @@ export const methods = {
     params: z.object({ id: z.string(), result: z.unknown().optional(), error: z.string().optional() }),
     result: z.object({}),
   },
+  /** Everything on a project's board, which is made when it is first asked for. */
+  "board.get": {
+    params: z.object({ projectId: z.string() }),
+    result: Board,
+  },
+  "cards.create": {
+    params: z.object({ projectId: z.string(), title: z.string(), body: z.string().optional(), tagIds: z.array(z.string()).optional() }),
+    result: Card,
+  },
+  /** `give` and `take` are ids of tags. A tag of a type that a card has one of takes the place of the last. */
+  "cards.update": {
+    params: z.object({
+      id: z.string(),
+      title: z.string().optional(),
+      body: z.string().optional(),
+      give: z.array(z.string()).optional(),
+      take: z.array(z.string()).optional(),
+      /** Puts it before this card, or at the end with null. */
+      before: z.string().nullable().optional(),
+    }),
+    result: Card,
+  },
+  "cards.delete": {
+    params: z.object({ id: z.string() }),
+    result: z.object({}),
+  },
+  "cards.undelete": {
+    params: z.object({ id: z.string() }),
+    result: Card,
+  },
+  /** Sends a card to the thread it has, to be worked on. For one without, `threads.create` takes a `cardId`. */
+  "cards.start": {
+    params: z.object({ id: z.string() }),
+    result: Card,
+  },
+  /** What happened to a card, the last first. */
+  "cards.history": {
+    params: z.object({ id: z.string() }),
+    result: z.object({ events: z.array(CardEvent) }),
+  },
+  "tags.create": {
+    params: z.object({ projectId: z.string(), typeId: z.string(), name: z.string(), color: TagColor.optional() }),
+    result: CardTag,
+  },
+  "tags.update": {
+    params: z.object({ id: z.string(), name: z.string().optional(), color: TagColor.optional() }),
+    result: CardTag,
+  },
+  "tags.delete": {
+    params: z.object({ id: z.string() }),
+    result: z.object({}),
+  },
+  /** `many`: a card can have any number of its tags. */
+  "tagTypes.create": {
+    params: z.object({ projectId: z.string(), name: z.string(), many: z.boolean().optional() }),
+    result: TagType,
+  },
+  "tagTypes.delete": {
+    params: z.object({ id: z.string() }),
+    result: z.object({}),
+  },
   "notes.list": {
     params: z.object({ projectId: z.string().nullable().optional(), query: z.string().optional() }),
     result: z.object({ notes: z.array(Note) }),
@@ -1646,6 +1710,8 @@ export const methods = {
       parentId: z.string().optional(),
       /** What a sub thread is told of its parent. */
       brief: z.string().optional(),
+      /** The card it is to work on, which becomes the thread's. */
+      cardId: z.string().optional(),
     }),
     result: Thread,
   },

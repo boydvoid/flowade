@@ -4,7 +4,8 @@
      Pressing a project's name goes to it, as you left it, and its arrow folds it.
      project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, box="hidden" puts it away until only the agent’s head shows, adding="true" shows the modes that can be added, and is="new" begins a new thread.
      The thread's name in the small chat opens ThreadMenu, to change the thread without leaving the mode. switching="true" has it open.
-     The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. added and removed are the lines on the Changes tab, and the changes slot takes the place of what is in it. find is what is typed in the search beside the designs, and finding="looking" is while a model looks for what is meant. -->
+     The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. added and removed are the lines on the Changes tab, and the changes slot takes the place of what is in it. find is what is typed in the search beside the designs, and finding="looking" is while a model looks for what is meant.
+     board="true" has the mode Board in every project, after its thread, and the board slot takes the place of the Board in it. -->
 <style>
   .modes-window {
     --who: light-dark(var(--project), color-mix(in srgb, var(--project) 52%, #ffffff));
@@ -683,25 +684,28 @@
   }
 </style>
 
-<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}" data-switching="{switching}">
+<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}" data-switching="{switching}" data-with-board="{board}">
   <nav class="list" aria-label="Projects and their threads">
     <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="panel" does="hide" title="Hide the sidebar (⌘B)" /></header>
     <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
     <div class="threads">
-      <ProjectGroup name="FlowADE" letter="f" open="true" waiting="1"><Row detail="Claude Opus 5.6" time="8m" state="strong"><Face slot="mark" is="needs-you" />Rename release script</Row><Row detail="Codex GPT-5.6" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" is="working" />Compare the codes</Row><Row detail="Claude Opus 5.6" time="6m"><Face slot="mark" is="done" />Scan the code</Row><Row detail="Claude Opus 5.6" time="2h"><Face slot="mark" is="done" />Write up pairing</Row><Row detail="Codex GPT-5.6" time="2d"><Face slot="mark" is="failed" />Sign the Windows build</Row></ProjectGroup>
-      <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" is="working" />Checkout on small screens</Row><Row detail="Claude Opus 5.6" time="3h"><Face slot="mark" is="done" />Show what is in stock</Row><Row detail="Claude Opus 5.6" time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup>
-      <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row detail="Codex GPT-5.6" time="1h" state="strong"><Face slot="mark" is="needs-you" />Sync over cellular</Row><Row detail="Claude Sonnet 5.6" time="3d"><Face slot="mark" is="done" />Offline maps</Row></ProjectGroup>
+      <ProjectGroup name="FlowADE" letter="f" open="true" waiting="1"><Row detail="Claude Opus 5.6" time="8m" state="strong"><Face slot="mark" agent="claude" is="needs-you" />Rename release script</Row><Row detail="Codex GPT-5.6" time="now"><Face slot="mark" agent="codex" is="working" />Pairing on iPhone</Row><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" agent="claude" is="working" />Compare the codes</Row><Row detail="Claude Opus 5.6" time="6m"><Face slot="mark" agent="claude" is="done" />Scan the code</Row><Row detail="Antigravity Gemini Pro" time="2h"><Face slot="mark" agent="antigravity" is="done" />Write up pairing</Row><Row detail="Codex GPT-5.6" time="2d"><Face slot="mark" agent="codex" is="failed" />Sign the Windows build</Row></ProjectGroup>
+      <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" agent="claude" is="working" />Checkout on small screens</Row><Row detail="Antigravity Gemini Pro" time="3h"><Face slot="mark" agent="antigravity" is="done" />Show what is in stock</Row><Row detail="Claude Opus 5.6" time="1d"><Face slot="mark" agent="claude" is="done" />Receipt emails</Row></ProjectGroup>
+      <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row detail="Codex GPT-5.6" time="1h" state="strong"><Face slot="mark" agent="codex" is="needs-you" />Sync over cellular</Row><Row detail="Claude Sonnet 5.6" time="3d"><Face slot="mark" agent="claude" is="done" />Offline maps</Row></ProjectGroup>
     </div>
     <footer><IconButton icon="folder-plus" title="Add a project" /><IconButton icon="component" does="skills" title="Skills and hooks" /><IconButton icon="inbox" title="Inbox, from every project" /><IconButton icon="settings" does="settings" title="Settings (⌘,)" /></footer>
   </nav>
   <div class="modes" role="tablist" aria-label="Modes">
     <span class="show-list"><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="show" title="Show the sidebar (⌘B)" /></span>
-    <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="{added|+128}" removed="{removed|−46}" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
-    <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
+    <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="board" name="Board" icon="board" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="{added|+128}" removed="{removed|−46}" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
+    <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="board">Board</MenuItem><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
     <div class="right"><button class="on-branch" title="Make a new branch"><Icon name="branch" /><span class="branch"></span></button><Fetch /><NewBranch value="rename-release-script" /></div>
   </div>
   <main class="stage">
     <div class="mode" data-mode="thread" data-of="*"><div class="talk"></div></div>
+
+    <div class="mode" data-mode="board" data-of="FlowADE"><slot name="board"><Board /></slot></div>
+    <div class="mode" data-mode="board" data-of="*"><Board is="empty" /></div>
 
     <div class="mode" data-mode="design" data-of="FlowADE"><div class="with-designs"><DesignFinder project="FlowADE" query="{find}" is="{finding|found}" /><div class="design-open"><div class="head"><Select kind="quiet" title="The designs of this project">Mobile pairing</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Scan" of="scan" /><PhoneScreen name="Compare" of="compare"><Picked name="Code" /></PhoneScreen></div></div></div></div>
     <div class="mode" data-mode="design" data-of="Shop"><div class="with-designs"><DesignFinder project="Shop" query="{find}" is="{finding|found}" /><div class="design-open"><div class="head"><Select kind="quiet" title="The designs of this project">Checkout</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Cart" of="cart" /><PhoneScreen name="Pay" of="pay" /></div></div></div></div>
@@ -742,7 +746,8 @@ for (const el of document.querySelectorAll(".modes-window")) {
     Shop: { modes: ["thread", "design", "web", "terminal"], mode: "thread", thread: "Checkout on small screens", news: ["web"], branch: "checkout" },
     "Field notes": { modes: ["thread", "notes"], mode: "thread", thread: "Sync over cellular", news: [], branch: "main" },
   };
-  const LABELS = { thread: "Thread", design: "Design", code: "Code", changes: "Changes", notes: "Notes", web: "Web", terminal: "Terminal" };
+  const LABELS = { thread: "Thread", board: "Board", design: "Design", code: "Code", changes: "Changes", notes: "Notes", web: "Web", terminal: "Terminal" };
+  if (el.dataset.withBoard) for (const its of Object.values(PROJECTS)) its.modes.splice(1, 0, "board");
   let name = el.dataset.project;
   const project = () => PROJECTS[name];
   const nameOf = (row) => row.querySelector(".name").textContent.trim();
@@ -833,8 +838,8 @@ for (const el of document.querySelectorAll(".modes-window")) {
     const shown = all.find((one) => one.dataset.mode === mode && ["*", name].includes(one.dataset.of)) ?? one(".empty-mode");
     all.forEach((one) => (one.hidden = one !== shown));
     every(".mode-add .menu-item").forEach((item) => (item.hidden = modes.includes(item.textContent.trim().toLowerCase())));
-    one(".mode-add").hidden = modes.length === 7;
-    text.dataset.hint = project().thread === "New thread" ? "Ask for anything" : mode === "thread" ? "Reply, or ask for something else" : "Ask for a change, or say what you think";
+    one(".mode-add").hidden = every(".mode-tab").length === modes.length;
+    text.dataset.hint = project().thread === "New thread" ? "Ask for anything" : mode === "thread" ? "Reply, or ask for something else" : mode === "board" ? "Ask for a card, or give me one" : "Ask for a change, or say what you think";
     const chip = one(".box .chip");
     chip.hidden = !(mode === "design" && name === "FlowADE");
     away();
@@ -856,6 +861,14 @@ for (const el of document.querySelectorAll(".modes-window")) {
     row.classList.add("current");
     const stands = [...row.querySelector(".face").classList].find((word) => word in MOODS);
     alive.dataset.is = MOODS[stands] ?? "rest";
+    // The box is the agent of the thread.
+    const { agent } = row.querySelector(".face").dataset;
+    const { body, top } = row.querySelector(".face").dataset;
+    if (agent) alive.dataset.agent = agent;
+    for (const [key, value] of Object.entries({ body, top })) value ? (alive.dataset[key] = value) : delete alive.dataset[key];
+    const [by, ...model] = (row.querySelector(".name").dataset.detail ?? "").split(" ");
+    const provider = alive.querySelector('[title="Provider and model"] b');
+    if (provider && model.length) (provider.textContent = by), (provider.nextSibling.textContent = ` ${model.join(" ")}`);
     const its = row.talk ?? one(`.talks [data-talk="${CSS.escape(thread)}"]`) ?? one('.talks [data-talk="*"]');
     talk.replaceChildren(...its.cloneNode(true).childNodes);
     const asked = talk.querySelector(".said-by.you");
@@ -923,6 +936,13 @@ for (const el of document.querySelectorAll(".modes-window")) {
     if (does === "new") {
       enter(its.dataset.project);
       return begin();
+    }
+    // The cards of a thread open the board: one of them, or all it has.
+    const card = target.closest(".thread-card, .thread-cards .button");
+    if (card && project().modes.includes("board")) {
+      go("board");
+      const { board } = one(`.mode[data-mode="board"]:not([hidden]) .cards-board`);
+      return card.dataset.card ? board.open(card.dataset.card) : board.filter("Thread", project().thread);
     }
     if (target.closest(".new-thread")) return begin();
     if (target.closest(".last-said")) return text.focus({ preventScroll: true });
@@ -995,6 +1015,12 @@ for (const el of document.querySelectorAll(".modes-window")) {
       one(".last-said").hidden = false;
       if (!el.hasAttribute("data-open")) el.dataset.told = "";
     }, 4200);
+  });
+
+  // From a card on the board to its thread.
+  el.addEventListener("open-thread", ({ detail }) => {
+    if (rows().some((row) => nameOf(row) === detail)) open(detail);
+    go("thread");
   });
 
   const { mode, thread, begins, writing, adding } = el.dataset;
