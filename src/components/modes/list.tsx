@@ -1,7 +1,7 @@
 // The sidebar: every project with its threads. The one you are in is lit, and its thread is
 // joined to the screen. A project's name goes to it, and its arrow folds it.
 import { useEffect, useRef } from "react";
-import { ChevronRight, FolderPlus, Inbox, MessageSquarePlus, Palette, PanelLeft, Plus, Search, Settings, type LucideIcon } from "lucide-react";
+import { ChevronRight, FolderPlus, Inbox, MessageSquarePlus, Palette, PanelLeft, Plus, Search, Settings, Sparkles, type LucideIcon } from "lucide-react";
 import { ADD_WAYS, useAddProject, useFresh } from "@/components/add-project";
 import { StatusMark } from "@/components/agents/parts";
 import { ItemMenu, MoreButton, type MenuEntry } from "@/components/item-menu";
@@ -130,6 +130,7 @@ function Footer() {
         trigger={({ toggle }) => <ToolButton title="Add a project" icon={FolderPlus as LucideIcon} onClick={toggle} />}
       />
       <span className="flex-1" />
+      <ToolButton title="Skills and hooks" icon={Sparkles} onClick={toggleSkills} />
       <ToolButton title={waiting ? `Inbox. ${waiting} to answer` : "Inbox, from every project"} icon={Inbox} onClick={() => openSection("inbox")} count={waiting} />
       <ToolButton title="Settings (⌘,)" icon={Settings} onClick={toggleSettings} />
     </footer>
@@ -138,13 +139,24 @@ function Footer() {
   function toggleSettings() {
     if (!closeSettings()) openSettings("appearance");
   }
+
+  /** Goes to their page in Settings, also from another one, and back from it. */
+  function toggleSkills() {
+    if (settingsShown()?.content.tab !== "skills" || !closeSettings()) openSettings("skills");
+  }
+}
+
+/** Settings, when they are what is on the screen. */
+function settingsShown() {
+  const { panels, panes } = usePanels.getState();
+  const page = usePlaces.getState().page && panels.find((p) => p.key === panes.find((pane) => pane.id === "page")?.active);
+  return page && page.content.kind === "settings" ? { key: page.key, content: page.content } : null;
 }
 
 /** Closes Settings when they are what is on the screen. Returns whether they were. */
 export function closeSettings(): boolean {
-  const { panels, panes, close } = usePanels.getState();
-  const page = usePlaces.getState().page && panels.find((p) => p.key === panes.find((pane) => pane.id === "page")?.active);
-  if (!page || page.content.kind !== "settings") return false;
-  close(page.key);
+  const page = settingsShown();
+  if (!page) return false;
+  usePanels.getState().close(page.key);
   return true;
 }
