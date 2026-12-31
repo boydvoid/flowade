@@ -39,7 +39,7 @@ export function usePins(canvasId: string): Pinned[] {
   return [
     ...threads.flatMap((t): Pinned[] =>
       t.pin?.canvasId === canvasId && !t.pin.resolvedAt
-        ? [{ kind: "thread", id: t.id, pin: t.pin, createdAt: t.createdAt, title: t.title, note: t.outcome ?? STATUS_LABELS[t.status], face: <StatusMark status={t.status} /> }]
+        ? [{ kind: "thread", id: t.id, pin: t.pin, createdAt: t.createdAt, title: t.title, note: t.outcome ?? STATUS_LABELS[t.status], face: <StatusMark status={t.status} agent={t.providerId} /> }]
         : [],
     ),
     ...comments.map((c): Pinned => {

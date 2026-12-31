@@ -82,7 +82,7 @@ function SubRow({ thread, agent }: { thread: Thread; agent: string | null }) {
       <div className="group/row flex h-7 items-center rounded-control pr-2 hover:bg-fill data-[state=open]:bg-fill">
         <button type="button" onClick={() => openThread(thread.id)} className="flex h-full min-w-0 flex-1 items-center gap-2 pl-7 text-left">
           <span className="flex shrink-0 scale-[0.87]">
-            <StatusMark status={thread.status} />
+            <StatusMark status={thread.status} agent={thread.providerId} />
           </span>
           <span className={`min-w-0 flex-1 truncate text-[12.5px] ${thread.status === "needsYou" ? "font-medium" : ""}`}>{thread.title}</span>
           {agent && <span className="shrink-0 pr-2 text-[11px] text-ink-3">{agent}</span>}

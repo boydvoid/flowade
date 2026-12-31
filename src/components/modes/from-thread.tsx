@@ -36,7 +36,7 @@ function Card({ thread, more, onAside }: { thread: Thread; more: number; onAside
     <section aria-live="polite" aria-label={`${thread.title} needs you`} className="mb-1 flex flex-col gap-1.5 rounded-card border border-warn bg-warn-soft p-2 pl-3 text-ink">
       <p className="m-0 flex min-w-0 items-center gap-2">
         <span className="flex shrink-0 scale-[0.87]">
-          <StatusMark status="needsYou" />
+          <StatusMark status="needsYou" agent={thread.providerId} />
         </span>
         <span className="min-w-0 flex-1 truncate">
           <b className="font-semibold">{thread.title}</b> {attention.kind === "approval" ? "needs your OK" : attention.kind === "trust" ? "waits to send your message" : "has a question"}

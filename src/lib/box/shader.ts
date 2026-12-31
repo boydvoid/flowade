@@ -7,6 +7,8 @@ export const BOTTOM = 28;
 /** The keys it shows at once, and the steps of loudness along its edge. */
 export const HITS = 6;
 export const VOICE = 40;
+/** The part of a character that is measured (./heads.ts): from the middle of its head, how large, and in how many steps. */
+export const [LEFT, HIGH, AREA, FINE] = [-40, -58, 80, 160] as const;
 
 export const shader = /* glsl */ `
 precision highp float;
@@ -16,6 +18,9 @@ uniform vec4 uBox, uHead, uDrop, uLine;
 uniform float uPx, uTime, uRound, uOpen, uEar, uWork, uLive, uVoice[${VOICE}];
 uniform vec4 uHits[${HITS}];
 uniform int uFace, uFrom, uTo;
+uniform sampler2D uWas, uWho;
+uniform vec2 uIs, uSink;
+uniform float uMeet;
 uniform float uMorph, uBall, uTight;
 uniform float uReach, uDeep; /* How far what it draws can be from its plain box, and how deep in that box it is flat. */
 uniform vec4 uEyes, uTone;
@@ -53,15 +58,31 @@ float body(vec2 p) {
   }
   return d;
 }
+float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
+/* A character, from the middle of its head, y down: how far it is to its body, and to what is on top. */
+vec2 measured(sampler2D map, vec2 q) {
+  vec2 at = (q - vec2(${LEFT}., ${HIGH}.)) / ${AREA}. * ${FINE}. - .5, in_ = clamp(at, vec2(0.), vec2(${FINE - 2}.)), low = floor(in_), part = in_ - low;
+  vec2 a = texture2D(map, (low + .5) / ${FINE}.).xy, b = texture2D(map, (low + vec2(1.5, .5)) / ${FINE}.).xy;
+  vec2 c = texture2D(map, (low + vec2(.5, 1.5)) / ${FINE}.).xy, d = texture2D(map, (low + 1.5) / ${FINE}.).xy;
+  return mix(mix(a, b, part.x), mix(c, d, part.x), part.y) + length(at - in_) * ${AREA / FINE};
+}
+/* What is on top goes in while the headphones are on, and one that is high up comes down to the box. */
+float headOf(sampler2D map, float is, float sink, vec2 q) {
+  if (is < .5) return length(q) - 30.;
+  q.y -= sink * uEar;
+  vec2 far = measured(map, q);
+  return melt(far.x, far.y + 26. * uEar, 2.5);
+}
 float head(vec2 p) {
   /* The head is round, a little wide when it moves quickly. */
   vec2 q = p - vec2(uHead.x, uBox.y + 30. - uHead.y);
   q.x -= q.y * uHead.z;
   q /= vec2(uHead.w, 2. - uHead.w);
-  return length(q) - 30.;
+  float now = headOf(uWho, uIs.y, uSink.y, q);
+  if (uMeet >= 1.) return now;
+  return mix(mix(headOf(uWas, uIs.x, uSink.x, q), now, uMeet), length(q) - 20., .7 * sin(uMeet * 3.1416)); /* From one agent to the next it gathers itself. */
 }
 /* Its shapes, from where its head comes out of the edge, y up. The edge is at 0. */
-float rod(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - r; }
 /* Round at both ends: r1 at the bottom, r2 at the top. */
 float cone(vec2 p, float low, float high, float r1, float r2) {
   p.y -= low; p.x = abs(p.x); float h = high - low, b = (r1 - r2) / h, a = sqrt(1. - b * b), k = dot(p, vec2(-b, a));
@@ -161,6 +182,7 @@ float lines(vec2 q) {
 float phones(vec2 p) {
   vec2 q = p - vec2(uHead.x, uBox.y + 30. - uHead.y);
   q.x -= q.y * uHead.z;
+  q.y += uEyes.y;
   float loud = uVoice[0], r = mix(24., 38., uEar);
   float band = q.y < 0. ? abs(length(q) - r) - 2.8 : length(vec2(abs(q.x) - r, q.y)) - 2.8;
   vec2 cup = vec2(abs(q.x) - r + 2. - loud * 2., q.y + 2.);
@@ -239,7 +261,7 @@ void main() {
   f -= vec2(uEyes.x, -uEyes.y);
   if (uTo == 9 && uMorph > .5) { float i = clamp(floor(f.x / 37. + .5), -1., 1.); f.x -= i * 37.; f.y += hop(i) - (i == 0. ? 0. : 2.); }
   f.x -= f.y * uHead.z; f.y = -f.y;
-  float side = f.x < 0. ? -1. : 1.; f.x -= side * 9.6;
+  float side = f.x < uLook.x * 5.2 ? -1. : 1.; f.x -= side * 9.6;
   f.x -= side * uEyes.z;
   f -= uLook * vec2(5.2, 3.6);
   float size = uFace == 1 ? 7.4 : uFace == 3 ? 7. : 8.2;

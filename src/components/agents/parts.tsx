@@ -1,25 +1,29 @@
 // Small pieces a thread and the lists of threads share.
 import { Check, X } from "lucide-react";
 import type { FileDiff, ThreadStatus } from "@shared/protocol";
+import type { Character } from "@shared/characters";
 import { useAppearance } from "@/lib/appearance";
-import { BODY, HAPPY } from "./face";
+import { useCharacter } from "@/lib/characters";
+import { HAPPY, Shape } from "./face";
 
 type Status = ThreadStatus | "failed";
 
 /** How a thread stands, before its title: as the agent's face, or as a round mark for who chose the plain look. */
-export function StatusMark({ status }: { status: Status }) {
-  return useAppearance((s) => s.box) === "character" ? <Face is={status} /> : <Mark status={status} />;
+export function StatusMark({ status, agent }: { status: Status; /** Whose face it is, by its provider's id. Without one it is that of agents in general. */ agent?: string | null }) {
+  const character = useCharacter(agent);
+  return useAppearance((s) => s.box) === "character" ? <Face is={status} character={character} /> : <Mark status={status} />;
 }
 
 /** The agent's face (design/components/Face.html). How it moves is in src/styles/face.css. */
-function Face({ is }: { is: Status }) {
+export function Face({ is, character, size }: { is: Status; character: Character | null; size?: number }) {
   return (
-    <span className="face" data-is={is}>
+    <span className="face" data-is={is} style={size ? { width: size, height: size } : undefined}>
       <svg viewBox="0 0 16 16" aria-hidden>
-        <path className="face-body" d={BODY} />
-        <g className="face-eyes">
-          <path d={EYES[is]} />
-        </g>
+        <Shape character={character} className="face-body">
+          <g className="face-eyes">
+            <path d={EYES[is]} />
+          </g>
+        </Shape>
       </svg>
     </span>
   );

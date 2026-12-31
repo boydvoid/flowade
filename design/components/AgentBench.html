@@ -105,10 +105,10 @@
 <div class="agent-bench" data-look="{look}" data-story="{story}" data-busy="{busy}" data-starts="{open}" data-view="{view}" data-side="{chat}">
 <BenchWindow chat="hidden" thread="Pairing on iPhone" is="working">
   <Group slot="lists">Threads</Group>
-  <Row slot="lists" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row>
-  <Row slot="lists" time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row>
+  <Row slot="lists" time="now"><Face slot="mark" agent="codex" is="working" />Pairing on iPhone</Row>
+  <Row slot="lists" time="8m"><Face slot="mark" agent="claude" is="needs-you" />Rename release script</Row>
   <Row slot="lists" time="4m"><Face slot="mark" is="done" />Write up pairing</Row>
-  <Row slot="lists" time="2h"><Face slot="mark" />Splits and tabs</Row>
+  <Row slot="lists" time="2h"><Face slot="mark" agent="claude" />Splits and tabs</Row>
   <hr slot="lists" />
   <Group slot="lists">Designs</Group>
   <Row slot="lists" icon="design">Mobile pairing</Row>
@@ -132,7 +132,7 @@
       <Said by="you">These are hard to compare at a glance. Split them in two groups of three.</Said>
       <Steps says="Edited a file, read 2 files"><Did what="Read">Scan.html</Did><Did what="Read">Code.html</Did><Did icon="pencil" what="Edited" added="+4" removed="−1">Compare.html</Did></Steps>
       <Said>The code has a gap after the third character now. I'm giving both groups a little more contrast.</Said>
-      <Row slot="threads" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+      <Row slot="threads" time="now"><Face slot="mark" agent="codex" is="working" />Pairing on iPhone</Row><Row slot="threads" time="2h"><Face slot="mark" agent="claude" />Splits and tabs</Row>
     </Perch>
   </Piece>
   <Piece at="code" name="Compare.tsx" icon="code" grow="0.56">
@@ -159,7 +159,7 @@
               <Line n="20">);</Line></div>
     </div>
     <Perch slot="agent" about="Compare.tsx">
-      <Row slot="threads" time="now"><Face slot="mark" is="working" />Pairing on iPhone</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+      <Row slot="threads" time="now"><Face slot="mark" agent="codex" is="working" />Pairing on iPhone</Row><Row slot="threads" time="2h"><Face slot="mark" agent="claude" />Splits and tabs</Row>
     </Perch>
   </Piece>
   <Piece at="note" name="Remote pairing" icon="note" grow="0.5">
@@ -168,7 +168,7 @@
       <Said by="you">Write down how pairing goes, and what is left.</Said>
       <Steps says="Edited a note, read 3 files"><Did icon="note" what="Edited">Remote pairing</Did></Steps>
       <Said>It's in the note: three steps, and one thing still to do for when the codes don't match.</Said>
-      <Row slot="threads" time="4m"><Face slot="mark" is="done" />Write up pairing</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+      <Row slot="threads" time="4m"><Face slot="mark" is="done" />Write up pairing</Row><Row slot="threads" time="2h"><Face slot="mark" agent="claude" />Splits and tabs</Row>
     </Perch>
   </Piece>
   <Piece at="terminal" name="Terminal" icon="terminal" grow="0.5">
@@ -178,7 +178,7 @@
       <Did icon="pencil" what="Edited" added="+1" removed="−1">package.json</Did>
       <Said>It's renamed. I'd like to try it once without publishing anything.</Said>
       <Ask>bun run ship --dry-run</Ask>
-      <Row slot="threads" time="8m"><Face slot="mark" is="needs-you" />Rename release script</Row><Row slot="threads" time="2h"><Face slot="mark" />Splits and tabs</Row>
+      <Row slot="threads" time="8m"><Face slot="mark" agent="claude" is="needs-you" />Rename release script</Row><Row slot="threads" time="2h"><Face slot="mark" agent="claude" />Splits and tabs</Row>
     </Perch>
   </Piece>
   </Reel>

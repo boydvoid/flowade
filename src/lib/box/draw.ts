@@ -3,7 +3,9 @@
 // screen, each into a canvas of its own. Loaded when the first one shows (components/box.tsx).
 // Under what ⌘K finds it is larger, and grows down from its head (components/panels/jump.tsx).
 import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "three";
+import type { Character } from "@shared/characters";
 import type { Feel, Mood } from "./feel";
+import { EMPTY, headFor, ROUND, type Head } from "./heads";
 import { BOTTOM, HITS, shader, SIDE, TOP, VOICE } from "./shader";
 import { FLOW, LEAST, SHAPES } from "./shapes";
 
@@ -41,8 +43,8 @@ const POSES: Record<Mood | "ready" | "type" | "away", Pose> = {
 
 type Form = keyof typeof SHAPES;
 /** Its eyes in a shape, from where they are on its own head: over, up, further apart and larger. */
-function eyesOf(form: Form | null): [number, number, number, number] {
-  if (!form) return [0, 0, 0, 0];
+function eyesOf(form: Form | null, own: Head["eyes"]): [number, number, number, number] {
+  if (!form) return [0, ...own];
   const { eyes, face } = SHAPES[form];
   return [eyes[0], eyes[1] - 3, eyes[2] - 9.6, eyes[3] - (face === 1 ? 7.4 : 8.2)];
 }
@@ -50,7 +52,7 @@ function eyesOf(form: Form | null): [number, number, number, number] {
 const TUCKED = 16;
 const moveOf = (form: Form | null, t: number) => ({ x: 0, y: 0, lean: 0, ...(form && SHAPES[form].move(t)) });
 /** How much narrower a shape's foot is than the head's. */
-const tightOf = (form: Form | null) => (form ? (SHAPES[form].tight ?? 5) : 0);
+const tightOf = (form: Form | null, own: number) => (form ? (SHAPES[form].tight ?? 5) : own);
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const between = (least: number, value: number, most: number) => max(least, min(value, most));
@@ -78,7 +80,7 @@ class Spring {
 }
 
 /** One on screen: the box, the canvas behind it, and what happens to it. With `down` it grows down, and its head comes up from inside as it opens. */
-export type Drawn = { box: HTMLElement; canvas: HTMLCanvasElement; feel: Feel; down?: boolean };
+export type Drawn = { box: HTMLElement; canvas: HTMLCanvasElement; feel: Feel; down?: boolean; /** Whose head it has. Without one it is round. */ who?: Character | null };
 const fresh = (tall: number, down: boolean) => ({
   own: (made++ % 7) * 1.9,
   was: null as keyof typeof POSES | null,
@@ -93,6 +95,10 @@ const fresh = (tall: number, down: boolean) => ({
   morphAt: -9,
   before: -9,
   dripped: 0,
+  /** The head of its agent, that of the one before, and since when. */
+  who: null as Head | null,
+  whoWas: ROUND,
+  metAt: -9,
   tone: new Spring(0, 120, 20),
   toned: [0, 0, 0] as [number, number, number],
   /** Its size and colors changed since it was last drawn. */
@@ -135,6 +141,11 @@ const set = {
   uMorph: { value: 1 },
   uBall: { value: 0 },
   uTight: { value: 0 },
+  uWas: { value: EMPTY },
+  uWho: { value: EMPTY },
+  uIs: { value: new Vector2() },
+  uSink: { value: new Vector2() },
+  uMeet: { value: 1 },
   uReach: { value: 0 },
   uDeep: { value: 0 },
   uEyes: { value: new Vector4() },
@@ -206,7 +217,7 @@ const winkOf = (it: State, now: number) => (now + it.own * 3) % 4.3;
 
 /** How many frames a second it needs now. None when it would look the same. */
 function paceOf({ feel, down, box }: Drawn, it: State, mood: keyof typeof POSES, now: number): number {
-  const recent = mood !== it.was || it.sized || now - max(it.moodAt, it.morphAt, it.wornAt, feel.typedAt, feel.sentAt, feel.sees?.at ?? -99) < 1.5;
+  const recent = mood !== it.was || it.sized || now - max(it.moodAt, it.morphAt, it.metAt, it.wornAt, feel.typedAt, feel.sentAt, feel.sees?.at ?? -99) < 1.5;
   if (recent || feel.push || mood === "type" || mood === "listen" || mood === "finish") return QUICK;
   if (!down && box.offsetHeight !== Math.round(it.tall.at)) return QUICK;
   if (mood === "sleep" || still.matches) return 0;
@@ -233,6 +244,13 @@ function draw(one: Drawn, it: State, now: number): number {
   if (it.tucked !== !!feel.tucked) {
     it.tucked = !!feel.tucked;
     it.sized = true;
+  }
+  // When it is another agent's from now on, one head melts into the other.
+  const head = headFor(one.who);
+  if (head !== it.who) {
+    it.whoWas = it.who ?? head;
+    it.metAt = it.who ? now : -9;
+    it.who = head;
   }
   const pace = paceOf(one, it, mood, now);
   // A little early is on time, since a screen's frames don't come exactly.
@@ -307,8 +325,16 @@ function paint({ box: el, canvas, feel, down }: Drawn, it: State, now: number, m
   // It goes from where the last one was.
   const [leaves, comes] = [moveOf(it.from, (now - it.before) * live), moveOf(it.to, (now - it.morphAt) * live)];
   const moved = (way: "x" | "y" | "lean") => leaves[way] + (comes[way] - leaves[way]) * morph;
-  const [eyesWere, eyesWill] = [eyesOf(it.from), eyesOf(it.to)];
-  const eyeAt = (i: 0 | 1 | 2 | 3) => eyesWere[i] + (eyesWill[i] - eyesWere[i]) * morph;
+  const { whoWas: before } = it;
+  const who = it.who ?? ROUND;
+  const met = live ? between(0, (now - it.metAt) / FLOW, 1) : 1;
+  const meet = met * met * (3 - 2 * met);
+  const meeting = (was: number, is: number) => was + (is - was) * meet;
+  const own: Head["eyes"] = [meeting(before.eyes[0], who.eyes[0]), meeting(before.eyes[1], who.eyes[1]), meeting(before.eyes[2], who.eyes[2])];
+  const [eyesWere, eyesWill] = [eyesOf(it.from, own), eyesOf(it.to, own)];
+  // One that is high up comes down to the box while the headphones are on.
+  const sunk = it.to ? 0 : meeting(before.sink, who.sink) * between(0, it.ear.at, 1);
+  const eyeAt = (i: 0 | 1 | 2 | 3) => eyesWere[i] + (eyesWill[i] - eyesWere[i]) * morph - (i === 1 ? sunk : 0);
   // Each drop of paint makes a ring in the box, when it is back at the edge.
   const drip = Math.floor((now + it.own) * 0.8 + 0.08);
   if (it.to === "paint" && gone === 1 && drip !== it.dripped && live) feel.hits.push({ x: x + 28, y: 4, at: now, push: 0.9 });
@@ -360,7 +386,13 @@ function paint({ box: el, canvas, feel, down }: Drawn, it: State, now: number, m
   set.uMorph.value = morph;
   set.uBall.value = gone < 1 ? 0.75 * sin(gone * PI) : 0;
   // It flows into the box as the head does, a little tighter, so its shape can still be read.
-  set.uTight.value = tightOf(it.from) * (1 - morph) + tightOf(it.to) * morph;
+  const tight = meeting(before.tight, who.tight);
+  set.uTight.value = tightOf(it.from, tight) * (1 - morph) + tightOf(it.to, tight) * morph;
+  set.uWas.value = before.map;
+  set.uWho.value = who.map;
+  set.uIs.value.set(before.is, who.is);
+  set.uSink.value.set(before.sink, who.sink);
+  set.uMeet.value = meet;
   // Its eyes lean with it.
   set.uEyes.value.set(eyeAt(0) - eyeAt(1) * lean, eyeAt(1), eyeAt(2), eyeAt(3));
   set.uEar.value = between(0, it.ear.to(pose.ear ?? 0, dt), 1.15);
@@ -394,7 +426,7 @@ function paint({ box: el, canvas, feel, down }: Drawn, it: State, now: number, m
   set.uReach.value = out + 36;
   set.uDeep.value = waves + 18;
   // Nothing is drawn higher than this over the box.
-  const head = set.uHead.value.y + (it.from || it.to ? 62 : 5) + (set.uEar.value > 0.02 ? 12 : 0);
+  const head = set.uHead.value.y + (it.from || it.to ? 62 : who.is || before.is ? 34 : 5) + (set.uEar.value > 0.02 ? 12 : 0);
   const drop = set.uDrop.value;
   const high = max(out + max(0, set.uPuff.value.y) + tall - h, head, drop.z ? drop.z * drop.w - drop.y : 0) + 22;
   const cut = Math.floor(max(0, TOP - high) * scale);

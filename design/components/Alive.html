@@ -2,6 +2,7 @@
      your voice runs along its edge. Its body is drawn in three/box.js. Use it in place of Write, without a Blob or Doing beside it.
      is: rest, listen, finish (the last words of what you said), ask, done, failed, or blocked when macOS doesn't allow the microphone.
      While it works its head is what it does, as in Blob: think, read, search, layout, draw, paint, run, web or team, or work when that isn't known. It melts from one to the next when data-is changes. doing says it in a few words beside its head, and data-doing changes that.
+     agent is whose head it has, and body and top pick another, all as in Face. Without them it is the round one. It melts from one to the next when they change on it. The Face in it is only there to be read. What it turns into while it works is the same for all.
      It has the color of the theme's cards, and its eyes and send button have the accent. kind: bold is all in the accent. hint is what it says while empty. What it looks at goes in the with slot.
      In a design, says is what the microphone hears, and types is what it types by itself, over and over, with | between messages.
      Sending gives a "say" event with the text in detail. el.alive has type, erase, speak, finish and send, for a page that plays something. -->
@@ -27,6 +28,9 @@
     --edge: transparent;
     --go: var(--on-accent);
     --on-go: var(--accent);
+  }
+  .alive[data-agent] {
+    margin-top: 54px;
   }
   .alive[data-is="listen"] {
     margin-top: 62px;
@@ -54,6 +58,10 @@
   }
   .alive:is([data-is="listen"], [data-is="finish"]) > .alive-doing {
     display: none;
+  }
+  .alive > .face {
+    position: absolute;
+    visibility: hidden;
   }
   .alive > canvas {
     position: absolute;
@@ -221,8 +229,8 @@
   }
 </style>
 
-<div class="alive {kind}" data-is="{is|rest}" data-says="{says}" data-types="{types}" data-doing="{doing}">
-  <canvas aria-hidden="true"></canvas>
+<div class="alive {kind}" data-agent="{agent}" data-body="{body}" data-top="{top}" data-is="{is|rest}" data-says="{says}" data-types="{types}" data-doing="{doing}">
+  <canvas aria-hidden="true"></canvas><Face agent="{agent}" body="{body}" top="{top}" />
   <p class="alive-doing" role="status"></p>
   <div class="alive-on">
     <div class="alive-with"><slot name="with"></slot></div>
@@ -450,6 +458,9 @@ for (const el of document.querySelectorAll(".alive")) {
 </script>
 
 <examples>
+  <example name="Claude" width="580"><Alive agent="claude" hint="Ask for a change, or anything" /></example>
+  <example name="Codex" width="580"><Alive agent="codex" hint="Ask for a change, or anything" /></example>
+  <example name="Antigravity" width="580"><Alive agent="antigravity" hint="Ask for a change, or anything" /></example>
   <example name="Resting" width="580"><Alive hint="Ask for a change, or anything" /></example>
   <example name="While you type" width="580"><Alive types="Make the gap between the two groups a little wider.|Now check it in dark." hint="Ask for a change, or anything" /></example>
   <example name="Listening" width="580"><Alive is="listen" time="0:07">Make the gap between the two groups a little wider, then <i>check it</i></Alive></example>

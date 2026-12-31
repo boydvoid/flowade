@@ -21,7 +21,7 @@ export function AgentChips({ projectId, canvasId, room = "all" }: { projectId: s
     const name = `${one.says} · ${one.where}`;
     return (
       <button key={one.id} type="button" data-agent-tone title={`${name}. Go there`} aria-label={`${name}. Go there`} onClick={go} style={{ "--agent": toneOf(one.is, one.hue) } as React.CSSProperties} className="agent-chip">
-        <StatusMark status={one.status} />
+        <StatusMark status={one.status} agent={one.agent} />
         {!short && (
           <>
             <strong>{one.says}</strong>

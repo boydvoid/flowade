@@ -9,7 +9,7 @@ import { emptyOf, inSight, placeOf, TOOLS, usePlaces, type Piece, type Place, ty
 import type { SectionId } from "./sections";
 import { useTerminals, type TerminalTab } from "./terminals";
 
-export type SettingsTab = "appearance" | "providers" | "skills" | "device" | "sync" | "artifacts" | "external" | "file" | `project:${string}`;
+export type SettingsTab = "appearance" | "agents" | "providers" | "skills" | "device" | "sync" | "artifacts" | "external" | "file" | `project:${string}`;
 
 export type PanelContent =
   | { kind: "inbox" }

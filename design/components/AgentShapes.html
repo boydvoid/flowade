@@ -1,0 +1,223 @@
+<!-- The page "Agents" of ModesSettings: the character of each agent. One is picked on the left, and its body and what is on top of it on the right.
+     It applies at once, everywhere that agent shows: every Face and Alive in the window. An agent FlowADE doesn't know gets a free one, and can be given another here too.
+     at is the agent it begins with. It sends "pick-character" with { agent, body, top }, or without body and top when it goes back to its own. el.shapes.wear(characters) shows what was picked, by agent. -->
+<style>
+  .agent-shapes {
+    container-type: inline-size;
+    line-height: 1.5;
+  }
+  .agent-shapes > .both {
+    display: grid;
+    grid-template-columns: 212px minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+  .agent-shapes h2 {
+    margin: 0 0 6px;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .agent-shapes .agents > h2 {
+    padding: 0 10px;
+  }
+  .agent-shapes .agents > h2 ~ h2 {
+    margin-top: 18px;
+  }
+  .agent-shapes .agents > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    color: var(--ink);
+  }
+  .agent-shapes .agents > button:hover {
+    background: var(--fill);
+  }
+  .agent-shapes .agents > button[aria-current] {
+    background: var(--fill-strong);
+    font-weight: 550;
+  }
+  .agent-shapes .agents > button > span:not(.face) {
+    flex: 1;
+  }
+  .agent-shapes .agents small {
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .agent-shapes .agents .face > svg,
+  .agent-shapes .picks .face > svg {
+    color: var(--ink);
+  }
+  .agent-shapes .shown {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    margin-bottom: 24px;
+    padding: 22px 26px;
+    border-radius: 14px;
+    background: var(--lifted);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .agent-shapes .shown > .face,
+  .agent-shapes .shown > .face > svg {
+    width: 104px;
+    height: 104px;
+  }
+  .agent-shapes .shown > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .agent-shapes .shown strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .agent-shapes .states {
+    display: flex;
+    gap: 12px;
+    margin: 8px 0 14px;
+  }
+  .agent-shapes .states .face,
+  .agent-shapes .states .face > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .agent-shapes .do {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .agent-shapes .same {
+    margin: 0 0 18px;
+    color: var(--warn);
+  }
+  .agent-shapes [hidden] {
+    display: none !important;
+  }
+  .agent-shapes .picks {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .agent-shapes .picks > button {
+    display: grid;
+    place-items: center;
+    height: 58px;
+    border-radius: 10px;
+    background: var(--fill);
+  }
+  .agent-shapes .picks > button:hover {
+    background: var(--fill-strong);
+  }
+  .agent-shapes .picks > button[aria-pressed="true"] {
+    background: var(--lifted);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .agent-shapes .picks .face,
+  .agent-shapes .picks .face > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .agent-shapes .picks .face-eyes {
+    animation: none;
+  }
+  @container (width < 620px) {
+    .agent-shapes > .both {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<div class="agent-shapes" data-at="{at|claude}">
+  <Heading title="Agents">Each agent has its own character, so you see whose thread it is. Give any of them another.</Heading>
+  <div class="both">
+    <div class="agents" role="group" aria-label="Agents"><h2>On this Mac</h2><button data-agent="claude" data-body="sun" data-top="none"><Face agent="claude" is="done" /><span>Claude Code</span><small></small></button><button data-agent="codex" data-body="block" data-top="antenna"><Face agent="codex" is="done" /><span>Codex</span><small></small></button><button data-agent="antigravity" data-body="ball" data-top="none"><Face agent="antigravity" is="done" /><span>Antigravity</span><small></small></button><h2>Not installed</h2><button data-agent="gemini" data-body="dome" data-top="feelers"><Face agent="gemini" is="done" /><span>Gemini CLI</span><small></small></button><button data-agent="opencode" data-body="hex" data-top="sprout"><Face agent="opencode" is="done" /><span>OpenCode</span><small></small></button><button data-agent="cursor" data-body="hill" data-top="none"><Face agent="cursor" is="done" /><span>Cursor</span><small></small></button><button data-agent="copilot" data-body="cup" data-top="hat"><Face agent="copilot" is="done" /><span>GitHub Copilot</span><small></small></button><button data-agent="qwen" data-body="ghost" data-top="bunny"><Face agent="qwen" is="done" /><span>Qwen Code</span><small></small></button><button data-agent="goose" data-body="pear" data-top="flame"><Face agent="goose" is="done" /><span>Goose</span><small></small></button><button data-agent="pi" data-body="clover" data-top="crown"><Face agent="pi" is="done" /><span>pi</span><small></small></button></div>
+    <div>
+      <div class="shown"><Face is="working" /><div><strong></strong><div class="states"><Face is="working" /><Face is="needs-you" /><Face is="done" /><Face is="failed" /><Face is="idle" /></div><div class="do"><span data-does="surprise"><Button>Surprise me</Button></span><span data-does="own"><Button>Use its own</Button></span></div></div></div>
+      <p class="same" role="status" hidden></p>
+      <h2>Body</h2>
+      <div class="picks" role="group" aria-label="Body"><button data-pick="body" data-is="dome" title="Dome" aria-label="Dome"><Face body="dome" top="none" is="working" /></button><button data-pick="body" data-is="block" title="Block" aria-label="Block"><Face body="block" top="none" is="working" /></button><button data-pick="body" data-is="ball" title="Ball" aria-label="Ball"><Face body="ball" top="none" is="working" /></button><button data-pick="body" data-is="sun" title="Sun" aria-label="Sun"><Face body="sun" top="none" is="working" /></button><button data-pick="body" data-is="pear" title="Pear" aria-label="Pear"><Face body="pear" top="none" is="working" /></button><button data-pick="body" data-is="gem" title="Gem" aria-label="Gem"><Face body="gem" top="none" is="working" /></button><button data-pick="body" data-is="hex" title="Hex" aria-label="Hex"><Face body="hex" top="none" is="working" /></button><button data-pick="body" data-is="ghost" title="Ghost" aria-label="Ghost"><Face body="ghost" top="none" is="working" /></button><button data-pick="body" data-is="clover" title="Clover" aria-label="Clover"><Face body="clover" top="none" is="working" /></button><button data-pick="body" data-is="cup" title="Cup" aria-label="Cup"><Face body="cup" top="none" is="working" /></button><button data-pick="body" data-is="saucer" title="Saucer" aria-label="Saucer"><Face body="saucer" top="none" is="working" /></button><button data-pick="body" data-is="hill" title="Hill" aria-label="Hill"><Face body="hill" top="none" is="working" /></button></div>
+      <h2>On top</h2>
+      <div class="picks" role="group" aria-label="On top"><button data-pick="top" data-is="none" title="Nothing" aria-label="Nothing"><Face body="dome" top="none" is="working" /></button><button data-pick="top" data-is="antenna" title="Antenna" aria-label="Antenna"><Face body="dome" top="antenna" is="working" /></button><button data-pick="top" data-is="feelers" title="Feelers" aria-label="Feelers"><Face body="dome" top="feelers" is="working" /></button><button data-pick="top" data-is="cat" title="Cat ears" aria-label="Cat ears"><Face body="dome" top="cat" is="working" /></button><button data-pick="top" data-is="bear" title="Bear ears" aria-label="Bear ears"><Face body="dome" top="bear" is="working" /></button><button data-pick="top" data-is="bunny" title="Bunny ears" aria-label="Bunny ears"><Face body="dome" top="bunny" is="working" /></button><button data-pick="top" data-is="horns" title="Horns" aria-label="Horns"><Face body="dome" top="horns" is="working" /></button><button data-pick="top" data-is="sprout" title="Sprout" aria-label="Sprout"><Face body="dome" top="sprout" is="working" /></button><button data-pick="top" data-is="crown" title="Crown" aria-label="Crown"><Face body="dome" top="crown" is="working" /></button><button data-pick="top" data-is="flame" title="Flame" aria-label="Flame"><Face body="dome" top="flame" is="working" /></button><button data-pick="top" data-is="halo" title="Halo" aria-label="Halo"><Face body="dome" top="halo" is="working" /></button><button data-pick="top" data-is="hat" title="Hat" aria-label="Hat"><Face body="dome" top="hat" is="working" /></button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".agent-shapes")) {
+  const frame = el.closest(".modes-window") ?? el;
+  const one = (what) => el.querySelector(what);
+  const every = (what) => [...el.querySelectorAll(what)];
+  const agents = every(".agents > button");
+  const nameOf = (button) => button.querySelector(":scope > span:not(.face)").textContent;
+  let at = el.dataset.at;
+  /** What the person picked, by agent. */
+  let picked = {};
+  const its = (agent) => picked[agent] ?? agents.find((button) => button.dataset.agent === agent).dataset;
+  const same = (a, b) => a.body === b.body && a.top === b.top;
+  const put = (of, { body, top }) => Object.assign(of.dataset, { body, top });
+
+  const show = () => {
+    const now = its(at);
+    for (const button of agents) {
+      const { agent } = button.dataset;
+      put(button.querySelector(".face"), its(agent));
+      button.toggleAttribute("aria-current", agent === at);
+      button.querySelector("small").textContent = picked[agent] ? "Yours" : "";
+    }
+    // Everywhere else in the window that the agent shows.
+    for (const of of frame.querySelectorAll(".face[data-agent], .alive[data-agent]")) {
+      if (el.contains(of)) continue;
+      const mine = picked[of.dataset.agent.toLowerCase()];
+      if (mine) put(of, mine);
+      else delete of.dataset.body, delete of.dataset.top;
+    }
+    one(".shown strong").textContent = nameOf(agents.find((button) => button.dataset.agent === at));
+    every(".shown .face").forEach((face) => put(face, now));
+    every("[data-pick]").forEach((button) => {
+      const { pick, is } = button.dataset;
+      // Each choice is shown on the character as it is now.
+      put(button.querySelector(".face"), { body: now.body, top: now.top, [pick]: is });
+      button.setAttribute("aria-pressed", String(now[pick] === is));
+    });
+    one('[data-does="own"]').hidden = !picked[at];
+    const other = agents.find((button) => button.dataset.agent !== at && same(its(button.dataset.agent), now));
+    one(".same").hidden = !other;
+    if (other) one(".same").textContent = `${nameOf(other)} looks like this too, so you can’t tell them apart.`;
+  };
+  const pick = (character) => {
+    if (character && !same(character, agents.find((button) => button.dataset.agent === at).dataset)) picked[at] = character;
+    else delete picked[at];
+    show();
+    el.dispatchEvent(new CustomEvent("pick-character", { bubbles: true, detail: { agent: at, ...picked[at] } }));
+  };
+  el.shapes = { wear: (characters) => ((picked = { ...characters }), show()) };
+
+  el.addEventListener("click", ({ target }) => {
+    const agent = target.closest(".agents > button");
+    const choice = target.closest("[data-pick]");
+    const does = target.closest("[data-does]")?.dataset.does;
+    if (agent) return (at = agent.dataset.agent), show();
+    const { body, top } = its(at);
+    if (choice) return pick({ body, top, [choice.dataset.pick]: choice.dataset.is });
+    if (does === "own") return pick(null);
+    if (does !== "surprise") return;
+    // One that nobody has.
+    const all = (kind) => every(`[data-pick="${kind}"]`).map((button) => button.dataset.is);
+    const free = all("body").flatMap((body) => all("top").map((top) => ({ body, top }))).filter((one) => !agents.some((button) => same(its(button.dataset.agent), one)));
+    pick(free[Math.floor(Math.random() * free.length)]);
+  });
+  show();
+}
+</script>
+
+<examples>
+  <example name="An agent with its own" width="820"><AgentShapes at="claude" /></example>
+  <example name="Another agent" width="820"><AgentShapes at="copilot" /></example>
+</examples>

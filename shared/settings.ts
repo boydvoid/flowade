@@ -1,6 +1,7 @@
 // The settings, as they are in settings.json (host/src/settings.ts). The host checks the file with
 // this, and the window what the host sends. What isn't known here is kept in the file as it is.
 import { z } from "zod";
+import { Character } from "./characters";
 import { AgentSwitches } from "./extensions";
 
 /** FlowADE's themes, by their names in src/styles/themes.css. The first is the default. */
@@ -78,12 +79,14 @@ export const Settings = z.looseObject({
   externalAccess: Access.prefault({}),
   /** Skills and hooks that were switched on or off, by the agent. The agents' own files don't change. */
   agents: AgentSwitches.default({}),
+  /** The characters the person picked, by the agent. The others have their own. */
+  characters: z.record(z.string(), Character).default({}),
   /** By the project's name, and what is switched only there by its folder. */
   projects: z.record(z.string(), ProjectLook).default({}),
 });
 export type Settings = z.infer<typeof Settings>;
 
-/** Some settings, each with its new value. A project with null goes back to what every project has. */
+/** Some settings, each with its new value. A project with null goes back to what every project has, and an agent's character to its own. */
 export const SettingsPatch = z.object({
   appearance: z.record(z.string(), z.unknown()).optional(),
   editor: z.record(z.string(), z.unknown()).optional(),
@@ -92,9 +95,15 @@ export const SettingsPatch = z.object({
   artifacts: z.record(z.string(), z.unknown()).optional(),
   externalAccess: z.record(z.string(), z.unknown()).optional(),
   agents: AgentSwitches.optional(),
+  characters: z.record(z.string(), Character.nullable()).optional(),
   projects: z.record(z.string(), ProjectLook.nullable()).optional(),
 });
 export type SettingsPatch = z.infer<typeof SettingsPatch>;
+
+/** The characters with some changed. One with null is the agent's own again. */
+export function withCharacters(now: Settings["characters"], patch: SettingsPatch["characters"]): Settings["characters"] {
+  return Object.fromEntries(Object.entries({ ...now, ...patch }).flatMap(([agent, one]) => (one ? [[agent, one]] : [])));
+}
 
 /** Reads the text of the file. What is wrong with it is said so the person can put it right. */
 export function readSettings(text: string): { settings: Settings; error: null } | { settings: null; error: string } {

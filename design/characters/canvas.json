@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "39c29903-84e5-4e7c-8bfa-ac650ef4f23e",
+  "name": "Characters",
+  "frames": [
+    {
+      "id": "pages/Meet.html",
+      "name": "1. The three",
+      "file": "pages/Meet.html",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "id": "pages/Kit.html",
+      "name": "2. All 144",
+      "file": "pages/Kit.html",
+      "x": 1560,
+      "y": 0,
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "id": "pages/Settings.html",
+      "name": "3. In Settings",
+      "file": "pages/Settings.html",
+      "x": 3120,
+      "y": 0,
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "id": "pages/TheBox.html",
+      "name": "4. The box you write in",
+      "file": "pages/TheBox.html",
+      "x": 0,
+      "y": 1200,
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "id": "pages/Window.html",
+      "name": "5. In the window",
+      "file": "pages/Window.html",
+      "x": 1560,
+      "y": 1200,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/OnTheBoard.html",
+      "name": "6. On the board",
+      "file": "pages/OnTheBoard.html",
+      "x": 3120,
+      "y": 1200,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "pages/Dark.html",
+      "name": "7. In dark",
+      "file": "pages/Dark.html",
+      "x": 0,
+      "y": 2400,
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

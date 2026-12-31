@@ -1,0 +1,36 @@
+<!doctype html>
+<html data-theme="pure">
+<title>4. The box you write in</title>
+<!-- The box is the agent, so it has that agent's head. The last one goes from one agent to the next, as when you pick another. -->
+<style>
+  body { margin: 0; background: var(--surface); color: var(--ink); font: var(--text-size) / 1.5 var(--font); }
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 56px; box-sizing: border-box; min-height: 100vh; padding: 28px 48px; align-content: space-between; }
+  .boxes > section { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .boxes p { margin: 0; color: var(--ink-2); }
+  .boxes b { display: block; color: var(--ink); font-weight: 600; }
+</style>
+
+<main class="boxes">
+  <section><p><b>Claude</b>The sun comes up over the edge.</p><Alive agent="claude" hint="Ask for a change, or anything" /></section>
+  <section><p><b>Codex</b>A robot, with its antenna up.</p><Alive agent="codex" hint="Ask for a change, or anything" /></section>
+  <section><p><b>Antigravity</b>A ball that only just holds on to the box.</p><Alive agent="antigravity" hint="Ask for a change, or anything" /></section>
+  <section><p><b>Cursor</b>A hill.</p><Alive agent="cursor" hint="Ask for a change, or anything" /></section>
+  <section><p><b>Zed</b>A block with cat ears.</p><Alive agent="zed" hint="Ask for a change, or anything" /></section>
+  <section><p><b>OpenCode</b>With a sprout.</p><Alive agent="opencode" hint="Ask for a change, or anything" /></section>
+  <section><p><b>Listening</b>What it wears goes in, so the headphones fit.</p><Alive agent="codex" is="listen" time="0:07">Make the gap a little wider</Alive></section>
+  <section class="next"><p><b>Picking another agent</b>One melts into the next.</p><Alive agent="claude" hint="Ask for a change, or anything" /></section>
+</main>
+
+<script>
+  const AGENTS = { claude: ["Claude", " Opus 5.6"], codex: ["Codex", " GPT-5.6"], antigravity: ["Antigravity", " Gemini Pro"], cursor: ["Cursor", " Auto"], zed: ["Zed", " Auto"], opencode: ["OpenCode", " Auto"] };
+  const become = (box, agent) => {
+    const provider = box.querySelector('[title="Provider and model"] b');
+    box.dataset.agent = agent;
+    [provider.textContent, provider.nextSibling.textContent] = AGENTS[agent];
+  };
+  for (const box of document.querySelectorAll(".alive")) become(box, box.dataset.agent);
+  const names = Object.keys(AGENTS);
+  let at = 0;
+  setInterval(() => become(document.querySelector(".next .alive"), names[++at % names.length]), 2200);
+</script>
+</html>

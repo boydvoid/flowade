@@ -7,6 +7,8 @@ import { THEMES } from "@/lib/appearance";
 import { chromiumVersion } from "@/lib/native";
 import { useSettings } from "@/lib/settings";
 import { useApp, type SettingsTab } from "@/lib/store";
+import { AgentIcon } from "@/components/agent-icon";
+import { AgentsPage } from "./agents-page";
 import { AppearancePage } from "./appearance-page";
 import { ArtifactsPage } from "./artifacts-page";
 import { ExternalPage } from "./external-page";
@@ -17,6 +19,7 @@ import { SkillsPage } from "./skills-page";
 
 const tabs: { id: SettingsTab; label: string; icon: LucideIcon }[] = [
   { id: "appearance", label: "Appearance", icon: SunMoon },
+  { id: "agents", label: "Agents", icon: AgentIcon },
   { id: "providers", label: "Providers", icon: Plug },
   { id: "skills", label: "Skills and hooks", icon: Sparkles },
   { id: "artifacts", label: "Artifacts", icon: Palette },
@@ -75,6 +78,8 @@ export function Settings({ tab }: { tab: SettingsTab }) {
               <ProvidersPage />
             ) : tab === "appearance" ? (
               <AppearancePage />
+            ) : tab === "agents" ? (
+              <AgentsPage />
             ) : tab === "skills" ? (
               <SkillsPage />
             ) : tab === "artifacts" ? (
