@@ -692,7 +692,7 @@
       <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" is="working" />Checkout on small screens</Row><Row detail="Claude Opus 5.6" time="3h"><Face slot="mark" is="done" />Show what is in stock</Row><Row detail="Claude Opus 5.6" time="1d"><Face slot="mark" is="done" />Receipt emails</Row></ProjectGroup>
       <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row detail="Codex GPT-5.6" time="1h" state="strong"><Face slot="mark" is="needs-you" />Sync over cellular</Row><Row detail="Claude Sonnet 5.6" time="3d"><Face slot="mark" is="done" />Offline maps</Row></ProjectGroup>
     </div>
-    <footer><IconButton icon="folder-plus" title="Add a project" /><IconButton icon="inbox" title="Inbox, from every project" /><IconButton icon="settings" does="settings" title="Settings (⌘,)" /></footer>
+    <footer><IconButton icon="folder-plus" title="Add a project" /><IconButton icon="component" does="skills" title="Skills and hooks" /><IconButton icon="inbox" title="Inbox, from every project" /><IconButton icon="settings" does="settings" title="Settings (⌘,)" /></footer>
   </nav>
   <div class="modes" role="tablist" aria-label="Modes">
     <span class="show-list"><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="show" title="Show the sidebar (⌘B)" /></span>
@@ -918,6 +918,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
       return show();
     }
     if (does === "menu") return openSettings(its.dataset.project);
+    if (does === "skills") return openSettings("skills");
     if (does === "settings") return inSettings ? go(project().mode) : openSettings("look");
     if (does === "new") {
       enter(its.dataset.project);
