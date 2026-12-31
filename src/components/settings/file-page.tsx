@@ -41,7 +41,7 @@ export function FilePage() {
           <p className="m-0 leading-[1.5] text-ink-2">Every setting is in this file. Change it here or in any editor, and FlowADE follows as soon as it is saved. Sign-ins are never in it.</p>
         </div>
         {file && !file.isNew && (
-          <Button icon={FolderOpen} onClick={() => void invoke("reveal", { path: file.path }).catch((failure) => toast(String(failure)))}>
+          <Button icon={FolderOpen} onClick={() => void invoke("reveal", { path: file.path }).catch((failure: Error) => toast(failure.message))}>
             Show in Finder
           </Button>
         )}
@@ -69,7 +69,7 @@ export function FilePage() {
             onClick={() => {
               setText(null);
               setFailed(null);
-              if (file?.error) void repairSettings().catch((failure) => toast(String(failure)));
+              if (file?.error) void repairSettings().catch((failure: Error) => toast(failure.message));
             }}
           >
             Put back what worked

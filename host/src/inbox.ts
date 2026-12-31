@@ -82,7 +82,7 @@ export class Inbox {
         mono: false,
         data: { itemId: attention.itemId, questions: JSON.stringify(attention.questions) },
       });
-    } else if (attention?.kind === "question") {
+    } else if (attention?.kind === "question" || attention?.kind === "trust") {
       this.post(waitingKey, {
         source,
         projectId: thread.projectId,
@@ -90,7 +90,7 @@ export class Inbox {
         title: thread.title,
         detail: attention.text,
         mono: false,
-        data: {},
+        data: attention.kind === "trust" ? { trustId: attention.itemId } : {},
       });
     } else {
       this.resolve(waitingKey);

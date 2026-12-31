@@ -1822,6 +1822,46 @@
       "height": 220,
       "file": "ShownPage.html",
       "folderId": "notes"
+    },
+    {
+      "id": "SkillMenu.html",
+      "name": "SkillMenu",
+      "x": 0,
+      "y": 46506,
+      "width": 784,
+      "height": 964,
+      "file": "SkillMenu.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "HookLine.html",
+      "name": "HookLine",
+      "x": 904,
+      "y": 46506,
+      "width": 624,
+      "height": 381,
+      "file": "HookLine.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "TrustHooks.html",
+      "name": "TrustHooks",
+      "x": 1648,
+      "y": 46506,
+      "width": 784,
+      "height": 1056,
+      "file": "TrustHooks.html",
+      "folderId": "chat"
+    },
+    {
+      "id": "SkillsSettings.html",
+      "name": "SkillsSettings",
+      "x": 0,
+      "y": 47682,
+      "width": 944,
+      "height": 3043,
+      "file": "SkillsSettings.html",
+      "folderId": "settings"
     }
   ],
   "folders": [

@@ -16,14 +16,19 @@ import {
   type PermissionUpdate,
   type Query,
   type SDKControlGetContextUsageResponse,
+  type SDKHookResponseMessage,
   type SDKMessage,
   type SDKUserMessage,
   type SessionMessage,
+  type Settings,
+  type SlashCommand,
 } from "@anthropic-ai/claude-agent-sdk";
+import { ALL_HOOKS, type Extensions, type ExtensionSource, type Hook, type Skill, type Switches } from "../../../shared/extensions";
 import type { Attachment, Decision, Effort, FileDiff, FoundSession, Item, ItemOf, Mode, Model, NoticeKind, ThreadContext } from "../../../shared/protocol";
 import { fromStrings, lineOf, tail } from "./diff";
 import { designsWritten } from "../design/touched";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
+import { hookItem } from "./hooks";
 import { THREAD_INSTRUCTIONS } from "./instructions";
 import { safetyReason } from "./safety";
 import { settled, SKIPPED, type QuestionItem } from "./questions";
@@ -182,6 +187,8 @@ export function describeTool(
     case "Task":
     case "Agent":
       return { kind: "task", title: "Started an agent", target: str(input.description) || null };
+    case "Skill":
+      return { kind: "other", title: "Used the skill", target: str(input.skill) || null };
     case ASK_TOOL:
       // Only in a session's history: a live one shows the question itself.
       return { kind: "other", title: "Asked", target: questionItem("", input)?.questions[0]?.question ?? null };
@@ -251,8 +258,77 @@ export function problemFor(
   }
 }
 
-/** A message with images: each image as a base64 block, then the text. */
-export function userContent(text: string, images: Attachment[]) {
+/** Hooks that run once the thing is done, so there is nothing left for them to block. */
+const TOO_LATE = new Set([
+  "PostToolUse",
+  "PostToolUseFailure",
+  "PostCompact",
+  "SessionStart",
+  "SessionEnd",
+  "Setup",
+  "SubagentStart",
+  "StopFailure",
+  "Notification",
+]);
+
+/** What a hook printed, when it is the JSON Claude Code reads. Anything else is plain text. */
+function hookOutput(stdout: string): Record<string, unknown> | null {
+  if (!stdout.trim().startsWith("{")) return null;
+  try {
+    return JSON.parse(stdout) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/** What a hook's run comes down to in the thread. Null for one that changed nothing and has nothing to say. */
+export function hookResult(message: SDKHookResponseMessage): ItemOf<"hook"> | null {
+  const { hook_event: event, exit_code: code } = message;
+  // Claude Code doesn't say which command ran.
+  const item = (outcome: ItemOf<"hook">["outcome"], text: string) => hookItem("Claude", { id: `hook:${message.hook_id}`, outcome, event, command: null, text });
+  const late = TOO_LATE.has(event);
+  if (message.outcome === "cancelled") return null;
+  if (code === 2 && !late) return item("blocked", message.stderr);
+  if (code === 2 && message.stderr.trim()) return item("message", message.stderr);
+  if (message.outcome === "error") return item("failed", message.stderr.trim() || (code === undefined ? "" : `Exit code ${code}`));
+
+  const output = hookOutput(message.stdout);
+  if (!output) return null;
+  const said = str(output.systemMessage);
+  const specific = (output.hookSpecificOutput ?? {}) as { permissionDecision?: unknown; permissionDecisionReason?: unknown; decision?: { behavior?: unknown; message?: unknown } };
+  if (output.continue === false) {
+    const reason = str(output.stopReason) || said;
+    // As a turn ends this lets it end, so it holds nothing back.
+    if (event !== "Stop" && event !== "SubagentStop") return item("blocked", reason);
+    return reason ? item("message", reason) : null;
+  }
+  if (specific.permissionDecision === "deny") return item("blocked", str(specific.permissionDecisionReason) || said);
+  if (specific.decision?.behavior === "deny") return item("blocked", str(specific.decision.message) || said);
+  if (output.decision === "block") {
+    const reason = str(output.reason) || said;
+    if (!late) return item("blocked", reason);
+    return reason ? item("message", reason) : null;
+  }
+  return said ? item("message", said) : null;
+}
+
+/** The person's switches as settings for one session. They go on top of the person's own, key by key. */
+export function switchSettings(switches: Switches): Settings | undefined {
+  const skills = Object.entries(switches.skills ?? {});
+  const settings: Settings = {};
+  if (skills.length) settings.skillOverrides = Object.fromEntries(skills.map(([name, on]) => [name, on ? "on" : "off"]));
+  // Claude Code has no override for a plugin's skill ("plugin:skill"), so Claude is kept from using it. Typing its name still works.
+  const denied = skills.flatMap(([name, on]) => (!on && name.includes(":") ? [`Skill(${name})`] : []));
+  if (denied.length) settings.permissions = { deny: denied };
+  if (switches.hooks?.[ALL_HOOKS] === false) settings.disableAllHooks = true;
+  return Object.keys(settings).length ? settings : undefined;
+}
+
+/**
+ * A message with images or something ahead of it: each image as a base64 block, then what goes
+ * ahead, then the text. Claude Code only sees a "/name" that begins the last text block.
+ */
+export function userContent(text: string, images: Attachment[], ahead?: string) {
   const blocks: unknown[] = [];
   for (const image of images) {
     try {
@@ -264,6 +340,7 @@ export function userContent(text: string, images: Attachment[]) {
       // A copy that's gone is left out rather than failing the message.
     }
   }
+  if (ahead) blocks.push({ type: "text", text: ahead });
   if (text.trim()) blocks.push({ type: "text", text });
   return blocks;
 }
@@ -313,10 +390,10 @@ class Inbox implements AsyncIterable<SDKUserMessage> {
   private wake: (() => void) | null = null;
   private ended = false;
 
-  push(text: string, images: Attachment[] = []) {
+  push(text: string, images: Attachment[] = [], ahead?: string) {
     this.items.push({
       type: "user",
-      message: { role: "user", content: images.length ? userContent(text, images) : text },
+      message: { role: "user", content: images.length || ahead ? userContent(text, images, ahead) : text },
       parent_tool_use_id: null,
     } as SDKUserMessage);
     this.wake?.();
@@ -362,6 +439,8 @@ class ClaudeSession implements Session {
   private pending = new Map<string, Pending>();
   private asked = new Map<string, Asked>();
   private tools = new Map<string, ToolItem>();
+  /** Every tool call without a result yet, a subagent's too. */
+  private calls = new Map<string, { name: string; inAgent: boolean }>();
   /** Streamed text item ids for each API message, in block order. */
   private streamed = new Map<string, string[]>();
   private claimed = new Map<string, number>();
@@ -400,6 +479,10 @@ class ClaudeSession implements Session {
         allowDangerouslySkipPermissions: true,
         resume: options.resume ?? undefined,
         mcpServers: options.mcp ? { [MCP_NAME]: { type: "stdio", ...options.mcp } } : undefined,
+        settings: switchSettings(options.switches),
+        // On the command line, which every version reads. There is nothing in them to hide.
+        settingsDelivery: "argv",
+        includeHookEvents: true,
         includePartialMessages: true,
         // Thinking is shown in the transcript, so ask for its summarized text rather than none.
         thinking: { type: "adaptive", display: "summarized" },
@@ -412,8 +495,8 @@ class ClaudeSession implements Session {
     void this.read();
   }
 
-  send(text: string, images?: Attachment[]) {
-    this.inbox.push(text, images);
+  send(text: string, images?: Attachment[], ahead?: string) {
+    this.inbox.push(text, images, ahead);
     this.begin();
   }
 
@@ -615,8 +698,18 @@ class ClaudeSession implements Session {
 
   private endTurn() {
     this.running = false;
+    this.calls.clear();
     this.denyPending("The turn ended.");
     this.emit({ type: "turnEnded" });
+  }
+
+  /**
+   * Whether a hook, named like "PreToolUse:Bash", ran for a subagent's step. Claude Code doesn't say,
+   * so it goes by whose calls of that tool are open. When it can't be told, the hook is shown.
+   */
+  private isInAgent(hook: string) {
+    const open = [...this.calls.values()].filter((call) => call.name === hook.slice(hook.indexOf(":") + 1));
+    return open.length > 0 && open.every((call) => call.inAgent);
   }
 
   private handle(message: SDKMessage) {
@@ -631,6 +724,9 @@ class ClaudeSession implements Session {
           this.compactedFrom = message.compact_metadata.pre_tokens;
           this.emit({ type: "compaction", state: "done", before: this.compactedFrom, summary: null });
           void this.measure();
+        } else if (message.subtype === "hook_response") {
+          const item = hookResult(message);
+          if (item && !this.isInAgent(message.hook_name)) this.emit({ type: "item", item });
         }
         return;
       case "rate_limit_event": {
@@ -645,10 +741,16 @@ class ClaudeSession implements Session {
         this.stream(message.event as unknown as { type: string; [key: string]: unknown });
         return;
       case "assistant":
+        for (const block of message.message.content) {
+          if (block.type === "tool_use") this.calls.set(block.id, { name: block.name, inAgent: message.parent_tool_use_id !== null });
+        }
         if (message.parent_tool_use_id) return;
         this.assistant(message);
         return;
       case "user":
+        if (Array.isArray(message.message.content)) {
+          for (const block of message.message.content) if (block.type === "tool_result") this.calls.delete(block.tool_use_id);
+        }
         if (message.parent_tool_use_id) return;
         if (this.compactedFrom !== null) {
           const summary = summaryIn(message.message.content);
@@ -854,6 +956,141 @@ async function listModels(bin: string, env: Record<string, string>): Promise<Mod
     modelCache.set(bin, { at: Date.now(), models });
     return models;
   } finally {
+    idle.end();
+    abort.abort();
+  }
+}
+
+/** What the CLI adds to a command that the SDK's type leaves out. */
+type Command = SlashCommand & { source?: string; descriptionEnding?: string };
+
+/** What the hooks listing holds, as far as it is read here. The SDK doesn't document it, so all of it may be missing. */
+type HooksListing = {
+  hooks?: { event?: string; matcher?: string; source?: string; sourceLabel?: string; pluginName?: string; commandText?: string }[];
+  policy?: { disabledByPolicy?: boolean; managedOnly?: boolean; pluginOnly?: boolean };
+  errors?: { file?: string; message?: string }[];
+};
+type SettingsListing = { sources?: { source: string; settings: Settings }[] };
+type Unlisted = { getHooksListing?(): Promise<HooksListing>; getSettings?(): Promise<SettingsListing> };
+
+/** A name in the CLI's lists of sources, as FlowADE's own. */
+function sourceOf(source: string | undefined, plugin: string | null, label: string | null = null): ExtensionSource {
+  if (plugin) return { kind: "plugin", name: plugin };
+  switch (source) {
+    case "project":
+    case "local":
+    case "projectSettings":
+    case "localSettings":
+      return { kind: "project", name: null };
+    case "user":
+    case "userSettings":
+      return { kind: "personal", name: null };
+    case "synced":
+    case "syncedSkills":
+      return { kind: "personal", name: "claude.ai" };
+  }
+  return { kind: "agent", name: label };
+}
+
+type SkillFile = NonNullable<SDKControlGetContextUsageResponse["skills"]>["skillFrontmatter"][number];
+
+/** The skills among Claude's commands. `files` is what it says about those the model is told of. */
+export function skillsIn(commands: Command[], files: SkillFile[]): Skill[] {
+  return commands.flatMap((command) => {
+    const { name } = command;
+    // Claude Code's own, and prompts from MCP servers.
+    if (command.builtin || name.startsWith("mcp__") || name.endsWith(" (MCP)") || command.source === "mcp") return [];
+    const file = files.find((one) => one.name === name && one.source !== "built-in");
+    // Only a plugin's skill comes without a source, and its name begins with the plugin's.
+    const plugin = file?.pluginName ?? (command.source ? null : (/^([^:]+):/.exec(name)?.[1] ?? null));
+    let description = command.description;
+    const ending = command.descriptionEnding;
+    if (ending && description.endsWith(ending)) description = description.slice(0, -ending.length);
+    if (plugin && description.startsWith(`(${plugin}) `)) description = description.slice(plugin.length + 3);
+    return { name, description, hint: command.argumentHint || null, source: sourceOf(command.source ?? file?.source, plugin), path: file?.path ?? null, on: true };
+  });
+}
+
+/** Claude's hooks. `off`: the person's own settings have them all off. */
+export function hooksIn(listing: HooksListing, off: boolean, files: Record<string, string>): Hook[] {
+  const { disabledByPolicy, managedOnly, pluginOnly } = listing.policy ?? {};
+  const seen = new Map<string, number>();
+  return (listing.hooks ?? []).flatMap((hook) => {
+    const { event, source = "", commandText: command } = hook;
+    // A session's own hooks aren't in any file of the person's.
+    if (!event || !command || source === "sessionHook") return [];
+    const plugin = hook.pluginName?.split("@")[0] || null;
+    const fixed = source === "policySettings";
+    const key = [event, hook.matcher ?? "", hook.pluginName ?? source, command].join(":");
+    // The same hook can be written twice.
+    const nth = (seen.get(key) ?? 0) + 1;
+    seen.set(key, nth);
+    return {
+      id: nth > 1 ? `${key}#${nth}` : key,
+      event,
+      matcher: hook.matcher || null,
+      command,
+      source: sourceOf(source, plugin, hook.sourceLabel ?? null),
+      path: files[source] ?? null,
+      on: !disabledByPolicy && (fixed || (!off && !managedOnly && (!pluginOnly || plugin !== null))),
+      trust: null,
+      version: null,
+      fixed,
+    };
+  });
+}
+
+async function listExtensions(bin: string, env: Record<string, string>, cwd: string): Promise<Extensions> {
+  const abort = new AbortController();
+  const idle = new Inbox();
+  const q = query({
+    prompt: idle,
+    options: {
+      cwd,
+      pathToClaudeCodeExecutable: bin,
+      env,
+      abortController: abort,
+      persistSession: false,
+      // Looking at the hooks shouldn't run those for a session that starts or ends.
+      settings: { disableAllHooks: true },
+      settingsDelivery: "argv",
+    },
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Claude took too long to list its skills and hooks")), 15_000);
+  });
+  const { getHooksListing, getSettings } = q as Unlisted;
+  try {
+    const [commands, usage, listing, settings] = await Promise.race([
+      Promise.all([
+        q.supportedCommands(),
+        // An older CLI can't answer the rest.
+        q.getContextUsage({ detail: "summary" }).catch(() => null),
+        getHooksListing?.call(q).catch(() => null),
+        getSettings?.call(q).catch(() => null),
+      ]),
+      timeout,
+    ]);
+    const problems = (listing?.errors ?? []).map(({ file, message }) => `Claude Code can't read ${file ?? "one of its settings files"}: ${message ?? "it didn't say why"}`);
+    if (!listing) problems.push("This version of Claude Code can't list its hooks. Update it to see them here.");
+    if (listing?.policy?.managedOnly) problems.push("Your organization lets only its own hooks run, and Claude Code doesn't list those.");
+    // The listing's own word on this is about FlowADE's setting above. One file that says so is enough.
+    const off = (settings?.sources ?? []).some(({ source, settings }) => source !== "flagSettings" && settings.disableAllHooks === true);
+    const written = {
+      userSettings: join(env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "settings.json"),
+      projectSettings: join(cwd, ".claude", "settings.json"),
+      localSettings: join(cwd, ".claude", "settings.local.json"),
+    };
+    const files = Object.fromEntries(Object.entries(written).filter(([, file]) => existsSync(file)));
+    return {
+      skills: skillsIn(commands, usage?.skills?.skillFrontmatter ?? []),
+      hooks: hooksIn(listing ?? {}, off, files),
+      switches: { skills: true, hooks: "all" },
+      problems,
+    };
+  } finally {
+    clearTimeout(timer);
     idle.end();
     abort.abort();
   }
@@ -1075,6 +1312,7 @@ export function titleOf(text: string, max = 80): string {
 export const claude: Adapter = {
   models: async (provider, env) => (provider.path ? listModels(provider.path, env) : []),
   start: (options) => new ClaudeSession(options),
+  extensions: async (provider, env, cwd) => listExtensions(provider.path!, env, cwd),
   ask: async (provider, env, system, text, within, signal) => askSmall(provider.path!, env, system, text, within, signal),
   sessions: async (_provider, env) => findSessions(env),
   history: async (_provider, _env, session) =>

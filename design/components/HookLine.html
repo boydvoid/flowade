@@ -1,0 +1,47 @@
+<!-- What a hook did, on one line. is: blocked when it stopped a step, failed when the hook itself went wrong, or message when it had something to say. says is what happened, and the hook's own words go inside.
+     After a Did it is set in under it, as it is about that step. By itself it is in line with the messages. A hook that ran and had nothing to say has no line. -->
+<style>
+  .hook-line {
+    --tone: var(--accent-ink);
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 8px;
+    margin: 0 0 14px;
+    line-height: 1.55;
+  }
+  .hook-line.blocked { --tone: var(--bad); }
+  .hook-line.failed { --tone: var(--warn); }
+  .did + .hook-line {
+    margin: 2px 0 4px 22px;
+  }
+  .hook-line + .said-by {
+    margin-top: 12px;
+  }
+  .hook-line .icon {
+    display: none;
+    margin-top: 3px;
+    color: var(--tone);
+  }
+  .hook-line.blocked .icon-denied,
+  .hook-line.failed .icon-alert,
+  .hook-line.message .icon-comment {
+    display: block;
+  }
+  .hook-line p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .hook-line b {
+    color: var(--tone);
+    font-weight: 600;
+  }
+</style>
+
+<div class="hook-line {is|message}"><div><Icon name="denied" /><Icon name="alert" /><Icon name="comment" /></div><p><b>{says}</b> <slot></slot></p></div>
+
+<examples>
+  <example name="It blocked a step" width="560"><Did what="Read">.env</Did><HookLine is="blocked" says="A hook blocked a step.">Reading .env is not allowed. Use env_names to see which names it has.</HookLine></example>
+  <example name="It failed" width="560"><Did icon="pencil" what="Edited" added="+3" removed="−1">scripts/release.ts</Did><HookLine is="failed" says="A hook failed after a step.">bunx: command not found (exit code 127)</HookLine></example>
+  <example name="It had a message" width="560"><HookLine says="A message from a hook as the turn ended.">Two files changed, and no check ran after the last one.</HookLine></example>
+</examples>

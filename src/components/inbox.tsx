@@ -205,6 +205,9 @@ function WaitingRow({ item }: { item: InboxItem }) {
                 Allow once
               </Button>
             </>
+          ) : item.data.trustId ? (
+            // What they run has to be read first, which is in the thread.
+            <Button onClick={() => open(item)}>See what runs</Button>
           ) : (
             !replying &&
             !asked && <Button onClick={() => setReplying(true)}>Reply</Button>

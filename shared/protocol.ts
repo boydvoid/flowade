@@ -1,6 +1,7 @@
 // The messages the agent host answers. Both the host and the UI import this file,
 // so a change here is checked on both sides of the stdio boundary.
 import { z } from "zod";
+import { Extensions, Hook } from "./extensions";
 import { ExternalSettings, Settings, SettingsPatch } from "./settings";
 import { ArtifactTheme } from "./themes";
 
@@ -129,6 +130,8 @@ export const Attention = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("choice"), itemId: z.string(), questions: z.array(Question), text: z.string() }),
   // The last turn ended on a question to the person.
   z.object({ kind: z.literal("question"), text: z.string() }),
+  // A message waits because the agent would leave out hooks the person hasn't trusted.
+  z.object({ kind: z.literal("trust"), itemId: z.string(), text: z.string() }),
   // The thread stopped on something only the person can fix.
   z.object({ kind: z.literal("problem"), text: z.string() }),
 ]);
@@ -285,7 +288,7 @@ export const MAX_AT_WORK = 4;
 
 /** Whether a thread can be put away: nothing is running in it or stopped on an answer. */
 export const canFinish = ({ status, attention }: Pick<Thread, "status" | "attention">) =>
-  status !== "running" && attention?.kind !== "approval" && attention?.kind !== "choice";
+  status !== "running" && attention?.kind !== "approval" && attention?.kind !== "choice" && attention?.kind !== "trust";
 
 /** Whether a thread has anything its provider could compact. */
 export const canCompact = ({ sessionId }: Pick<Thread, "sessionId">) => sessionId !== null;
@@ -650,6 +653,34 @@ export const Item = z.discriminatedUnion("type", [
       "skipped",
     ]),
     answers: Answers.nullable(),
+  }),
+  /** One of the agent's hooks, when it blocked something, failed or has a message. */
+  z.object({
+    type: z.literal("hook"),
+    id: z.string(),
+    outcome: z.enum(["blocked", "failed", "message"]),
+    /** Written for the person, such as "A hook stopped this message". */
+    title: z.string(),
+    /** The agent's own name for when it ran, such as "PreToolUse". */
+    event: z.string(),
+    /** What ran, when the agent says. */
+    command: z.string().nullable(),
+    /** What the hook said. */
+    text: z.string(),
+  }),
+  /** The message above it waits: the agent would leave these hooks out, as the person hasn't trusted them. */
+  z.object({
+    type: z.literal("trust"),
+    id: z.string(),
+    hooks: z.array(Hook).min(1),
+    state: z.enum([
+      "waiting",
+      "trusted",
+      // Sent without them.
+      "skipped",
+      // The person pressed Stop, or FlowADE closed: the message wasn't sent.
+      "dropped",
+    ]),
   }),
   z.object({
     type: z.literal("notice"),
@@ -1103,6 +1134,16 @@ export const methods = {
   "models.list": {
     params: z.object({ providerId: z.string() }),
     result: z.object({ models: z.array(Model) }),
+  },
+  /** An agent's skills and hooks, as it has them in a thread's folder, a project's, or neither. Null when FlowADE can't list them for this agent. */
+  "extensions.list": {
+    params: z.object({ providerId: z.string(), threadId: z.string().nullable().optional(), projectId: z.string().nullable().optional() }),
+    result: z.object({ extensions: Extensions.nullable() }),
+  },
+  /** Lets hooks run, in the agent's own settings. Only for the version the person saw. */
+  "extensions.trust": {
+    params: z.object({ providerId: z.string(), projectId: z.string().nullable(), hooks: z.array(z.object({ id: z.string(), version: z.string() })).min(1) }),
+    result: z.object({}),
   },
   "projects.list": {
     params: z.object({}),
@@ -1642,6 +1683,11 @@ export const methods = {
   /** Answers the questions an agent is waiting on. Null answers skips them. */
   "threads.answer": {
     params: z.object({ id: z.string(), itemId: z.string(), answers: Answers.nullable() }),
+    result: z.object({}),
+  },
+  /** Lets a waiting message go, with the hooks it waits on trusted or left out. */
+  "threads.trust": {
+    params: z.object({ id: z.string(), itemId: z.string(), trust: z.boolean() }),
     result: z.object({}),
   },
   /** Open items, plus anything read or resolved in the last week. */

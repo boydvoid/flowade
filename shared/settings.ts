@@ -1,6 +1,7 @@
 // The settings, as they are in settings.json (host/src/settings.ts). The host checks the file with
 // this, and the window what the host sends. What isn't known here is kept in the file as it is.
 import { z } from "zod";
+import { AgentSwitches } from "./extensions";
 
 /** FlowADE's themes, by their names in src/styles/themes.css. The first is the default. */
 export const THEME_IDS = ["pure", "classic", "tide", "transit", "multitrack", "greenbar", "cyanotype", "riso", "pond", "folio", "clear"] as const;
@@ -21,6 +22,8 @@ export const ProjectLook = z.looseObject({
   theme: ThemeId.optional(),
   mode: LightOrDark.optional(),
   colors: z.looseObject({ light: OwnColors.optional(), dark: OwnColors.optional() }).optional(),
+  /** Skills and hooks that are on or off only here. */
+  agents: AgentSwitches.optional(),
 });
 export type ProjectLook = z.infer<typeof ProjectLook>;
 
@@ -73,7 +76,9 @@ export const Settings = z.looseObject({
   /** The theme of artifacts that have none of their own, by its id. Empty is FlowADE's. */
   artifacts: Artifacts.prefault({}),
   externalAccess: Access.prefault({}),
-  /** By the project's name. */
+  /** Skills and hooks that were switched on or off, by the agent. The agents' own files don't change. */
+  agents: AgentSwitches.default({}),
+  /** By the project's name, and what is switched only there by its folder. */
   projects: z.record(z.string(), ProjectLook).default({}),
 });
 export type Settings = z.infer<typeof Settings>;
@@ -86,6 +91,7 @@ export const SettingsPatch = z.object({
   links: z.record(z.string(), z.unknown()).optional(),
   artifacts: z.record(z.string(), z.unknown()).optional(),
   externalAccess: z.record(z.string(), z.unknown()).optional(),
+  agents: AgentSwitches.optional(),
   projects: z.record(z.string(), ProjectLook.nullable()).optional(),
 });
 export type SettingsPatch = z.infer<typeof SettingsPatch>;

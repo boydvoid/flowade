@@ -9,6 +9,7 @@ import { listen } from "./native";
 import {
   InboxItem,
   ThreadEventMessage,
+  canFinish,
   type Attachment,
   type FoundSession,
   type Item,
@@ -17,6 +18,7 @@ import {
   type Thread,
 } from "@shared/protocol";
 import { followWork, setWork, useAtWork, workFrom } from "./at-work";
+import { extensionsKey } from "./extensions";
 import { hostCall } from "./host";
 import { handleFilesEvent } from "./files";
 import { startHop } from "./finish-hop";
@@ -200,12 +202,16 @@ export function useThreadActions(id: string) {
   const answer = useMutation({
     mutationFn: (p: Omit<Params<"threads.answer">, "id">) => hostCall("threads.answer", { id, ...p }),
   });
+  const trust = useMutation({
+    mutationFn: (p: Omit<Params<"threads.trust">, "id">) => hostCall("threads.trust", { id, ...p }),
+    onSuccess: () => client.invalidateQueries({ queryKey: extensionsKey }),
+  });
   const stop = useMutation({ mutationFn: () => hostCall("threads.stop", { id }) });
   const update = useMutation({
     mutationFn: (p: Omit<Params<"threads.update">, "id">) => hostCall("threads.update", { id, ...p }),
     onSuccess: (thread) => upsertThread(client, thread),
   });
-  return { send, respond, answer, stop, update };
+  return { send, respond, answer, trust, stop, update };
 }
 
 /** Gives a thread a name of the person's own. */
@@ -325,7 +331,7 @@ export function useThreadEvents() {
     // What the ones that were already working when the window opened are doing.
     void client.ensureQueryData({ queryKey: threadsKey, queryFn: async () => (await hostCall("threads.list", {})).threads }).then((threads) => {
       for (const { id, status, attention } of threads) {
-        if (status !== "running" && attention?.kind !== "approval" && attention?.kind !== "choice") continue;
+        if (canFinish({ status, attention })) continue;
         void hostCall("threads.get", { id })
           .then(({ thread, items }) => !useAtWork.getState().byThread[id] && setWork(id, workFrom(thread, items)))
           .catch(() => {});

@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Database } from "bun:sqlite";
+import type { Hook } from "../../shared/extensions";
 import { MAX_AT_WORK, type Item, type ItemOf, type Mode, type Provider } from "../../shared/protocol";
 import type { Adapter, AdapterEvent, StartOptions } from "./adapters/types";
 import { External, type Caller } from "./external";
@@ -17,6 +18,7 @@ const claude: Provider = { id: "claude", name: "Claude Code", mark: "Cl", adapte
 let dir: string;
 let store: Store;
 let engine: Engine;
+let adapter: Adapter;
 let ext: External;
 let sessions: Map<string, { options: StartOptions; sent: string[]; modes: Mode[]; stopped: number; closed: boolean }>;
 
@@ -24,14 +26,14 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "flowade-family-"));
   store = new Store(dir);
   sessions = new Map();
-  const adapter: Adapter = {
+  adapter = {
     models: async () => [],
     start(options) {
       const session = { options, sent: [] as string[], modes: [] as Mode[], stopped: 0, closed: false };
       // Each thread's session is known by the thread id in its MCP launch.
       sessions.set(options.mcp!.env.FLOWADE_THREAD_ID!, session);
       return {
-        send: (text) => void session.sent.push(text),
+        send: (text, _images, ahead) => void session.sent.push(ahead ? `[${ahead}]${text}` : text),
         respond() {},
         answer() {},
         compact() {},
@@ -292,4 +294,59 @@ test("threads from before are neither sub threads nor started by an agent", asyn
   store = new Store(dir);
   expect(store.thread(id)).toMatchObject({ parentId: null, startedBy: null, brief: null });
   expect((store.items(id)[0] as Item).type).toBe("user");
+});
+
+/** The agent has a hook from here on that the person hasn't looked at. */
+function withHook() {
+  const hook: Hook = { id: "lint", event: "Stop", matcher: null, command: "lint", source: { kind: "personal", name: null }, path: null, on: true, fixed: false, trust: "untrusted", version: "1" };
+  adapter.extensions = async () => ({ skills: [], hooks: [{ ...hook }], switches: { skills: false, hooks: "each" }, problems: [] });
+  adapter.trustHooks = async () => void (hook.trust = "trusted");
+}
+const trustItem = (id: string) => store.items(id).findLast((item): item is ItemOf<"trust"> => item.type === "trust")!;
+
+test("a sub thread whose first message waits on hooks holds up no news, and goes on once they are trusted", async () => {
+  const parent = await person();
+  const other = await starts(parent.id);
+  withHook();
+  const { id } = JSON.parse((await use(parent.id, "start_sub_thread", { prompt: "Look" })).text) as { id: string };
+  expect(sessions.has(id)).toBe(false);
+  expect(store.thread(id)!.attention?.kind).toBe("trust");
+  ends(parent.id, "Started both.");
+  ends(other);
+  await settle();
+  expect(sessions.get(parent.id)!.sent.at(-1)).toContain("waits on the person");
+  await engine.trust(id, trustItem(id).id, true);
+  expect(sessions.get(id)!.sent[0]).toContain("Look");
+  emit(id, { type: "turnStarted" });
+  ends(id);
+  expect(news(parent.id).at(-1)!.title).toContain("is done");
+});
+
+test("stopping a sub thread whose message waits on hooks frees its place", async () => {
+  const parent = await person();
+  withHook();
+  const { id } = JSON.parse((await use(parent.id, "start_sub_thread", { prompt: "Look" })).text) as { id: string };
+  await engine.stop(id);
+  expect(trustItem(id).state).toBe("dropped");
+  expect(news(parent.id).map((item) => item.title)).toEqual([expect.stringContaining("was stopped")]);
+});
+
+test("news goes with the message that reaches the agent, and stays untold when that one is dropped", async () => {
+  const parent = await person();
+  const sub = (await engine.create({ projectId: parent.projectId, prompt: "x", providerId: "claude", model: null, mode: "canEdit", branch: { kind: "current" }, parentId: parent.id })).id;
+  emit(sub, { type: "turnStarted" });
+  ends(parent.id);
+  ends(sub, "Found it.");
+  // Its session is gone, so the next message needs a new one.
+  emit(parent.id, { type: "exit", code: 0 });
+  withHook();
+  await engine.send(parent.id, "Go on");
+  await engine.stop(parent.id);
+  expect(news(parent.id)[0]!.told).toBe(false);
+  await engine.send(parent.id, "/check it");
+  await engine.trust(parent.id, trustItem(parent.id).id, true);
+  const [first] = sessions.get(parent.id)!.sent;
+  // A skill stays what the message begins with.
+  expect(first).toMatch(/^\[[\s\S]*Found it\.[\s\S]*\]\/check it$/);
+  expect(news(parent.id)[0]!.told).toBe(true);
 });

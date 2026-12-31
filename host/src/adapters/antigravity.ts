@@ -2,8 +2,10 @@
 // stdio. One process per session holds one conversation; each `send` is a prompt on it.
 import { readFileSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
+import { calledIn } from "../../../shared/extensions";
 import type { Attachment, Decision, Effort, FileDiff, Item, ItemOf, Mode, Model } from "../../../shared/protocol";
 import { exec } from "../exec";
+import { extensionsIn } from "./antigravity-extensions";
 import type {
   AcpToolKind,
   ConfigOption,
@@ -21,6 +23,7 @@ import type {
 import { shortPath } from "./claude";
 import { fromStrings, lineOf, tail } from "./diff";
 import { describeFlowadeTool, READ_TOOLS } from "./flowade-tools";
+import { hookItem } from "./hooks";
 import { THREAD_INSTRUCTIONS } from "./instructions";
 import { Rpc, RpcError, type RequestId } from "./json-rpc";
 import { MCP_NAME, modelOf, type Adapter, type AdapterEvent, type McpLaunch, type Session, type StartOptions } from "./types";
@@ -28,6 +31,7 @@ import { MCP_NAME, modelOf, type Adapter, type AdapterEvent, type McpLaunch, typ
 type ToolItem = ItemOf<"tool">;
 type ApprovalItem = ItemOf<"approval">;
 type Problem = Extract<AdapterEvent, { type: "problem" }>;
+type Message = { text: string; images: Attachment[]; ahead?: string };
 
 // ── Pure mapping ────────────────────────────────────────────────────────────
 
@@ -166,6 +170,12 @@ export function toItems(call: ToolCallUpdate, id: string, cwd: string, read?: (p
   return [{ ...base, ...shape, target: (files && paths) || str(call.title), output: kind === "other" ? outputOf(call) : failure }];
 }
 
+/** Why a hook refused a call. Antigravity says no more of its hooks: one that fails is only in its log. */
+function deniedByHook(call: ToolCallUpdate): string | null {
+  if (call.status !== "failed") return null;
+  return /^tool call denied by pre-tool hook: ([\s\S]+)$/.exec(str(call.rawOutput) ?? "")?.[1] ?? null;
+}
+
 /** A permission request as a card for the person. */
 export function approvalItem(id: string, { toolCall: call, options }: PermissionParams, cwd: string): ApprovalItem {
   const item: ApprovalItem = {
@@ -249,11 +259,11 @@ type Stream = { type: "text" | "thinking"; messageId: string | null; id: string;
 class AntigravitySession implements Session {
   private rpc: Rpc;
   private sessionId: string | null = null;
-  private busy = false;
+  private running = false;
   private closing = false;
   /** Stop was pressed on the running turn. */
   private stopped = false;
-  private queue: ({ text: string; images: Attachment[] } | "compact")[] = [];
+  private queue: (Message | "compact")[] = [];
   private mode: Mode;
   private model: string | null;
   private effort: Effort | null;
@@ -273,6 +283,12 @@ class AntigravitySession implements Session {
   private compacting = false;
   /** ACP has no place for instructions, so they go with the first message. */
   private told = false;
+  /** Names Antigravity announced, its own commands among them. */
+  private announced: string[] = [];
+  /** What should have gone ahead of a message and hasn't reached Antigravity. It goes with the next one. */
+  private unsaid: string[] = [];
+  /** The running turn's message has it. */
+  private saying = false;
 
   constructor(private start: StartOptions) {
     this.mode = start.mode;
@@ -329,9 +345,34 @@ class AntigravitySession implements Session {
     }
   }
 
-  send(text: string, images: Attachment[] = []) {
-    this.queue.push({ text, images });
+  send(text: string, images: Attachment[] = [], ahead?: string) {
+    this.queue.push({ text, images, ahead });
     void this.drain();
+  }
+
+  busy() {
+    return this.running || this.queue.length > 0;
+  }
+
+  /**
+   * A message as Antigravity gets it, with what FlowADE says ahead of it. A skill is found with
+   * other blocks around its "/name", but a command of Antigravity's own only when it comes alone.
+   */
+  private async promptOf(message: Message): Promise<ContentBlock[]> {
+    const { bin, env, cwd } = this.start;
+    const name = calledIn(message.text)?.name;
+    const skill = name !== undefined && (await extensionsIn(bin, env, cwd)).skills.some((one) => one.name === name);
+    if (message.ahead) this.unsaid.push(message.ahead);
+    // Stopped while the skills were read.
+    if (this.stopped) return [];
+    if (name !== undefined && !skill && this.announced.includes(name)) return blocks(message);
+    const prompt = blocks(message, this.unsaid);
+    this.saying = this.unsaid.length > 0;
+    if (!this.told && (name === undefined || skill)) {
+      prompt.unshift({ type: "text", text: `<instructions>\n${THREAD_INSTRUCTIONS}\n</instructions>` });
+      this.told = true;
+    }
+    return prompt;
   }
 
   /** Antigravity writes its summary its own way, so what to keep can't be passed on. */
@@ -341,30 +382,35 @@ class AntigravitySession implements Session {
   }
 
   private async drain() {
-    if (this.busy || !this.sessionId || this.closing || this.rpc.exited) return;
+    if (this.running || !this.sessionId || this.closing || this.rpc.exited) return;
     const next = this.queue.shift();
     if (next === undefined) return;
     this.closeStream();
-    this.busy = true;
+    this.running = true;
     this.stopped = false;
     this.limit = null;
     this.turn = Bun.randomUUIDv7();
     this.calls.clear();
     this.compacting = next === "compact";
+    this.saying = false;
     const before = this.used;
-    this.emit({ type: "turnStarted" });
-    if (this.compacting) this.emit({ type: "compaction", state: "started" });
+    if (this.compacting) {
+      this.emit({ type: "turnStarted" });
+      this.emit({ type: "compaction", state: "started" });
+    }
     let failed: Problem | null = null;
     try {
       await this.applyOptions();
+      const prompt = next === "compact" ? [{ type: "text" as const, text: "/compact" }] : await this.promptOf(next);
+      // One stopped before this never began, so what its message carried is still to be said.
+      if (!this.compacting && !this.stopped) this.emit({ type: "turnStarted" });
+      if (this.unsaid.length && !this.saying) this.emit({ type: "unsaid", text: this.unsaid.join("\n\n") });
       if (!this.stopped) {
-        const prompt = next === "compact" ? [{ type: "text" as const, text: "/compact" }] : blocks(next);
-        // A command has to come first in its message.
-        if (!this.told && next !== "compact" && !next.text.trimStart().startsWith("/")) {
-          prompt.unshift({ type: "text", text: `<instructions>\n${THREAD_INSTRUCTIONS}\n</instructions>` });
-          this.told = true;
-        }
         const { stopReason } = await this.rpc.request<PromptResponse>("session/prompt", { sessionId: this.sessionId, prompt });
+        if (this.saying) {
+          this.unsaid = [];
+          this.emit({ type: "unsaid", text: null });
+        }
         const why = STOPS[stopReason];
         if (why && !this.stopped) failed = problem("error", "Antigravity stopped before it was done", why);
       }
@@ -383,7 +429,7 @@ class AntigravitySession implements Session {
     }
     this.compacting = false;
     this.settleApprovals();
-    this.busy = false;
+    this.running = false;
     this.emit({ type: "turnEnded" });
     void this.drain();
   }
@@ -419,7 +465,7 @@ class AntigravitySession implements Session {
 
   async interrupt() {
     this.queue = [];
-    if (!this.busy) return;
+    if (!this.running) return;
     this.stopped = true;
     this.rpc.notify("session/cancel", { sessionId: this.sessionId });
     this.settleApprovals();
@@ -449,6 +495,8 @@ class AntigravitySession implements Session {
   // ── From Antigravity ──
 
   private onUpdate({ sessionId, update }: SessionNotification) {
+    // Can come before the answer that says which session this is.
+    if (update.sessionUpdate === "available_commands_update") this.announced = update.availableCommands.map(({ name }) => name);
     if (sessionId !== this.sessionId) return;
     switch (update.sessionUpdate) {
       case "agent_message_chunk":
@@ -463,6 +511,8 @@ class AntigravitySession implements Session {
         const call = { ...this.calls.get(change.toolCallId), ...given };
         this.calls.set(call.toolCallId, call);
         for (const item of toItems(call, `${this.turn}/${call.toolCallId}`, this.start.cwd)) this.emit({ type: "item", item });
+        const denied = deniedByHook(call);
+        if (denied) this.emit({ type: "item", item: hookItem("Antigravity", { id: `hook:${this.turn}/${call.toolCallId}`, outcome: "blocked", event: "PreToolUse", command: null, text: denied }) });
         return;
       }
       case "usage_update":
@@ -526,7 +576,7 @@ class AntigravitySession implements Session {
     const asked = params as PermissionParams;
     // The request may only name the call, whose details came before it.
     const toolCall = { ...this.calls.get(asked.toolCall.toolCallId), ...Object.fromEntries(Object.entries(asked.toolCall).filter(([, value]) => value != null)) } as ToolCallUpdate;
-    if (this.stopped && this.busy) {
+    if (this.stopped && this.running) {
       this.rpc.reply(rpcId, { outcome: { outcome: "cancelled" } });
       return;
     }
@@ -543,19 +593,19 @@ class AntigravitySession implements Session {
 
   private onExit(code: number | null) {
     this.closeStream();
-    if (!this.closing && (this.busy || this.queue.length))
+    if (!this.closing && (this.running || this.queue.length))
       this.emit(problem("crashed", "The Antigravity CLI stopped unexpectedly", `Exit code ${code ?? "unknown"}. The transcript is saved up to the last message.`));
-    this.busy = false;
+    this.running = false;
     this.settleApprovals();
     this.emit({ type: "exit", code });
   }
 }
 
-/** A message as ACP content, with its images inline. */
-function blocks({ text, images }: { text: string; images: Attachment[] }): ContentBlock[] {
+/** A message as ACP content, with its images inline and `before` ahead of its text. */
+function blocks({ text, images }: Message, before: string[] = []): ContentBlock[] {
   return [
     ...images.map((image) => ({ type: "image" as const, data: readFileSync(image.path).toString("base64"), mimeType: image.mime })),
-    ...(text.trim() ? [{ type: "text" as const, text }] : []),
+    ...[...before, text].filter((one) => one.trim()).map((one) => ({ type: "text" as const, text: one })),
   ];
 }
 
@@ -602,4 +652,5 @@ export const antigravity: Adapter = {
   start(options) {
     return new AntigravitySession(options);
   },
+  extensions: (provider, env, cwd) => extensionsIn(provider.path, env, cwd),
 };

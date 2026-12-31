@@ -86,7 +86,7 @@ export function ThreadView({
   const data = useThread(id);
   const projects = useProjects();
   const { list: providers, usable } = useRunnableProviders();
-  const { send, respond, answer, stop, update } = useThreadActions(id);
+  const { send, respond, answer, trust, stop, update } = useThreadActions(id);
   const [signIn, setSignIn] = useState<Provider | null>(null);
   const [modelMenu, setModelMenu] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,6 +162,10 @@ export function ThreadView({
                   throw failure;
                 });
               }}
+              onTrust={(itemId, may) => {
+                setError(null);
+                return run(trust.mutateAsync({ itemId, trust: may }));
+              }}
               notice={{
                 signIn: () => provider && setSignIn(provider),
                 chooseModel: () => setModelMenu(true),
@@ -202,6 +206,7 @@ export function ThreadView({
             <Composer
               threadId={thread.id}
               keep={thread.id}
+              skillsOf={{ providerId: thread.providerId, threadId: thread.id, project: project ?? null, agentName: name }}
               top={
                 <>
                   <span className="flex min-w-0 items-center gap-0.5">
@@ -216,7 +221,8 @@ export function ThreadView({
               }
               drafts={drafts ?? Boolean(composerTop)}
               placeholder={pending ? "Reply, or press Return to allow" : asking ? "Answer in your own words" : "Reply, or ask for something else"}
-              running={thread.status === "running"}
+              // A message that waits for an answer about hooks can be stopped too.
+              running={thread.status === "running" || thread.attention?.kind === "trust"}
               onStop={() => void run(stop.mutateAsync())}
               onEmptySubmit={() => pending && void run(respond.mutateAsync({ approvalId: pending.id, decision: "allowOnce" }))}
               onSubmit={(text, images) => {
