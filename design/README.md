@@ -52,6 +52,8 @@ While the agent works, the box itself rises into what it does, never an object s
 
 An agent can show an artifact in its thread whenever a chart, a diagram, a mockup or something to try says it better than text. It is `components/Artifact.html`, the same as in a note, and lies between the messages where the agent made it. It is as tall as what is in it, opens over the whole window, and a change is asked for by writing. In the app it is `src/components/agents/shown-artifact.tsx`, and the agent's tools for it are `artifact_guide` and `show_artifact` in `host/src/external.ts`.
 
+The designs an agent drew are at the end of its answer, with small pictures of their pages (`components/ShownDesigns.html`). Pressing one opens Design at it. A design the agent links to is there too, and comes first. In the app it is `src/components/agents/shown-designs.tsx`, and which ones they are is in `src/lib/shown-designs.ts`.
+
 ## The character on every panel
 
 `character/` puts the agent on the panels themselves. Each panel's header has it in the middle: asleep when nothing is going on there, and awake with a few words while an agent works, needs you or is done. Click it and the same body grows into a chat over the panel, with its thread, a new one, or a list to pick from. You write in `Alive` there, and the face goes from the top of the chat to that box. With the plain box chosen under Appearance it is `Write`. The chat can move to the side too. It is `components/Perch.html`, drawn by `three/box.js`, with `Face` for the threads in the sidebar and `AgentBench` for the window around them. The panels are on `components/Reel.html`, one strip at full height that goes on past the sides of the window, as in Hyprland's scrolling layout. Another panel makes the strip longer and never the others smaller. Nothing moves unless you move it, so the tools at the top are its map: lit for what is in sight, with the face of an agent that is somewhere else. With `data-look="plain"` on anything around them the same things are a pill, a card and status marks, and do the same. Start with the TryIt page, which can be used. In the app the strip is `src/components/bench/pieces.tsx`, the agent on a panel `src/components/bench/perch.tsx`, and what each one shows comes from `src/lib/standing.ts`.
@@ -64,7 +66,7 @@ An agent can show an artifact in its thread whenever a chart, a diagram, a mocku
 
 `on-a-selection/` is what you can do with something selected in a design: send it to the open chat, start a new chat, or comment. The three are in `components/Starter.html`, and `SelectBench` is the window to try them in. In the app the menu is `StartMenu` in `src/components/design/comments.tsx`, and `src/lib/sent.ts` keeps what waits in a chat.
 
-`all-projects/` takes away the project you are in. Every project you added is in the sidebar, one under the other in each list, and what is on the bench can come from any of them, with its project's tile in the header. `components/ProjectPick.html` on the box you write in says which project a new thread is for, with the branch beside it. Once a thread has started it stays in its project. The menu adds projects too, as does Add a project over the list, and ⌘O opens it. `ProjectsSidebar` takes the place of `Sidebar`, `ProjectGroup` is one project in it, and `ProjectsBench` is the window. A thread can have child threads, one level deep. `ThreadFamily` has them under their parent in the sidebar, `ChildThreads` lists them at the top of the parent's chat, and `ParentThread` is the way back from one. A child stays in its parent's project and tells it when it is done. It starts with only a `Brief` from the parent, which can be changed first, and works in the same files unless it is given its own branch in `ChildBranch`. An agent that starts several that edit gives each its own. `MergeChild` then takes the changes to the parent. The app has all of it but the child threads, which are a design only: the box's project is in `src/components/project-pick.tsx`, adding one in `src/components/add-project.tsx`, and the threads in `src/components/sidebar-list.tsx`.
+`all-projects/` takes away the project you are in. Every project you added is in the sidebar, one under the other in each list, and what is on the bench can come from any of them, with its project's tile in the header. `components/ProjectPick.html` on the box you write in says which project a new thread is for, with the branch beside it. Once a thread has started it stays in its project. The menu adds projects too, as does Add a project over the list, and ⌘O opens it. `ProjectsSidebar` takes the place of `Sidebar`, `ProjectGroup` is one project in it, and `ProjectsBench` is the window. A thread can have sub threads, one level deep. `ThreadFamily` has them under their parent in the sidebar, `ChildThreads` lists them at the top of the parent's chat, and `ParentThread` is the way back from one. A sub thread stays in its parent's project, folder and branch, and tells it when it is done. It starts with only a `Brief` from the parent, which can be changed first. An agent can start them too. One with a branch of its own (`ChildBranch`), which `MergeChild` takes back to the parent, is a design only. In the app the box's project is in `src/components/project-pick.tsx`, adding one in `src/components/add-project.tsx`, the threads in `src/components/sidebar-list.tsx`, and sub threads in `src/components/agents/family.tsx` and `host/src/family.ts`.
 
 ## Modes
 
@@ -78,7 +80,22 @@ Every setting is in one file, `settings.json`, in FlowADE's data folder. `appear
 
 Outside the thread the box can be put away: pressing the agent's head slides it under the edge of the screen, and only the head stays. Pressing the head again brings it back, and so does ⌘J. It is on page 15.
 
+The thread's name at the top of the small chat opens the project's threads (`components/ThreadMenu.html`, page 18). Picking one, or beginning a new one, changes the chat and leaves the mode as it is. In the app it is `src/components/modes/thread-menu.tsx`.
+
+Design has a sidebar with the designs, their pages and the components, and a search over them, as Code has its files (`components/DesignFinder.html`, pages 16 and 17). Words that are in a name or on a page are found right away. When what is typed is more than a name, a small model of the person's own agent then looks for what is meant, and what it finds is under "By meaning". In the app it is `src/components/design/finder.tsx`, and the host's part is `host/src/design/meaning.ts`.
+
 The window is `components/ModesWindow.html`, with `ProjectGroup` and `ModeTab`. In the app it is `src/components/modes/`, with the modes in `src/lib/modes.ts`, where things go in `src/lib/places.ts`, what each project had open in `src/lib/panels.ts`, and the settings in `src/lib/settings.ts`.
+
+## Remote
+
+`remote/` is FlowADE on an iPad, an iPhone Duo and an iPhone, for the Mac it is paired with. The Mac does the work, and everything it has is there: every project with its threads, designs, code, changes, notes and terminal. It is drawn for the iPad first, and each smaller screen takes away what it has no room for.
+
+- iPad: the window with modes, with a list and what is open in it beside each other. Upright, the threads come in from the left.
+- iPhone Duo, open: a page on each side of the fold, and nothing on it. The thread is on one, and on the other is what the agent works on, or all threads.
+- iPhone Duo, closed: one thing at a time, with the modes at the edge, since that screen is short and wide.
+- iPhone: one thing at a time, with the modes at the bottom.
+
+What needs you comes first and is answered there. Turning an iPad or opening a Duo keeps what you were at. All of it is one component, `components/RemoteApp.html`, which looks at the room it has and not at which device it is on. `Device` is the screen around it. The Mac shows a code to scan, and both then show the same six characters (`PairMac` and `PhonePair`). On the Mac you choose what a device may do. None of it is in the app yet.
 
 ## Type
 

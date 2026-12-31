@@ -250,7 +250,7 @@ describe("adapters", () => {
     });
     const readOnly = threadConfig(launch, "readOnly") as unknown as { config: Record<string, { enabled_tools?: string[] }> };
     expect(readOnly.config["mcp_servers.flowade"]!.enabled_tools).toEqual(
-      TOOLS.filter((tool) => tool.right === "read" || tool.right === "own" || tool.looks).map((tool) => tool.name),
+      TOOLS.filter((tool) => tool.right === "read" || tool.right === "own" || tool.right === "threads" || tool.looks).map((tool) => tool.name),
     );
   });
 });

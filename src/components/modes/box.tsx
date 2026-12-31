@@ -6,11 +6,12 @@ import { ChevronDown, Maximize2, MessageSquare } from "lucide-react";
 import { ConnectProvider } from "@/components/agents/agents";
 import { Tucked } from "@/components/agents/composer";
 import { FromThread } from "./from-thread";
+import { ThreadName } from "./thread-menu";
 import { ChatThread } from "@/components/panels/chat";
 import { focusBox, goMode, useMode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
 import { hasConnectedProvider, useProviders } from "@/lib/providers";
-import { useThread, useThreads } from "@/lib/threads";
+import { useThread } from "@/lib/threads";
 import { useWindow } from "@/lib/window";
 
 /** Whether the box is in use: it has the keyboard, or one of its menus is out. What was written in it stays in the small box. */
@@ -25,6 +26,8 @@ export function ModesBox() {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const kept = useRef(false);
+  // Another thread was picked in the small chat, which stays open for it.
+  const picked = useRef(false);
   const small = mode !== null && mode !== "thread";
   const away = !useWindow((s) => s.box) && small;
   const setBox = useWindow((s) => s.setBox);
@@ -72,8 +75,9 @@ export function ModesBox() {
   // Another thread or mode has a field of its own, and one that goes away with the keyboard in it tells nobody.
   const threadId = usePanels((s) => s.chat.threadId);
   useEffect(() => {
-    kept.current = false;
-    const due = setTimeout(() => setOpen(inUse(ref.current!)), 60);
+    kept.current = picked.current;
+    picked.current = false;
+    const due = setTimeout(() => setOpen(kept.current || inUse(ref.current!)), 60);
     return () => clearTimeout(due);
   }, [mode, threadId]);
 
@@ -88,7 +92,7 @@ export function ModesBox() {
 
   return (
     <div ref={ref} data-modes-box data-small={small || undefined} data-open={(open && !away) || undefined} data-tucked={away || undefined} hidden={mode === null} onKeyDown={onKeyDown}>
-      {small && open && !away && !signedOut && <Head onHide={() => tucked!.set(true)} />}
+      {small && open && !away && !signedOut && <Head onPick={() => (picked.current = true)} onHide={() => tucked!.set(true)} />}
       {signedOut ? (
         !small && <ConnectProvider />
       ) : (
@@ -109,13 +113,11 @@ function Above({ small, open }: { small: boolean; open: boolean }) {
   );
 }
 
-/** What the small chat is, and the way to all of it. */
-function Head({ onHide }: { onHide: () => void }) {
-  const id = usePanels((s) => s.chat.threadId);
-  const title = useThreads().data?.find((t) => t.id === id)?.title;
+/** What the small chat is, with the way to another thread and to all of this one. */
+function Head({ onPick, onHide }: { onPick: () => void; onHide: () => void }) {
   return (
     <header className="small-chat-head">
-      <strong>{title ?? "New thread"}</strong>
+      <ThreadName onPick={onPick} />
       <button type="button" title="Go to the thread (⌘1)" aria-label="Go to the thread" onMouseDown={(event) => event.preventDefault()} onClick={() => goMode("thread")}>
         <Maximize2 size={13} strokeWidth={1.75} />
       </button>

@@ -5,6 +5,7 @@ import { ChevronDown, FilePlus, FileText, FolderPlus, Frame, Globe, Palette, Plu
 import { useShallow } from "zustand/react/shallow";
 import type { Project } from "@shared/protocol";
 import { Files, startNew } from "@/components/code/files";
+import { DesignFinder } from "@/components/design/finder";
 import { MoreButton, type MenuEntry } from "@/components/item-menu";
 import { newDesign } from "@/components/overlays";
 import { useDescribe } from "@/components/panels/describe";
@@ -58,14 +59,17 @@ function ModeView({ mode }: { mode: Piece }) {
       onFocusCapture={() => usePanels.getState().focus(panel.key)}
     >
       {mode === "web" && <PageTabs held={held} front={panel} />}
-      {(mode === "design" || mode === "note") && <Name mode={mode} held={held} panel={panel} />}
       <div className="flex min-h-0 min-w-0 flex-1">
         {mode === "code" && <Tree />}
-        <PanelKeyContext.Provider value={panel.key}>
-          <div key={`${panel.key}:${contentKey(panel.content)}`} className="flex min-h-0 min-w-0 flex-1">
-            <PanelBody content={panel.content} projectId={project} />
-          </div>
-        </PanelKeyContext.Provider>
+        {mode === "design" && project !== null && <DesignFinder projectId={project} content={panel.content} />}
+        <div className="relative flex min-h-0 min-w-0 flex-1">
+          {(mode === "design" || mode === "note") && <Name mode={mode} held={held} panel={panel} />}
+          <PanelKeyContext.Provider value={panel.key}>
+            <div key={`${panel.key}:${contentKey(panel.content)}`} className="flex min-h-0 min-w-0 flex-1">
+              <PanelBody content={panel.content} projectId={project} />
+            </div>
+          </PanelKeyContext.Provider>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { chipFor, marked, markWords, parseWhen, takeChips, toFilters, withChip } from "./search";
+import { asksMeaning, chipFor, marked, markWords, parseWhen, takeChips, toFilters, withChip } from "./search";
 
 const providers = [
   { id: "claude", name: "Claude Code" },
@@ -55,4 +55,12 @@ describe("marked text", () => {
     expect(markWords("The QR and the qr.", ["qr"])).toBe("The \u0002QR\u0003 and the \u0002qr\u0003.");
     expect(markWords("a+b", ["a+"])).toBe("\u0002a+\u0003b");
   });
+});
+
+test("a model is only asked about more than a name", () => {
+  expect(asksMeaning("the screen where you pair a phone", 0)).toBe(true);
+  expect(asksMeaning("pair phone", 3)).toBe(true);
+  // One word that is found, or says too little.
+  for (const [text, found] of [["button", 4], ["the", 0], ["but", 0], ["", 0]] as const) expect(asksMeaning(text, found)).toBe(false);
+  expect(asksMeaning("invoice", 0)).toBe(true);
 });

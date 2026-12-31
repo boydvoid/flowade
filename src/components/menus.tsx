@@ -16,6 +16,7 @@ import {
   FolderPlus,
   FoldVertical,
   Frame,
+  GitFork,
   History,
   Pencil,
   Pin,
@@ -60,6 +61,7 @@ import {
   useFinishThread,
   useRenameThread,
   useSuggestName,
+  useThreads,
 } from "@/lib/threads";
 
 /** The thread whose name is being edited in place. */
@@ -117,14 +119,19 @@ export function useThreadMenu() {
   const finish = useFinishThread();
   const compact = useCompact();
   const suggest = useSuggestName();
+  const newSubThread = useApp((s) => s.newSubThread);
+  const threads = useThreads().data;
   return (
     thread: Thread,
     { rename = true }: { rename?: boolean } = {},
   ): MenuEntry[] => {
     const content: PanelContent = { kind: "thread", id: thread.id };
     const resume = resumeCommand(thread);
+    const subs = threads?.filter((t) => t.parentId === thread.id).length ?? 0;
     return [
       "-",
+      // They go one level deep.
+      !thread.parentId && { label: "New sub thread", icon: GitFork, onSelect: () => newSubThread(thread) },
       // Only rows that can show a name field offer Rename.
       rename && {
         label: "Rename",
@@ -167,9 +174,10 @@ export function useThreadMenu() {
         onSelect: () =>
           askConfirm({
             title: `Delete “${thread.title}”?`,
-            detail: thread.importedAt
+            detail: (thread.importedAt
               ? `The thread and its transcript are deleted. The original ${elsewhereApp(thread.providerId)} session stays, and Import offers it again.`
-              : `The thread and its transcript are deleted.${thread.worktree ? " Its worktree folder and branch stay on disk." : ""}`,
+              : `The thread and its transcript are deleted.${thread.worktree ? " Its worktree folder and branch stay on disk." : ""}`) +
+              (subs ? ` Its ${subs === 1 ? "sub thread stays, as a thread of its own" : `${subs} sub threads stay, as threads of their own`}. What its agent set to work there is stopped.` : ""),
             confirmLabel: "Delete thread",
             run: async () => {
               await remove.mutateAsync(thread.id);

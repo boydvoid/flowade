@@ -25,8 +25,8 @@ export function ComponentsIndex({ canvas }: { canvas: Canvas }) {
   return (
     <section className="flex min-w-0 flex-1 flex-col">
       <header data-drag-region className="flex h-[44px] shrink-0 items-center gap-1 border-b border-line pr-2 pl-4">
-        <span className="mr-1.5 size-2 shrink-0 rounded-[2px]" style={{ background: projectColor(project?.color) }} />
-        <span className="min-w-0 flex-1 truncate font-semibold">Components</span>
+        <span data-own-name data-mode-name className="mr-1.5 size-2 shrink-0 rounded-[2px]" style={{ background: projectColor(project?.color) }} />
+        <span data-own-name data-mode-name className="min-w-0 flex-1 truncate font-semibold">Components</span>
         <AgentChips projectId={canvas.projectId} />
         <Button variant="ghost" icon={Plus} title="Ask an agent for a component" onClick={askNew}>
           Add

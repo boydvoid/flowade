@@ -1,5 +1,5 @@
 // A thread's transcript, item by item.
-import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
@@ -40,6 +40,7 @@ import { useAtWork } from "@/lib/at-work";
 import { Counts, DiffCard } from "./parts";
 import { CompactRow } from "./context-meter";
 import { ContinuedDivider } from "./continued";
+import { FromThread, SubThreadNews } from "./family";
 import { QuestionItem } from "./question";
 import { ImageThumb } from "./images";
 import { ease, spring } from "@/lib/motion";
@@ -51,9 +52,11 @@ import {
   summarize,
   type Step,
 } from "@/lib/steps";
+import { withDesigns } from "@/lib/shown-designs";
 
 const Prose = lazy(() => import("./prose"));
 const ShownArtifact = lazy(() => import("./shown-artifact"));
+const ShownDesigns = lazy(() => import("./shown-designs").then((all) => ({ default: all.ShownDesigns })));
 
 export const TOOL_ICONS: Record<ToolKind, LucideIcon> = {
   read: File,
@@ -95,7 +98,9 @@ export function Transcript({
   // Only the last notice offers its fix; older ones are history.
   const lastNotice = items.findLast((item) => item.type === "notice")?.id;
   const lastUser = items.findLastIndex((item) => item.type === "user");
-  const blocks = foldSteps(items);
+  const cwd = useContext(ThreadFolder);
+  const blocks = useMemo(() => foldSteps(items), [items]);
+  const shown = useMemo(() => withDesigns(blocks, cwd, running), [blocks, cwd, running]);
   const last = blocks.at(-1);
   const waiting =
     last?.kind === "item" &&
@@ -106,7 +111,14 @@ export function Transcript({
   const doing = running || ended;
   return (
     <div className="flex flex-col gap-3">
-      {blocks.map((block) => {
+      {shown.map((block) => {
+        if (block.kind === "designs") {
+          return (
+            <Suspense key={block.id} fallback={null}>
+              <ShownDesigns named={block.named} latest={block.latest} />
+            </Suspense>
+          );
+        }
         if (block.kind === "steps") {
           return (
             <Steps
@@ -121,7 +133,7 @@ export function Transcript({
           case "user":
             return (
               <Reveal key={item.id} id={item.id}>
-                <UserMessage text={item.text} images={item.images} about={item.about} />
+                <UserMessage text={item.text} images={item.images} about={item.about} from={item.from} />
               </Reveal>
             );
           case "text":
@@ -313,7 +325,9 @@ function useSecondTick(on: boolean) {
 }
 
 function turnStart(items: Item[]): string | null {
-  return items.findLast((item) => item.type === "user")?.at ?? null;
+  // News of sub threads sets the agent to work too.
+  const start = items.findLast((item) => item.type === "user" || (item.type === "notice" && item.kind === "subThread" && item.told));
+  return (start && "at" in start && start.at) || null;
 }
 
 /** The last line while a turn runs: what the agent does and to what. The agent itself is the message box, or here when that is plain. */
@@ -436,14 +450,17 @@ function UserMessage({
   text,
   images,
   about,
+  from,
 }: {
   text: string;
   images?: Attachment[];
   about?: string[];
+  from?: ItemOf<"user">["from"];
 }) {
   return (
     <div className="flex justify-end pl-16">
-      <div className="flex max-w-full flex-col gap-2 rounded-card bg-fill px-3 py-2">
+      <div className={`flex max-w-full flex-col gap-2 rounded-card px-3 py-2 ${from ? "border border-line-strong" : "bg-fill"}`}>
+        {from && <FromThread from={from} />}
         {about && about.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {about.map((name, i) => (
@@ -665,6 +682,7 @@ function Notice({
   item: ItemOf<"notice">;
   actions: NoticeActions | null;
 }) {
+  if (item.kind === "subThread") return <SubThreadNews item={item} />;
   if (item.kind === "continued") return <ContinuedDivider item={item} />;
   if (item.kind === "compacting" || item.kind === "compacted" || item.kind === "compactFailed") return <CompactRow item={item} />;
   if (item.kind === "committed" || item.kind === "pullRequest") {

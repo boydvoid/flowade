@@ -346,6 +346,8 @@ export const DESIGN_FORMAT = [
  */
 export function designPlace(canvases: Canvas[], root: string, path: string): { content: PanelContent; select: () => void } | null {
   if (path === "design/styles.css") return { content: { kind: "styles", root }, select: () => {} };
+  const folder = canvases.find((canvas) => canvas.root === root && `design/${canvas.slug}` === path.replace(/\/$/, ""));
+  if (folder) return { content: { kind: "canvas", id: folder.id }, select: () => {} };
   for (const canvas of canvases) {
     const frame = canvas.root === root && canvas.frames.find((f) => `design/${canvas.slug}/${f.file}` === path);
     if (frame) return framePlace(canvas.id, canvas.kind === "components", frame.id);

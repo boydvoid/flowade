@@ -19,11 +19,12 @@ import type {
   ThreadContext,
   ThreadEvent,
 } from "../../shared/protocol";
-import { canCompact, canFinish, elsewhereApp, tokenCount } from "../../shared/protocol";
+import { canCompact, canFinish, elsewhereApp, MAX_AT_WORK, tokenCount } from "../../shared/protocol";
 import { isWaiting, settled } from "./adapters/questions";
 import type { Adapter, AdapterEvent, McpLaunch, Session } from "./adapters/types";
 import { forAgent } from "./attachments";
 import { changedBy, designsNamed } from "./design/touched";
+import { BRIEF_PROMPT, briefNote, isWider, lastAnswer, MAX_WAKES, messageNote, narrower, newsNote, personWrote, startedNote, untold } from "./family";
 import { addWorktree, branches } from "./git";
 import type { Inbox } from "./inbox";
 import { existsSync, mkdirSync } from "node:fs";
@@ -138,7 +139,7 @@ export function titleFrom(prompt: string, max = 60): string {
 export function handoffPreamble(items: Item[], from: string, max = 24_000): string {
   const lines: string[] = [];
   for (const item of items) {
-    if (item.type === "user") lines.push(`Me: ${item.text}`);
+    if (item.type === "user") lines.push(`${item.from ? `Another agent, in “${item.from.title}”` : "Me"}: ${item.text}`);
     else if (item.type === "text" && item.text.trim()) lines.push(`${from}: ${item.text}`);
     else if (item.type === "question") {
       for (const q of item.questions) {
@@ -230,6 +231,13 @@ export class Engine {
   private busy = new Set<string>();
   /** Approvals FlowADE asked for itself, not the provider. */
   private ownApprovals = new Map<string, { threadId: string; answer: (decision: Decision) => void }>();
+
+  /** The threads an agent has set to work and that aren't through yet, with the thread of that agent. */
+  private atWork = new Map<string, string>();
+  /** Threads whose agent waits for news of a sub thread that has come in. */
+  private owed = new Set<string>();
+  /** How often news set each thread to work since the person last wrote in it. */
+  private wakes = new Map<string, number>();
 
   /** Threads with a live session, and whether a turn is running. */
   liveThreads(): { thread: Thread; running: boolean }[] {
@@ -406,6 +414,7 @@ export class Engine {
         attention: { kind: "problem", text: "FlowADE closed during this turn" },
       });
       this.deps.inbox?.syncThread(after, thread);
+      if (thread.parentId && store.thread(thread.parentId)) store.appendItem(thread.parentId, this.newsOf(after, "stopped when FlowADE closed", ""));
     }
   }
 
@@ -450,6 +459,12 @@ export class Engine {
     about?: string[];
     /** The design elements it is about. */
     pin?: DesignPin;
+    /** Makes it a sub thread of this one, in the same folder. */
+    parentId?: string;
+    /** What a sub thread is told of its parent. */
+    brief?: string;
+    /** The thread whose agent starts it. The new one works in the same folder. */
+    startedBy?: string;
   }): Promise<Thread> {
     const { store } = this.deps;
     const project = store.project(params.projectId);
@@ -457,6 +472,12 @@ export class Engine {
     const folder = project.folders[0] ?? (project.id === PERSONAL_PROJECT ? personalFolder() : undefined);
     if (!folder) throw new Error(`${project.name} has no folder`);
     if (project.id === PERSONAL_PROJECT) mkdirSync(folder, { recursive: true });
+    const parent = params.parentId ? this.require(params.parentId) : null;
+    if (parent?.parentId) throw new Error("A sub thread can't have sub threads of its own");
+    if (parent && parent.projectId !== project.id) throw new Error("A sub thread stays in the project of its thread");
+    const starter = params.startedBy ? this.require(params.startedBy) : null;
+    const beside = parent ?? starter;
+    if (beside && !existsSync(beside.cwd)) throw new Error("The folder that thread worked in isn't there any more");
     await this.usableProvider(params.providerId);
 
     const id = Bun.randomUUIDv7();
@@ -465,8 +486,11 @@ export class Engine {
     let cwd = folder;
     let branch: string | null = null;
     let worktree = false;
-    const git = await branches(folder);
-    if (params.branch.kind === "current" || !git.isRepo) {
+    const git = await branches(beside?.cwd ?? folder);
+    if (beside) {
+      cwd = beside.cwd;
+      branch = git.current;
+    } else if (params.branch.kind === "current" || !git.isRepo) {
       branch = git.current;
     } else if (params.branch.kind === "existing" && params.branch.name === git.current) {
       branch = git.current;
@@ -498,8 +522,21 @@ export class Engine {
       status: "idle",
       sessionId: null,
       pin: params.pin,
+      parentId: parent?.id ?? null,
+      startedBy: starter?.id ?? null,
+      brief: params.brief?.trim() || null,
     });
-    await this.send(id, params.prompt, params.context, params.images, undefined, params.about);
+    // Lists show it before its agent has started.
+    this.announce(id);
+    const told = starter ? startedNote(starter, parent !== null) : parent ? briefNote(parent, params.brief ?? "") : null;
+    const context = [told, params.context].filter(Boolean).join("\n\n") || undefined;
+    if (starter) this.atWork.set(id, starter.id);
+    try {
+      await this.send(id, params.prompt, context, params.images, undefined, params.about, starter ?? undefined);
+    } catch (error) {
+      this.atWork.delete(id);
+      throw error;
+    }
     if (!params.title) {
       this.unnamed.set(id, { title, tries: 0 });
       void this.nameIt(id);
@@ -554,8 +591,9 @@ export class Engine {
    * `context` goes to the agent ahead of the text, and only the text goes in the transcript.
    * `about` names what was sent along from a design.
    * `effort`, when given, holds for this message and the ones after it.
+   * `from` is the thread whose agent wrote it, when the person didn't.
    */
-  async send(id: string, text: string, context?: string, images: Attachment[] = [], effort?: Effort | null, about?: string[]) {
+  async send(id: string, text: string, context?: string, images: Attachment[] = [], effort?: Effort | null, about?: string[], from?: Thread) {
     if (!text.trim() && !images.length) throw new Error("A message needs text or an attachment");
     const { store } = this.deps;
     // As it is typed in Claude Code.
@@ -566,6 +604,7 @@ export class Engine {
     }
     if (!existsSync(this.require(id).cwd)) throw new Error("This thread worked in a folder that isn't there any more. Start a new one to go on.");
     this.dropGoOn(id);
+    if (!from) this.wakes.delete(id);
     // The earlier conversation goes above the first new message, and so does anything done
     // in the session's own app since it was last read.
     await this.pull(id, { within: 10_000 });
@@ -578,7 +617,8 @@ export class Engine {
     const thread = this.require(id);
     const { images: pictures, note } = forAgent(images);
     const words = note ? `${note}\n\n${text}` : text;
-    let prompt = context ? `${context}\n\n${words}` : words;
+    const news = untold(store.items(id));
+    let prompt = [news.length ? newsNote(news, this.waitingIn(id), false) : null, context, words].filter(Boolean).join("\n\n");
     if (store.handoffPending(id)) {
       prompt = handoffPreamble(store.items(id), this.handoffFrom.get(id) ?? "another agent") + prompt;
       this.handoffFrom.delete(id);
@@ -591,6 +631,7 @@ export class Engine {
       at: new Date().toISOString(),
       ...(images.length ? { images } : {}),
       ...(about?.length ? { about } : {}),
+      ...(from ? { from: { threadId: from.id, title: from.title } } : {}),
     });
     let live: Live;
     try {
@@ -599,6 +640,7 @@ export class Engine {
       this.busy.delete(id);
       throw error;
     }
+    this.tell(id, news);
     // Replying answers whatever the thread was waiting on.
     live.question = null;
     live.problem = null;
@@ -614,6 +656,189 @@ export class Engine {
       return;
     }
     live.session.send(prompt, pictures);
+  }
+
+  // ── Threads that start threads ──
+
+  /**
+   * Starts a thread because the agent of another one asked. It does no more than that one
+   * may, on the same model and in the same folder.
+   */
+  async startFrom(callerId: string, wanted: { prompt: string; name: string | null; mode: Mode | null; sub: boolean }): Promise<Thread> {
+    const caller = this.caller(callerId);
+    if (wanted.sub && caller.parentId) throw new Error("This is a sub thread, and those can't have sub threads of their own. Do the work here, or end by saying what is left for the thread that started you.");
+    if (caller.startedBy && !personWrote(this.deps.store.items(callerId))) throw new Error("Another thread's agent started this one, so it can't start threads until the person has written in it.");
+    if (!wanted.prompt.trim()) throw new Error("Say in `prompt` what the thread should do.");
+    this.roomFor(callerId);
+    // Calls made together each take their place before any of them has a thread.
+    const place = `starting:${Bun.randomUUIDv7()}`;
+    this.atWork.set(place, callerId);
+    try {
+      return await this.create({
+        projectId: caller.projectId,
+        prompt: wanted.prompt,
+        providerId: caller.providerId,
+        model: caller.model,
+        effort: caller.effort,
+        mode: narrower(wanted.mode ?? caller.mode, caller.mode),
+        branch: { kind: "current" },
+        title: wanted.name ? titleFrom(wanted.name) : undefined,
+        parentId: wanted.sub ? callerId : undefined,
+        startedBy: callerId,
+      });
+    } finally {
+      this.atWork.delete(place);
+    }
+  }
+
+  /** The threads an agent may look at and write to: its sub threads, and the ones it started. */
+  familyOf(callerId: string): Thread[] {
+    return this.deps.store.threads().filter((thread) => thread.parentId === callerId || thread.startedBy === callerId);
+  }
+
+  /** One of those, with the last thing its agent said. */
+  readFrom(callerId: string, id: string): { thread: Thread; answer: string | null } {
+    const thread = this.inFamily(callerId, id);
+    return { thread, answer: lastAnswer(this.get(id).items) };
+  }
+
+  /** A message to one of those from the agent that started it. */
+  async messageFrom(callerId: string, id: string, text: string) {
+    const caller = this.caller(callerId);
+    const thread = this.inFamily(callerId, id);
+    if (!text.trim()) throw new Error("Give the message in `text`.");
+    // What only the person may allow can't go through a thread that may do more.
+    if (isWider(thread.mode, caller.mode)) throw new Error(`“${thread.title}” may do more than this thread may, so only the person can write in it.`);
+    if (!canFinish(thread) && thread.status === "needsYou") throw new Error(`“${thread.title}” waits for the person to answer it, which only they can do.`);
+    if (!this.atWork.has(id)) this.roomFor(callerId);
+    this.atWork.set(id, callerId);
+    try {
+      await this.send(id, text, messageNote(caller), [], undefined, undefined, caller);
+    } catch (error) {
+      this.atWork.delete(id);
+      throw error;
+    }
+  }
+
+  async stopFrom(callerId: string, id: string) {
+    this.caller(callerId);
+    await this.stop(this.inFamily(callerId, id).id);
+  }
+
+  /** What a sub thread the person is about to start should know of its parent. Empty when no model can say. */
+  async briefOf(id: string): Promise<string> {
+    const said = (await this.askSmall(id, BRIEF_PROMPT, this.saidIn(id)))?.trim() ?? "";
+    return /[\p{L}\p{N}]/u.test(said) ? said : "";
+  }
+
+  /** A thread whose agent asks for something, which it can only do during its own turn. */
+  private caller(id: string): Thread {
+    if (!this.live.get(id)?.running) throw new Error("Only a thread that is running in FlowADE can do this.");
+    return this.require(id);
+  }
+
+  private inFamily(callerId: string, id: string): Thread {
+    const thread = this.familyOf(callerId).find((one) => one.id === id);
+    if (!thread) throw new Error(`This thread didn't start a thread with id ${id || "(none)"}. Use list_threads to see the ones it did.`);
+    return thread;
+  }
+
+  private roomFor(callerId: string) {
+    const busy = [...this.atWork.values()].filter((by) => by === callerId).length;
+    if (busy >= MAX_AT_WORK) throw new Error(`${MAX_AT_WORK} threads that this one started are still at work, which is the most there can be. Wait for one to end, or stop one.`);
+  }
+
+  /** Sub threads that can't go on without the person. */
+  private waitingIn(id: string): Thread[] {
+    return this.deps.store.threads().filter((thread) => thread.parentId === id && thread.status === "needsYou" && !canFinish(thread));
+  }
+
+  private newsOf(thread: Thread, how: string, detail: string, answer?: string | null): ItemOf<"notice"> {
+    return {
+      type: "notice",
+      id: `notice:${Bun.randomUUIDv7()}`,
+      kind: "subThread",
+      title: `${thread.title} ${how}`,
+      detail,
+      resetsAt: null,
+      at: new Date().toISOString(),
+      threadId: thread.id,
+      told: false,
+      ...(answer ? { body: answer } : {}),
+    };
+  }
+
+  /** The agent has these now. */
+  private tell(id: string, news: ItemOf<"notice">[]) {
+    this.owed.delete(id);
+    for (const item of news) this.add(id, { ...item, told: true });
+  }
+
+  /** A turn of a thread ended. Its parent shows that, and the parent's agent hears of it if it was the one to ask. */
+  private through(id: string, live: Live, stopped: boolean) {
+    const by = this.atWork.get(id);
+    this.atWork.delete(id);
+    const thread = this.deps.store.thread(id);
+    const parent = thread?.parentId ? this.deps.store.thread(thread.parentId) : null;
+    if (!thread || !parent) return;
+    const answer = lastAnswer(this.deps.store.items(id));
+    this.add(
+      parent.id,
+      stopped
+        ? this.newsOf(thread, "was stopped", "", answer)
+        : live.problem
+          ? this.newsOf(thread, "ran into a problem", live.problem, answer)
+          : live.question
+            ? this.newsOf(thread, "has a question", live.question, answer)
+            : this.newsOf(thread, "is done", thread.outcome ?? "", answer),
+    );
+    if (by === parent.id && !stopped) this.owed.add(parent.id);
+    void this.hear(parent.id);
+  }
+
+  /**
+   * Has a thread's agent go on with the news of sub threads it waited for, once all of
+   * them are through. Only when the thread is at rest, and only so often before the person
+   * writes in it again, so threads can't keep each other going. News that doesn't go this
+   * way goes along with the person's next message.
+   */
+  private async hear(id: string) {
+    const { store } = this.deps;
+    const atRest = () => {
+      const thread = store.closed ? null : store.thread(id);
+      const live = this.live.get(id);
+      if (!thread || thread.status !== "done" || thread.finishedAt || live?.running || live?.compactTurn || store.handoffPending(id)) return null;
+      const waited = [...this.atWork].some(([child, by]) => {
+        const one = by === id ? store.thread(child) : null;
+        return one?.parentId === id && !(one.status === "needsYou" && !canFinish(one));
+      });
+      return waited || !this.owed.has(id) ? null : thread;
+    };
+    if (!atRest() || (this.wakes.get(id) ?? 0) >= MAX_WAKES) return;
+    try {
+      await this.pull(id, { within: 10_000 });
+      let thread = atRest();
+      if (!thread || !existsSync(thread.cwd)) return;
+      const live = await this.ensure(thread);
+      thread = atRest();
+      const news = untold(store.items(id));
+      if (!thread || !news.length) return;
+      this.busy.add(id);
+      this.wakes.set(id, (this.wakes.get(id) ?? 0) + 1);
+      this.tell(id, news);
+      live.session.send(newsNote(news, this.waitingIn(id), true));
+    } catch (error) {
+      console.error(`[threads] telling ${id} of its sub threads failed:`, error);
+    }
+  }
+
+  /** The agent that set these to work was stopped or is gone, so they stop too. Sub threads only: others are the person's to go on with. */
+  private stopSubs(id: string) {
+    this.owed.delete(id);
+    for (const [child, by] of this.atWork) {
+      if (by !== id || this.deps.store.thread(child)?.parentId !== id) continue;
+      void this.stop(child).catch((error) => console.error(`[threads] stopping ${child} failed:`, error));
+    }
   }
 
   // ── Context ──
@@ -814,9 +1039,11 @@ export class Engine {
     live.session.answer(itemId, answers ? { answers } : "skip");
   }
 
+  /** Stops a thread, and the sub threads its agent set to work. The ones the person started go on. */
   async stop(id: string) {
     this.denyOwn(id);
     this.dropGoOn(id);
+    this.stopSubs(id);
     const running = this.live.get(id);
     if (running) {
       running.compactNext = null;
@@ -832,6 +1059,9 @@ export class Engine {
     const live = this.live.get(thread.id);
     // Whatever it ended on no longer needs the person.
     if (live) live.question = live.problem = null;
+    // News of its sub threads doesn't bring it back.
+    this.owed.delete(thread.id);
+    for (const [child, by] of this.atWork) if (by === thread.id) this.atWork.delete(child);
     this.save(thread.id, { finishedAt: new Date().toISOString(), attention: null, status: thread.status === "needsYou" ? "done" : thread.status }, false);
     this.seen(thread.id);
     return this.require(thread.id);
@@ -883,6 +1113,10 @@ export class Engine {
     if (patch.model !== undefined && patch.model !== thread.model) await live?.session.setModel(patch.model);
     if (patch.mode && patch.mode !== thread.mode) await live?.session.setMode(patch.mode);
     if (patch.effort !== undefined && patch.effort !== thread.effort) await live?.session.setEffort(patch.effort);
+    // Sub threads its agent started may never do more than it may.
+    if (patch.mode)
+      for (const sub of this.deps.store.threads())
+        if (sub.parentId === id && sub.startedBy === id && isWider(sub.mode, patch.mode)) await this.update(sub.id, { mode: patch.mode });
     return this.save(id, {
       model: patch.model,
       // Another model may have another window.
@@ -900,10 +1134,17 @@ export class Engine {
 
   /**
    * Deletes a thread: stops its session and removes it and its transcript. The
-   * provider's own session and any worktree folder are left on disk.
+   * provider's own session and any worktree folder are left on disk. Its sub threads
+   * become threads of their own, and the ones its agent set to work are stopped.
    */
   delete(id: string) {
     this.denyOwn(id);
+    this.stopSubs(id);
+    const subs = this.deps.store.threads().filter((thread) => thread.parentId === id);
+    const by = this.atWork.get(id);
+    this.atWork.delete(id);
+    for (const [child, starter] of this.atWork) if (starter === id) this.atWork.delete(child);
+    this.wakes.delete(id);
     const live = this.live.get(id);
     // Dropped from `live` first, so the closing session's last events are ignored.
     this.live.delete(id);
@@ -913,6 +1154,9 @@ export class Engine {
     this.busy.delete(id);
     this.readAt.delete(id);
     this.deps.store.deleteThread(id);
+    for (const sub of subs) this.announce(sub.id);
+    // It may have been the last one its parent waited for.
+    if (by) void this.hear(by);
   }
 
   deleteProject(projectId: string) {
@@ -1052,6 +1296,7 @@ export class Engine {
           live.compactRow = null;
         }
         const compacted = live.compactTurn;
+        const { stopped } = live;
         // It never began, such as with too little to sum up.
         if (compacted && !live.compactRow && compacted.said && !live.stopped)
           this.onCompaction(id, live, { type: "compaction", state: "failed", error: compacted.said });
@@ -1071,9 +1316,13 @@ export class Engine {
           return;
         }
         if (next) {
+          if (!next.goOn) this.through(id, live, stopped);
           this.startCompacting(live, next);
           return;
         }
+        // Compacting alone is no news, unless it was all that was left of what was asked.
+        if (!compacted || this.atWork.has(id)) this.through(id, live, stopped);
+        void this.hear(id);
         // The CLI finishes writing the session just after the turn ends.
         setTimeout(() => void this.accountFor(id), 1_500);
         return;
@@ -1104,7 +1353,8 @@ export class Engine {
         if (live.running) {
           live.running = false;
           this.refreshStatus(id, live);
-        }
+          this.through(id, live, live.stopped);
+        } else if (this.atWork.has(id)) this.through(id, live, live.stopped);
         return;
     }
   }
@@ -1161,6 +1411,9 @@ export class Engine {
       // Compacting isn't work on the thread: it keeps its place in lists, and the Inbox says nothing.
       const thread = this.save(id, { status, attention }, !live.compactTurn, !live.compactTurn);
       if (live.compactTurn && attention?.kind === "problem") this.deps.inbox?.syncThread(thread, current);
+      // One that waits on the person holds up no news of the others.
+      const by = this.atWork.get(id);
+      if (by && (waiting || asked)) void this.hear(by);
     }
   }
 

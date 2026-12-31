@@ -84,8 +84,8 @@ export interface Session {
 export interface Adapter {
   models(provider: Provider, env: Record<string, string>): Promise<Model[]>;
   start(options: StartOptions): Session;
-  /** A short answer from a small, fast model, with none of the person's settings or tools. Used to name threads and sort components. `within` is how long it gets, in milliseconds. */
-  ask?(provider: Provider, env: Record<string, string>, system: string, text: string, within?: number): Promise<string>;
+  /** A short answer from a small, fast model, with none of the person's settings or tools. Used to name threads, and to sort and find designs. `within` is how long it gets, in milliseconds, and `signal` stops it sooner. */
+  ask?(provider: Provider, env: Record<string, string>, system: string, text: string, within?: number, signal?: AbortSignal): Promise<string>;
   /** Sessions the CLI ran on this device, for Import. Interactive ones only, not automation runs. */
   sessions?(provider: Provider, env: Record<string, string>): Promise<Omit<FoundSession, "providerId">[]>;
   /** A found session's conversation as transcript items, shown when an imported thread first opens. */

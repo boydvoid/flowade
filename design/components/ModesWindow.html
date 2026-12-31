@@ -3,7 +3,8 @@
      The projects are in the sidebar, each with its threads, and the one you are in is lit up to the screen. The thread and the mode you are in are joined to the screen itself.
      Pressing a project's name goes to it, as you left it, and its arrow folds it.
      project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, box="hidden" puts it away until only the agent’s head shows, adding="true" shows the modes that can be added, and is="new" begins a new thread.
-     The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. added and removed are the lines on the Changes tab, and the changes slot takes the place of what is in it. -->
+     The thread's name in the small chat opens ThreadMenu, to change the thread without leaving the mode. switching="true" has it open.
+     The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. added and removed are the lines on the Changes tab, and the changes slot takes the place of what is in it. find is what is typed in the search beside the designs, and finding="looking" is while a model looks for what is meant. -->
 <style>
   .modes-window {
     --who: light-dark(var(--project), color-mix(in srgb, var(--project) 52%, #ffffff));
@@ -327,7 +328,7 @@
   @keyframes mode-in {
     from { opacity: 0; translate: 0 10px; }
   }
-  .modes-window .mode > .head {
+  .modes-window :is(.mode, .design-open) > .head {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -336,12 +337,12 @@
     padding: 0 14px 0 20px;
     color: var(--ink-2);
   }
-  .modes-window .mode > .head > .select {
+  .modes-window :is(.mode, .design-open) > .head > .select {
     margin-left: -8px;
     color: var(--ink);
     font-weight: 600;
   }
-  .modes-window .mode > .head > .gap-between {
+  .modes-window :is(.mode, .design-open) > .head > .gap-between {
     flex: 1;
   }
   .modes-window .board {
@@ -354,6 +355,22 @@
     padding-bottom: 92px;
     background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px;
     mask: linear-gradient(transparent, #000 40px);
+  }
+  /* The designs are beside the one that is open, from the top of the screen to its end. */
+  .modes-window .with-designs {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .modes-window .with-designs > .design-finder {
+    border-right: 1px solid var(--line);
+  }
+  .modes-window .design-open {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
   }
   .modes-window .with-files {
     display: grid;
@@ -524,8 +541,37 @@
     height: 44px;
     margin: 0 -4px 0 8px;
   }
+  /* The thread's name changes the thread. */
+  .modes-window .small-chat .which {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 28px;
+    margin: 0 auto 0 -8px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+  }
+  .modes-window .small-chat .which:is(:hover, [aria-expanded="true"]) {
+    background: var(--fill);
+  }
+  .modes-window .small-chat .which .icon {
+    flex: none;
+    color: var(--ink-3);
+  }
+  .modes-window .box > .thread-menu {
+    position: absolute;
+    z-index: 4;
+    top: 40px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+    max-height: min(320px, 100% - 52px);
+  }
+  .modes-window:not([data-open]) .box > .thread-menu,
+  .modes-window[data-mode="thread"] .box > .thread-menu {
+    display: none;
+  }
   .modes-window .small-chat > header strong {
-    flex: 1;
     overflow: hidden;
     font-weight: 600;
     text-overflow: ellipsis;
@@ -634,7 +680,7 @@
   }
 </style>
 
-<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}">
+<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}" data-switching="{switching}">
   <nav class="list" aria-label="Projects and their threads">
     <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="panel" does="hide" title="Hide the sidebar (⌘B)" /></header>
     <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
@@ -654,8 +700,8 @@
   <main class="stage">
     <div class="mode" data-mode="thread" data-of="*"><div class="talk"></div></div>
 
-    <div class="mode" data-mode="design" data-of="FlowADE"><div class="head"><Select kind="quiet" title="The designs of this project">Mobile pairing</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Scan" of="scan" /><PhoneScreen name="Compare" of="compare"><Picked name="Code" /></PhoneScreen></div></div>
-    <div class="mode" data-mode="design" data-of="Shop"><div class="head"><Select kind="quiet" title="The designs of this project">Checkout</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Cart" of="cart" /><PhoneScreen name="Pay" of="pay" /></div></div>
+    <div class="mode" data-mode="design" data-of="FlowADE"><div class="with-designs"><DesignFinder project="FlowADE" query="{find}" is="{finding|found}" /><div class="design-open"><div class="head"><Select kind="quiet" title="The designs of this project">Mobile pairing</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Scan" of="scan" /><PhoneScreen name="Compare" of="compare"><Picked name="Code" /></PhoneScreen></div></div></div></div>
+    <div class="mode" data-mode="design" data-of="Shop"><div class="with-designs"><DesignFinder project="Shop" query="{find}" is="{finding|found}" /><div class="design-open"><div class="head"><Select kind="quiet" title="The designs of this project">Checkout</Select><span class="gap-between"></span><Select kind="quiet" title="Zoom">100%</Select><IconButton icon="comment" title="Comments" /><IconButton icon="play" title="Try it" /><IconButton icon="more" title="More" /></div><div class="board"><PhoneScreen name="Cart" of="cart" /><PhoneScreen name="Pay" of="pay" /></div></div></div></div>
 
     <div class="mode" data-mode="code" data-of="FlowADE"><div class="head"><Select kind="quiet" title="The files of this project (⌘P)">pair.ts</Select><span>host / src / remote</span><span class="gap-between"></span><IconButton icon="search" title="Find in it (⌘F)" /><IconButton icon="more" title="More" /></div><div class="with-files"><nav><Folder name="host" open="true"><Folder name="src" open="true"><Folder name="remote" open="true"><Row icon="file">devices.ts</Row><Row icon="file" state="current">pair.ts</Row></Folder><Row icon="file">notes.ts</Row></Folder></Folder><Folder name="src" /><Row icon="file">package.json</Row></nav><div class="text"><Line n="38"><em>import</em> &#123; randomCode &#125; <em>from</em> "./code";</Line><Line n="39"></Line><Line n="40"><em>/** How long a code can be used. */</em></Line><Line n="41"><em>const</em> LASTS = 2 * 60_000;</Line><Line n="42"></Line><Line n="43"><em>export function</em> begin(mac: Device) &#123;</Line><Line n="44">  <em>const</em> code = randomCode(6);</Line><Line n="45">  waiting.set(code, &#123; mac, until: Date.now() + LASTS &#125;);</Line><Line n="46">  <em>return</em> code;</Line><Line n="47">&#125;</Line><Line n="48"></Line><Line n="49"><em>/** Both screens show it, with a gap in the middle. */</em></Line><Line n="50"><em>export const</em> shown = (code: string) => `$&#123;code.slice(0, 3)&#125; $&#123;code.slice(3)&#125;`;</Line></div></div></div>
     <div class="mode" data-mode="code" data-of="Shop"><div class="head"><Select kind="quiet" title="The files of this project (⌘P)">Checkout.tsx</Select><span>app</span><span class="gap-between"></span><IconButton icon="search" title="Find in it (⌘F)" /><IconButton icon="more" title="More" /></div><div class="with-files"><nav><Folder name="app" open="true"><Row icon="file">Cart.tsx</Row><Row icon="file" state="current">Checkout.tsx</Row></Folder><Folder name="server" /><Row icon="file">package.json</Row></nav><div class="text"><Line n="1"><em>import</em> &#123; useCart &#125; <em>from</em> "./Cart";</Line><Line n="2"></Line><Line n="3"><em>export function</em> Checkout() &#123;</Line><Line n="4">  <em>const</em> &#123; items, total &#125; = useCart();</Line><Line n="5">  <em>return</em> (</Line><Line n="6">    &lt;Page title="Checkout"></Line><Line n="7">      &lt;Items of=&#123;items&#125; /></Line><Line n="8">      &lt;PayButton amount=&#123;total&#125; /></Line><Line n="9">    &lt;/Page></Line><Line n="10">  );</Line><Line n="11">&#125;</Line></div></div></div>
@@ -668,7 +714,7 @@
     <div class="mode" data-mode="settings" data-of="*"><ModesSettings at="{settings|look}" /></div>
     <div class="mode empty-mode" data-mode="any" data-of=""><div style="margin: auto; padding-bottom: 80px"><Blank icon="agent" title="Nothing here yet" detail="Ask for something below, and it shows here." /></div></div>
 
-    <div class="box"><section class="small-chat" aria-label="The thread"><header><strong></strong><IconButton icon="external" does="thread" title="Go to the thread (⌘1)" /><IconButton icon="chevron" does="tuck" title="Hide the message box" /></header><div class="small-talk"></div></section><button class="last-said" title="Open the chat"><Icon name="chat" /><span></span></button><div class="alive-place"><button class="box-head"></button><Alive hint="Ask for a change, or anything"><Chip slot="with"><Icon name="component" /><span>Code</span></Chip></Alive></div></div>
+    <div class="box"><section class="small-chat" aria-label="The thread"><header><button class="which" title="Change the thread" aria-haspopup="dialog" aria-expanded="false"><strong></strong><Icon name="updown" /></button><IconButton icon="external" does="thread" title="Go to the thread (⌘1)" /><IconButton icon="chevron" does="tuck" title="Hide the message box" /></header><div class="small-talk"></div></section><ThreadMenu hidden="true" /><button class="last-said" title="Open the chat"><Icon name="chat" /><span></span></button><div class="alive-place"><button class="box-head"></button><Alive hint="Ask for a change, or anything"><Chip slot="with"><Icon name="component" /><span>Code</span></Chip></Alive></div></div>
   </main>
   <div class="talks" hidden>
     <div data-talk="Pairing on iPhone"><Said by="you">Let people pair an iPhone with their Mac.</Said><Steps says="Read 6 files, changed a design" /><Said>Both screens are in Mobile pairing now: scanning the code, and comparing the six characters.</Said><Said by="you">Make the characters easier to compare.</Said><Did icon="design" what="Changed">Compare, in Mobile pairing</Did><Said>I put a gap in the middle, so it’s two groups of three. I’m doing the same in the code now.</Said></div>
@@ -733,6 +779,39 @@ for (const el of document.querySelectorAll(".modes-window")) {
     small.scrollTop = small.scrollHeight;
   };
   new MutationObserver(same).observe(talk, { childList: true });
+  /** The threads of the project, from the thread's name in the small chat. */
+  const which = one(".small-chat .which");
+  const threads = one(".thread-menu");
+  const pick = (on) => {
+    if (on) {
+      threads.querySelector(".thread-menu-rows").replaceChildren(
+        ...rows().map((row) => {
+          const copy = row.cloneNode(true);
+          copy.classList.remove("hovered");
+          return copy;
+        }),
+      );
+      const field = threads.querySelector("input");
+      field.value = "";
+      field.dispatchEvent(new Event("input"));
+    }
+    threads.hidden = !on;
+    which.setAttribute("aria-expanded", on);
+  };
+  which.addEventListener("click", () => {
+    pick(threads.hidden);
+    (threads.hidden ? text : threads.querySelector("input")).focus({ preventScroll: true });
+  });
+  // The mode stays, and you can write to the thread right away.
+  threads.addEventListener("pick-thread", ({ detail }) => {
+    open(nameOf(detail));
+    show();
+    pick(false);
+    text.focus({ preventScroll: true });
+  });
+  threads.addEventListener("new-thread", () => (pick(false), begin(true)));
+  threads.addEventListener("close-menu", () => (pick(false), text.focus({ preventScroll: true })));
+  document.addEventListener("pointerdown", ({ target }) => !threads.contains(target) && !which.contains(target) && pick(false));
   let inSettings = false;
   let kept = false;
   const show = () => {
@@ -792,7 +871,8 @@ for (const el of document.querySelectorAll(".modes-window")) {
     open(project().thread);
     show();
   };
-  const begin = () => {
+  /** A new thread, in the thread mode or, from the small chat, in the one you are in. */
+  const begin = (stay) => {
     inSettings = false;
     let row = rows().find((row) => nameOf(row) === "New thread");
     if (!row) {
@@ -804,7 +884,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
       row.talk = one('.talks [data-talk="new"]');
       group().querySelector("summary").after(row);
     }
-    project().mode = "thread";
+    if (!stay) project().mode = "thread";
     open("New thread");
     show();
     text.focus({ preventScroll: true });
@@ -937,10 +1017,12 @@ for (const el of document.querySelectorAll(".modes-window")) {
   if (writing === undefined || writing === "") delete el.dataset.writing;
   enter(name);
   if (begins === "new") begin();
+  if (el.dataset.switching) pick(true);
   settle();
 }
 </script>
 
 <examples>
   <example name="In a thread" width="1440"><ModesWindow /></example>
+  <example name="Changing the thread from the small chat" width="1440"><ModesWindow mode="design" writing="true" switching="true" /></example>
 </examples>

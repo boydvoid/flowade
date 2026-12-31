@@ -11,6 +11,13 @@ export const READ_TOOLS = [
   "show_artifact",
   "context",
   "compact_context",
+  // A thread started from a read only one is read only too.
+  "start_sub_thread",
+  "start_thread",
+  "list_threads",
+  "read_thread",
+  "message_thread",
+  "stop_thread",
   "browser_tabs",
   "browser_open",
   "browser_read",
@@ -26,12 +33,26 @@ type Shape = Pick<ItemOf<"tool">, "kind" | "title" | "target">;
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
 
+const firstLine = (value: unknown) => text(value)?.split("\n")[0]!.slice(0, 80) ?? null;
+
 export function describeFlowadeTool(tool: string, input: Record<string, unknown>): Shape {
   switch (tool) {
     case "context":
       return { kind: "read", title: "Checked its context", target: null };
     case "compact_context":
       return { kind: "other", title: "Asked to compact its context", target: null };
+    case "start_thread":
+      return { kind: "task", title: "Started a thread", target: text(input.name) ?? firstLine(input.prompt) };
+    case "start_sub_thread":
+      return { kind: "task", title: "Started a sub thread", target: text(input.name) ?? firstLine(input.prompt) };
+    case "list_threads":
+      return { kind: "read", title: "Checked on its threads", target: null };
+    case "read_thread":
+      return { kind: "read", title: "Read a thread's answer", target: null };
+    case "message_thread":
+      return { kind: "other", title: "Wrote to a thread", target: firstLine(input.text) };
+    case "stop_thread":
+      return { kind: "other", title: "Stopped a thread", target: null };
     case "list_projects":
       return { kind: "read", title: "Listed FlowADE projects", target: null };
     case "list_notes":
