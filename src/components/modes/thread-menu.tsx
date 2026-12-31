@@ -17,7 +17,6 @@ export function ThreadName({ onPick }: { onPick: () => void }) {
   const id = usePanels((s) => s.chat.threadId);
   const title = useThreads().data?.find((t) => t.id === id)?.title;
   const [open, setOpen] = useState(false);
-  const toggle = useToggle(open, setOpen);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -41,6 +40,7 @@ export function ThreadName({ onPick }: { onPick: () => void }) {
     setOpen(false);
     focusBox();
   };
+  const toggle = useToggle(open, (on) => (on ? setOpen(true) : close()));
   const pick = (to: string | null) => {
     if (to !== id) {
       going.current = true;
