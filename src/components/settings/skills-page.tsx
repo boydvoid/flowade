@@ -32,7 +32,7 @@ export function SkillsPage() {
 
   const agents = usable.flatMap((p, i): Agent[] => (found[i]?.data ? [{ id: p.id, name: shortName(p, p.id), extensions: found[i].data }] : []));
   const looking = loading || found.some((one) => one.isLoading);
-  const failed = usable.flatMap((p, i) => (found[i]?.error ? [`${shortName(p, p.id)}'s couldn't be listed: ${found[i].error.message}`] : []));
+  const failed = usable.flatMap((p, i) => (found[i]?.error ? [`${shortName(p, p.id)}'s couldn't be listed: ${String(found[i].error)}`] : []));
   const problems = [...failed, ...agents.flatMap(({ name, extensions }) => extensions.problems.map((text) => `${name}: ${text}`))];
   const onlyListed = agents.filter(({ extensions: { switches } }) => !switches.skills && switches.hooks === "none").map(({ name }) => `${name}'s`);
 
@@ -214,7 +214,7 @@ function HookRow({ agent, hook, projectId, off, children }: { agent: Agent; hook
         {hook.source.kind === "project" && (
           <p className="m-0 text-[12px] text-ink-2">Only this project{hook.trustsProject && `. Trusting it also makes ${agent.name} trust the project and use the settings the project has for it.`}</p>
         )}
-        {trust.error && <p className="m-0 text-[12px] text-bad select-text">{trust.error.message}</p>}
+        {trust.error && <p className="m-0 text-[12px] text-bad select-text">{String(trust.error)}</p>}
       </div>
       <span className="flex min-h-[22px] flex-wrap items-center justify-end gap-3">
         {untrusted && (

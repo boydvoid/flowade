@@ -327,6 +327,10 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 .note-prose .ProseMirror-selectednode {
   outline: none;
 }
+/* What FlowADE draws in a note, such as an agent's question, looks as it does elsewhere. */
+.note-prose [data-node-view-wrapper] :is(h3, p, ul, li, code) {
+  all: revert-layer;
+}
 
 /* An agent at work on a page of a design (design/components/AtWork.html). */
 @property --round-it {
