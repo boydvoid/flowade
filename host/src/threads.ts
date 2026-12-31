@@ -1140,9 +1140,9 @@ export class Engine {
 
   /**
    * Starts a thread because the agent of another one asked. It does no more than that one
-   * may, on the same model and in the same folder.
+   * may, in the same folder, and on the same model unless `agent` names another provider.
    */
-  async startFrom(callerId: string, wanted: { prompt: string; name: string | null; mode: Mode | null; sub: boolean }): Promise<Thread> {
+  async startFrom(callerId: string, wanted: { prompt: string; name: string | null; mode: Mode | null; agent?: string | null; sub: boolean }): Promise<Thread> {
     const caller = this.caller(callerId);
     if (wanted.sub && caller.parentId) throw new Error("This is a sub thread, and those can't have sub threads of their own. Do the work here, or end by saying what is left for the thread that started you.");
     if (caller.startedBy && !personWrote(this.deps.store.items(callerId))) throw new Error("Another thread's agent started this one, so it can't start threads until the person has written in it.");
@@ -1152,12 +1152,14 @@ export class Engine {
     const place = `starting:${Bun.randomUUIDv7()}`;
     this.atWork.set(place, callerId);
     try {
+      const other = wanted.agent && wanted.agent !== caller.providerId ? wanted.agent : null;
       return await this.create({
         projectId: caller.projectId,
         prompt: wanted.prompt,
-        providerId: caller.providerId,
-        model: caller.model,
-        effort: caller.effort,
+        providerId: other ?? caller.providerId,
+        // Models and levels are the provider's own, so another one starts at its defaults.
+        model: other ? await this.modelToStart(other) : caller.model,
+        effort: other ? null : caller.effort,
         mode: narrower(wanted.mode ?? caller.mode, caller.mode),
         branch: { kind: "current" },
         title: wanted.name ? titleFrom(wanted.name) : undefined,
@@ -1166,6 +1168,19 @@ export class Engine {
       });
     } finally {
       this.atWork.delete(place);
+    }
+  }
+
+  /** The model a provider's threads start on here. Null leaves it to its CLI, whose own default the plan may not have. */
+  private async modelToStart(providerId: string): Promise<string | null> {
+    const provider = await this.usableProvider(providerId);
+    try {
+      const models = (await this.deps.adapters[provider.adapter]!.models(provider, await this.deps.env())).filter((model) => model.available);
+      const model = models.find((one) => one.isDefault) ?? models[0];
+      return model && model.id !== "default" ? model.id : null;
+    } catch (error) {
+      console.error(`[threads] listing the models of ${providerId} failed:`, error);
+      return null;
     }
   }
 

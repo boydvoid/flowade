@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Database } from "bun:sqlite";
 import type { Hook } from "../../shared/extensions";
 import { MAX_AT_WORK, type Item, type ItemOf, type Mode, type Provider } from "../../shared/protocol";
-import type { Adapter, AdapterEvent, StartOptions } from "./adapters/types";
+import { modelOf, type Adapter, type AdapterEvent, type StartOptions } from "./adapters/types";
 import { External, type Caller } from "./external";
 import { MAX_WAKES } from "./family";
 import { Notes } from "./notes";
@@ -15,10 +15,13 @@ import { Engine } from "./threads";
 
 const claude: Provider = { id: "claude", name: "Claude Code", mark: "Cl", adapter: "claude", state: "connected", version: "1", path: "/bin/claude", plan: null, detail: "", canSignIn: true, helpUrl: null };
 
+const codexModels = [modelOf({ id: "astra", name: "Astra", isDefault: true, available: false }), modelOf({ id: "luna", name: "Luna" })];
+
 let dir: string;
 let store: Store;
 let engine: Engine;
 let adapter: Adapter;
+let codexState: Provider["state"];
 let ext: External;
 let sessions: Map<string, { options: StartOptions; sent: string[]; modes: Mode[]; stopped: number; closed: boolean }>;
 
@@ -26,6 +29,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "flowade-family-"));
   store = new Store(dir);
   sessions = new Map();
+  codexState = "connected";
   adapter = {
     models: async () => [],
     start(options) {
@@ -50,8 +54,8 @@ beforeEach(() => {
   };
   engine = new Engine({
     store,
-    adapters: { claude: adapter },
-    provider: async (id) => (id === "claude" ? claude : null),
+    adapters: { claude: adapter, codex: { ...adapter, models: async () => codexModels } },
+    provider: async (id) => (id === "claude" ? claude : id === "codex" ? { ...claude, id, name: "Codex", adapter: "codex", state: codexState } : null),
     env: async () => ({}),
     notify: () => {},
     mcp: (thread, found) => ext.launch({ client: found.name, threadId: thread.id }),
@@ -102,6 +106,32 @@ test("an agent starts a sub thread and a thread of its own, marked as its doing"
   expect(sessions.get(sub)!.sent[0]).toContain("The person didn't type it");
   const listed = JSON.parse((await use(parent.id, "list_threads")).text) as { id: string; kind: string; status: string }[];
   expect(listed.map(({ id, kind, status }) => [id, kind, status]).sort()).toEqual([[sub, "sub thread", "working"], [own, "thread", "working"]].sort());
+});
+
+test("an agent gives a sub thread to another provider's agent, on a model the plan has and doing no more than it may", async () => {
+  const parent = await person("Build it", "askEdits");
+  await engine.update(parent.id, { model: "opus", effort: "max" });
+  const sub = await starts(parent.id, "start_sub_thread", { agent: "codex", mode: "fullAccess" });
+  expect(store.thread(sub)).toMatchObject({ providerId: "codex", model: "luna", effort: null, mode: "askEdits", parentId: parent.id, cwd: parent.cwd });
+  expect(sessions.get(sub)!.options.provider.id).toBe("codex");
+  const same = await starts(parent.id, "start_sub_thread", { agent: "claude" });
+  expect(store.thread(same)).toMatchObject({ providerId: "claude", model: "opus", effort: "max" });
+
+  // Its answer comes back as any sub thread's does.
+  ends(parent.id, "Started them.");
+  ends(same);
+  ends(sub, "Codex found a typo.");
+  await settle();
+  expect(sessions.get(parent.id)!.sent.at(-1)).toContain("Codex found a typo.");
+});
+
+test("a sub thread isn't started with an agent that isn't there, and that takes no place", async () => {
+  const parent = await person();
+  expect(await use(parent.id, "start_sub_thread", { prompt: "x", agent: "gpt" })).toMatchObject({ isError: true, text: expect.stringContaining("claude, codex, antigravity") });
+  expect(await use(parent.id, "start_sub_thread", { prompt: "x", agent: "antigravity" })).toMatchObject({ isError: true, text: expect.stringContaining("isn't installed") });
+  codexState = "signedOut";
+  for (let i = 0; i <= MAX_AT_WORK; i++) expect(await use(parent.id, "start_sub_thread", { prompt: "x", agent: "codex" })).toMatchObject({ isError: true, text: expect.stringContaining("isn't connected") });
+  expect(store.threads()).toHaveLength(1);
 });
 
 test("a sub thread has none of its own, whoever asks", async () => {

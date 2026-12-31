@@ -5,7 +5,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, GitFork, NotebookText, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import type { ItemOf, Thread } from "@shared/protocol";
+import { elsewhereApp, type ItemOf, type Thread } from "@shared/protocol";
 import { ItemMenu, MoreButton } from "@/components/item-menu";
 import { useThreadMenu } from "@/components/menus";
 import { useClosedFolders } from "@/lib/folders";
@@ -65,7 +65,7 @@ function SubThreads({ parent, subs }: { parent: Thread; subs: Thread[] }) {
       {open && (
         <div className="max-h-[172px] overflow-y-auto">
           {subs.map((sub) => (
-            <SubRow key={sub.id} thread={sub} />
+            <SubRow key={sub.id} thread={sub} agent={sub.providerId === parent.providerId ? null : elsewhereApp(sub.providerId)} />
           ))}
         </div>
       )}
@@ -73,7 +73,8 @@ function SubThreads({ parent, subs }: { parent: Thread; subs: Thread[] }) {
   );
 }
 
-function SubRow({ thread }: { thread: Thread }) {
+/** `agent` is its name when that isn't the parent's. */
+function SubRow({ thread, agent }: { thread: Thread; agent: string | null }) {
   const threadMenu = useThreadMenu();
   const menu = () => threadMenu(thread, { rename: false });
   return (
@@ -84,6 +85,7 @@ function SubRow({ thread }: { thread: Thread }) {
             <StatusMark status={thread.status} />
           </span>
           <span className={`min-w-0 flex-1 truncate text-[12.5px] ${thread.status === "needsYou" ? "font-medium" : ""}`}>{thread.title}</span>
+          {agent && <span className="shrink-0 pr-2 text-[11px] text-ink-3">{agent}</span>}
         </button>
         <span className="text-[11px] text-ink-3 group-hover/row:hidden group-has-[[data-state=open]]/row:hidden">{ago(thread.updatedAt)}</span>
         <MoreButton entries={menu} className="hidden group-hover/row:flex data-[state=open]:flex" />

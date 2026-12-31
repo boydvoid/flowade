@@ -303,6 +303,9 @@ export const compactTakesNote = (providerId: string) => providerId.startsWith("c
 /** Whether the provider can think of a name for a thread. */
 export const canName = (providerId: string) => providerId.startsWith("claude");
 
+/** The agents a thread can run on, by provider id. */
+export const THREAD_AGENTS = ["claude", "codex", "antigravity"] as const;
+
 /** 950, 31k or 1.2M. */
 export function tokenCount(tokens: number): string {
   if (tokens < 1000) return String(tokens);
