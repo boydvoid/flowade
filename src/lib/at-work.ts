@@ -89,8 +89,8 @@ const starting = (): Work => ({ is: "think", says: "Working", target: null, file
 /** FlowADE's own tools for notes, which have a title and not a file. */
 const isNote = ({ title }: Begun) => /^(Read|Created|Edited|Deleted|Listed) (a )?notes?$/.test(title ?? "");
 
-/** And those for documents, which are beside whatever is on the screen. */
-const isDocument = ({ title }: Begun) => /^(Read|Wrote|Changed|Listed) (a )?documents?$/.test(title ?? "");
+/** And those for artifacts, which were called documents before. They are beside whatever is on the screen. */
+const isDocument = ({ title }: Begun) => /^(Read|Wrote|Changed|Listed) (an? )?(artifact|document)s?$/.test(title ?? "");
 
 /** Which panel a step is for. Reading, searching and thinking don't take it away from one it is on. */
 function placed({ at, before }: Work, step: Begun): Pick<Work, "at" | "before"> {

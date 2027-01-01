@@ -220,7 +220,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: "create_document",
     description:
-      "Write a document for the person: a plan, report, spec, comparison, guide, draft or page they will read, keep or come back to. It opens in a panel beside this thread and is kept in the project's Documents, with every version. Use it for what is too long for the chat, and when they ask for a document, instead of a file in the repository, unless they want it there. Afterwards say in a sentence or two what it is, and don't repeat it.",
+      "Write a document for the person: a plan, report, spec, comparison, guide, draft or page they will read, keep or come back to. It opens in a panel beside this thread and is kept in the project's Artifacts, with every version. The person knows it as an artifact, so call it that. Use it for what is too long for the chat, and when they ask for a document or an artifact to read, instead of a file in the repository, unless they want it there. Afterwards say in a sentence or two what it is, and don't repeat it.",
     inputSchema: {
       type: "object",
       properties: {
@@ -235,7 +235,7 @@ export const TOOLS: ToolDef[] = [
   {
     name: "edit_document",
     description:
-      "Change a document in this project, for a correction or when the person asks for a change, instead of writing a new one. Either replace one exact passage with `find` and `replace`, or give the whole new `body`, in the format it has. The version before is kept. Read it first with read_document when you haven't its newest text.",
+      "Change a document (an artifact, to the person) in this project, for a correction or when the person asks for a change, instead of writing a new one. Either replace one exact passage with `find` and `replace`, or give the whole new `body`, in the format it has. The version before is kept. Read it first with read_document when you haven't its newest text.",
     inputSchema: {
       type: "object",
       properties: {

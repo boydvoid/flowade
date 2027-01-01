@@ -1,4 +1,4 @@
-// The documents of the project (design/components/Documents.html): the mode that has the list of them and the one that
+// What agents wrote for the project, which the person knows as Artifacts (design/components/Documents.html): the mode that has the list of them and the one that
 // is open, and one beside another mode. Reading is all there is to do here. A change is asked for in the chat.
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, History, Maximize2, MoreHorizontal, ScrollText, X } from "lucide-react";
@@ -28,15 +28,15 @@ export function DocumentsPanel() {
   const { show, close } = useDocumentsPanel.getState();
   const shut = () => close(project);
   return (
-    <aside className="documents" aria-label="Document">
+    <aside className="documents" aria-label="Artifact">
       <Edge />
       <ProjectContext.Provider value={project}>
         {document && (
           <Reader key={document.id} document={document} version={shown.version} go={(version) => show(project, { id: document.id, version })}>
             <button
               type="button"
-              title="Open in Documents"
-              aria-label="Open in Documents"
+              title="Open in Artifacts"
+              aria-label="Open in Artifacts"
               onClick={() => {
                 shut();
                 usePanels.getState().open({ kind: "document", id: document.id, ...(shown.version !== null && { version: shown.version }) });
@@ -45,7 +45,7 @@ export function DocumentsPanel() {
             >
               <Maximize2 size={14} strokeWidth={1.75} />
             </button>
-            <button type="button" title="Close" aria-label="Close the document" onClick={shut} className={ICON}>
+            <button type="button" title="Close" aria-label="Close the artifact" onClick={shut} className={ICON}>
               <X size={15} strokeWidth={1.75} />
             </button>
           </Reader>
@@ -66,7 +66,7 @@ export function DocumentPanel({ id, version, panelKey }: { id: string; version: 
       ) : (
         <>
           <header className={HEADER} />
-          {documents.isError ? <Failed retry={() => void documents.refetch()} /> : <Middle>{documents.data && <p className="m-0 text-ink-3">This document was deleted.</p>}</Middle>}
+          {documents.isError ? <Failed retry={() => void documents.refetch()} /> : <Middle>{documents.data && <p className="m-0 text-ink-3">This artifact was deleted.</p>}</Middle>}
         </>
       )}
     </section>
@@ -86,7 +86,7 @@ function Edge() {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize Documents"
+      aria-label="Resize the artifact"
       aria-valuemin={NARROWEST}
       tabIndex={0}
       className="documents-edge"
@@ -103,7 +103,7 @@ function Edge() {
 
 const Failed = ({ retry }: { retry: () => void }) => (
   <Middle>
-    <p className="m-0 text-ink-2">The documents couldn't be loaded.</p>
+    <p className="m-0 text-ink-2">The artifacts couldn't be loaded.</p>
     <Button onClick={retry}>Try again</Button>
   </Middle>
 );
@@ -125,7 +125,7 @@ export function DocumentList({ projectId }: { projectId: string }) {
         isError && <Failed retry={() => void refetch()} />
       ) : documents.length === 0 ? (
         <Middle>
-          <EmptyState icon={ScrollText} headline="No documents yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." />
+          <EmptyState icon={ScrollText} headline="No artifacts yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." />
         </Middle>
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto p-2 pb-[max(8px,var(--over-box,0px))]">
@@ -205,7 +205,7 @@ function Reader({ document, version, go, children }: { document: Document; versi
       )}
       {text.isError ? (
         <Middle>
-          <p className="m-0 text-ink-2">This document couldn't be loaded.</p>
+          <p className="m-0 text-ink-2">This artifact couldn't be loaded.</p>
           <Button onClick={() => void text.refetch()}>Try again</Button>
         </Middle>
       ) : !text.data ? (

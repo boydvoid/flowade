@@ -1,5 +1,5 @@
-<!-- A document an agent wrote, beside the thread or whatever mode is on the screen. A ShownDocument in the thread opens it, and a new one opens by itself.
-     Its name, its version and what can be done with it are over it, and it can go to the mode Documents, which has all of the project's and the whole screen. Its left edge can be dragged. What it holds goes inside.
+<!-- An artifact an agent wrote to be read or kept, beside the thread or whatever mode is on the screen. A ShownDocument in the thread opens it, and a new one opens by itself.
+     Its name, its version and what can be done with it are over it, and it can go to the mode Artifacts, which has all of the project's and the whole screen. Its left edge can be dragged. What it holds goes inside.
      is="mode" is that mode's screen, where the name is a menu of the others, and is="list" all of them there. Both are in ModesWindow. -->
 <style>
   .documents {
@@ -113,10 +113,10 @@
   }
 </style>
 
-<aside class="documents" data-is="{is|read}" aria-label="Documents"><header><strong>{name}</strong><Select kind="quiet" title="The documents of this project">{name|All documents}</Select><span class="gap-between"></span><button class="version">Version {version|1}<Icon name="chevron" /></button><span class="more"><IconButton icon="more" title="More" /></span><span class="beside"><IconButton icon="maximize" title="Open in Documents" /><IconButton icon="close" title="Close" /></span></header><div><slot></slot></div></aside>
+<aside class="documents" data-is="{is|read}" aria-label="Artifacts"><header><strong>{name}</strong><Select kind="quiet" title="The artifacts of this project">{name|All artifacts}</Select><span class="gap-between"></span><button class="version">Version {version|1}<Icon name="chevron" /></button><span class="more"><IconButton icon="more" title="More" /></span><span class="beside"><IconButton icon="maximize" title="Open in Artifacts" /><IconButton icon="close" title="Close" /></span></header><div><slot></slot></div></aside>
 
 <examples>
   <example name="Beside the thread" width="520"><div style="height: 520px; padding: 12px; background: var(--chrome)"><Documents name="How sync should work" version="3"><h1>How sync should work</h1><p>Each device keeps its own copy and sends what changed. Nothing waits for the network.</p><h2>What is sent</h2><ul><li>Notes, as they are typed</li><li>Threads, once a turn is over</li><li>Settings, but not sign-ins</li></ul><h2>When two devices disagree</h2><p>Notes merge. For the rest, the last change wins and the other one is kept as a version.</p></Documents></div></example>
   <example name="All of the project's" width="520"><div style="height: 320px; padding: 12px; background: var(--surface)"><Documents is="list"><div class="one"><Icon name="file" /><b>How sync should work</b><small>2m</small></div><div class="one"><Icon name="globe" /><b>Release report</b><small>3h</small></div><div class="one"><Icon name="file" /><b>What the tests don’t cover</b><small>2d</small></div></Documents></div></example>
-  <example name="None yet" width="520"><div style="height: 320px; padding: 12px; background: var(--surface)"><Documents is="list"><Blank icon="scroll" title="No documents yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." /></Documents></div></example>
+  <example name="None yet" width="520"><div style="height: 320px; padding: 12px; background: var(--surface)"><Documents is="list"><Blank icon="scroll" title="No artifacts yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." /></Documents></div></example>
 </examples>

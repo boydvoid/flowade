@@ -1,4 +1,4 @@
-// Documents in the UI: what agents wrote for the person to read. They are a mode of the project, and one can be
+// Documents in the UI: what agents wrote for the person to read, which the person knows as Artifacts. They are a mode of the project, and one can be
 // beside another mode, such as the thread it was written in (design/components/Documents.html).
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { FileText, Globe, type LucideIcon } from "lucide-react";

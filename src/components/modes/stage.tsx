@@ -87,7 +87,7 @@ function Name({ mode, held, panel }: { mode: Tool; held: Panel[]; panel: Panel }
   const { open, focus } = usePanels.getState();
   const { label, unsaved } = describe(panel);
   // The lists of everything have a name too, which is the mode's.
-  const name = panel.content.kind === "design" ? "All designs" : panel.content.kind === "notes" ? "All notes" : panel.content.kind === "documents" ? "All documents" : label;
+  const name = panel.content.kind === "design" ? "All designs" : panel.content.kind === "notes" ? "All notes" : panel.content.kind === "documents" ? "All artifacts" : label;
   const mine = <T extends { projectId: string | null; updatedAt: string }>(list: T[] | undefined) =>
     (list ?? []).filter((one) => one.projectId === project).toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 14);
   const entries = (): MenuEntry[] => {
@@ -103,7 +103,7 @@ function Name({ mode, held, panel }: { mode: Tool; held: Panel[]; panel: Panel }
       return [
         ...mine(documents).map((d) => ({ key: d.id, label: d.title, icon: documentIcon(d.format), checked: content.kind === "document" && content.id === d.id, onSelect: () => open({ kind: "document", id: d.id }) })),
         "-",
-        { label: "All documents", icon: ScrollText, checked: content.kind === "documents", onSelect: () => open({ kind: "documents" }) },
+        { label: "All artifacts", icon: ScrollText, checked: content.kind === "documents", onSelect: () => open({ kind: "documents" }) },
       ];
     const shared = (canvases ?? []).filter((c) => c.projectId === project && c.kind === "components");
     const waits = held.filter((p) => p !== panel && describe(p).unsaved);
@@ -125,7 +125,7 @@ function Name({ mode, held, panel }: { mode: Tool; held: Panel[]; panel: Panel }
       <MoreButton
         entries={entries}
         trigger={
-          <button type="button" title={`The ${mode === "note" ? "notes" : mode === "documents" ? "documents" : "designs"} of this project`}>
+          <button type="button" title={`The ${mode === "note" ? "notes" : mode === "documents" ? "artifacts" : "designs"} of this project`}>
             <span>{name}</span>
             {unsaved && <i title="Not saved" />}
             <ChevronDown size={12} strokeWidth={1.75} className="shrink-0 text-ink-3" />

@@ -117,18 +117,18 @@ function describe(
       return { icon: FileText, label: "Notes", projectId: null, text: "the list of notes. The FlowADE list_notes tool lists them." };
     case "document": {
       const document = documents.find((one) => one.id === content.id);
-      const title = document?.title ?? "Document";
+      const title = document?.title ?? "Artifact";
       return {
         icon: documentIcon(document?.format ?? "markdown"),
         label: title,
         projectId: document?.projectId ?? null,
         text: document
-          ? `the document “${title}” (document id ${content.id})${content.version ? `, in its earlier version ${content.version}` : ""}. Read it with the FlowADE read_document tool and change it with edit_document, so the change shows in the open panel.`
+          ? `the artifact “${title}” (document id ${content.id})${content.version ? `, in its earlier version ${content.version}` : ""}. Read it with the FlowADE read_document tool and change it with edit_document, so the change shows in the open panel.`
           : null,
       };
     }
     case "documents":
-      return { icon: ScrollText, label: "Documents", projectId: null, text: "the list of the project's documents. The FlowADE list_documents tool lists them." };
+      return { icon: ScrollText, label: "Artifacts", projectId: null, text: "the list of the project's artifacts. The FlowADE list_documents tool lists them." };
     case "inbox":
       return { icon: Inbox, label: "Inbox", projectId: null, text: "the Inbox." };
     case "projects":

@@ -20,7 +20,7 @@ export const MODES: Record<Mode, { name: string; icon: LucideIcon }> = {
   code: { name: "Code", icon: Code },
   changes: { name: "Changes", icon: GitBranch },
   note: { name: "Notes", icon: FileText },
-  documents: { name: "Documents", icon: ScrollText },
+  documents: { name: "Artifacts", icon: ScrollText },
   web: { name: "Web", icon: Globe },
   terminal: { name: "Terminal", icon: SquareTerminal },
 };

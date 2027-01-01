@@ -396,7 +396,7 @@ export type Artifact = z.infer<typeof Artifact>;
 /** Whether an artifact has something to show. */
 export const isBuilt = (artifact: Artifact) => Boolean(artifact.html ?? artifact.js);
 
-/** Something an agent wrote for the person to read, kept in the project and shown beside the thread. What it says is in its versions. */
+/** Something an agent wrote for the person to read, which the person knows as an artifact. It is kept in the project and shown beside the thread. What it says is in its versions. */
 export const Document = z.object({
   ...Row,
   projectId: z.string(),
