@@ -36,7 +36,7 @@ beforeEach(() => {
 
 test("a project begins in its thread, with the modes everyone has", () => {
   expect(places().at).toBeNull();
-  expect(placesOn(places())).toEqual(["board", "design", "code", "changes", "note"]);
+  expect(placesOn(places())).toEqual(["board", "design", "code", "changes", "note", "documents"]);
 });
 
 test("each project comes back as it was left", () => {
@@ -101,7 +101,7 @@ test("the window starts in the thread, with a mode for what is open", () => {
   s().open({ kind: "browser", id: "1", url: "a", title: "" });
   begin();
   expect(places().at).toBeNull();
-  expect(placesOn(places())).toEqual(["board", "design", "code", "changes", "note", "web"]);
+  expect(placesOn(places())).toEqual(["board", "design", "code", "changes", "note", "documents", "web"]);
 });
 
 test("a deleted project leaves nothing behind", () => {

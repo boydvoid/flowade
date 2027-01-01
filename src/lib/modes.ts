@@ -1,5 +1,5 @@
 // The modes of a project (design/components/ModesWindow.html): its thread, and one place at a time for its board,
-// designs, code, changes, notes, web pages and terminals. What each shows is in ./panels, and which one it is in ./places.
+// designs, code, changes, notes, documents, web pages and terminals. What each shows is in ./panels, and which one it is in ./places.
 import { useEffect, useMemo } from "react";
 import { create } from "zustand";
 import type { Project } from "@shared/protocol";
@@ -7,9 +7,10 @@ import { useDescribe } from "@/components/panels/describe";
 import { useAtWork } from "./at-work";
 import { onBoardChange } from "./board-events";
 import { useCanvases } from "./designs";
+import { documentInSight, onDocumentChange, useDocuments } from "./documents";
 import { useNotes } from "./notes";
 import { asks, usePanels, type PanelContent } from "./panels";
-import { placesOn, usePlaces, usePlacesOn, type Piece } from "./places";
+import { placesOn, usePlaces, usePlacesOn, type Piece, type Tool } from "./places";
 import { focusShell } from "./terminal-sessions";
 import { useTerminals } from "./terminals";
 import { useProjects, useThreads } from "./threads";
@@ -78,13 +79,14 @@ export function useOwners() {
   const projects = useProjects();
   const threads = useThreads();
   const notes = useNotes();
+  const documents = useDocuments();
   const canvases = useCanvases();
   asks.project = (content: PanelContent) => {
     const id = describe({ key: "", content, pane: "" }).projectId ?? (content.kind === "changes" && content.root ? projectOfRoot(content.root, projects.data ?? []) : null);
     return projects.data?.some((p) => p.id === id) ? id : null;
   };
   const project = usePanels((s) => s.project);
-  const ready = projects.isSuccess && threads.isSuccess && notes.isSuccess && canvases.isSuccess && project !== null;
+  const ready = projects.isSuccess && threads.isSuccess && notes.isSuccess && documents.isSuccess && canvases.isSuccess && project !== null;
   useEffect(() => {
     if (ready) usePanels.getState().sort();
   }, [ready]);
@@ -124,17 +126,24 @@ export function useFollowNews() {
         if (!known.includes(work.at)) useNews.setState({ [owner]: [...known, work.at] });
       }
     };
-    // A card that an agent made or moved.
-    const card = (projectId: string, by: string) => {
+    // What an agent did in a mode of a project, unless that is on the screen or the project doesn't have it.
+    const tell = (projectId: string, mode: Tool) => {
       const { at, page, on } = usePlaces.getState();
       const { project, rooms } = usePanels.getState();
       const here = projectId === project;
       const shows = here ? on : rooms[projectId]?.on;
-      if (!by.startsWith("agent:") || (shows && !shows.includes("board")) || (here && at === "board" && !page)) return;
+      if ((shows && !shows.includes(mode)) || (here && at === mode && !page)) return;
       const known = useNews.getState()[projectId] ?? [];
-      if (!known.includes("board")) useNews.setState({ [projectId]: [...known, "board"] });
+      if (!known.includes(mode)) useNews.setState({ [projectId]: [...known, mode] });
     };
-    const stops = [onBoardChange(card), useAtWork.subscribe(look), usePlaces.subscribe(seen), usePanels.subscribe((now, before) => now.project !== before.project && seen())];
+    const stops = [
+      onBoardChange((projectId, by) => by.startsWith("agent:") && tell(projectId, "board")),
+      // One that is beside the thread has been seen.
+      onDocumentChange(({ projectId, id }) => documentInSight()?.id !== id && tell(projectId, "documents")),
+      useAtWork.subscribe(look),
+      usePlaces.subscribe(seen),
+      usePanels.subscribe((now, before) => now.project !== before.project && seen()),
+    ];
     return () => stops.forEach((stop) => stop());
   }, []);
 }

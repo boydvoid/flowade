@@ -1,9 +1,10 @@
 // What a panel is, in words: its tab label and icon, and the line the chat sends the
 // agent about it.
-import { Code, FileCode, FileText, Folder, Frame, GitBranch, Globe, Hash, Inbox, MessageSquare, Palette, Settings, SquareKanban, type LucideIcon } from "lucide-react";
-import type { Canvas, Note, Project, Thread } from "@shared/protocol";
+import { Code, FileCode, FileText, Folder, Frame, GitBranch, Globe, Hash, Inbox, MessageSquare, Palette, ScrollText, Settings, SquareKanban, type LucideIcon } from "lucide-react";
+import type { Canvas, Document, Note, Project, Thread } from "@shared/protocol";
 import { canvasText, designIcon, stylesText, viewKey, useCanvases, useSelections, type Selection } from "@/lib/designs";
 import { useBoardView } from "@/lib/board-view";
+import { documentIcon, useDocuments } from "@/lib/documents";
 import { siteOf } from "@/lib/address";
 import { useCodeSelections, useUnsaved, type CodeSelection } from "@/lib/files";
 import { useNotes } from "@/lib/notes";
@@ -19,13 +20,14 @@ export function useDescribe(): (panel: Panel) => Described {
   const threads = useThreads().data ?? [];
   const projects = useProjects().data ?? [];
   const notes = useNotes().data ?? [];
+  const documents = useDocuments().data ?? [];
   const canvases = useCanvases().data ?? [];
   const selections = useSelections((s) => s.byCanvas);
   const lines = useCodeSelections((s) => s.byFile);
   const unsaved = useUnsaved((s) => s.keys);
   const card = useBoardView(usePanels((s) => s.project)).open;
   return (panel) =>
-    panel.content.kind === "file" ? describeFile(panel.content, lines, unsaved, projectAt(panel.content.root, projects, threads)) : describe({ content: panel.content }, threads, notes, canvases, selections, card);
+    panel.content.kind === "file" ? describeFile(panel.content, lines, unsaved, projectAt(panel.content.root, projects, threads)) : describe({ content: panel.content }, threads, notes, documents, canvases, selections, card);
 }
 
 /** More of a selection than this is left for the agent to read in the file. */
@@ -61,6 +63,7 @@ function describe(
   panel: { content: Exclude<PanelContent, File> },
   threads: Thread[],
   notes: Note[],
+  documents: Document[],
   canvases: Canvas[],
   selections: Record<string, Selection | null>,
   /** The key of the card that is open on the board. */
@@ -112,6 +115,20 @@ function describe(
       };
     case "notes":
       return { icon: FileText, label: "Notes", projectId: null, text: "the list of notes. The FlowADE list_notes tool lists them." };
+    case "document": {
+      const document = documents.find((one) => one.id === content.id);
+      const title = document?.title ?? "Artifact";
+      return {
+        icon: documentIcon(document?.format ?? "markdown"),
+        label: title,
+        projectId: document?.projectId ?? null,
+        text: document
+          ? `the artifact “${title}” (document id ${content.id})${content.version ? `, in its earlier version ${content.version}` : ""}. Read it with the FlowADE read_document tool and change it with edit_document, so the change shows in the open panel.`
+          : null,
+      };
+    }
+    case "documents":
+      return { icon: ScrollText, label: "Artifacts", projectId: null, text: "the list of the project's artifacts. The FlowADE list_documents tool lists them." };
     case "inbox":
       return { icon: Inbox, label: "Inbox", projectId: null, text: "the Inbox." };
     case "projects":

@@ -19,6 +19,9 @@ export type PanelContent =
   | { kind: "changes"; threadId: string | null; root?: string | null; file: string | null; pull?: number | null; all?: boolean }
   | { kind: "notes" }
   | { kind: "note"; id: string }
+  | { kind: "documents" }
+  /** What an agent wrote, in an earlier version when that is given. */
+  | { kind: "document"; id: string; version?: number }
   | { kind: "projects" }
   /** The board of the project the person is in. How it is laid out is in ./board. */
   | { kind: "board" }
@@ -73,6 +76,7 @@ export function sameContent(a: PanelContent, b: PanelContent): boolean {
       return a.id === (b as typeof a).id && a.component === (b as typeof a).component;
     case "thread":
     case "note":
+    case "document":
     case "browser":
       return a.id === (b as typeof a).id;
     case "styles":
@@ -169,7 +173,7 @@ const freshRoom = (project: string | null): Room => ({
   panes: [],
   focused: null,
   threadId: null,
-  on: project === PERSONAL_PROJECT ? ["note"] : ["board", "design", "code", "changes", "note"],
+  on: project === PERSONAL_PROJECT ? ["note", "documents"] : ["board", "design", "code", "changes", "note", "documents"],
   at: null,
   terminal: { open: false, tabs: [], active: null },
 });
@@ -387,14 +391,15 @@ export const usePanels = create<PanelsState>()(
     },
     {
       name: "flowade.panels",
-      version: 10,
+      version: 11,
       // Before version 9 there were other windows, with splits of tabs or a workbench. What was open in one goes in its place.
       migrate: (saved, version) => {
-        if (version >= 10) return saved as PanelsState;
-        // Version 10 has the board, which the projects that were left before it get too.
-        if (version === 9) {
+        if (version >= 11) return saved as PanelsState;
+        // Version 10 has the board and version 11 the documents, which the projects that were left before them get too.
+        if (version >= 9) {
           const { rooms, ...rest } = saved as PanelsState;
-          return { ...rest, rooms: Object.fromEntries(Object.entries(rooms).map(([id, room]) => [id, id === PERSONAL_PROJECT || room.on.includes("board") ? room : { ...room, on: ["board", ...room.on] }])) } as PanelsState;
+          const fresh = (id: string): Tool[] => (version === 9 && id !== PERSONAL_PROJECT ? ["board", "documents"] : ["documents"]);
+          return { ...rest, rooms: Object.fromEntries(Object.entries(rooms).map(([id, room]) => [id, { ...room, on: [...new Set([...room.on, ...fresh(id)])] }])) } as PanelsState;
         }
         // Before version 8 each project had a layout of its own.
         const { layouts = {}, ...was } = saved as Partial<PanelsState> & { layouts?: Record<string, Layout> };

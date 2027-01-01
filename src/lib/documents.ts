@@ -1,12 +1,15 @@
-// Documents in the UI: what agents wrote for the person to read, and the panel beside the modes that shows them
-// (design/components/Documents.html). Each project has its own open in it.
+// Documents in the UI: what agents wrote for the person to read, which the person knows as Artifacts. They are a mode of the project, and one can be
+// beside another mode, such as the thread it was written in (design/components/Documents.html).
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { FileText, Globe, type LucideIcon } from "lucide-react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DocumentChangedMessage, type Document } from "@shared/protocol";
 import { hostCall } from "./host";
 import { usePanels } from "./panels";
-import { usePlaces } from "./places";
+import { inSight, usePlaces } from "./places";
+
+export const documentIcon = (format: Document["format"]): LucideIcon => (format === "html" ? Globe : FileText);
 
 export const documentsKey = ["documents"] as const;
 
@@ -33,16 +36,15 @@ export function useRestoreDocument() {
   return useMutation({ mutationFn: (p: { id: string; version: number }) => hostCall("documents.restore", p), onSuccess: (document) => upsert(client, document) });
 }
 
-/** What the panel shows: one document, in an earlier version when that is given, or the list. */
-export type Shown = { id: string | null; version: number | null };
-const LIST: Shown = { id: null, version: null };
+/** A document on the screen, in an earlier version when that is given. */
+export type Shown = { id: string; version: number | null };
 
 type State = {
-  /** By project. One without isn't open. */
+  /** The one beside the screen, by project. */
   open: Record<string, Shown | undefined>;
   /** How wide the person made it, in pixels. */
   width: number;
-  show: (project: string, shown?: Shown) => void;
+  show: (project: string, shown: Shown) => void;
   close: (project: string) => void;
   setWidth: (width: number) => void;
 };
@@ -55,7 +57,7 @@ export const useDocumentsPanel = create<State>()(
     (set, get) => ({
       open: {},
       width: WIDTH,
-      show: (project, shown = LIST) => set({ open: { ...get().open, [project]: shown } }),
+      show: (project, shown) => set({ open: { ...get().open, [project]: shown } }),
       close: (project) => {
         const { [project]: _, ...open } = get().open;
         set({ open });
@@ -66,24 +68,62 @@ export const useDocumentsPanel = create<State>()(
   ),
 );
 
-/** What the panel shows in the project the person is in. Undefined while it is closed. */
-export const useShownDocument = () => {
+/** The one beside the screen. Documents, and a page such as Settings, have the screen to themselves. */
+export function useDocumentBeside(): Shown | undefined {
   const project = usePanels((s) => s.project);
-  return useDocumentsPanel((s) => (project === null ? undefined : s.open[project]));
-};
+  const alone = usePlaces((s) => s.page || s.at === "documents");
+  const shown = useDocumentsPanel((s) => (project === null ? undefined : s.open[project]));
+  const { data } = useDocuments();
+  // One that was deleted is gone, and comes back with Undo.
+  const gone = data && !data.some((one) => one.id === shown?.id);
+  return alone || !shown?.id || gone ? undefined : shown;
+}
+
+/** The one in the mode Documents, while that is on the screen. */
+function inMode({ panels, panes }: Pick<ReturnType<typeof usePanels.getState>, "panels" | "panes">) {
+  const key = panes.find((p) => p.id === "documents")?.active;
+  const content = panels.find((p) => p.key === key)?.content;
+  return content?.kind === "document" ? content : undefined;
+}
+
+/** The one the person can see, in its mode or beside another. */
+export function useShownDocument(): Shown | undefined {
+  const at = usePlaces((s) => inSight(s) === "documents");
+  const open = usePanels(inMode);
+  const beside = useDocumentBeside();
+  return at ? open && { id: open.id, version: open.version ?? null } : beside;
+}
+export function documentInSight(): { id: string } | undefined {
+  const places = usePlaces.getState();
+  const { project } = usePanels.getState();
+  if (places.page || project === null) return undefined;
+  return places.at === "documents" ? inMode(usePanels.getState()) : useDocumentsPanel.getState().open[project];
+}
+
+/** Shows one beside what is on the screen, or in Documents when the person is there. */
+export function showDocument({ id, projectId }: Document, version: number | null = null) {
+  if (inSight(usePlaces.getState()) === "documents") usePanels.getState().open({ kind: "document", id, ...(version !== null && { version }) });
+  else useDocumentsPanel.getState().show(projectId, { id, version });
+}
+
+const listeners = new Set<(document: Document) => void>();
+/** Hears of what agents write and change. Returns the unsubscribe. */
+export function onDocumentChange(listener: (document: Document) => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
 
 /** Applies a host event about documents. True when it was one. */
 export function handleDocumentEvent(client: QueryClient, method: string | undefined, params: unknown): boolean {
   if (method !== "document.changed") return false;
   const parsed = DocumentChangedMessage.safeParse(params);
   if (!parsed.success) return true;
-  const { document, deleted, fresh } = parsed.data;
+  const { document, deleted, fresh, byAgent } = parsed.data;
   if (deleted) client.setQueryData<Document[]>(documentsKey, (list) => list?.filter((one) => one.id !== document.id));
   else upsert(client, document);
-  // A new one opens by itself only beside the thread it was written in.
+  // A new one opens by itself only where its thread is.
   const { project, chat } = usePanels.getState();
-  if (fresh && project === document.projectId && chat.threadId === document.threadId && !usePlaces.getState().page) {
-    useDocumentsPanel.getState().show(document.projectId, { id: document.id, version: null });
-  }
+  if (fresh && project === document.projectId && chat.threadId === document.threadId && !usePlaces.getState().page) showDocument(document);
+  if (byAgent) for (const listener of listeners) listener(document);
   return true;
 }

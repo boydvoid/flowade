@@ -1,38 +1,75 @@
-// The documents of the project, beside the mode that is on the screen (design/components/Documents.html): one that
-// an agent wrote, or the list of them. Reading is all there is to do here. A change is asked for in the chat.
-import { lazy, Suspense, useEffect, useState } from "react";
-import { ArrowLeft, ChevronDown, FileText, Globe, History, MoreHorizontal, X, type LucideIcon } from "lucide-react";
+// What agents wrote for the project, which the person knows as Artifacts (design/components/Documents.html): the mode that has the list of them and the one that
+// is open, and one beside another mode. Reading is all there is to do here. A change is asked for in the chat.
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, History, Maximize2, MoreHorizontal, ScrollText, X } from "lucide-react";
 import type { Document } from "@shared/protocol";
 import { ArtifactFrame } from "@/components/artifact-frame";
 import { MoreButton } from "@/components/item-menu";
 import { useDocumentMenu } from "@/components/menus";
 import { toast } from "@/components/overlays";
 import { Button, EmptyState, Spinner } from "@/components/ui";
-import { NARROWEST, useDocuments, useDocumentsPanel, useDocumentText, useRestoreDocument, useShownDocument, WIDTH, type Shown } from "@/lib/documents";
+import { documentIcon, NARROWEST, useDocumentBeside, useDocuments, useDocumentsPanel, useDocumentText, useRestoreDocument, WIDTH } from "@/lib/documents";
 import { authorName } from "@/lib/notes";
 import { ProjectContext, usePanels } from "@/lib/panels";
 import { ago, longAgo } from "@/lib/threads";
 
 const Prose = lazy(() => import("./agents/prose"));
 
-export const documentIcon = (format: Document["format"]): LucideIcon => (format === "html" ? Globe : FileText);
-
 const ICON = "flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40";
 
+const HEADER = "flex h-[44px] shrink-0 items-center gap-1 border-b border-line px-2";
+
+/** One beside the screen, such as the one the thread there just wrote. */
 export function DocumentsPanel() {
   const project = usePanels((s) => s.project);
-  const shown = useShownDocument();
-  const documents = useDocuments();
+  const shown = useDocumentBeside();
+  const document = useDocuments().data?.find((one) => one.id === shown?.id);
   if (project === null || !shown) return null;
-  const mine = documents.data?.filter((one) => one.projectId === project) ?? [];
-  const document = shown.id ? mine.find((one) => one.id === shown.id) : undefined;
+  const { show, close } = useDocumentsPanel.getState();
+  const shut = () => close(project);
   return (
-    <aside className="documents" aria-label="Documents">
+    <aside className="documents" aria-label="Artifact">
       <Edge />
       <ProjectContext.Provider value={project}>
-        {document ? <Reader key={document.id} document={document} shown={shown} /> : <List project={project} documents={mine} state={documents.isError ? "failed" : documents.data ? "ready" : "loading"} retry={() => void documents.refetch()} />}
+        {document && (
+          <Reader key={document.id} document={document} version={shown.version} go={(version) => show(project, { id: document.id, version })}>
+            <button
+              type="button"
+              title="Open in Artifacts"
+              aria-label="Open in Artifacts"
+              onClick={() => {
+                shut();
+                usePanels.getState().open({ kind: "document", id: document.id, ...(shown.version !== null && { version: shown.version }) });
+              }}
+              className={ICON}
+            >
+              <Maximize2 size={14} strokeWidth={1.75} />
+            </button>
+            <button type="button" title="Close" aria-label="Close the artifact" onClick={shut} className={ICON}>
+              <X size={15} strokeWidth={1.75} />
+            </button>
+          </Reader>
+        )}
       </ProjectContext.Provider>
     </aside>
+  );
+}
+
+/** The one that is open in the mode. Its name is the menu over the start of its header (Name in modes/stage.tsx). */
+export function DocumentPanel({ id, version, panelKey }: { id: string; version: number | null; panelKey: string }) {
+  const documents = useDocuments();
+  const document = documents.data?.find((one) => one.id === id);
+  return (
+    <section className="flex min-w-0 flex-1 flex-col">
+      {document ? (
+        <Reader document={document} version={version} go={(to) => usePanels.getState().replace(panelKey, { kind: "document", id, ...(to !== null && { version: to }) })} />
+      ) : (
+        <>
+          <header className={HEADER} />
+          {documents.isError ? <Failed retry={() => void documents.refetch()} /> : <Middle>{documents.data && <p className="m-0 text-ink-3">This artifact was deleted.</p>}</Middle>}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -49,7 +86,7 @@ function Edge() {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize Documents"
+      aria-label="Resize the artifact"
       aria-valuemin={NARROWEST}
       tabIndex={0}
       className="documents-edge"
@@ -64,17 +101,17 @@ function Edge() {
   );
 }
 
-function CloseButton() {
-  const project = usePanels((s) => s.project);
-  return (
-    <button type="button" title="Close" aria-label="Close Documents" onClick={() => project !== null && useDocumentsPanel.getState().close(project)} className={ICON}>
-      <X size={15} strokeWidth={1.75} />
-    </button>
-  );
-}
+const Failed = ({ retry }: { retry: () => void }) => (
+  <Middle>
+    <p className="m-0 text-ink-2">The artifacts couldn't be loaded.</p>
+    <Button onClick={retry}>Try again</Button>
+  </Middle>
+);
 
-function List({ project, documents, state, retry }: { project: string; documents: Document[]; state: "ready" | "loading" | "failed"; retry: () => void }) {
-  const show = useDocumentsPanel((s) => s.show);
+/** All of the project's, newest first. */
+export function DocumentList({ projectId }: { projectId: string }) {
+  const { data, isError, refetch } = useDocuments();
+  const documents = data?.filter((one) => one.projectId === projectId);
   const menu = useDocumentMenu();
   const [, tick] = useState(0);
   useEffect(() => {
@@ -82,27 +119,21 @@ function List({ project, documents, state, retry }: { project: string; documents
     return () => clearInterval(timer);
   }, []);
   return (
-    <>
-      <header>
-        <strong className="pl-2">Documents</strong>
-        <CloseButton />
-      </header>
-      {state === "failed" ? (
+    <section className="flex min-w-0 flex-1 flex-col">
+      <header className={HEADER} />
+      {!documents ? (
+        isError && <Failed retry={() => void refetch()} />
+      ) : documents.length === 0 ? (
         <Middle>
-          <p className="m-0 text-ink-2">The documents couldn't be loaded.</p>
-          <Button onClick={retry}>Try again</Button>
-        </Middle>
-      ) : state === "loading" ? null : documents.length === 0 ? (
-        <Middle>
-          <EmptyState icon={FileText} headline="No documents yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." />
+          <EmptyState icon={ScrollText} headline="No artifacts yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." />
         </Middle>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        <div className="min-h-0 flex-1 overflow-y-auto p-2 pb-[max(8px,var(--over-box,0px))]">
           {documents.map((one) => {
             const Icon = documentIcon(one.format);
             return (
               <div key={one.id} className="group flex h-9 items-center rounded-control pr-1 focus-within:bg-fill hover:bg-fill">
-                <button type="button" onClick={() => show(project, { id: one.id, version: null })} className="flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2.5 text-left outline-none">
+                <button type="button" onClick={() => usePanels.getState().open({ kind: "document", id: one.id })} className="flex h-full min-w-0 flex-1 items-center gap-2.5 pl-2.5 text-left outline-none">
                   <Icon size={14} strokeWidth={1.75} className="shrink-0 text-ink-3" />
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{one.title}</span>
                   <span className="shrink-0 text-[11.5px] text-ink-3 tabular-nums">{ago(one.updatedAt)}</span>
@@ -113,30 +144,26 @@ function List({ project, documents, state, retry }: { project: string; documents
           })}
         </div>
       )}
-    </>
+    </section>
   );
 }
 
-const Middle = ({ children }: { children: React.ReactNode }) => <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6">{children}</div>;
+const Middle = ({ children }: { children: ReactNode }) => <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6">{children}</div>;
 
-function Reader({ document, shown }: { document: Document; shown: Shown }) {
-  const show = useDocumentsPanel((s) => s.show);
+/** One document, under its name, its versions and what can be done with it. `go` changes the version, where null is the newest. */
+function Reader({ document, version, go, children }: { document: Document; version: number | null; go: (version: number | null) => void; children?: ReactNode }) {
   const menu = useDocumentMenu();
   const restore = useRestoreDocument();
-  const at = shown.version !== null && shown.version < document.version ? shown.version : document.version;
+  const at = version !== null && version < document.version ? version : document.version;
   const newest = useDocumentText(document.id, document.version);
   const text = useDocumentText(document.id, at, true);
   const old = at !== document.version;
-  const go = (version: number | null) => show(document.projectId, { id: document.id, version });
   const versions = newest.data?.versions ?? [];
   const title = versions.find((one) => one.version === at)?.title ?? document.title;
   return (
     <>
-      <header>
-        <button type="button" title="All documents" aria-label="All documents" onClick={() => show(document.projectId)} className={ICON}>
-          <ArrowLeft size={15} strokeWidth={1.75} />
-        </button>
-        <strong title={title}>{title}</strong>
+      <header className={HEADER}>
+        <strong data-own-name title={title} className="min-w-0 flex-1 truncate pl-2 font-semibold">{title}</strong>
         {document.version > 1 && (
           <MoreButton
             entries={() =>
@@ -165,7 +192,7 @@ function Reader({ document, shown }: { document: Document; shown: Shown }) {
             </button>
           }
         />
-        <CloseButton />
+        {children}
       </header>
       {old && (
         <div className="flex shrink-0 items-center gap-2 border-b border-line bg-sunken py-1.5 pr-2 pl-4 text-[12.5px] text-ink-2">
@@ -178,13 +205,16 @@ function Reader({ document, shown }: { document: Document; shown: Shown }) {
       )}
       {text.isError ? (
         <Middle>
-          <p className="m-0 text-ink-2">This document couldn't be loaded.</p>
+          <p className="m-0 text-ink-2">This artifact couldn't be loaded.</p>
           <Button onClick={() => void text.refetch()}>Try again</Button>
         </Middle>
       ) : !text.data ? (
         <Middle>{text.isPending ? <Spinner /> : <p className="m-0 text-ink-3">This version isn't there any more.</p>}</Middle>
       ) : document.format === "html" ? (
-        <ArtifactFrame fill artifact={{ html: text.data.body, js: null, css: null }} theme={undefined} title={title} />
+        // A page can't go on under the box, as only it knows where it ends.
+        <div className="flex min-h-0 flex-1 flex-col pb-(--over-box)">
+          <ArtifactFrame fill artifact={{ html: text.data.body, js: null, css: null }} theme={undefined} title={title} />
+        </div>
       ) : (
         <Page key={at === document.version ? "newest" : at} body={text.data.body} />
       )}
@@ -195,7 +225,7 @@ function Reader({ document, shown }: { document: Document; shown: Shown }) {
 function Page({ body }: { body: string }) {
   return (
     // It can have the keyboard, to scroll.
-    <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto outline-none">
+    <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto pb-(--over-box) outline-none">
       <div className="thread-prose document-prose select-text">
         <Suspense fallback={<p className="whitespace-pre-wrap">{body}</p>}>
           <Prose text={body} />
