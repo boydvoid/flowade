@@ -2022,6 +2022,26 @@
       "height": 1700,
       "file": "AgentShapes.html",
       "folderId": "marks"
+    },
+    {
+      "id": "Documents.html",
+      "name": "Documents",
+      "x": 0,
+      "y": 57495,
+      "width": 1180,
+      "height": 1000,
+      "file": "Documents.html",
+      "folderId": "window"
+    },
+    {
+      "id": "ShownDocument.html",
+      "name": "ShownDocument",
+      "x": 1300,
+      "y": 57495,
+      "width": 1180,
+      "height": 200,
+      "file": "ShownDocument.html",
+      "folderId": "chat"
     }
   ],
   "folders": [

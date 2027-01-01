@@ -239,7 +239,7 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  grid-area: 1 / 2;
+  grid-area: 1 / 2 / auto / -1;
   min-width: 0;
   padding: 0 14px 0 22px;
 
@@ -406,6 +406,55 @@
   [role="tab"] > button:hover { background: var(--fill-strong); color: var(--ink); }
 }
 
+/* ── The documents, beside the screen ── */
+.modes-window[data-documents] {
+  /* The screen keeps room for the thread. */
+  grid-template-columns: 252px minmax(0, 1fr) clamp(300px, var(--documents-width), calc(100% - 632px));
+}
+.modes-window > .documents {
+  display: flex;
+  flex-direction: column;
+  grid-area: 2 / 3;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 var(--edge) var(--edge) 0;
+  border-radius: max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8)));
+  background: var(--surface);
+  /* The edge is beside it, in the gap, so it isn't clipped. */
+  animation: mode-in var(--spring-time) var(--spring);
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 44px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  > header > strong { flex: 1; min-width: 0; padding-left: 4px; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  iframe { border-radius: 0 0 max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8))) max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8))); }
+}
+.modes-window .documents-edge {
+  position: absolute;
+  z-index: 5;
+  inset: 0 auto 0 -10px;
+  width: 10px;
+  cursor: col-resize;
+  outline: none;
+
+  &::after { content: ""; position: absolute; inset: 40% 3px; border-radius: 2px; background: var(--accent); opacity: 0; transition: opacity 0.15s; }
+  &:is(:hover, :active, :focus-visible)::after { opacity: 1; }
+}
+.modes-window .documents-button {
+  flex: none;
+  margin: 0 0 6px 4px;
+
+  &[data-on] > button { background: var(--fill-strong); color: var(--ink); }
+}
+.modes-window .modes > :not(.branch) + .documents-button { margin-left: auto; }
+
 /* ── The box ── */
 [data-modes-box] {
   position: absolute;
@@ -541,7 +590,8 @@
 .modes-window[data-list="hidden"] {
   grid-template-columns: var(--edge) minmax(0, 1fr);
 
-  > .modes { grid-column: 1 / 3; }
+  > .modes { grid-column: 1 / -1; }
+  &[data-documents] { grid-template-columns: var(--edge) minmax(0, 1fr) clamp(300px, var(--documents-width), calc(100% - 390px)); }
 }
 
 @media (max-width: 1080px) {
@@ -549,6 +599,6 @@
   .modes-window .mode-tab:not([aria-selected="true"]) { padding: 0 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .modes-window .mode { animation: none; }
+  .modes-window :is(.mode, .documents) { animation: none; }
   [data-modes-box][data-small], [data-modes-box][data-small] [data-composer] { transition: none; }
 }

@@ -8,6 +8,7 @@ import {
   Code,
   Component,
   Copy,
+  Download,
   ExternalLink,
   FileText,
   Folder,
@@ -18,6 +19,7 @@ import {
   Frame,
   GitFork,
   History,
+  MessageSquare,
   Pencil,
   Pin,
   PinOff,
@@ -36,6 +38,7 @@ import {
   PERSONAL_PROJECT,
   type Canvas,
   type CanvasFrame,
+  type Document,
   type InboxItem,
   type Note,
   type Project,
@@ -223,6 +226,44 @@ function destinations(
         onSelect: () => move(folder.id),
       })),
   ];
+}
+
+/** Of a document, in the version that is on the screen or else its newest. */
+export function useDocumentMenu() {
+  const threads = useThreads().data;
+  const openThread = useApp((s) => s.openThread);
+  const failed = (failure: unknown) => toast(failure instanceof Error ? failure.message : String(failure));
+  const read = async ({ id }: Document, version: number) => {
+    const text = await hostCall("documents.get", { id, version });
+    if (!text) throw new Error("This document isn't there any more.");
+    return text.body;
+  };
+  return (document: Document, version = document.version): MenuEntry[] => {
+    const html = document.format === "html";
+    const thread = threads?.find((one) => one.id === document.threadId);
+    return [
+      { label: html ? "Copy its HTML" : "Copy as Markdown", icon: Copy, onSelect: () => void read(document, version).then((body) => copy(body, html ? "as HTML" : "as Markdown")).catch(failed) },
+      { label: "Save as a file…", icon: Download, onSelect: () => void read(document, version).then((body) => saveAs(`${document.title.replace(/[\\/:*?"<>|]+/g, "-")}.${html ? "html" : "md"}`, body, html ? "text/html" : "text/markdown")).catch(failed) },
+      thread && { label: "Go to its thread", icon: MessageSquare, onSelect: () => openThread(thread.id) },
+      "-",
+      {
+        label: "Delete document",
+        icon: Trash2,
+        danger: true,
+        onSelect: () =>
+          void hostCall("documents.delete", { id: document.id })
+            .then(() => toast(`Deleted “${document.title}”`, { label: "Undo", run: () => void hostCall("documents.undelete", { id: document.id }).catch(failed) }))
+            .catch(failed),
+      },
+    ];
+  };
+}
+
+/** Asks where to save a file, and saves it there. */
+function saveAs(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function useNoteMenu() {

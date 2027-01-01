@@ -157,6 +157,7 @@ describe("threads and External access", () => {
       liveThreads: () => eng.liveThreads(),
       show: (threadId, artifact) => eng.showArtifact(threadId, artifact),
       artifactSaved: (artifact) => saved.push(artifact.id),
+      wrote: (threadId, document) => eng.showDocument(threadId, document),
     });
     return { eng, ext, started, saved };
   }
@@ -210,6 +211,52 @@ describe("threads and External access", () => {
     expect((await ext.call("show_artifact", { title: "x", html: "<p/>" }, outside)).isError).toBe(true);
     store.deleteThread(made.id);
     expect(store.artifact(id)).toBeNull();
+  });
+
+  test("a thread writes a document, changes it with each version kept, and leaves it to the project when deleted", async () => {
+    const { eng, ext } = engine();
+    const made = await thread(eng);
+    const caller: Caller = { client: "Claude Code", threadId: made.id, proven: true };
+    const shown = () => store.items(made.id).filter((item) => item.type === "document");
+    expect((await ext.call("create_document", { title: "Plan", format: "pdf", body: "x" }, caller)).isError).toBe(true);
+    expect((await ext.call("create_document", { title: "Plan", format: "markdown", body: " " }, caller)).isError).toBe(true);
+    expect((await ext.call("create_document", { title: "Plan", format: "markdown", body: "First this.\nThen that." }, caller)).isError).toBeUndefined();
+    const { id } = store.documents(made.projectId)[0]!;
+    expect(shown()).toMatchObject([{ documentId: id, title: "Plan", format: "markdown", version: 1 }]);
+
+    // In the same turn it stays one line in the thread, with the newest version.
+    expect(await ext.call("edit_document", { id, find: "nowhere", replace: "x" }, caller)).toMatchObject({ isError: true, text: expect.stringContaining("read_document") });
+    await ext.call("edit_document", { id, title: "The plan", find: "that", replace: "this again" }, caller);
+    expect(shown()).toMatchObject([{ documentId: id, title: "The plan", version: 2 }]);
+    expect((await ext.call("edit_document", { id, title: "The plan" }, caller)).text).toBe("Nothing changed.");
+    expect(parse((await ext.call("read_document", { id }, caller)).text)).toMatchObject({ version: 2, body: "First this.\nThen this again." });
+    expect(store.documentText(id, 1)).toEqual({ title: "Plan", body: "First this.\nThen that." });
+
+    // In a later one it is shown again, where it changed.
+    await eng.send(made.id, "Shorter");
+    await ext.call("edit_document", { id, body: "This." }, caller);
+    expect(shown()).toMatchObject([{ version: 2 }, { version: 3 }]);
+
+    // An earlier version comes back as a new one.
+    expect(store.restoreDocument(id, 1)).toMatchObject({ title: "Plan", version: 4 });
+    expect(store.documentVersions(id).map((v) => v.version)).toEqual([4, 3, 2, 1]);
+
+    store.deleteThread(made.id);
+    expect(store.document(id)).toMatchObject({ threadId: null, projectId: made.projectId });
+    store.deleteDocument(id);
+    expect(store.documents()).toEqual([]);
+    expect(store.undeleteDocument(id).version).toBe(4);
+  });
+
+  test("documents are only for a running thread that proves who it is, and only its own project's", async () => {
+    const { eng, ext } = engine();
+    const made = await thread(eng);
+    const caller: Caller = { client: "Claude Code", threadId: made.id, proven: true };
+    const other = store.createDocument({ projectId: "another", threadId: null, title: "Theirs", format: "markdown", body: "Secret" });
+    expect(parse(`{"all":${(await ext.call("list_documents", {}, caller)).text}}`).all).toEqual([]);
+    expect((await ext.call("read_document", { id: other.id }, caller)).isError).toBe(true);
+    expect((await ext.call("edit_document", { id: other.id, body: "x" }, caller)).isError).toBe(true);
+    for (const who of [outside, { ...caller, proven: false }]) expect((await ext.call("list_documents", {}, who)).isError).toBe(true);
   });
 
   test("a deletion waits as an approval in the thread, which the Inbox can answer", async () => {

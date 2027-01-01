@@ -11,6 +11,8 @@ import {
   Effort,
   Item,
   type Artifact,
+  type Document,
+  type DocumentVersion,
   type DesignComment,
   type InboxItem,
   type Link,
@@ -413,6 +415,33 @@ const MIGRATIONS = [
     at TEXT NOT NULL
   );
   CREATE INDEX card_events_card ON card_events(card_id);
+  `,
+  // 21: documents agents write for the person. What one says is in its versions, which are all kept.
+  `
+  CREATE TABLE documents (
+    id TEXT PRIMARY KEY,
+    space_id TEXT NOT NULL,
+    project_id TEXT NOT NULL,
+    thread_id TEXT,
+    title TEXT NOT NULL,
+    format TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    created_by TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    deleted_at TEXT
+  );
+  CREATE INDEX documents_project ON documents(project_id);
+  CREATE TABLE document_versions (
+    document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    author TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (document_id, version)
+  );
   `,
 ];
 
@@ -1520,6 +1549,102 @@ export class Store {
     return artifact;
   }
 
+  // ── Documents ──
+
+  private toDocument(row: Record<string, unknown>): Document {
+    return {
+      id: row.id as string,
+      spaceId: row.space_id as string,
+      projectId: row.project_id as string,
+      threadId: (row.thread_id as string | null) ?? null,
+      title: row.title as string,
+      format: row.format as Document["format"],
+      version: row.version as number,
+      createdBy: row.created_by as string,
+      updatedBy: row.updated_by as string,
+      createdAt: row.created_at as string,
+      updatedAt: row.updated_at as string,
+    };
+  }
+
+  /** The documents that aren't deleted, newest first. */
+  documents(projectId?: string): Document[] {
+    const rows = this.db
+      .query("SELECT * FROM documents WHERE deleted_at IS NULL AND (?1 IS NULL OR project_id = ?1) ORDER BY updated_at DESC, id DESC")
+      .all(projectId ?? null) as Record<string, unknown>[];
+    return rows.map((row) => this.toDocument(row));
+  }
+
+  document(id: string): Document | null {
+    const row = this.db.query("SELECT * FROM documents WHERE id = ? AND deleted_at IS NULL").get(id) as Record<string, unknown> | null;
+    return row ? this.toDocument(row) : null;
+  }
+
+  private requireDocument(id: string): Document {
+    const document = this.document(id);
+    if (!document) throw new Error("That document doesn't exist");
+    return document;
+  }
+
+  /** What a document says, in its newest version unless another is asked for. */
+  documentText(id: string, version?: number): { title: string; body: string } | null {
+    const at = version ?? this.document(id)?.version;
+    if (at === undefined) return null;
+    return this.db.query("SELECT title, body FROM document_versions WHERE document_id = ? AND version = ?").get(id, at) as { title: string; body: string } | null;
+  }
+
+  documentVersions(id: string): DocumentVersion[] {
+    return this.db
+      .query("SELECT version, title, author, created_at AS createdAt FROM document_versions WHERE document_id = ? ORDER BY version DESC")
+      .all(id) as DocumentVersion[];
+  }
+
+  createDocument(fields: { projectId: string; threadId: string | null; title: string; format: Document["format"]; body: string }, author = this.author): Document {
+    const now = new Date().toISOString();
+    const id = Bun.randomUUIDv7();
+    this.db.transaction(() => {
+      this.db
+        .query(
+          `INSERT INTO documents (id, space_id, project_id, thread_id, title, format, version, created_by, updated_by, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
+        )
+        .run(id, PERSONAL, fields.projectId, fields.threadId, fields.title, fields.format, author, author, now, now);
+      this.addDocumentVersion(id, 1, fields.title, fields.body, author, now);
+    })();
+    return this.requireDocument(id);
+  }
+
+  private addDocumentVersion(id: string, version: number, title: string, body: string, author: string, at: string) {
+    this.db.query("INSERT INTO document_versions (document_id, version, title, body, author, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(id, version, title, body, author, at);
+  }
+
+  /** Saves a new version. */
+  saveDocument(id: string, { title, body }: { title: string; body: string }, author = this.author): Document {
+    const now = new Date().toISOString();
+    this.db.transaction(() => {
+      const version = this.requireDocument(id).version + 1;
+      this.addDocumentVersion(id, version, title, body, author, now);
+      this.db.query("UPDATE documents SET title = ?, version = ?, updated_by = ?, updated_at = ? WHERE id = ?").run(title, version, author, now, id);
+    })();
+    return this.requireDocument(id);
+  }
+
+  /** Makes an earlier version the newest one again. */
+  restoreDocument(id: string, version: number): Document {
+    const earlier = this.documentText(id, version);
+    if (!earlier) throw new Error("That version doesn't exist");
+    return this.saveDocument(id, earlier);
+  }
+
+  deleteDocument(id: string) {
+    this.db.query("UPDATE documents SET deleted_at = ? WHERE id = ?").run(new Date().toISOString(), id);
+  }
+
+  undeleteDocument(id: string): Document {
+    this.db.query("UPDATE documents SET deleted_at = NULL WHERE id = ?").run(id);
+    return this.requireDocument(id);
+  }
+
   // ── Artifact themes ──
 
   /** The built-in themes, then the person's own by name. */
@@ -1631,6 +1756,8 @@ export class Store {
       this.db.query("DELETE FROM links WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM artifacts WHERE thread_id = ? AND note_id IS NULL").run(id);
       this.db.query("UPDATE artifacts SET thread_id = NULL WHERE thread_id = ?").run(id);
+      // Documents are the project's, so they stay.
+      this.db.query("UPDATE documents SET thread_id = NULL WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM inbox WHERE source_kind = 'thread' AND source_id = ?").run(id);
       this.db.query("DELETE FROM thread_agents WHERE thread_id = ?").run(id);
       this.db.query("DELETE FROM cards_tagged WHERE tag_id = ?").run(threadTagId(id));
@@ -1648,7 +1775,8 @@ export class Store {
     for (const thread of threads) this.deleteThread(thread.id);
     this.db.transaction(() => {
       this.db.query("DELETE FROM inbox WHERE project_id = ? OR (source_kind = 'project' AND source_id = ?)").run(id, id);
-      // Notes outlive their project: they move to the Personal project, in their folders.
+      // Notes and documents outlive their project: they move to the Personal project, the notes in their folders.
+      this.db.query("UPDATE documents SET project_id = ? WHERE project_id = ?").run(PERSONAL_PROJECT, id);
       this.db.query("UPDATE note_folders SET project_id = ? WHERE project_id = ?").run(PERSONAL_PROJECT, id);
       this.db.query("UPDATE notes SET project_id = ? WHERE project_id = ?").run(PERSONAL_PROJECT, id);
       // The board goes with it.

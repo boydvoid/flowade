@@ -83,6 +83,10 @@ function openWindow() {
   webContents.on("will-navigate", (event) => {
     if (!isApp(event.url)) event.preventDefault();
   });
+  // An artifact or an HTML document stays where it is, or it could load something and send it what it holds.
+  webContents.on("will-frame-navigate", (event) => {
+    if (!event.isMainFrame && event.frame?.url === "about:srcdoc" && !event.url.startsWith("about:srcdoc")) event.preventDefault();
+  });
   if (dev)
     webContents.on("console-message", ({ level, message }) => {
       if (level === "warning" || level === "error") console.error(`[ui] ${message}`);

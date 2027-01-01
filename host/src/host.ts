@@ -6,7 +6,7 @@ import { switchesFor, switchesKey } from "../../shared/extensions";
 import { Designs } from "./design/designs";
 import { Meaning } from "./design/meaning";
 import { DesignText } from "./design/text";
-import type { Themes } from "../../shared/protocol";
+import type { Document, Themes } from "../../shared/protocol";
 import { adapters } from "./adapters";
 import { Artifacts } from "./artifacts";
 import { Attachments } from "./attachments";
@@ -75,6 +75,10 @@ const external: External = new External({
   showCard: (threadId, card) => engine.showCard(threadId, card),
   artifactSaved: (artifact) => notify("artifact.changed", { artifact, deleted: false }),
   show: (threadId, artifact) => engine.showArtifact(threadId, artifact),
+  wrote: (threadId, document, fresh) => {
+    notify("document.changed", { document, deleted: false, fresh });
+    engine.showDocument(threadId, document);
+  },
   inbox,
   askInThread: (threadId, request) => engine.requestApproval(threadId, request),
   liveThreads: () => engine.liveThreads(),
@@ -125,6 +129,7 @@ for (const project of store.projects()) inbox.checkProject(project);
 const ok = {};
 const namesBut = (id: string) => store.projects().flatMap((p) => (p.id === id ? [] : [p.name]));
 store.settings.follow((state) => notify("settings.changed", state));
+const documentChanged = (document: Document, deleted = false) => (notify("document.changed", { document, deleted, fresh: false }), document);
 const themesChanged = (themes: Themes) => (notify("themes.changed", themes), themes);
 const handlers: Handlers = {
   "host.ping": async () => ({ version: VERSION, pid: process.pid }),
@@ -222,6 +227,21 @@ const handlers: Handlers = {
   "artifacts.list": async ({ noteId }) => ({ artifacts: await artifacts.list(noteId) }),
   "artifacts.get": async ({ id }) => ({ artifact: await artifacts.get(id) }),
   "artifacts.setTheme": async ({ id, themeId }) => artifacts.setTheme(id, themeId),
+  "documents.list": async () => ({ documents: store.documents() }),
+  "documents.get": async ({ id, version }) => {
+    const text = store.document(id) && store.documentText(id, version);
+    return text ? { body: text.body, versions: store.documentVersions(id) } : null;
+  },
+  "documents.restore": async ({ id, version }) => documentChanged(store.restoreDocument(id, version)),
+  "documents.delete": async ({ id }) => {
+    const document = store.document(id);
+    if (document) {
+      store.deleteDocument(id);
+      documentChanged(document, true);
+    }
+    return ok;
+  },
+  "documents.undelete": async ({ id }) => documentChanged(store.undeleteDocument(id)),
   "design.list": async () => ({ canvases: designs.list() }),
   "design.create": async (params) => designs.create(params),
   "design.folders": async () => ({ folders: designs.folders() }),

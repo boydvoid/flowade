@@ -75,6 +75,12 @@ test("an agent is in the place for what it does", () => {
   expect(after(design, tool("edit", "src/a.ts")).at).toBe("code");
 });
 
+test("a document is beside what is on the screen, whatever its name looks like", () => {
+  const design = afterThread(null, running)!;
+  const wrote = { ...tool("write", "v1.2 / plan.md"), title: "Wrote a document" } as Item;
+  expect(afterItem(design, wrote, "/app")).toMatchObject({ is: "draw", at: design.at, file: null, page: null });
+});
+
 test("a command that writes a page is on that page", () => {
   const command = (status: string, files?: string[]) => ({ ...tool("run", "cat > design/pairing/pages/Compare.html", null, "c"), status, files }) as Item;
   const page = `/app/${PAGE}`;

@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Socket } from "bun";
 import type { AgentCall, AgentReply } from "../../shared/browser";
-import { elsewhereApp, MAX_AT_WORK, Mode, THREAD_AGENTS, type Artifact, type Decision, type ExternalClient, type ExternalSettings, type Note, type Thread } from "../../shared/protocol";
+import { elsewhereApp, MAX_AT_WORK, Mode, THREAD_AGENTS, type Artifact, type Decision, type Document, type ExternalClient, type ExternalSettings, type Note, type Thread } from "../../shared/protocol";
 import type { Card } from "../../shared/board";
 import { Boards } from "./board";
 import { BOARD_TOOLS, runBoardTool } from "./board-tools";
@@ -62,6 +62,8 @@ export type ExternalDeps = {
   artifactSaved?: (artifact: Artifact) => void;
   /** Puts an artifact in the transcript of the thread it was made in. */
   show?: (threadId: string, artifact: Artifact) => void;
+  /** A thread's agent wrote or changed a document, which its transcript then shows. */
+  wrote?: (threadId: string, document: Document, fresh: boolean) => void;
   inbox?: Inbox;
   /** Asks inside the thread when the caller is a live thread. Null when it isn't. */
   askInThread: (threadId: string, request: { title: string; detail: string }) => Promise<Decision> | null;
@@ -216,6 +218,50 @@ export const TOOLS: ToolDef[] = [
     right: "own",
   },
   {
+    name: "create_document",
+    description:
+      "Write a document for the person: a plan, report, spec, comparison, guide, draft or page they will read, keep or come back to. It opens in a panel beside this thread and is kept in the project's Documents, with every version. Use it for what is too long for the chat, and when they ask for a document, instead of a file in the repository, unless they want it there. Afterwards say in a sentence or two what it is, and don't repeat it.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "A few words, such as “How sync should work”." },
+        format: { type: "string", enum: ["markdown", "html"], description: "“markdown” for text, with tables, lists and code. “html” when the layout matters or something in it can be used: one HTML document with all its CSS, scripts and images inline, as it has no network access. It should fit any width from 320 pixels, and set its own background and text colors, for light and dark (prefers-color-scheme)." },
+        body: { type: "string", description: "The whole document." },
+      },
+      required: ["title", "format", "body"],
+    },
+    right: "own",
+  },
+  {
+    name: "edit_document",
+    description:
+      "Change a document in this project, for a correction or when the person asks for a change, instead of writing a new one. Either replace one exact passage with `find` and `replace`, or give the whole new `body`, in the format it has. The version before is kept. Read it first with read_document when you haven't its newest text.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        title: { type: "string", description: "A new title." },
+        body: { type: "string", description: "The whole new document." },
+        find: { type: "string", description: "Exact text that appears once in the document." },
+        replace: { type: "string", description: "What `find` becomes." },
+      },
+      required: ["id"],
+    },
+    right: "own",
+  },
+  {
+    name: "read_document",
+    description: "Read a document of this project in full, as Markdown or HTML.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    right: "own",
+  },
+  {
+    name: "list_documents",
+    description: "List the documents of this project that agents wrote for the person, newest first.",
+    inputSchema: { type: "object", properties: {} },
+    right: "own",
+  },
+  {
     name: "context",
     description:
       "Say how full this thread's context window is: the tokens in it, the size of the window, where it is compacted automatically, and what takes the room. Check it before a long stretch of work, or when the person asks.",
@@ -316,6 +362,14 @@ function summary(thread: Thread) {
               ? "ran into a problem"
               : "done";
   return { id: thread.id, name: thread.title, kind: thread.parentId ? "sub thread" : "thread", agent: thread.providerId, status: stands, ...(attention ? { about: attention.text } : {}), mode: thread.mode, outcome: thread.outcome, updated_at: thread.updatedAt };
+}
+
+/** `body` with the one passage that is `find` replaced. */
+function swapPassage(body: string, find: string, replace: string, what: "note" | "document"): { body: string } | { problem: string } {
+  const first = body.indexOf(find);
+  if (!find || first === -1) return { problem: `\`find\` doesn't appear in the ${what}. Read it again with read_${what}.` };
+  if (body.indexOf(find, first + 1) !== -1) return { problem: "`find` appears more than once. Include more of the passage." };
+  return { body: body.slice(0, first) + replace + body.slice(first + find.length) };
 }
 
 const json = (value: unknown): ToolResult => ({ text: JSON.stringify(value, null, 2) });
@@ -521,11 +575,9 @@ export class External {
         let body = note.body;
         if (typeof args.body === "string") body = args.body;
         else if (typeof args.find === "string") {
-          const find = args.find;
-          const first = note.body.indexOf(find);
-          if (!find || first === -1) return fail("`find` doesn't appear in the note. Read it again with read_note.");
-          if (note.body.indexOf(find, first + 1) !== -1) return fail("`find` appears more than once. Include more of the passage.");
-          body = note.body.slice(0, first) + str(args.replace) + note.body.slice(first + find.length);
+          const swapped = swapPassage(note.body, args.find, str(args.replace), "note");
+          if ("problem" in swapped) return fail(swapped.problem);
+          body = swapped.body;
         }
         const title = opt(args.title) ?? note.title;
         const folder = typeof args.folder === "string" ? args.folder : null;
@@ -587,6 +639,11 @@ export class External {
         this.deps.show(threadId, saved);
         return { text: `The person sees “${title}” in the thread${before ? ", in place of the one before" : ""}. Its id is ${id}.` };
       }
+      case "create_document":
+      case "edit_document":
+      case "read_document":
+      case "list_documents":
+        return this.document(name, args, caller);
       default:
         return fail(`FlowADE has no tool named ${name}.`);
     }
@@ -598,6 +655,43 @@ export class External {
     const { reply, made } = runBoardTool(name, args, { author: this.author(caller), client: caller.client, threadId: caller.threadId }, { boards: this.boards, store });
     if (made && caller.threadId && liveThreads().some((live) => live.thread.id === caller.threadId)) showCard?.(caller.threadId, made);
     return json(reply);
+  }
+
+  /** The documents of the project the calling thread is in. */
+  private document(name: string, args: Record<string, unknown>, caller: Caller): ToolResult {
+    const { store, wrote } = this.deps;
+    const { threadId } = caller;
+    const thread = threadId && caller.proven && this.deps.liveThreads().some((live) => live.thread.id === threadId) ? store.thread(threadId) : null;
+    if (!thread || !wrote) return fail("Only a thread that is running in FlowADE can use its project's documents.");
+    const about = ({ id, title, format, version, updatedAt }: Document) => ({ id, title, format, version, updated_at: updatedAt });
+    if (name === "list_documents") return json(store.documents(thread.projectId).map(about));
+    if (name === "create_document") {
+      const title = str(args.title).trim();
+      const body = str(args.body);
+      if (!title) return fail("A document needs a title.");
+      if (!body.trim()) return fail("Give the whole document as `body`.");
+      if (args.format !== "markdown" && args.format !== "html") return fail("`format` is markdown or html.");
+      const made = store.createDocument({ projectId: thread.projectId, threadId: thread.id, title, format: args.format, body }, this.author(caller));
+      wrote(thread.id, made, true);
+      return { text: `The person can read “${title}” beside this thread. Its id is ${made.id}.` };
+    }
+    const document = store.document(str(args.id));
+    if (!document || document.projectId !== thread.projectId) return fail(`This project has no document with id ${str(args.id) || "(none)"}. Use list_documents to find it.`);
+    const { body: was } = store.documentText(document.id)!;
+    if (name === "read_document") return json({ ...about(document), body: was });
+    let body = was;
+    if (typeof args.body === "string") body = args.body;
+    else if (typeof args.find === "string") {
+      const swapped = swapPassage(was, args.find, str(args.replace), "document");
+      if ("problem" in swapped) return fail(swapped.problem);
+      body = swapped.body;
+    }
+    if (!body.trim()) return fail("That would leave the document empty.");
+    const title = opt(args.title) ?? document.title;
+    if (title === document.title && body === was) return { text: "Nothing changed." };
+    const saved = store.saveDocument(document.id, { title, body }, this.author(caller));
+    wrote(thread.id, saved, false);
+    return json(about(saved));
   }
 
   /** Starts threads for the agent of thread `me`, and follows them. */

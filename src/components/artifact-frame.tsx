@@ -7,6 +7,7 @@ import { Code2, X } from "lucide-react";
 import type { Artifact } from "@shared/protocol";
 import { themeCss, type ArtifactTheme } from "@shared/themes";
 import { Button, Spinner } from "@/components/ui";
+import { openLink } from "@/lib/links";
 
 /** No network, inline code only: an artifact can't load anything or reach the app. */
 const POLICY =
@@ -21,6 +22,9 @@ const SIZER =
 /** Reports errors the artifact doesn't catch. ResizeObserver's notice isn't one. */
 const ERRORS =
   "<script>(()=>{const say=e=>{const m=String(e&&e.message||e);if(!/ResizeObserver loop/.test(m))parent.postMessage({flowadeArtifactError:m},'*')};addEventListener('error',e=>say(e.error||e.message));addEventListener('unhandledrejection',e=>say(e.reason))})()</script>";
+/** A link opens in FlowADE, as the frame itself goes nowhere. */
+const LINKS =
+  "<script>addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||!/^(https?|mailto):/i.test(a.href))return;e.preventDefault();parent.postMessage({flowadeArtifactLink:a.href},'*')})</script>";
 /** Puts the theme on, and changes it when the app sends another. */
 const THEMER =
   "<script>(()=>{const dark=matchMedia('(prefers-color-scheme: dark)');let look='auto';const put=()=>document.documentElement.classList.toggle('dark',look==='dark'||look==='auto'&&dark.matches);window.__theme=t=>{look=t.appearance;document.getElementById('theme').textContent=t.css;put()};dark.addEventListener('change',put);addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.flowadeTheme)window.__theme(e.data.flowadeTheme)})})()</script>";
@@ -32,8 +36,8 @@ const inStyle = (css: string) => css.replace(/<\/(style)/gi, "<\\/$1");
 export function htmlDocument(html: string): string {
   const head = /<head[^>]*>/i.exec(html);
   const out = head
-    ? html.slice(0, head.index + head[0].length) + POLICY + ERRORS + html.slice(head.index + head[0].length)
-    : POLICY + ERRORS + html;
+    ? html.slice(0, head.index + head[0].length) + POLICY + ERRORS + LINKS + html.slice(head.index + head[0].length)
+    : POLICY + ERRORS + LINKS + html;
   return /<\/body>/i.test(out) ? out.replace(/<\/body>/i, () => `${SIZER}</body>`) : out + SIZER;
 }
 
@@ -120,10 +124,13 @@ export function ArtifactFrame({
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
-      const data = event.data as { flowadeArtifactHeight?: unknown; flowadeArtifactError?: unknown } | null;
+      const data = event.data as { flowadeArtifactHeight?: unknown; flowadeArtifactError?: unknown; flowadeArtifactLink?: unknown } | null;
       const tall = data?.flowadeArtifactHeight;
       if (typeof tall === "number") setBlank(tall <= 0);
       if (typeof tall === "number" && tall > 0) setHeight(Math.min(Math.max(tall, 60), 900));
+      const link = data?.flowadeArtifactLink;
+      // Only when the person clicked, and not when a script in it says so.
+      if (typeof link === "string" && /^(https?|mailto):/i.test(link) && navigator.userActivation.isActive) void openLink(link, null);
       if (typeof data?.flowadeArtifactError === "string") setError(data.flowadeArtifactError.slice(0, 500));
     };
     window.addEventListener("message", onMessage);
