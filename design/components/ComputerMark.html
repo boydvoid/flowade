@@ -1,0 +1,26 @@
+<!-- A computer or device, and whether it can be reached. icon: laptop, desktop, server, phone or tablet. is: on, asleep or away. -->
+<style>
+  .computer-mark { display: grid; flex: none; place-items: center; position: relative; width: 22px; height: 22px; color: var(--ink-2); }
+  .computer-mark > .icon { --size: 18px; }
+  .computer-mark::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .computer-mark[data-is="asleep"]::after { background: var(--ink-3); }
+  .computer-mark[data-is="away"]::after { background: none; box-shadow: inset 0 0 0 2px var(--ink-3); }
+</style>
+
+<span class="computer-mark" data-is="{is|on}"><Icon name="{icon|laptop}" /></span>
+
+<examples>
+  <example name="Within reach" width="90"><ComputerMark icon="desktop" /></example>
+  <example name="Asleep" width="90"><ComputerMark icon="laptop" is="asleep" /></example>
+  <example name="Can’t be reached" width="90"><ComputerMark icon="server" is="away" /></example>
+  <example name="A phone" width="90"><ComputerMark icon="phone" /></example>
+</examples>

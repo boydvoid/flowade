@@ -116,14 +116,22 @@ In a thread, the plan an agent makes is its cards (`ThreadCards`), which fill in
 
 ## Remote
 
-`remote/` is FlowADE on an iPad, an iPhone Duo and an iPhone, for the Mac it is paired with. The Mac does the work, and everything it has is there: every project with its threads, designs, code, changes, notes and terminal. It is drawn for the iPad first, and each smaller screen takes away what it has no room for.
+`remote/` is FlowADE on an iPad, an iPhone Duo and an iPhone, for the computers it is paired with, and on one computer for another. A computer can be a Mac, a Windows PC or Linux. The computer a project is on does the work, and everything it has is there: every project with its threads, designs, code, changes, notes and terminal. It is drawn for the iPad first, and each smaller screen takes away what it has no room for.
 
 - iPad: the window with modes, with a list and what is open in it beside each other. Upright, the threads come in from the left.
 - iPhone Duo, open: a page on each side of the fold, and nothing on it. The thread is on one, and on the other is what the agent works on, or all threads.
 - iPhone Duo, closed: one thing at a time, with the modes at the edge, since that screen is short and wide.
 - iPhone: one thing at a time, with the modes at the bottom.
 
-What needs you comes first and is answered there. Turning an iPad or opening a Duo keeps what you were at. All of it is one component, `components/RemoteApp.html`, which looks at the room it has and not at which device it is on. `Device` is the screen around it. The Mac shows a code to scan, and both then show the same six characters (`PairMac` and `PhonePair`). On the Mac you choose what a device may do. None of it is in the app yet.
+What needs you comes first and is answered there. Turning an iPad or opening a Duo keeps what you were at. All of it is one component, `components/RemoteApp.html`, which looks at the room it has and not at which device it is on. `Device` is the screen around it. The computer shows a code to scan, and both then show the same six characters (`PairComputer` and `PhonePair`). On the computer you choose what a device may do. None of it is in the app yet.
+
+Buttons are iOS's own, in Liquid Glass (`Glass`, and `GlassGroup` for neighbors that share one piece). The designs only imitate it. In the app they are the system's: `.buttonStyle(.glass)`, and `.glassProminent` in the accent color for the one thing you most likely want, such as Allow once or Commit. Search with Settings, and Share with Edit, are a `ToolbarItemGroup`. Code or Design is a segmented `Picker`, and the answers on the lock screen are notification actions. The system then also does the press, Reduce Transparency, Increase Contrast and Reduce Motion. Lists scroll under the glass and fade at the edge. What you read stays plain: cards, rows, files and notes have no glass. FlowADE's own are the message box, which is the agent, and the modes, which are joined to the screen as on the Mac.
+
+### Several computers
+
+One computer is open at a time, on every device, and its projects take the place of the last one's. Its name is over the projects: on a computer it opens `ComputerMenu`, and on a phone the sheet Your computers. While there is only one computer, its name isn't shown in the desktop window. What needs you on another computer is never hidden: it is a number beside the name, and on a phone a line that goes there. In the window of another computer its name is also beside the branch, so you see where a command will run with the sidebar put away.
+
+A computer adds another one without a camera (`AddComputer`). It finds those with FlowADE open on the same network, or takes an invitation that is pasted. An invitation is the same code as the one to scan, works for 5 minutes, and once. Both sides then show the same six characters, both have to say yes, and the one that is opened chooses what the other may do. It goes one way: letting a laptop open a desktop doesn't let the desktop open the laptop. A computer without a screen would make an invitation with `flowade pair`, which doesn't exist yet. It is all in Settings, under Devices (`DevicesSettings`).
 
 ## Type
 

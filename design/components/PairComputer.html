@@ -1,0 +1,26 @@
+<!-- Letting a device or another computer open this one. step: scan or match. What it may do is chosen here, on the computer that is opened. On the other side it is PhonePair on an iPad or iPhone, and AddComputer on a computer. -->
+<style>
+  .pair-computer { display: grid; grid-template-columns: 214px minmax(0, 1fr); align-items: start; gap: 26px; }
+  .pair-computer > * { min-width: 0; }
+  .pair-computer[data-step="scan"] .same-code, .pair-computer[data-step="match"] :is(.fake-qr, .button) { display: none; }
+  .sheet:has(.pair-computer[data-step="scan"]) > footer > .primary { display: none; }
+  .pair-computer .fake-qr { width: 214px; box-shadow: 0 0 0 1px var(--line); }
+  .pair-computer > div:first-child > .button { width: 100%; margin-top: 10px; }
+  .pair-computer .choices-of { display: grid; gap: 4px; }
+  .pair-computer .choices-of > strong { margin-bottom: 4px; color: var(--ink); font-weight: 600; }
+  .pair-computer .choice { width: 100%; color: var(--ink); }
+</style>
+
+<Sheet title="{title|Add a device}"><div class="pair-computer" data-step="{step|scan}"><div><FakeCode /><Button><Icon name="copy" />Copy as an invitation</Button><SameCode /></div><div class="choices-of"><strong>What it may do</strong><Choice key="1" on="true" name="Everything">All of what you can do here, also commands in the terminal.</Choice><Choice key="2" name="Work with agents">Read everything, write to agents and answer them. No terminal, and no commits.</Choice><Choice key="3" name="Only look">Read everything, and change nothing.</Choice></div></div><p>{says|Point FlowADE on an iPad or iPhone at this code, or paste the invitation in FlowADE on another computer. It works for 5 minutes, and once.}</p><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary">They match</Button></Sheet>
+
+<script>
+for (const el of document.querySelectorAll(".pair-computer")) el.addEventListener("click", ({ target }) => {
+  const picked = target.closest(".choice");
+  if (picked) el.querySelectorAll(".choice").forEach((one) => one.setAttribute("aria-pressed", one === picked));
+});
+</script>
+
+<examples>
+  <example name="To scan, or to paste" width="620"><PairComputer /></example>
+  <example name="The same code" width="620"><PairComputer step="match" title="Same on MacBook Air?" says="MacBook Air shows six characters too. Check all of them."></PairComputer></example>
+</examples>

@@ -1774,13 +1774,13 @@
       "folderId": "remote"
     },
     {
-      "id": "PairMac.html",
-      "name": "PairMac",
+      "id": "PairComputer.html",
+      "name": "PairComputer",
       "x": 3450,
       "y": 45446,
       "width": 700,
       "height": 900,
-      "file": "PairMac.html",
+      "file": "PairComputer.html",
       "folderId": "remote"
     },
     {
@@ -1791,6 +1791,86 @@
       "width": 270,
       "height": 290,
       "file": "FakeCode.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "Glass.html",
+      "name": "Glass",
+      "x": 4660,
+      "y": 45446,
+      "width": 520,
+      "height": 380,
+      "file": "Glass.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "GlassGroup.html",
+      "name": "GlassGroup",
+      "x": 5300,
+      "y": 45446,
+      "width": 240,
+      "height": 160,
+      "file": "GlassGroup.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "ComputerMark.html",
+      "name": "ComputerMark",
+      "x": 5660,
+      "y": 45446,
+      "width": 520,
+      "height": 200,
+      "file": "ComputerMark.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "Computer.html",
+      "name": "Computer",
+      "x": 6300,
+      "y": 45446,
+      "width": 700,
+      "height": 300,
+      "file": "Computer.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "ComputerMenu.html",
+      "name": "ComputerMenu",
+      "x": 7120,
+      "y": 45446,
+      "width": 340,
+      "height": 370,
+      "file": "ComputerMenu.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "SameCode.html",
+      "name": "SameCode",
+      "x": 7580,
+      "y": 45446,
+      "width": 290,
+      "height": 290,
+      "file": "SameCode.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "AddComputer.html",
+      "name": "AddComputer",
+      "x": 7990,
+      "y": 45446,
+      "width": 1080,
+      "height": 700,
+      "file": "AddComputer.html",
+      "folderId": "remote"
+    },
+    {
+      "id": "DevicesSettings.html",
+      "name": "DevicesSettings",
+      "x": 9190,
+      "y": 45446,
+      "width": 730,
+      "height": 860,
+      "file": "DevicesSettings.html",
       "folderId": "remote"
     },
     {

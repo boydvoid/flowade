@@ -1,0 +1,35 @@
+<!-- Adding a computer to open from this one. step: find, match (both show the same six characters) or wait (for a yes on the other one). On that computer it is PairComputer, where is chosen what this one may do. with is the computer. -->
+<style>
+  .add-computer > .sheet { display: none; }
+  .add-computer[data-step="find"] > [data-for="find"], .add-computer[data-step="match"] > [data-for="match"], .add-computer[data-step="wait"] > [data-for="wait"] { display: block; }
+  .add-computer > [data-for] { display: none; }
+  .add-computer .found { display: grid; margin: 0 -10px; }
+  .add-computer .found + .labeled { padding-top: 16px; border-top: 1px solid var(--line); }
+  .add-computer .labeled { justify-items: stretch; }
+  .add-computer .same-code { margin: 6px auto 4px; }
+  .add-computer .waits-for { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+</style>
+
+<div class="add-computer" data-step="{step|find}">
+  <div data-for="find"><Sheet title="Add a computer"><p>These have FlowADE open, on the same network.</p><div class="found"><Computer name="Mac Studio" icon="desktop" about="macOS" /><Computer name="Work PC" icon="desktop" about="Windows" /></div><Labeled name="Not in the list?" about="On that computer, open Settings, then Devices, and copy an invitation. If it has no screen, run flowade pair there."><Input icon="link" hint="Paste its invitation" label="Invitation" /></Labeled><Button slot="actions">Cancel</Button></Sheet></div>
+  <div data-for="match"><Sheet title="Same on {with|Work PC}?"><p><span class="with">{with|Work PC}</span> shows six characters too. Check all of them.</p><SameCode /><Button slot="actions">They don’t</Button><Button slot="actions" kind="primary">They match</Button></Sheet></div>
+  <div data-for="wait"><Sheet title="Now on {with|Work PC}"><p>Say there that they match too, and choose what this computer may do.</p><span class="waits-for"><Spinner /><span>Waiting for <span class="with">{with|Work PC}</span></span></span><Button slot="actions">Cancel</Button></Sheet></div>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".add-computer")) el.addEventListener("click", ({ target }) => {
+  const found = target.closest(".computer");
+  if (found) {
+    el.querySelectorAll(".with").forEach((one) => (one.textContent = found.dataset.name));
+    el.querySelector('[data-for="match"] h2').textContent = `Same on ${found.dataset.name}?`;
+    el.querySelector('[data-for="wait"] h2').textContent = `Now on ${found.dataset.name}`;
+    el.dataset.step = "match";
+  } else if (el.dataset.step === "match" && target.closest(".button")) el.dataset.step = target.closest(".primary") ? "wait" : "find";
+});
+</script>
+
+<examples>
+  <example name="Which one" width="460"><AddComputer /></example>
+  <example name="The same code" width="460"><AddComputer step="match" /></example>
+  <example name="Waiting for the other side" width="460"><AddComputer step="wait" /></example>
+</examples>

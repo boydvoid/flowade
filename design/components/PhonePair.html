@@ -1,10 +1,10 @@
-<!-- How an iPad or iPhone gets to know a Mac, once. step: scan, match (both show the same six characters) or done. PairMac is the same on the Mac. -->
+<!-- How an iPad or iPhone gets to know a computer, once. step: scan, match (both show the same six characters) or done. PairComputer is the same on the computer. with is its name. -->
 <style>
   .phone-pair { display: flex; flex-direction: column; position: absolute; inset: 0; padding: 74px 22px 46px; text-align: center; }
   .phone-pair h1 { margin: 26px 0 8px; font-size: 27px; font-weight: 680; line-height: 1.2; letter-spacing: -0.02em; }
   .phone-pair p { max-width: 310px; margin: 0 auto; color: var(--ink-2); font-size: 16.5px; line-height: 1.5; }
-  .phone-pair .button { width: 100%; height: 52px; border-radius: 16px; font-size: 17px; }
-  .phone-pair .button + .button { margin-top: 6px; }
+  .phone-pair .glass { width: 100%; height: 52px; font-size: 17px; }
+  .phone-pair .glass + .glass { margin-top: 10px; }
   .phone-pair .gap { flex: 1; }
   .phone-pair > [data-for] { display: none; }
   .phone-pair[data-step="scan"] > [data-for="scan"], .phone-pair[data-step="match"] > [data-for="match"], .phone-pair[data-step="done"] > [data-for="done"] { display: contents; }
@@ -23,16 +23,16 @@
 </style>
 
 <Device><div class="phone-pair" data-step="{step|scan}">
-  <div data-for="scan"><div class="finder"><FakeCode /></div><h1>Point at your Mac</h1><p>On the Mac, open Settings, then Devices, and choose Add a device.</p><span class="gap"></span><Button kind="quiet">I can’t scan it</Button></div>
-  <div data-for="match"><Blob is="think" size="112px" /><h1>Same on your Mac?</h1><p>Mac Studio shows six characters too. Check all of them before you go on.</p><div class="six" style="margin-top: 34px"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></div><span class="gap"></span><Button kind="primary">They match</Button><Button kind="quiet">They don’t</Button></div>
-  <div data-for="done"><Blob is="done" size="112px" /><h1>That’s it</h1><p>This iPhone and Mac Studio know each other now.</p><ul><li><Icon name="inbox" /><div>Tell me when an agent needs me<small>Also on the lock screen</small></div><Switch on="true" label="Notifications" /></li><li><Icon name="user" /><div>Ask for Face ID before allowing<small>Commands, commits and merges</small></div><Switch on="true" label="Face ID" /></li></ul><span class="gap"></span><Button kind="primary">Start</Button></div>
+  <div data-for="scan"><div class="finder"><FakeCode /></div><h1>Point at your computer</h1><p>In FlowADE on the computer, open Settings, then Devices, and choose Add a device.</p><span class="gap"></span><Glass>I can’t scan it</Glass></div>
+  <div data-for="match"><Blob is="think" size="112px" /><h1>Same on {with|Mac Studio}?</h1><p>It shows six characters too. Check all of them before you go on.</p><div class="six" style="margin-top: 34px"><b>4</b><b>K</b><b>9</b><b>T</b><b>2</b><b>M</b></div><span class="gap"></span><Glass kind="prominent">They match</Glass><Glass>They don’t</Glass></div>
+  <div data-for="done"><Blob is="done" size="112px" /><h1>That’s it</h1><p>This iPhone and {with|Mac Studio} know each other now.</p><ul><li><Icon name="inbox" /><div>Tell me when an agent needs me<small>Also on the lock screen</small></div><Switch on="true" label="Notifications" /></li><li><Icon name="user" /><div>Ask for Face ID before allowing<small>Commands, commits and merges</small></div><Switch on="true" label="Face ID" /></li></ul><span class="gap"></span><Glass kind="prominent">Start</Glass></div>
 </div></Device>
 
 <script>
 for (const el of document.querySelectorAll(".phone-pair")) el.addEventListener("click", ({ target }) => {
   if (target.closest(".finder")) el.dataset.step = "match";
-  else if (target.closest(".button.primary") && el.dataset.step === "match") el.dataset.step = "done";
-  else if (target.closest('[data-for="match"] .button')) el.dataset.step = "scan";
+  else if (target.closest(".glass.prominent") && el.dataset.step === "match") el.dataset.step = "done";
+  else if (target.closest('[data-for="match"] .glass')) el.dataset.step = "scan";
 });
 </script>
 

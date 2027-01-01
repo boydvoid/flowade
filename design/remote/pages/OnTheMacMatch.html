@@ -1,7 +1,7 @@
 <!doctype html>
 <html data-theme="pure" style="color-scheme: dark">
-<title>Pairing 2. On the Mac: the same code</title>
-<!-- In Settings, under Devices. The Mac decides what the device may do. -->
+<title>Pairing 2. On the computer: the same code</title>
+<!-- In Settings, under Devices. The computer that is opened decides what the device may do. -->
 <style>
   body {
     margin: 0;
@@ -20,6 +20,6 @@
   }
 </style>
 
-<ModesWindow mode="settings" />
-<div class="over"><PairMac step="match" title="Same on your iPhone?" says="The iPhone shows six characters too. Check all of them."><Button slot="yes" kind="primary">They match</Button></PairMac></div>
+<ModesWindow computers="none" mode="settings" settings="devices" />
+<div class="over"><PairComputer step="match" title="Same on your iPhone?" says="The iPhone shows six characters too. Check all of them."></PairComputer></div>
 </html>

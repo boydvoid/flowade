@@ -325,7 +325,7 @@
     },
     {
       "id": "pages/Away.html",
-      "name": "iPhone 17. The Mac is away",
+      "name": "iPhone 17. The computer is away",
       "file": "pages/Away.html",
       "x": 1026,
       "y": 5815,
@@ -375,7 +375,7 @@
     },
     {
       "id": "pages/OnTheMac.html",
-      "name": "Pairing 1. On the Mac",
+      "name": "Pairing 1. On the computer",
       "file": "pages/OnTheMac.html",
       "x": 0,
       "y": 6787,
@@ -385,7 +385,7 @@
     },
     {
       "id": "pages/OnTheMacMatch.html",
-      "name": "Pairing 2. On the Mac: the same code",
+      "name": "Pairing 2. On the computer: the same code",
       "file": "pages/OnTheMacMatch.html",
       "x": 1560,
       "y": 6787,
@@ -422,6 +422,126 @@
       "width": 393,
       "height": 852,
       "folderId": "pairing"
+    },
+    {
+      "id": "pages/ComputersTry.html",
+      "name": "Computers 1. Try it",
+      "x": 0,
+      "y": 7807,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersTry.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersMenu.html",
+      "name": "Computers 2. Open another",
+      "x": 1560,
+      "y": 7807,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersMenu.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersWindows.html",
+      "name": "Computers 3. A Windows PC",
+      "x": 3120,
+      "y": 7807,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersWindows.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersAway.html",
+      "name": "Computers 4. It can’t be reached",
+      "x": 0,
+      "y": 8827,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersAway.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersDevices.html",
+      "name": "Computers 5. Devices, in Settings",
+      "x": 1560,
+      "y": 8827,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersDevices.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersAdd.html",
+      "name": "Computers 6. Add a computer",
+      "x": 3120,
+      "y": 8827,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersAdd.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersMatch.html",
+      "name": "Computers 7. The same code",
+      "x": 0,
+      "y": 9847,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersMatch.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersAllow.html",
+      "name": "Computers 8. The other side",
+      "x": 1560,
+      "y": 9847,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersAllow.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/ComputersLight.html",
+      "name": "Computers 9. In light",
+      "x": 3120,
+      "y": 9847,
+      "width": 1440,
+      "height": 900,
+      "file": "pages/ComputersLight.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/PhoneComputers.html",
+      "name": "Computers 10. iPhone: your computers",
+      "x": 0,
+      "y": 10867,
+      "width": 393,
+      "height": 852,
+      "file": "pages/PhoneComputers.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/PhoneWindows.html",
+      "name": "Computers 11. iPhone: a Windows PC",
+      "x": 513,
+      "y": 10867,
+      "width": 393,
+      "height": 852,
+      "file": "pages/PhoneWindows.html",
+      "folderId": "computers"
+    },
+    {
+      "id": "pages/iPadWindows.html",
+      "name": "Computers 12. iPad: a Windows PC",
+      "x": 1026,
+      "y": 10867,
+      "width": 1210,
+      "height": 834,
+      "file": "pages/iPadWindows.html",
+      "folderId": "computers"
     }
   ],
   "folders": [
@@ -443,6 +563,11 @@
     {
       "id": "pairing",
       "name": "Pairing",
+      "parentId": null
+    },
+    {
+      "id": "computers",
+      "name": "Several computers",
       "parentId": null
     }
   ]
