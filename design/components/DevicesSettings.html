@@ -1,0 +1,36 @@
+<!-- The computers this one can open, and what can open this one. A page of ModesSettings. In a ModesWindow with computers="none" there are no other computers yet. -->
+<style>
+  .devices-settings .card { margin-bottom: 10px; }
+  .devices-settings .add-one { margin: 0 0 28px; }
+  .devices-settings .none-yet { display: none; margin: 0; padding: 16px 14px; color: var(--ink-2); line-height: 1.5; }
+  .devices-settings .none-yet + .setting { border-top: 0; }
+  .devices-settings[data-none] .none-yet { display: block; }
+  .devices-settings[data-none] .setting:has([data-is="away"], .icon-desktop) { display: none; }
+</style>
+
+<div class="devices-settings">
+  <Heading title="Devices">Agents work on the computer a project is on. Open its projects from here, or let your other devices open the ones on this computer.</Heading>
+  <Card title="Computers you can open"><p class="none-yet">None yet. Add one that has FlowADE, and its projects open in this window.</p><Setting name="Mac Studio" detail="macOS, on this network"><ComputerMark slot="mark" icon="desktop" /><Button>Open</Button><IconButton icon="more" title="More" /></Setting><Setting name="Work PC" detail="Windows, on this network"><ComputerMark slot="mark" icon="desktop" /><Button>Open</Button><IconButton icon="more" title="More" /></Setting><Setting name="Build server" detail="Linux, can’t be reached since 9:32"><ComputerMark slot="mark" icon="server" is="away" /><Button>Open</Button><IconButton icon="more" title="More" /></Setting></Card>
+  <p class="add-one"><Button><Icon name="plus" />Add a computer</Button></p>
+  <Card title="What can open MacBook Air"><Setting name="iPhone" detail="Connected now"><ComputerMark slot="mark" icon="phone" /><Select>Everything</Select><IconButton icon="more" title="More" /></Setting><Setting name="iPad" detail="Last here yesterday"><ComputerMark slot="mark" icon="tablet" is="asleep" /><Select>Everything</Select><IconButton icon="more" title="More" /></Setting><Setting name="Work PC" detail="Last here on Monday"><ComputerMark slot="mark" icon="desktop" is="asleep" /><Select>Only look</Select><IconButton icon="more" title="More" /></Setting></Card>
+  <p class="add-one"><Button><Icon name="plus" />Add a device</Button></p>
+  <Card title="This computer"><Setting name="Show it to others on this network" detail="So they can find it. They still have to be let in here."><Switch on="true" label="Show it to others on this network" /></Setting><Setting name="Stay awake while it is plugged in" detail="So agents keep working, and your devices can reach it."><Switch on="true" label="Stay awake while it is plugged in" /></Setting></Card>
+</div>
+
+<script>
+for (const el of document.querySelectorAll(".devices-settings")) {
+  const frame = el.closest(".modes-window");
+  if (!frame) continue;
+  el.toggleAttribute("data-none", frame.dataset.computers === "none");
+  // A window that isn't about computers is Mac Studio's own.
+  if (!frame.dataset.computer) el.querySelectorAll(".card > h2").forEach((title) => (title.textContent = title.textContent.replace("MacBook Air", "Mac Studio")));
+  el.addEventListener("click", ({ target }) => {
+    const button = target.closest(".button");
+    if (button?.textContent.trim() === "Open") frame.dispatchEvent(new CustomEvent("open-computer", { detail: button.closest(".setting").querySelector("strong").textContent }));
+  });
+}
+</script>
+
+<examples>
+  <example name="Default" width="664"><DevicesSettings /></example>
+</examples>

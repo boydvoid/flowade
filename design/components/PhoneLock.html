@@ -16,7 +16,7 @@
   }
   .phone-lock > p { margin: 0; font: 600 19px/1.3 system-ui, sans-serif; text-align: center; position: absolute; top: 68px; width: 100%; }
   .phone-lock > div { display: grid; gap: 9px; position: absolute; inset: auto 10px 96px; }
-  .phone-lock section { padding: 14px; border-radius: 24px; background: #2a2a3ae0; font-size: 15px; line-height: 1.35; }
+  .phone-lock section { padding: 14px; border-radius: 24px; background: #2a2a4a8c; box-shadow: inset 0 0 0 0.5px #ffffff26, inset 0 1px 0 #ffffff2e; backdrop-filter: blur(20px) saturate(1.6); font-size: 15px; line-height: 1.35; }
   .phone-lock header { display: flex; align-items: center; gap: 11px; }
   .phone-lock header > div { flex: 1; min-width: 0; }
   .phone-lock header img { width: 38px; height: 38px; }
@@ -24,7 +24,7 @@
   .phone-lock small { color: #ffffffb0; font-size: 13px; }
   .phone-lock pre { margin: 11px 0 0; padding: 10px 12px; border-radius: 12px; background: #00000045; font: 13px/1.4 var(--mono); }
   .phone-lock .acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-top: 11px; }
-  .phone-lock .acts button { height: 42px; border-radius: 13px; background: #ffffff22; font-weight: 600; text-align: center; }
+  .phone-lock .acts button { height: 44px; border-radius: 999px; background: #ffffff26; font-weight: 600; text-align: center; }
   .phone-lock .acts .yes { background: #ffffff; color: #14142a; }
   .phone-lock .face-id { margin: 9px 0 0; color: #ffffffb0; font-size: 13px; text-align: center; }
   .phone-lock .at-work { display: flex; align-items: center; gap: 12px; }
@@ -36,8 +36,8 @@
 </style>
 
 <Device on="dark" time=" "><div class="phone-lock"><p>Wednesday, 30 December</p><h1>9:41</h1><div>
-  <section data-open="{open|false}"><header><img src="../resources/assets/logo/app-icon.svg" alt="" /><div><b>Rename release script needs you</b><small>Claude wants to run a command</small></div><small>now</small></header><pre>bun run ship --dry-run</pre><div class="acts"><button>Deny</button><button>Open</button><button class="yes">Allow once</button></div><p class="face-id">Allowing asks for Face ID</p></section>
-  <section><div class="at-work"><Blob is="draw" size="42px" /><div><b>Pairing on iPhone</b><small>Drawing Compare</small></div><time>4:12</time></div><div class="at-work"><Blob is="run" size="42px" /><div><b>Checkout on small screens</b><small>Running the tests</small></div><time>0:38</time></div></section>
+  <section data-open="{open|false}"><header><img src="../resources/assets/logo/app-icon.svg" alt="" /><div><b>Rename release script needs you</b><small>To run a command on Mac Studio</small></div><small>now</small></header><pre>bun run ship --dry-run</pre><div class="acts"><button>Deny</button><button>Open</button><button class="yes">Allow once</button></div><p class="face-id">Allowing asks for Face ID</p></section>
+  <section><div class="at-work"><Blob is="draw" size="42px" /><div><b>Pairing on iPhone</b><small>Drawing Compare on Mac Studio</small></div><time>4:12</time></div><div class="at-work"><Blob is="run" size="42px" /><div><b>Checkout on small screens</b><small>Running the tests</small></div><time>0:38</time></div></section>
 </div></div></Device>
 
 <examples>

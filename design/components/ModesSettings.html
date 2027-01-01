@@ -1,6 +1,6 @@
 <!-- Settings, on the screen of ModesWindow. What is chosen is for every project, and a project can have its own look on top of it.
      All of it is one file, settings.json, which can be read and changed here too. Everything applies at once.
-     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, agents, skills, a project's name, or file. -->
+     It follows the window it is in: the project you are in decides the look. at is the page it begins on: look, agents, skills, devices, a project's name, or file. -->
 <style>
   .modes-settings {
     position: absolute;
@@ -195,6 +195,7 @@
     <button data-page="look"><Icon name="sun" />Appearance</button>
     <button data-page="agents"><Icon name="agent" />Agents</button>
     <button data-page="skills"><Icon name="component" />Skills and hooks</button>
+    <button data-page="devices"><Icon name="laptop" />Devices</button>
     <h2>One project</h2>
     <button data-page="FlowADE"><Tile size="small">f</Tile>FlowADE<small></small></button>
     <button data-page="Shop"><Tile size="small" color="green">s</Tile>Shop<small></small></button>
@@ -214,6 +215,7 @@
     </section>
     <section class="settings-page" data-kind="agents"><AgentShapes /></section>
     <section class="settings-page" data-kind="skills"><SkillsSettings /></section>
+    <section class="settings-page" data-kind="devices"><DevicesSettings /></section>
     <section class="settings-page" data-kind="file">
       <Heading title="settings.json">Every setting is in this file. Change it here or in any editor, and FlowADE follows as soon as it is saved. Sign-ins are never in it.</Heading>
       <textarea class="settings-file" spellcheck="false" aria-label="settings.json"></textarea>
@@ -245,7 +247,7 @@ for (const el of document.querySelectorAll(".modes-settings")) {
   let page = el.dataset.at;
   const now = () => frame.dataset.project || "FlowADE";
   const own = (project) => settings.projects?.[project] ?? {};
-  const isProject = () => !["look", "agents", "skills", "file"].includes(page);
+  const isProject = () => !["look", "agents", "skills", "devices", "file"].includes(page);
   const lookOf = (project) => ({ ...settings.appearance, ...own(project) });
   const sideOf = (mode) => (SIDES.indexOf(mode) > 0 ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 

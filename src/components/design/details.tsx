@@ -1,7 +1,7 @@
 // The column beside a canvas: the selected
 // element, its component and where both are written, the selected frame, or the frames.
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, Code, Trash2 } from "lucide-react";
+import { ChevronDown, Code, Component, Trash2 } from "lucide-react";
 import { StartActions, type Start } from "./comments";
 import type { Canvas, CanvasFrame } from "@shared/protocol";
 import { Menu } from "@/components/menu";
@@ -10,7 +10,7 @@ import { toneOf } from "@/components/blob";
 import { useOnDesigns } from "@/lib/design-work";
 import { openFile } from "@/lib/files";
 import { Button } from "@/components/ui";
-import { designPlace, useCanvases, type Place, type Selection } from "@/lib/designs";
+import { designPlace, useCanvases, type ComponentPlace, type Place, type Selection } from "@/lib/designs";
 import { usePanels } from "@/lib/panels";
 import { UsedTokens } from "./tokens";
 
@@ -32,6 +32,8 @@ export function Details({
   onSave,
   onRemove,
   onStart,
+  goTo,
+  onGo,
   styles,
   children,
 }: {
@@ -44,6 +46,9 @@ export function Details({
   onRemove?: (frame: CanvasFrame) => void;
   /** Starts a chat with an agent about what is selected, or a comment on it. */
   onStart: OnStart;
+  /** The component to go to from what is selected. */
+  goTo: ComponentPlace | null;
+  onGo: () => void;
   /** The styles of the selected element, when they can be changed here. */
   styles: ReactNode;
   /** The layers of the frame, below. */
@@ -58,7 +63,7 @@ export function Details({
       </header>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {hit ? (
-          <Element selection={selection} frame={frame} root={canvas.root} onFrame={() => onSelect(frame.id)} onStart={onStart} styles={styles} />
+          <Element selection={selection} frame={frame} root={canvas.root} onFrame={() => onSelect(frame.id)} onStart={onStart} goTo={goTo} onGo={onGo} styles={styles} />
         ) : frame ? (
           <FrameFields key={frame.id} frame={frame} onSave={onSave} onRemove={onRemove} onStart={onStart} canvas={canvas} />
         ) : (
@@ -78,7 +83,7 @@ export function Details({
                 ))}
               </button>
             ))}
-            <p className="m-0 px-2 pt-2 text-[12px] leading-[1.5] text-ink-3">Click anything on the canvas to see which component it is and where it is written. Shift-click adds to the selection. Then / sends it to the open chat, N starts a new chat about it and C leaves a comment.</p>
+            <p className="m-0 px-2 pt-2 text-[12px] leading-[1.5] text-ink-3">Click anything on the canvas to see which component it is and where it is written. Shift-click adds to the selection. Then / sends it to the open chat, N starts a new chat about it, C leaves a comment and G goes to its component.</p>
           </div>
         )}
       </div>
@@ -136,6 +141,8 @@ function Element({
   root,
   onFrame,
   onStart,
+  goTo,
+  onGo,
   styles,
 }: {
   selection: Selection;
@@ -143,6 +150,8 @@ function Element({
   root: string;
   onFrame: () => void;
   onStart: OnStart;
+  goTo: ComponentPlace | null;
+  onGo: () => void;
   styles: ReactNode;
 }) {
   const hit = selection.hit!;
@@ -188,6 +197,11 @@ function Element({
         </Line>
         <div className="flex flex-wrap gap-2 pt-2">
           <StartActions onStart={onStart} />
+          {goTo && (
+            <Button icon={Component} onClick={onGo} title={`Go to ${goTo.name} (G)`}>
+              Go to component
+            </Button>
+          )}
           {hit.at && (
             <Button icon={Code} onClick={() => openPlace(root, hit.at!)}>
               View code

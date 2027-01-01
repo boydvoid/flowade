@@ -10,7 +10,7 @@ import { MoreButton } from "@/components/item-menu";
 import { useCanvasMenu, useFrameMenu } from "@/components/menus";
 import { toast } from "@/components/overlays";
 import { Button, EmptyState } from "@/components/ui";
-import { anchorOf, hitName, pickedIn, selectionOf, useBringIn, useCanvases, useDesignFolders, useFrameActions, useLook, useSelections, viewKey, type Hit, type Picked, type Selection } from "@/lib/designs";
+import { anchorOf, componentToShow, hitName, pickedIn, selectionOf, useBringIn, useCanvases, useDesignFolders, useFrameActions, useLook, useSelections, viewKey, type Hit, type Picked, type Selection } from "@/lib/designs";
 import { partsOf, sendTo, useOpenChat, useSent } from "@/lib/sent";
 import { draftChat } from "@/lib/chat-draft";
 import { designUrl } from "@/lib/host";
@@ -333,6 +333,10 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
     for (const frame of placed) tell(frame.id, { kind: "pins", pins: pinsFor(frame.id) });
   }, [pinKeys, playing]); // eslint-disable-line react-hooks/exhaustive-deps
   const chat = useOpenChat();
+  const canvases = useCanvases().data;
+  /** The component of what is selected, to go to. */
+  const goTo = useMemo(() => componentToShow(canvases ?? [], canvas.root, selection, component), [canvases, canvas.root, selection, component]);
+  const goToComponent = () => goTo && leaveTalk() && usePanels.getState().open(goTo.content);
   const startTalk = (to: Start) => {
     const about: Selection | null = selection ?? (component ? { frameId: component, hit: null } : null);
     if (!about) return toast({ send: "Select something first, then press / to send it to the chat", agent: "Select something first, then press N to start a chat about it", people: "Select something first, then press C to comment on it" }[to]);
@@ -799,6 +803,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
     else if (event.key === "/" && !playing) startTalk("send");
     else if (pressed === "n" && !playing) startTalk("agent");
     else if (event.key === "c" && !playing) startTalk("people");
+    else if (pressed === "g" && goTo && !playing) goToComponent();
     else if (event.key === "v") setPlaying(null);
     else if (event.key === "p") play();
     // A button with the focus takes the space bar itself.
@@ -972,7 +977,7 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
                     style={{ left: target.x + target.width - 5, top: target.y + target.height - 5 }}
                   />
                 )}
-                {target && room && !talk && !panning && !writing && !pointing && !isSent && <StartMenu target={target} room={room} pins={shownPins} chat={chat?.title ?? null} onStart={startTalk} />}
+                {target && room && !talk && !panning && !writing && !pointing && !isSent && <StartMenu target={target} room={room} pins={shownPins} chat={chat?.title ?? null} component={goTo?.name ?? null} onStart={startTalk} onGo={goToComponent} />}
               </div>
               {tool && <Draw key={tool} tool={tool} view={at} onDone={(made) => void drew(made)} onCancel={() => setTool(null)} />}
               {pointing && !tool && styled && hitFrame && (
@@ -1047,6 +1052,8 @@ function OpenCanvas({ canvas, component }: { canvas: Canvas; component?: string 
             onSave={(frame) => saveFrame(frame)}
             onRemove={components ? undefined : removeFrame}
             onStart={startTalk}
+            goTo={goTo}
+            onGo={goToComponent}
             styles={
               styled ? (
                 <StylePanel key={`${styled.at!.file}:${styled.at!.n}`} hit={styled} root={canvas.root} onTry={tryStyles} onSet={(set, alone) => void setStyles(set, alone)} />

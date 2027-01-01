@@ -1,0 +1,102 @@
+<!-- The documents agents wrote for a project, beside whatever mode is on the screen. A button at the end of the modes opens it, and so does a ShownDocument in the thread.
+     A document it opens at has its name, its version and what can be done with it over it. is="list" has all of the project's instead. Its left edge can be dragged. What it holds goes inside. -->
+<style>
+  .documents {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .documents > header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 44px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .documents > header strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 4px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .documents > header .version {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: var(--ink-3);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .documents[data-is="list"] :is(.back, .version, .more) {
+    display: none;
+  }
+  .documents[data-is="list"] > header strong {
+    padding-left: 10px;
+  }
+  .documents > div {
+    flex: 1;
+    min-height: 0;
+    padding: 26px 32px 40px;
+    overflow: auto;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .documents[data-is="list"] > div {
+    padding: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .documents > div :is(h1, h2) {
+    margin: 1.4em 0 0.5em;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .documents > div h1 { margin-top: 0; font-size: 24px; }
+  .documents > div h2 { font-size: 17px; }
+  .documents .one {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-control);
+  }
+  .documents .one:hover {
+    background: var(--fill);
+  }
+  .documents .one .icon {
+    color: var(--ink-3);
+  }
+  .documents .one b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .documents .one small {
+    color: var(--ink-3);
+  }
+</style>
+
+<aside class="documents" data-is="{is|read}" aria-label="Documents"><header><span class="back"><IconButton icon="back" title="All documents" /></span><strong>{name|Documents}</strong><button class="version">Version {version|1}<Icon name="chevron" /></button><span class="more"><IconButton icon="more" title="More" /></span><IconButton icon="close" title="Close" /></header><div><slot></slot></div></aside>
+
+<examples>
+  <example name="A document" width="520"><div style="height: 520px; padding: 12px; background: var(--chrome)"><Documents name="How sync should work" version="3"><h1>How sync should work</h1><p>Each device keeps its own copy and sends what changed. Nothing waits for the network.</p><h2>What is sent</h2><ul><li>Notes, as they are typed</li><li>Threads, once a turn is over</li><li>Settings, but not sign-ins</li></ul><h2>When two devices disagree</h2><p>Notes merge. For the rest, the last change wins and the other one is kept as a version.</p></Documents></div></example>
+  <example name="All of the project's" width="520"><div style="height: 320px; padding: 12px; background: var(--chrome)"><Documents is="list"><div class="one"><Icon name="file" /><b>How sync should work</b><small>2m</small></div><div class="one"><Icon name="globe" /><b>Release report</b><small>3h</small></div><div class="one"><Icon name="file" /><b>What the tests don’t cover</b><small>2d</small></div></Documents></div></example>
+  <example name="None yet" width="520"><div style="height: 320px; padding: 12px; background: var(--chrome)"><Documents is="list"><Blank icon="file" title="No documents yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." /></Documents></div></example>
+</examples>

@@ -9,6 +9,7 @@ import type {
   DesignPin,
   Attention,
   Artifact,
+  Document,
   BranchChoice,
   Decision,
   Item,
@@ -1459,6 +1460,15 @@ export class Engine {
     const group = `cards:${items.findLast((item) => item.type === "user")?.id ?? "start"}`;
     const before = items.find((item) => item.id === group);
     this.add(id, { type: "cards", id: group, cardIds: [...(before?.type === "cards" ? before.cardIds : []), cardId] });
+  }
+
+  /** Shows a document in the thread it was written or changed in. One that changes more than once in a turn is there once. */
+  showDocument(id: string, { id: documentId, title, format, version }: Document) {
+    this.require(id);
+    const items = this.deps.store.items(id);
+    const turn = items.slice(items.findLastIndex((item) => item.type === "user") + 1);
+    const before = turn.find((item) => item.type === "document" && item.documentId === documentId);
+    this.add(id, { type: "document", id: before?.id ?? `document:${documentId}:${version}`, documentId, title, format, version });
   }
 
   /** What was said in a thread, for writing about its work. */

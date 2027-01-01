@@ -2,7 +2,7 @@
 // a note with replies, and no agent reads it. A chat is a thread like any other.
 import { forwardRef, useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Check, MessageCircle, PanelRight, Plus, Trash2, X, type LucideIcon } from "lucide-react";
+import { ArrowUp, Check, Component, MessageCircle, PanelRight, Plus, Trash2, X, type LucideIcon } from "lucide-react";
 import { AgentIcon } from "@/components/agent-icon";
 import { Button } from "@/components/ui";
 import { useOpenChat } from "@/lib/sent";
@@ -136,8 +136,8 @@ export function Pin({ spot, open, onPeek, onOpen }: { spot: Spot; open: boolean;
 /** What can be done with a selection: put it in the chat that is open, start a new one about it, or comment on it. */
 export type Start = "send" | "agent" | "people";
 
-/** How big the menu beside the selection is, with and without an open chat to send to. */
-const MENU = { width: 224, height: 112, short: 70 };
+/** How big the menu beside the selection is, with and without an open chat to send to, and what going to a component adds. */
+const MENU = { width: 224, height: 112, short: 70, component: 43 };
 
 /** Beside the selection, what can be done with it (design/components/Starter.html). */
 export function StartMenu({
@@ -145,7 +145,9 @@ export function StartMenu({
   room,
   pins,
   chat,
+  component,
   onStart,
+  onGo,
 }: {
   target: Box;
   room: { width: number; height: number };
@@ -153,12 +155,15 @@ export function StartMenu({
   pins: { x: number; y: number }[];
   /** The name of the chat that is open, if one is. */
   chat: string | null;
+  /** The name of the component it is, when that can be gone to. */
+  component: string | null;
   onStart: (to: Start) => void;
+  onGo: () => void;
 }) {
   // Off the screen when what it is about is.
   if (target.x > room.width || target.y > room.height || target.x + target.width < 0 || target.y + target.height < 0) return null;
   const { width } = MENU;
-  const height = chat === null ? MENU.short : MENU.height;
+  const height = (chat === null ? MENU.short : MENU.height) + (component === null ? 0 : MENU.component);
   let left = target.x + target.width + 12;
   let top = Math.max(target.y - 4, 8);
   for (const pin of pins.toSorted((a, b) => a.x - b.x))
@@ -168,10 +173,11 @@ export function StartMenu({
     left = target.x;
     top = target.y + target.height + 10;
   }
-  const rows: { to: Start; icon: LucideIcon; label: string; note?: string; keys: string }[] = [
+  const rows: { to: Start | "component"; icon: LucideIcon; label: string; note?: string; keys: string }[] = [
     ...(chat === null ? [] : [{ to: "send" as const, icon: ArrowUp, label: "Send to open chat", note: chat, keys: "/" }]),
     { to: "agent", icon: Plus, label: "Start a new chat", keys: "N" },
     { to: "people", icon: MessageCircle, label: "Comment", keys: "C" },
+    ...(component === null ? [] : [{ to: "component" as const, icon: Component, label: "Go to component", note: component, keys: "G" }]),
   ];
   return (
     <motion.div
@@ -191,13 +197,13 @@ export function StartMenu({
         <button
           key={to}
           type="button"
-          onClick={() => onStart(to)}
+          onClick={() => (to === "component" ? onGo() : onStart(to))}
           className={`flex min-h-[30px] items-center gap-[9px] rounded-control py-1 pr-1.5 pl-[9px] text-left leading-[1.35] outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${i ? "hover:bg-fill-strong" : "bg-accent text-on-accent hover:opacity-90"}`}
         >
           <Icon size={14} strokeWidth={1.75} className={`shrink-0 ${i ? "text-ink-3" : ""}`} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-medium">{label}</span>
-            {note && <span className="truncate text-[0.9em]">{note}</span>}
+            {note && <span className={`truncate text-[0.9em] ${i ? "text-ink-2" : ""}`}>{note}</span>}
           </span>
           <kbd className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-xs font-mono text-[11px] ${i ? "bg-fill text-ink-2" : "bg-on-accent/20"}`}>{keys}</kbd>
         </button>

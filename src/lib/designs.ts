@@ -355,6 +355,15 @@ export function designPlace(canvases: Canvas[], root: string, path: string): { c
   return null;
 }
 
+/** The component to go to from what is selected, unless it is the one that is open. Several elements have none. */
+export function componentToShow(canvases: Canvas[], root: string, selection: Selection | null, open?: string): ComponentPlace | null {
+  const name = selection?.more?.length ? null : selection?.hit?.component?.name;
+  if (!name || open === `${name}.html`) return null;
+  const place = designPlace(canvases, root, `design/components/${name}.html`);
+  return place && { name, content: place.content };
+}
+export type ComponentPlace = { name: string; content: PanelContent };
+
 /** Where a page or a component is shown. `select` also brings a page into view. */
 export function framePlace(canvasId: string, component: boolean, frameId: string): { content: PanelContent; select: () => void } {
   if (component) return { content: { kind: "canvas", id: canvasId, component: frameId }, select: () => {} };

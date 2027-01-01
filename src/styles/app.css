@@ -198,6 +198,18 @@ body:has([role="dialog"], [role="alertdialog"], [role="menu"], .fixed.inset-0) [
 .thread-prose th, .thread-prose td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
 .thread-prose th { background: var(--sunken); font-weight: 600; }
 
+/* A document an agent wrote, which is read at length. */
+.document-prose { max-width: 760px; margin: 0 auto; padding: 26px 32px 48px; color: var(--ink); font-size: 14px; line-height: 1.65; overflow-wrap: break-word; }
+.document-prose :is(h1, h2, h3, h4) { margin: 1.5em 0 0.5em; font-weight: 650; line-height: 1.25; }
+.document-prose h1 { font-size: 24px; }
+.document-prose h2 { font-size: 18px; }
+.document-prose h3 { font-size: 15px; }
+.document-prose h4 { font-size: 14px; }
+.document-prose code { font-size: 12.5px; }
+.document-prose table { display: block; max-width: 100%; overflow-x: auto; font-size: 13px; }
+.document-prose hr { margin: 1.8em 0; border: 0; border-top: 1px solid var(--line); }
+.document-prose img { max-width: 100%; }
+
 /* ── Notes: the editor's page ── */
 .note-prose {
   outline: none;

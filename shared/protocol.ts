@@ -396,6 +396,25 @@ export type Artifact = z.infer<typeof Artifact>;
 /** Whether an artifact has something to show. */
 export const isBuilt = (artifact: Artifact) => Boolean(artifact.html ?? artifact.js);
 
+/** Something an agent wrote for the person to read, kept in the project and shown beside the thread. What it says is in its versions. */
+export const Document = z.object({
+  ...Row,
+  projectId: z.string(),
+  /** The thread it was written in. Null once that is deleted. */
+  threadId: z.string().nullable(),
+  title: z.string(),
+  format: z.enum(["markdown", "html"]),
+  /** The number of its newest version, from 1. */
+  version: z.number(),
+  createdBy: z.string(),
+  updatedBy: z.string(),
+});
+export type Document = z.infer<typeof Document>;
+
+/** One version of a document, without what it says. */
+export const DocumentVersion = z.object({ version: z.number(), title: z.string(), author: z.string(), createdAt: z.string() });
+export type DocumentVersion = z.infer<typeof DocumentVersion>;
+
 /** Every artifact theme, built in and the person's own, and the one used by default. */
 export const Themes = z.object({ themes: z.array(ArtifactTheme), defaultId: z.string() });
 export type Themes = z.infer<typeof Themes>;
@@ -621,6 +640,8 @@ export const Item = z.discriminatedUnion("type", [
   z.object({ type: z.literal("artifact"), id: z.string(), artifactId: z.string(), title: z.string() }),
   /** Cards the agent put on the board. What they are and how far comes from `board.get`. */
   z.object({ type: z.literal("cards"), id: z.string(), cardIds: z.array(z.string()) }),
+  /** A document the agent wrote or changed here. It opens beside the thread, and is read with `documents.get`. */
+  z.object({ type: z.literal("document"), id: z.string(), documentId: z.string(), title: z.string(), format: Document.shape.format, version: z.number() }),
   z.object({
     type: z.literal("tool"),
     id: z.string(),
@@ -742,6 +763,8 @@ export const NoteUpdateMessage = z.object({ id: z.string(), update: z.string(), 
 export const ThemesChangedMessage = Themes;
 /** `artifact.changed`: an artifact was saved, changed or deleted. */
 export const ArtifactChangedMessage = z.object({ artifact: Artifact, deleted: z.boolean() });
+/** `document.changed`: a document was written, changed or deleted. `fresh` is one an agent just wrote. */
+export const DocumentChangedMessage = z.object({ document: Document, deleted: z.boolean(), fresh: z.boolean() });
 
 /** A session a provider's CLI ran on this device, outside FlowADE. */
 export const FoundSession = z.object({
@@ -1390,6 +1413,18 @@ export const methods = {
     params: z.object({ id: z.string(), themeId: z.string().nullable() }),
     result: Artifact,
   },
+  /** The documents of every project, newest first. */
+  "documents.list": { params: z.object({}), result: z.object({ documents: z.array(Document) }) },
+  /** What a document says, in its newest version or the one asked for, with a list of all of them, newest first. Null when it is gone. */
+  "documents.get": {
+    params: z.object({ id: z.string(), version: z.number().optional() }),
+    result: z.object({ body: z.string(), versions: z.array(DocumentVersion) }).nullable(),
+  },
+  /** Makes an earlier version the newest one again. Those in between are kept. */
+  "documents.restore": { params: z.object({ id: z.string(), version: z.number() }), result: Document },
+  "documents.delete": { params: z.object({ id: z.string() }), result: z.object({}) },
+  /** Brings back a document that was deleted. */
+  "documents.undelete": { params: z.object({ id: z.string() }), result: Document },
   /** Every canvas in the projects' folders, read from their files. */
   "design.list": { params: z.object({}), result: z.object({ canvases: z.array(Canvas) }) },
   /** `root` is one of the project's folders. `template` is for its styles, when it has none yet (design-templates.ts). */

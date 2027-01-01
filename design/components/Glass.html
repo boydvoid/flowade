@@ -1,0 +1,77 @@
+<!-- A button of iOS itself, in Liquid Glass. Only for the iPad and iPhone, the Mac app has Button. In the app it isn't drawn by us: it is a SwiftUI button with .buttonStyle(.glass), or .glassProminent for the one thing you most likely want. The system then does the light, the press, and Reduce Transparency and Increase Contrast.
+     kind: plain or prominent. shape: capsule, round (an icon alone), or round back. does, up: what it does in RemoteApp. Neighbors go in a GlassGroup. Every Button inside something with the class on-glass is glass too, for components that are shared with the Mac, such as Ask. -->
+<style>
+  .glass,
+  .on-glass .button.button,
+  .glass-group {
+    --glass: light-dark(#ffffff9e, #ffffff1a);
+    --glass-rim: light-dark(#ffffff, #ffffff8c);
+    --glass-glow: light-dark(#ffffff, #ffffff38);
+    --glass-line: light-dark(#1b1b1f14, #ffffff14);
+    --glass-drop: light-dark(#1b1b1f1f, #00000052);
+    position: relative;
+    border: 0;
+    border-radius: 999px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 0.5px var(--glass-line), inset 0 -6px 12px -8px var(--glass-glow), 0 4px 16px var(--glass-drop);
+    color: var(--ink);
+    backdrop-filter: blur(9px) saturate(1.7);
+    transition: scale 0.35s cubic-bezier(0.3, 1.7, 0.5, 1), background 0.2s;
+  }
+  .glass,
+  .on-glass .button.button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  /* The light on its edge, from the top left and out at the bottom right. */
+  .glass::before,
+  .on-glass .button.button::before,
+  .glass-group::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--glass-rim), transparent 38% 64%, color-mix(in srgb, var(--glass-rim) 65%, transparent));
+    mask: conic-gradient(#000 0 0) content-box exclude, conic-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  .glass.round { width: 44px; padding: 0; }
+  .glass.round .icon { --size: 19px; }
+  .glass.back .icon { rotate: 180deg; }
+  .glass.prominent,
+  .on-glass .button.button.primary {
+    --glass: color-mix(in srgb, var(--accent) 90%, transparent);
+    --glass-rim: color-mix(in srgb, #ffffff 55%, transparent);
+    color: var(--on-accent);
+  }
+  .on-glass .button.button:hover { background: var(--glass); color: var(--ink); }
+  .on-glass .button.button.primary:hover { background: var(--glass); color: var(--on-accent); }
+  /* It grows toward the finger, and lights up. */
+  .glass:active,
+  .on-glass .button.button:active { scale: 1.05; background: color-mix(in srgb, var(--glass), #ffffff 16%); }
+  .glass:disabled { opacity: 0.45; }
+
+  .glass-group { display: flex; flex: none; width: fit-content; }
+  .glass-group > .glass { background: none; box-shadow: none; backdrop-filter: none; }
+  .glass-group > .glass::before { display: none; }
+  .glass-group > .glass:active { background: var(--fill-strong); }
+  .glass-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 22px; border-radius: 20px; background: repeating-linear-gradient(115deg, #6550e0 0 26px, #2f6fd6 26px 52px, #49be7b 52px 78px, #dfa23b 78px 104px); }
+</style>
+
+<button class="glass {kind} {shape}" title="{title}" data-does="{does}" data-sheet-of="{up}" disabled="{disabled}"><slot></slot></button>
+
+<examples>
+  <example name="Plain" width="150"><Glass>Deny</Glass></example>
+  <example name="Prominent" width="150"><Glass kind="prominent">Allow once</Glass></example>
+  <example name="An icon alone" width="120"><Glass shape="round" title="More"><Icon name="more" /></Glass></example>
+  <example name="Neighbors share one" width="150"><GlassGroup><Glass shape="round" title="Search"><Icon name="search" /></Glass><Glass shape="round" title="Settings"><Icon name="settings" /></Glass></GlassGroup></example>
+  <example name="Over something" width="430"><div class="glass-examples"><Glass shape="round back" title="Back"><Icon name="chevron" /></Glass><Glass>Deny</Glass><Glass kind="prominent">Allow once</Glass><GlassGroup><Glass shape="round" title="Share"><Icon name="share" /></Glass><Glass shape="round" title="Edit"><Icon name="pencil" /></Glass></GlassGroup></div></example>
+</examples>

@@ -89,8 +89,12 @@ const starting = (): Work => ({ is: "think", says: "Working", target: null, file
 /** FlowADE's own tools for notes, which have a title and not a file. */
 const isNote = ({ title }: Begun) => /^(Read|Created|Edited|Deleted|Listed) (a )?notes?$/.test(title ?? "");
 
+/** And those for documents, which are beside whatever is on the screen. */
+const isDocument = ({ title }: Begun) => /^(Read|Wrote|Changed|Listed) (a )?documents?$/.test(title ?? "");
+
 /** Which panel a step is for. Reading, searching and thinking don't take it away from one it is on. */
 function placed({ at, before }: Work, step: Begun): Pick<Work, "at" | "before"> {
+  if (isDocument(step)) return { at, before };
   const file = step.diff?.path ?? step.target ?? "";
   const to: Piece | null = isNote(step)
     ? "note"
@@ -127,7 +131,7 @@ function ran(work: Work, files: string[]): Work {
 function begin(work: Work, step: Begun, cwd: string): Work {
   const [is, says] = lookOf(step);
   const next: Work = { ...work, is, says, target: step.target, ...placed(work, step) };
-  if (isNote(step)) return next;
+  if (isNote(step) || isDocument(step)) return next;
   if (step.files) return onFiles(next, step.files);
   const named = step.diff?.path ?? (/^(read|edit|write)$/.test(step.kind) ? step.target : null);
   if (!named) return next;

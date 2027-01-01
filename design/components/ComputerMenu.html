@@ -1,0 +1,11 @@
+<!-- The computers FlowADE can open, from the name over the projects in ModesWindow. This computer is first. -->
+<style>
+  .computer-menu > .menu { padding: 5px; }
+  .computer-menu[hidden] { display: none; }
+</style>
+
+<div class="computer-menu"><Menu><Computer name="MacBook Air" about="This computer" /><Computer name="Mac Studio" icon="desktop" about="macOS, on this network" /><Computer name="Work PC" icon="desktop" about="Windows, on this network" waiting="1" /><Computer name="Build server" icon="server" is="away" about="Linux, can’t be reached since 9:32" /><hr /><MenuItem icon="plus">Add a computer</MenuItem><MenuItem icon="settings">Devices</MenuItem></Menu></div>
+
+<examples>
+  <example name="Default" width="290"><ComputerMenu /></example>
+</examples>

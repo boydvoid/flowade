@@ -5,7 +5,8 @@
      project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, box="hidden" puts it away until only the agent’s head shows, adding="true" shows the modes that can be added, and is="new" begins a new thread.
      The thread's name in the small chat opens ThreadMenu, to change the thread without leaving the mode. switching="true" has it open.
      The colors are the theme's own, which is FlowADE's light and dark theme unless a project has another. mode="settings" has ModesSettings on the screen, and settings is the page it begins on. added and removed are the lines on the Changes tab, and the changes slot takes the place of what is in it. find is what is typed in the search beside the designs, and finding="looking" is while a model looks for what is meant.
-     board="true" has the mode Board in every project, after its thread, and the board slot takes the place of the Board in it. -->
+     board="true" has the mode Board in every project, after its thread, and the board slot takes the place of the Board in it.
+     computer is the one that is open, for someone with more than one: MacBook Air (this one), Mac Studio, Work PC, or Build server, which can’t be reached. Its name is then over the projects, and opens ComputerMenu. computers="true" has that open, and computers="none" is before there is another one. -->
 <style>
   .modes-window {
     --who: light-dark(var(--project), color-mix(in srgb, var(--project) 52%, #ffffff));
@@ -29,6 +30,9 @@
   .modes-window[data-project="FlowADE"] { --project: var(--project-purple); }
   .modes-window[data-project="Shop"] { --project: var(--project-green); }
   .modes-window[data-project="Field notes"] { --project: var(--project-blue); }
+  .modes-window[data-project="Talks"] { --project: var(--project-orange); }
+  .modes-window[data-project="Ledger"] { --project: var(--project-green); }
+  .modes-window[data-project="Nightly builds"] { --project: var(--project-blue); }
   /* The terminal is dark, so all of it is. */
   .modes-window[data-mode="terminal"] {
     /* A little lighter than the terminal's own black, which the window can be too. */
@@ -140,6 +144,73 @@
   .modes-window .new-thread:hover {
     background: var(--fill);
     color: var(--ink);
+  }
+  /* The computer that is open, over its projects. */
+  .modes-window .computer-pick {
+    display: none;
+    position: relative;
+    flex: none;
+    margin: 2px 8px 0;
+  }
+  .modes-window[data-computer]:not([data-computers="none"]) .computer-pick {
+    display: block;
+  }
+  .modes-window .computer-pick > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 10px 0 8px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .modes-window .computer-pick > button:is(:hover, [aria-expanded="true"]) {
+    background: var(--fill);
+  }
+  .modes-window .computer-pick > button > .icon {
+    --size: 12px;
+    margin-right: auto;
+    color: var(--ink-3);
+  }
+  .modes-window .computer-menu {
+    position: absolute;
+    z-index: 6;
+    top: 42px;
+    left: 0;
+    width: 290px;
+  }
+  .modes-window:has(.computer-menu:not([hidden])) > .list {
+    z-index: 6;
+    overflow: visible;
+  }
+  .modes-window .elsewhere {
+    display: none;
+  }
+  .modes-window .on-computer {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 0 10px;
+    color: var(--ink-2);
+  }
+  .modes-window[data-far] .on-computer {
+    display: flex;
+  }
+  .modes-window .out-of-reach {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    inset: 12px 12px auto;
+  }
+  .modes-window[data-away] .out-of-reach {
+    display: block;
+  }
+  .modes-window[data-away] .stage > .mode:not([data-mode="settings"]) {
+    top: 74px;
+  }
+  .modes-window[data-mode="settings"] .out-of-reach {
+    display: none;
   }
   .modes-window .threads {
     flex: 1;
@@ -684,14 +755,18 @@
   }
 </style>
 
-<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}" data-switching="{switching}" data-with-board="{board}">
+<div class="modes-window" data-project="{project|FlowADE}" data-thread="{thread}" data-mode="{mode|thread}" data-list="{list}" data-writing="{writing}" data-adding="{adding}" data-begins="{is}" data-box="{box}" data-settings="{settings}" data-switching="{switching}" data-with-board="{board}" data-computer="{computer}" data-computers="{computers}">
   <nav class="list" aria-label="Projects and their threads">
     <header><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="search" title="Search (⌘K)" /><IconButton icon="panel" does="hide" title="Hide the sidebar (⌘B)" /></header>
+    <div class="computer-pick"><button title="Open another computer" aria-haspopup="menu" aria-expanded="false"><ComputerMark /><span></span><Icon name="updown" /><i class="computer-waiting"></i></button><ComputerMenu /></div>
     <button class="new-thread" title="New thread (⌘N)"><Icon name="plus" />New thread</button>
     <div class="threads">
       <ProjectGroup name="FlowADE" letter="f" open="true" waiting="1"><Row detail="Claude Opus 5.6" time="8m" state="strong"><Face slot="mark" agent="claude" is="needs-you" />Rename release script</Row><Row detail="Codex GPT-5.6" time="now"><Face slot="mark" agent="codex" is="working" />Pairing on iPhone</Row><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" agent="claude" is="working" />Compare the codes</Row><Row detail="Claude Opus 5.6" time="6m"><Face slot="mark" agent="claude" is="done" />Scan the code</Row><Row detail="Antigravity Gemini Pro" time="2h"><Face slot="mark" agent="antigravity" is="done" />Write up pairing</Row><Row detail="Codex GPT-5.6" time="2d"><Face slot="mark" agent="codex" is="failed" />Sign the Windows build</Row></ProjectGroup>
       <ProjectGroup name="Shop" letter="s" color="green" open="true"><Row detail="Claude Sonnet 5.6" time="now"><Face slot="mark" agent="claude" is="working" />Checkout on small screens</Row><Row detail="Antigravity Gemini Pro" time="3h"><Face slot="mark" agent="antigravity" is="done" />Show what is in stock</Row><Row detail="Claude Opus 5.6" time="1d"><Face slot="mark" agent="claude" is="done" />Receipt emails</Row></ProjectGroup>
       <ProjectGroup name="Field notes" letter="n" color="blue" waiting="1"><Row detail="Codex GPT-5.6" time="1h" state="strong"><Face slot="mark" agent="codex" is="needs-you" />Sync over cellular</Row><Row detail="Claude Sonnet 5.6" time="3d"><Face slot="mark" agent="claude" is="done" />Offline maps</Row></ProjectGroup>
+      <div class="elsewhere" data-on="MacBook Air"><ProjectGroup name="Talks" letter="t" color="orange" open="true"><Row detail="Claude Opus 5.6" time="1d"><Face slot="mark" agent="claude" is="done" />Slides for Friday</Row></ProjectGroup></div>
+      <div class="elsewhere" data-on="Work PC"><ProjectGroup name="Ledger" letter="l" color="green" open="true"><Row detail="Claude Opus 5.6" time="3m" state="strong"><Face slot="mark" agent="claude" is="needs-you" />Restore the backup</Row><Row detail="Codex GPT-5.6" time="now"><Face slot="mark" agent="codex" is="working" />Import bank files</Row></ProjectGroup></div>
+      <div class="elsewhere" data-on="Build server"><ProjectGroup name="Nightly builds" letter="n" color="blue" open="true"><Row detail="Codex GPT-5.6" time="9:32"><Face slot="mark" agent="codex" is="idle" />Find the slow test</Row><Row detail="Claude Sonnet 5.6" time="1d"><Face slot="mark" agent="claude" is="done" />Keep the last ten builds</Row></ProjectGroup></div>
     </div>
     <footer><IconButton icon="folder-plus" title="Add a project" /><IconButton icon="component" does="skills" title="Skills and hooks" /><IconButton icon="inbox" title="Inbox, from every project" /><IconButton icon="settings" does="settings" title="Settings (⌘,)" /></footer>
   </nav>
@@ -699,9 +774,10 @@
     <span class="show-list"><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="show" title="Show the sidebar (⌘B)" /></span>
     <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="board" name="Board" icon="board" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="{added|+128}" removed="{removed|−46}" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
     <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="board">Board</MenuItem><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
-    <div class="right"><button class="on-branch" title="Make a new branch"><Icon name="branch" /><span class="branch"></span></button><Fetch /><NewBranch value="rename-release-script" /></div>
+    <div class="right"><span class="on-computer"><Icon name="desktop" /><span></span></span><button class="on-branch" title="Make a new branch"><Icon name="branch" /><span class="branch"></span></button><Fetch /><NewBranch value="rename-release-script" /></div>
   </div>
   <main class="stage">
+    <div class="out-of-reach"><Banner title="Build server can’t be reached" detail="This is how it was at 9:32. You can read everything, and what you write is sent when it is back."><Button>Try again</Button></Banner></div>
     <div class="mode" data-mode="thread" data-of="*"><div class="talk"></div></div>
 
     <div class="mode" data-mode="board" data-of="FlowADE"><slot name="board"><Board /></slot></div>
@@ -729,6 +805,8 @@
     <div data-talk="Checkout on small screens"><Said by="you">The pay button is off the screen on a small phone.</Said><Steps says="Read 3 files, tried it at 320 pixels" /><Said>It was under the fold because the list of items doesn’t scroll by itself. I’m giving the list its own scroll, so the button stays in sight.</Said></div>
     <div data-talk="Sync over cellular"><Said by="you">Sync only on Wi-Fi, unless I say so.</Said><Said>Notes wait for Wi-Fi now, and there is a switch in Settings.</Said><Choices asks="Should photos wait for Wi-Fi too when cellular is on?" hint="Press a number, or write a reply below"><Choice key="1" name="Yes, only notes use cellular" best="Recommended">Photos are most of what is sent.</Choice><Choice key="2" name="No, sync everything" /></Choices></div>
     <div data-talk="Scan the code"><Said by="you">Read the code on the Mac with the phone’s camera.</Said><Did icon="code" what="Wrote" added="+84">scan.ts</Did><Said>It finds the code and reads it in under a second.</Said></div>
+    <div data-talk="Restore the backup"><Said by="you">Bring back yesterday’s ledger, I deleted March.</Said><Did icon="file" what="Read">restore.ps1</Did><Said>Yesterday’s backup still has March. I’d like to see first what it would change, without changing it.</Said><Ask where="In C:\Projects\ledger">.\restore.ps1 -From yesterday -WhatIf</Ask></div>
+    <div data-talk="Find the slow test"><Said by="you">One test makes every build a minute slower. Which one?</Said><Steps says="Read 12 build logs" /><Said>It started on Monday. I’m running the tests one by one to find it.</Said></div>
     <div data-talk="*"><Said by="you"></Said><Said>That’s done.</Said></div>
     <div data-talk="new"><div class="hello"><strong>What should I do?</strong><p></p></div></div>
   </div>
@@ -745,6 +823,9 @@ for (const el of document.querySelectorAll(".modes-window")) {
     FlowADE: { modes: ["thread", "design", "code", "changes", "notes"], mode: "thread", thread: "Pairing on iPhone", news: ["design"], branch: "main" },
     Shop: { modes: ["thread", "design", "web", "terminal"], mode: "thread", thread: "Checkout on small screens", news: ["web"], branch: "checkout" },
     "Field notes": { modes: ["thread", "notes"], mode: "thread", thread: "Sync over cellular", news: [], branch: "main" },
+    Talks: { modes: ["thread", "design", "notes"], mode: "thread", thread: "Slides for Friday", news: [], branch: "main" },
+    Ledger: { modes: ["thread", "code", "changes", "terminal"], mode: "thread", thread: "Restore the backup", news: [], branch: "main" },
+    "Nightly builds": { modes: ["thread", "code", "terminal"], mode: "thread", thread: "Find the slow test", news: [], branch: "main" },
   };
   const LABELS = { thread: "Thread", board: "Board", design: "Design", code: "Code", changes: "Changes", notes: "Notes", web: "Web", terminal: "Terminal" };
   if (el.dataset.withBoard) for (const its of Object.values(PROJECTS)) its.modes.splice(1, 0, "board");
@@ -753,6 +834,52 @@ for (const el of document.querySelectorAll(".modes-window")) {
   const nameOf = (row) => row.querySelector(".name").textContent.trim();
   const group = () => one(`.project-group[data-project="${name}"]`);
   const rows = () => [...group().querySelectorAll(".row")];
+
+  /** The computer that is open. Each has its own projects, and opens where you left it. */
+  const [picker, computers] = [one(".computer-pick > button"), one(".computer-menu")];
+  const computerOf = (group) => group.closest(".elsewhere")?.dataset.on ?? "Mac Studio";
+  const were = {};
+  const askComputer = (on) => {
+    computers.hidden = !on;
+    picker.setAttribute("aria-expanded", on);
+  };
+  const onComputer = (to) => {
+    const row = one(`.computer[data-name="${to}"]`);
+    el.dataset.computer = to;
+    el.toggleAttribute("data-far", to !== "MacBook Air");
+    el.toggleAttribute("data-away", row.querySelector('[data-is="away"]') !== null);
+    every(".project-group").forEach((group) => (group.hidden = computerOf(group) !== to));
+    every(".elsewhere").forEach((part) => (part.style.display = part.dataset.on === to ? "block" : ""));
+    every(".computer").forEach((one) => {
+      const needs = every(".project-group").filter((group) => computerOf(group) === one.dataset.name).flatMap((group) => [...group.querySelectorAll(".face.needs-you")]).length;
+      one.classList.toggle("current", one === row);
+      one.querySelector(".computer-waiting").textContent = needs || "";
+    });
+    const others = every(".computer:not(.current) .computer-waiting").reduce((sum, one) => sum + Number(one.textContent), 0);
+    picker.querySelector(".computer-waiting").textContent = others || "";
+    picker.querySelector(".computer-waiting").title = `${others} need you on another computer`;
+    picker.querySelector(".computer-mark").replaceWith(row.querySelector(".computer-mark").cloneNode(true));
+    picker.querySelector(":scope > span:not(.computer-mark)").textContent = to;
+    one(".on-computer > .icon").className = row.querySelector(".computer-mark > .icon").className;
+    one(".on-computer > span").textContent = to;
+  };
+  const openComputer = (to) => {
+    if (el.dataset.computer) were[el.dataset.computer] = name;
+    onComputer(to);
+    inSettings = false;
+    enter(were[to] ?? every(".project-group").find((group) => computerOf(group) === to).dataset.project);
+  };
+  picker.addEventListener("click", () => askComputer(computers.hidden));
+  computers.addEventListener("click", ({ target }) => {
+    const row = target.closest(".computer");
+    const item = target.closest(".menu-item");
+    if (!row && !item) return;
+    askComputer(false);
+    row ? openComputer(row.dataset.name) : openSettings("devices");
+  });
+  document.addEventListener("pointerdown", ({ target }) => !target.closest(".computer-pick") && askComputer(false));
+  el.addEventListener("open-computer", ({ detail }) => openComputer(detail));
+  askComputer(el.dataset.computers === "true");
 
   /** The box goes under the edge of the screen, and its head stays. */
   const head = one(".box-head");
@@ -839,7 +966,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
     all.forEach((one) => (one.hidden = one !== shown));
     every(".mode-add .menu-item").forEach((item) => (item.hidden = modes.includes(item.textContent.trim().toLowerCase())));
     one(".mode-add").hidden = every(".mode-tab").length === modes.length;
-    text.dataset.hint = project().thread === "New thread" ? "Ask for anything" : mode === "thread" ? "Reply, or ask for something else" : mode === "board" ? "Ask for a card, or give me one" : "Ask for a change, or say what you think";
+    text.dataset.hint = el.hasAttribute("data-away") ? "Write it now, sent later" : project().thread === "New thread" ? "Ask for anything" : mode === "thread" ? "Reply, or ask for something else" : mode === "board" ? "Ask for a card, or give me one" : "Ask for a change, or say what you think";
     const chip = one(".box .chip");
     chip.hidden = !(mode === "design" && name === "FlowADE");
     away();
@@ -860,7 +987,7 @@ for (const el of document.querySelectorAll(".modes-window")) {
     every(".threads .row.current").forEach((other) => other.classList.remove("current"));
     row.classList.add("current");
     const stands = [...row.querySelector(".face").classList].find((word) => word in MOODS);
-    alive.dataset.is = MOODS[stands] ?? "rest";
+    alive.dataset.is = el.hasAttribute("data-away") ? "sleep" : (MOODS[stands] ?? "rest");
     // The box is the agent of the thread.
     const { agent } = row.querySelector(".face").dataset;
     const { body, top } = row.querySelector(".face").dataset;
@@ -1045,6 +1172,10 @@ for (const el of document.querySelectorAll(".modes-window")) {
     askBranch(false);
   });
   if (writing === undefined || writing === "") delete el.dataset.writing;
+  if (el.dataset.computer) {
+    onComputer(el.dataset.computer);
+    if (group().hidden) name = one(".project-group:not([hidden])").dataset.project;
+  } else delete el.dataset.computer;
   enter(name);
   if (begins === "new") begin();
   if (el.dataset.switching) pick(true);
@@ -1054,5 +1185,6 @@ for (const el of document.querySelectorAll(".modes-window")) {
 
 <examples>
   <example name="In a thread" width="1440"><ModesWindow /></example>
+  <example name="On another computer, with the computers open" width="1440"><ModesWindow computer="Mac Studio" computers="true" /></example>
   <example name="Changing the thread from the small chat" width="1440"><ModesWindow mode="design" writing="true" switching="true" /></example>
 </examples>

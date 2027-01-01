@@ -54,6 +54,10 @@ An agent can show an artifact in its thread whenever a chart, a diagram, a mocku
 
 The designs an agent drew are at the end of its answer, with small pictures of their pages (`components/ShownDesigns.html`). Pressing one opens Design at it. A design the agent links to is there too, and comes first. In the app it is `src/components/agents/shown-designs.tsx`, and which ones they are is in `src/lib/shown-designs.ts`.
 
+## Documents
+
+What an agent writes to be read or kept, such as a plan, a report or a page, is a document, in Markdown or HTML. It opens in a panel beside the screen, whatever mode is on it (`components/Documents.html`), and leaves a line in the thread that opens it again (`components/ShownDocument.html`). A new one opens by itself beside the thread it was written in. The panel also lists all of the project's, from a button at the end of the modes. A change is asked for by writing, and earlier versions can be read and brought back. In the app it is `src/components/documents.tsx` and `src/components/agents/shown-document.tsx`.
+
 ## The character on every panel
 
 `character/` puts the agent on the panels themselves. Each panel's header has it in the middle: asleep when nothing is going on there, and awake with a few words while an agent works, needs you or is done. Click it and the same body grows into a chat over the panel, with its thread, a new one, or a list to pick from. You write in `Alive` there, and the face goes from the top of the chat to that box. With the plain box chosen under Appearance it is `Write`. The chat can move to the side too. It is `components/Perch.html`, drawn by `three/box.js`, with `Face` for the threads in the sidebar and `AgentBench` for the window around them. The panels are on `components/Reel.html`, one strip at full height that goes on past the sides of the window, as in Hyprland's scrolling layout. Another panel makes the strip longer and never the others smaller. Nothing moves unless you move it, so the tools at the top are its map: lit for what is in sight, with the face of an agent that is somewhere else. With `data-look="plain"` on anything around them the same things are a pill, a card and status marks, and do the same. Start with the TryIt page, which can be used. In the app the strip is `src/components/bench/pieces.tsx`, the agent on a panel `src/components/bench/perch.tsx`, and what each one shows comes from `src/lib/standing.ts`.
@@ -64,7 +68,7 @@ The designs an agent drew are at the end of its answer, with small pictures of t
 
 ## Every project at once
 
-`on-a-selection/` is what you can do with something selected in a design: send it to the open chat, start a new chat, or comment. The three are in `components/Starter.html`, and `SelectBench` is the window to try them in. In the app the menu is `StartMenu` in `src/components/design/comments.tsx`, and `src/lib/sent.ts` keeps what waits in a chat.
+`on-a-selection/` is what you can do with something selected in a design: send it to the open chat, start a new chat, or comment. On a component it can also go to that component's own page. They are in `components/Starter.html`, and `SelectBench` is the window to try them in. In the app the menu is `StartMenu` in `src/components/design/comments.tsx`, and `src/lib/sent.ts` keeps what waits in a chat.
 
 `all-projects/` takes away the project you are in. Every project you added is in the sidebar, one under the other in each list, and what is on the bench can come from any of them, with its project's tile in the header. `components/ProjectPick.html` on the box you write in says which project a new thread is for, with the branch beside it. Once a thread has started it stays in its project. The menu adds projects too, as does Add a project over the list, and ⌘O opens it. `ProjectsSidebar` takes the place of `Sidebar`, `ProjectGroup` is one project in it, and `ProjectsBench` is the window. A thread can have sub threads, one level deep. `ThreadFamily` has them under their parent in the sidebar, `ChildThreads` lists them at the top of the parent's chat, and `ParentThread` is the way back from one. A sub thread stays in its parent's project, folder and branch, and tells it when it is done. It starts with only a `Brief` from the parent, which can be changed first. An agent can start them too. One with a branch of its own (`ChildBranch`), which `MergeChild` takes back to the parent, is a design only. In the app the box's project is in `src/components/project-pick.tsx`, adding one in `src/components/add-project.tsx`, the threads in `src/components/sidebar-list.tsx`, and sub threads in `src/components/agents/family.tsx` and `host/src/family.ts`.
 
@@ -112,14 +116,22 @@ In a thread, the plan an agent makes is its cards (`ThreadCards`), which fill in
 
 ## Remote
 
-`remote/` is FlowADE on an iPad, an iPhone Duo and an iPhone, for the Mac it is paired with. The Mac does the work, and everything it has is there: every project with its threads, designs, code, changes, notes and terminal. It is drawn for the iPad first, and each smaller screen takes away what it has no room for.
+`remote/` is FlowADE on an iPad, an iPhone Duo and an iPhone, for the computers it is paired with, and on one computer for another. A computer can be a Mac, a Windows PC or Linux. The computer a project is on does the work, and everything it has is there: every project with its threads, designs, code, changes, notes and terminal. It is drawn for the iPad first, and each smaller screen takes away what it has no room for.
 
 - iPad: the window with modes, with a list and what is open in it beside each other. Upright, the threads come in from the left.
 - iPhone Duo, open: a page on each side of the fold, and nothing on it. The thread is on one, and on the other is what the agent works on, or all threads.
 - iPhone Duo, closed: one thing at a time, with the modes at the edge, since that screen is short and wide.
 - iPhone: one thing at a time, with the modes at the bottom.
 
-What needs you comes first and is answered there. Turning an iPad or opening a Duo keeps what you were at. All of it is one component, `components/RemoteApp.html`, which looks at the room it has and not at which device it is on. `Device` is the screen around it. The Mac shows a code to scan, and both then show the same six characters (`PairMac` and `PhonePair`). On the Mac you choose what a device may do. None of it is in the app yet.
+What needs you comes first and is answered there. Turning an iPad or opening a Duo keeps what you were at. All of it is one component, `components/RemoteApp.html`, which looks at the room it has and not at which device it is on. `Device` is the screen around it. The computer shows a code to scan, and both then show the same six characters (`PairComputer` and `PhonePair`). On the computer you choose what a device may do. None of it is in the app yet.
+
+Buttons are iOS's own, in Liquid Glass (`Glass`, and `GlassGroup` for neighbors that share one piece). The designs only imitate it. In the app they are the system's: `.buttonStyle(.glass)`, and `.glassProminent` in the accent color for the one thing you most likely want, such as Allow once or Commit. Search with Settings, and Share with Edit, are a `ToolbarItemGroup`. Code or Design is a segmented `Picker`, and the answers on the lock screen are notification actions. The system then also does the press, Reduce Transparency, Increase Contrast and Reduce Motion. Lists scroll under the glass and fade at the edge. What you read stays plain: cards, rows, files and notes have no glass. FlowADE's own are the message box, which is the agent, and the modes, which are joined to the screen as on the Mac.
+
+### Several computers
+
+One computer is open at a time, on every device, and its projects take the place of the last one's. Its name is over the projects: on a computer it opens `ComputerMenu`, and on a phone the sheet Your computers. While there is only one computer, its name isn't shown in the desktop window. What needs you on another computer is never hidden: it is a number beside the name, and on a phone a line that goes there. In the window of another computer its name is also beside the branch, so you see where a command will run with the sidebar put away.
+
+A computer adds another one without a camera (`AddComputer`). It finds those with FlowADE open on the same network, or takes an invitation that is pasted. An invitation is the same code as the one to scan, works for 5 minutes, and once. Both sides then show the same six characters, both have to say yes, and the one that is opened chooses what the other may do. It goes one way: letting a laptop open a desktop doesn't let the desktop open the laptop. A computer without a screen would make an invitation with `flowade pair`, which doesn't exist yet. It is all in Settings, under Devices (`DevicesSettings`).
 
 ## Type
 

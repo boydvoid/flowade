@@ -44,6 +44,7 @@ import { FromThread, SubThreadNews } from "./family";
 import { HookLine, TrustHooks } from "./hooks";
 import { QuestionItem } from "./question";
 import { ImageThumb } from "./images";
+import { ShownDocument } from "./shown-document";
 import { ease, spring } from "@/lib/motion";
 import { openFile, useProjectFolders } from "@/lib/files";
 import { isAroundStep } from "@/lib/extensions";
@@ -156,6 +157,8 @@ export function Transcript({
             );
           case "cards":
             return <ThreadCards key={item.id} item={item} threadId={threadId} />;
+          case "document":
+            return <ShownDocument key={item.id} item={item} />;
           case "approval":
             return (
               <Approval

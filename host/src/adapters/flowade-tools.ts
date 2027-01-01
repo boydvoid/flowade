@@ -9,6 +9,11 @@ export const READ_TOOLS = [
   "read_note",
   "artifact_guide",
   "show_artifact",
+  // Documents are FlowADE's own, and every version of one is kept.
+  "create_document",
+  "edit_document",
+  "read_document",
+  "list_documents",
   "context",
   "compact_context",
   // A thread started from a read only one is read only too.
@@ -96,6 +101,14 @@ export function describeFlowadeTool(tool: string, input: Record<string, unknown>
       return { kind: "other", title: "Read how artifacts are made", target: null };
     case "show_artifact":
       return { kind: "other", title: "Made an artifact", target: text(input.title) };
+    case "create_document":
+      return { kind: "write", title: "Wrote a document", target: text(input.title) };
+    case "edit_document":
+      return { kind: "edit", title: "Changed a document", target: text(input.title) };
+    case "read_document":
+      return { kind: "read", title: "Read a document", target: null };
+    case "list_documents":
+      return { kind: "read", title: "Listed documents", target: null };
     case "browser_tabs":
       return { kind: "fetch", title: "Listed browser tabs", target: null };
     case "browser_open":

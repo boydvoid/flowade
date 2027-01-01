@@ -1,0 +1,49 @@
+<!-- A document an agent wrote, where it wrote it in the chat. Pressing it opens the document beside the thread, in Documents. on="true" while that is open. by is what it is and which version. -->
+<style>
+  .shown-document {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--lifted);
+    color: var(--ink);
+    font-size: 13px;
+    text-align: left;
+  }
+  .shown-document:hover {
+    border-color: var(--line-strong);
+  }
+  .shown-document[data-on="true"] {
+    border-color: var(--accent);
+  }
+  .shown-document > .icon:first-child {
+    color: var(--accent-ink);
+  }
+  .shown-document strong {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shown-document small {
+    flex: 1;
+    color: var(--ink-3);
+    font-size: 0.92em;
+    white-space: nowrap;
+  }
+  .shown-document > .icon:last-child {
+    color: var(--ink-3);
+  }
+</style>
+
+<button class="shown-document" data-on="{on}"><Icon name="{icon|file}" /><strong>{name}</strong><small>{by}</small><Icon name="chevron" /></button>
+
+<examples>
+  <example name="Written" width="520"><ShownDocument name="How sync should work" by="Document" /></example>
+  <example name="Changed, and open" width="520"><ShownDocument name="How sync should work" by="Document · Version 3" on="true" /></example>
+  <example name="A page" width="520"><ShownDocument icon="globe" name="Release report" by="Web page" /></example>
+</examples>

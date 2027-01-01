@@ -1,0 +1,25 @@
+<!doctype html>
+<html data-theme="pure" style="color-scheme: dark">
+<title>Computers 8. The other side</title>
+<!-- On the one that is opened, which decides what the other may do. -->
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+  .over {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    background: var(--scrim);
+  }
+  .over > * {
+    width: 640px;
+  }
+</style>
+
+<ModesWindow computers="none" mode="settings" settings="devices" />
+<div class="over"><PairComputer step="match" title="Same on MacBook Air?" says="MacBook Air shows six characters too. Check all of them."></PairComputer></div>
+</html>

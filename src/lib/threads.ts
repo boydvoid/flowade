@@ -18,6 +18,7 @@ import {
   type Thread,
 } from "@shared/protocol";
 import { followWork, setWork, useAtWork, workFrom } from "./at-work";
+import { handleDocumentEvent } from "./documents";
 import { extensionsKey } from "./extensions";
 import { hostCall } from "./host";
 import { handleFilesEvent } from "./files";
@@ -298,6 +299,7 @@ export function useThreadEvents() {
       if (handleFolderEvent(client, payload.method, payload.params)) return;
       if (handleThemeEvent(client, payload.method, payload.params)) return;
       if (handleBoardEvent(client, payload.method, payload.params)) return;
+      if (handleDocumentEvent(client, payload.method, payload.params)) return;
       if (handleNoteEvent(client, payload.method, payload.params)) return;
       if (payload.method !== "thread.event") return;
       const parsed = ThreadEventMessage.safeParse(payload.params);

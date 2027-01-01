@@ -1,0 +1,25 @@
+<!doctype html>
+<html data-theme="pure" style="color-scheme: dark">
+<title>Computers 7. The same code</title>
+<!-- On the one that opens. -->
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+  .over {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    background: var(--scrim);
+  }
+  .over > * {
+    width: 460px;
+  }
+</style>
+
+<ModesWindow computer="MacBook Air" computers="none" mode="settings" settings="devices" />
+<div class="over"><AddComputer step="match" with="Mac Studio" /></div>
+</html>

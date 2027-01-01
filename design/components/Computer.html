@@ -1,0 +1,22 @@
+<!-- One computer to pick. about says which it is, or since when it can't be reached. waiting is how many threads need you there. state: current. icon and is are as in ComputerMark. -->
+<style>
+  .computer { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 46px; padding: 6px 10px; border-radius: max(0px, calc(var(--radius-card) - 4px)); color: var(--ink); text-align: left; }
+  .computer:hover { background: var(--fill); }
+  .computer > span:nth-child(2) { flex: 1; min-width: 0; }
+  .computer b, .computer small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .computer b { font-weight: 550; }
+  .computer small { color: var(--ink-2); font-size: 0.92em; }
+  .computer-waiting { display: grid; flex: none; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: var(--surface); font-size: 11px; font-style: normal; font-weight: 650; }
+  .computer-waiting:empty { display: none; }
+  .computer > .icon-check { display: none; }
+  .computer.current b { font-weight: 650; }
+  .computer.current > .icon-check { display: block; }
+</style>
+
+<button class="computer {state}" data-name="{name}"><ComputerMark icon="{icon|laptop}" is="{is|on}" /><span><b>{name}</b><small>{about}</small></span><span class="computer-waiting">{waiting}</span><Icon name="check" /></button>
+
+<examples>
+  <example name="The one that is open" width="280"><Computer name="Mac Studio" icon="desktop" about="macOS, on this network" state="current" /></example>
+  <example name="Something needs you there" width="280"><Computer name="Work PC" icon="desktop" about="Windows, on this network" waiting="1" /></example>
+  <example name="Can’t be reached" width="280"><Computer name="Build server" icon="server" is="away" about="Can’t be reached since 9:32" /></example>
+</examples>
