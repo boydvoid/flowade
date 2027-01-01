@@ -56,7 +56,7 @@ The designs an agent drew are at the end of its answer, with small pictures of t
 
 ## Documents
 
-What an agent writes to be read or kept, such as a plan, a report or a page, is a document, in Markdown or HTML. It opens in a panel beside the screen, whatever mode is on it (`components/Documents.html`), and leaves a line in the thread that opens it again (`components/ShownDocument.html`). A new one opens by itself beside the thread it was written in. The panel also lists all of the project's, from a button at the end of the modes. A change is asked for by writing, and earlier versions can be read and brought back. In the app it is `src/components/documents.tsx` and `src/components/agents/shown-document.tsx`.
+What an agent writes to be read or kept, such as a plan, a report or a page, is a document, in Markdown or HTML. Documents is a mode, after Notes, with all of the project's and the one that is open. One can also be beside the thread, or whatever mode is on the screen (`components/Documents.html`): a new one opens there by itself in the thread it was written in, and the line it leaves in that thread (`components/ShownDocument.html`) opens it again. From there it can go to its mode. A change is asked for by writing, and earlier versions can be read and brought back. In the app it is `src/components/documents.tsx` and `src/components/agents/shown-document.tsx`.
 
 ## The character on every panel
 

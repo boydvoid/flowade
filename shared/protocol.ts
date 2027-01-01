@@ -763,8 +763,8 @@ export const NoteUpdateMessage = z.object({ id: z.string(), update: z.string(), 
 export const ThemesChangedMessage = Themes;
 /** `artifact.changed`: an artifact was saved, changed or deleted. */
 export const ArtifactChangedMessage = z.object({ artifact: Artifact, deleted: z.boolean() });
-/** `document.changed`: a document was written, changed or deleted. `fresh` is one an agent just wrote. */
-export const DocumentChangedMessage = z.object({ document: Document, deleted: z.boolean(), fresh: z.boolean() });
+/** `document.changed`: a document was written, changed or deleted. `fresh` is one an agent just wrote, and `byAgent` has its changes too. */
+export const DocumentChangedMessage = z.object({ document: Document, deleted: z.boolean(), fresh: z.boolean(), byAgent: z.boolean() });
 
 /** A session a provider's CLI ran on this device, outside FlowADE. */
 export const FoundSession = z.object({

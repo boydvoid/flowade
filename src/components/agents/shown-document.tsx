@@ -1,8 +1,7 @@
-// A document the agent wrote or changed, in its thread (design/components/ShownDocument.html). Pressing it opens it beside the thread.
+// A document the agent wrote or changed, in its thread (design/components/ShownDocument.html). Pressing it opens it beside the thread, and again puts it away.
 import { ChevronRight } from "lucide-react";
 import type { ItemOf } from "@shared/protocol";
-import { documentIcon } from "@/components/documents";
-import { useDocuments, useDocumentsPanel, useShownDocument } from "@/lib/documents";
+import { documentIcon, showDocument, useDocuments, useDocumentsPanel, useShownDocument } from "@/lib/documents";
 
 export function ShownDocument({ item }: { item: ItemOf<"document"> }) {
   const { data } = useDocuments();
@@ -18,9 +17,8 @@ export function ShownDocument({ item }: { item: ItemOf<"document"> }) {
       disabled={!document}
       aria-pressed={on}
       onClick={() => {
-        const { show, close } = useDocumentsPanel.getState();
-        if (on) close(document!.projectId);
-        else show(document!.projectId, { id: item.documentId, version: newest ? null : item.version });
+        if (on) useDocumentsPanel.getState().close(document!.projectId);
+        else showDocument(document!, newest ? null : item.version);
       }}
       className={`flex h-[42px] w-full items-center gap-2.5 rounded-card border bg-lifted px-[13px] text-left outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${on ? "border-accent" : "border-line hover:border-line-strong"}`}
     >

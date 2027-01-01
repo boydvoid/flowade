@@ -76,7 +76,7 @@ const external: External = new External({
   artifactSaved: (artifact) => notify("artifact.changed", { artifact, deleted: false }),
   show: (threadId, artifact) => engine.showArtifact(threadId, artifact),
   wrote: (threadId, document, fresh) => {
-    notify("document.changed", { document, deleted: false, fresh });
+    notify("document.changed", { document, deleted: false, fresh, byAgent: true });
     engine.showDocument(threadId, document);
   },
   inbox,
@@ -129,7 +129,7 @@ for (const project of store.projects()) inbox.checkProject(project);
 const ok = {};
 const namesBut = (id: string) => store.projects().flatMap((p) => (p.id === id ? [] : [p.name]));
 store.settings.follow((state) => notify("settings.changed", state));
-const documentChanged = (document: Document, deleted = false) => (notify("document.changed", { document, deleted, fresh: false }), document);
+const documentChanged = (document: Document, deleted = false) => (notify("document.changed", { document, deleted, fresh: false, byAgent: false }), document);
 const themesChanged = (themes: Themes) => (notify("themes.changed", themes), themes);
 const handlers: Handlers = {
   "host.ping": async () => ({ version: VERSION, pid: process.pid }),

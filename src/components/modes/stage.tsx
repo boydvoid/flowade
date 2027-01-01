@@ -1,7 +1,7 @@
 // The screen: what the mode shows, and the box over it. Settings, the Inbox and the like
 // have it to themselves until they are closed.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, FilePlus, FileText, FolderPlus, Frame, Globe, Palette, Plus, Search, X } from "lucide-react";
+import { ChevronDown, FilePlus, FileText, FolderPlus, Frame, Globe, Palette, Plus, ScrollText, Search, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import type { Project } from "@shared/protocol";
 import { Files, startNew } from "@/components/code/files";
@@ -12,6 +12,7 @@ import { useDescribe } from "@/components/panels/describe";
 import { contentKey, PanelBody } from "@/components/panels/body";
 import { TerminalPanel } from "@/components/terminal/panel";
 import { designIcon, useCanvases } from "@/lib/designs";
+import { documentIcon, useDocuments } from "@/lib/documents";
 import { openFile } from "@/lib/files";
 import { useMode } from "@/lib/modes";
 import { useCreateNote, useNotes } from "@/lib/notes";
@@ -41,7 +42,7 @@ function useFront(place: string) {
 function ModeView({ mode }: { mode: Piece }) {
   const project = usePanels((s) => s.project);
   const { held, panel } = useFront(mode);
-  // Something always shows: the list of designs or notes until one is picked.
+  // Something always shows: the list of designs, notes or documents until one is picked.
   useEffect(() => {
     if (mode !== "terminal" && !panel) usePanels.getState().fill(mode);
   }, [mode, panel]);
@@ -63,7 +64,7 @@ function ModeView({ mode }: { mode: Piece }) {
         {mode === "code" && <Tree />}
         {mode === "design" && project !== null && <DesignFinder projectId={project} content={panel.content} />}
         <div className="relative flex min-h-0 min-w-0 flex-1">
-          {(mode === "design" || mode === "note") && <Name mode={mode} held={held} panel={panel} />}
+          {(mode === "design" || mode === "note" || mode === "documents") && <Name mode={mode} held={held} panel={panel} />}
           <PanelKeyContext.Provider value={panel.key}>
             <div key={`${panel.key}:${contentKey(panel.content)}`} className="flex min-h-0 min-w-0 flex-1">
               <PanelBody content={panel.content} projectId={project} />
@@ -81,11 +82,12 @@ function Name({ mode, held, panel }: { mode: Tool; held: Panel[]; panel: Panel }
   const project = usePanels((s) => s.project);
   const canvases = useCanvases().data;
   const notes = useNotes().data;
+  const documents = useDocuments().data;
   const create = useCreateNote();
   const { open, focus } = usePanels.getState();
   const { label, unsaved } = describe(panel);
   // The lists of everything have a name too, which is the mode's.
-  const name = panel.content.kind === "design" ? "All designs" : panel.content.kind === "notes" ? "All notes" : label;
+  const name = panel.content.kind === "design" ? "All designs" : panel.content.kind === "notes" ? "All notes" : panel.content.kind === "documents" ? "All documents" : label;
   const mine = <T extends { projectId: string | null; updatedAt: string }>(list: T[] | undefined) =>
     (list ?? []).filter((one) => one.projectId === project).toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 14);
   const entries = (): MenuEntry[] => {
@@ -96,6 +98,12 @@ function Name({ mode, held, panel }: { mode: Tool; held: Panel[]; panel: Panel }
         "-",
         { label: "All notes", icon: FileText, checked: content.kind === "notes", onSelect: () => open({ kind: "notes" }) },
         project !== null && { label: "New note", icon: Plus, onSelect: () => void create.mutateAsync({ projectId: project, title: "" }).then((note) => open({ kind: "note", id: note.id })) },
+      ];
+    if (mode === "documents")
+      return [
+        ...mine(documents).map((d) => ({ key: d.id, label: d.title, icon: documentIcon(d.format), checked: content.kind === "document" && content.id === d.id, onSelect: () => open({ kind: "document", id: d.id }) })),
+        "-",
+        { label: "All documents", icon: ScrollText, checked: content.kind === "documents", onSelect: () => open({ kind: "documents" }) },
       ];
     const shared = (canvases ?? []).filter((c) => c.projectId === project && c.kind === "components");
     const waits = held.filter((p) => p !== panel && describe(p).unsaved);
@@ -117,7 +125,7 @@ function Name({ mode, held, panel }: { mode: Tool; held: Panel[]; panel: Panel }
       <MoreButton
         entries={entries}
         trigger={
-          <button type="button" title={mode === "note" ? "The notes of this project" : "The designs of this project"}>
+          <button type="button" title={`The ${mode === "note" ? "notes" : mode === "documents" ? "documents" : "designs"} of this project`}>
             <span>{name}</span>
             {unsaved && <i title="Not saved" />}
             <ChevronDown size={12} strokeWidth={1.75} className="shrink-0 text-ink-3" />

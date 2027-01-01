@@ -4,6 +4,7 @@ import { viewKey } from "@/lib/designs";
 import { ProjectContext, usePanelKey, useProjectId, type PanelContent } from "@/lib/panels";
 import { BrowserPanel } from "@/components/browser/browser-panel";
 import { ImportPage } from "@/components/agents/import";
+import { DocumentList, DocumentPanel } from "@/components/documents";
 import { Inbox } from "@/components/inbox";
 import { Projects } from "@/components/projects";
 import { Settings } from "@/components/settings/settings";
@@ -26,6 +27,7 @@ export function contentKey(content: PanelContent) {
   switch (content.kind) {
     case "thread":
     case "note":
+    case "document":
     case "browser":
       return `${content.kind}:${content.id}`;
     case "canvas":
@@ -81,6 +83,10 @@ function Body({ content }: { content: PanelContent }): ReactNode {
           <NotePanel key={content.id} id={content.id} />
         </Suspense>
       );
+    case "documents":
+      return projectId && <DocumentList projectId={projectId} />;
+    case "document":
+      return <DocumentPanel id={content.id} version={content.version ?? null} panelKey={key} />;
     case "inbox":
       return <Inbox />;
     case "projects":
