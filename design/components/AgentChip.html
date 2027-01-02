@@ -3,21 +3,21 @@
   .agent-chip {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     min-width: 0;
     height: 26px;
-    padding: 0 10px 0 6px;
-    border-radius: 13px;
+    padding: 0 var(--space-10) 0 var(--space-6);
+    border-radius: var(--radius-large);
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--ink);
-    font-size: 0.94em;
+    font-size: var(--text-small);
     white-space: nowrap;
   }
   .agent-chip:hover {
     background: color-mix(in srgb, var(--accent) 24%, transparent);
   }
   .agent-chip > strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .agent-chip > small {
     overflow: hidden;

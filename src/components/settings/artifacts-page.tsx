@@ -218,7 +218,7 @@ function Editor({
           autoFocus
           value={theme.name}
           onChange={(event) => patch({ name: event.target.value })}
-          className="h-7 w-[220px] rounded-control border border-line bg-surface px-2 text-ink outline-none select-text focus:border-accent"
+          className="h-control w-[220px] rounded-control border border-line-control bg-surface px-2 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent"
         />
       </Field>
       <Field label="Appearance" detail="System follows this device.">
@@ -297,7 +297,7 @@ function Editor({
           maxLength={4000}
           onChange={(event) => patch({ guidance: event.target.value })}
           placeholder="Such as: keep it dense, no icons in buttons, dates as 4 Mar"
-          className="mt-1 w-full resize-y rounded-control border border-line bg-surface px-2.5 py-2 text-[12.5px] leading-[1.5] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent"
+          className="mt-1 w-full resize-y rounded-control border border-line-control bg-surface px-2.5 py-2 text-[12.5px] leading-[1.5] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent focus:ring-1 focus:ring-accent"
         />
       </div>
 
@@ -356,7 +356,7 @@ function FontField({ value, onChange }: { value: string; onChange: (font: string
         onChange={(event) => setText(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => event.key === "Enter" && commit()}
-        className="h-7 w-[150px] rounded-control border border-line bg-surface px-2 text-ink outline-none select-text focus:border-accent"
+        className="h-control w-[150px] rounded-control border border-line-control bg-surface px-2 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent"
       />
       <Menu
         align="right"
@@ -390,7 +390,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
         aria-label={`${label} color`}
         value={toHex(value)}
         onChange={(event) => onChange(event.target.value)}
-        className="size-5 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-xs border border-line-strong bg-transparent p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+        className="size-5 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-xs border border-line-control bg-transparent p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
       />
       <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2">{label}</span>
       <input

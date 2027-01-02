@@ -145,7 +145,7 @@ export function ImportPage() {
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           placeholder="Filter by title or folder"
-          className="h-7 w-[240px] rounded-control border border-line-strong bg-surface px-2.5 text-[12.5px] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent"
+          className="h-control w-[240px] rounded-control border border-line-control bg-surface px-2.5 text-[12.5px] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent focus:ring-1 focus:ring-accent"
         />
       </header>
 
@@ -305,7 +305,7 @@ function FolderCard({
           <>
             {blocked && !folder.elsewhere && <span className="shrink-0 text-[12px] text-warn">No project yet</span>}
             <span className="shrink-0 text-[12px] text-ink-3">{folder.elsewhere ? "continue in" : project ? "joins" : "or join"}</span>
-            <span className="relative flex h-6 shrink-0 items-center gap-2 rounded-control border border-line-strong bg-lifted pr-6 pl-2">
+            <span className="relative flex h-6 shrink-0 items-center gap-2 rounded-control border border-line-control bg-lifted pr-6 pl-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
               {project && <span className="size-2 rounded-[2px]" style={{ background: projectColor(project.color) }} />}
               <span className={`text-[12px] font-medium ${project ? "text-ink" : "text-ink-3"}`}>
                 {project?.name ?? "Pick a project"}
@@ -326,7 +326,7 @@ function FolderCard({
               </select>
             </span>
             {!folder.elsewhere && !project && (
-              <Button className="h-6 px-2.5" onClick={onCreateProject}>
+              <Button size="small" onClick={onCreateProject}>
                 Create project
               </Button>
             )}

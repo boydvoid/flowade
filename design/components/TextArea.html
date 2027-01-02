@@ -1,20 +1,27 @@
-<!-- Several lines to type in. -->
+<!-- Several lines to type in. state: bad when what was typed can't be used. focus, to show it. -->
 <style>
   .text-area {
     display: block;
     width: 100%;
     min-height: 72px;
-    padding: 7px 10px;
-    border: 1px solid var(--line-strong);
+    padding: var(--space-6) var(--space-10);
+    border: 1px solid var(--line-control);
     border-radius: var(--radius-control);
     background: var(--surface);
     color: var(--ink);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
     resize: none;
   }
-  .text-area:focus {
+  .text-area:is(:focus, .focus) {
     border-color: var(--accent);
-    outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    outline: var(--focus-ring);
+    outline-offset: -1px;
+  }
+  .text-area.bad {
+    border-color: var(--bad);
+  }
+  .text-area:disabled {
+    opacity: 0.5;
   }
   .text-area::placeholder {
     color: var(--ink-3);
@@ -22,8 +29,12 @@
   }
 </style>
 
-<textarea class="text-area" placeholder="{hint}" aria-label="{label}">{value}</textarea>
+<textarea class="text-area {state}" placeholder="{hint}" aria-label="{label}" aria-invalid="{invalid}" disabled="{disabled}">{value}</textarea>
 
 <examples>
   <example name="Empty" width="320"><TextArea hint="Such as: keep it dense, no icons in buttons, dates as 4 Mar" label="Style notes for agents" /></example>
+  <example name="Filled" width="320"><TextArea value="Keep it dense. Dates as 4 Mar." label="Style notes for agents" /></example>
+  <example name="Focused" width="320"><TextArea state="focus" value="Keep it dense." label="Style notes for agents" /></example>
+  <example name="Can't be used" width="320"><TextArea state="bad" invalid="true" value="{ &quot;mcpServers&quot;: " label="Servers, as JSON" /></example>
+  <example name="Off" width="320"><TextArea disabled="true" value="Keep it dense." label="Style notes for agents" /></example>
 </examples>

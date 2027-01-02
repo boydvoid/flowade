@@ -41,7 +41,7 @@ export function Draft({ known, tagIds, onAdd, onTag, onTake, onStop }: { known: 
       </div>
       <footer>
         <span>Return adds it</span>
-        <Button variant="primary" type="submit" className="h-6 px-2.5" disabled={!text.trim()}>Add</Button>
+        <Button variant="primary" type="submit" size="small" disabled={!text.trim()}>Add</Button>
       </footer>
     </form>
   );

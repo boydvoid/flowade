@@ -175,7 +175,7 @@ export function ImageThumb({
           type="button"
           title="Remove"
           onClick={onRemove}
-          className="absolute top-1 right-1 flex size-[18px] items-center justify-center rounded-full bg-ink text-surface opacity-0 transition-opacity group-hover/thumb:opacity-100 focus:opacity-100"
+          className="reach absolute top-1 right-1 flex size-[18px] items-center justify-center rounded-full bg-ink text-surface opacity-0 transition-opacity group-hover/thumb:opacity-100 focus:opacity-100"
         >
           <X size={10} strokeWidth={2.5} />
         </button>

@@ -489,7 +489,7 @@ function JumpSheet() {
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={() => setChips((c) => c.filter((x) => x !== chip))}
                             title={`Remove ${chip.label}`}
-                            className="flex h-6 items-center gap-1 rounded-full bg-accent-soft pr-2 pl-2.5 text-[12px] font-medium text-accent"
+                            className="flex h-6 items-center gap-1 rounded-full bg-accent-soft pr-2 pl-2.5 text-[12px] font-medium text-accent-ink"
                           >
                             {chip.label}
                             <X size={12} strokeWidth={2} />

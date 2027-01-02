@@ -34,6 +34,12 @@
   .image.small button {
     display: grid;
   }
+  /* It is pressed a little outside what is drawn: 24 by 24 at least. */
+  .image button::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-small)) / 2));
+  }
   .image button .icon {
     --size: 10px;
   }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html data-theme="pure">
+<title>4. Governance</title>
+<!-- How the system is kept: its layers, what a component has to have, and the WCAG checklist. -->
+<style>
+  body { margin: 0; background: var(--surface); }
+  .system { max-width: 1080px; margin: 0 auto; padding: 56px var(--space-32); }
+  .system > header { max-width: 620px; padding-bottom: 40px; }
+  .system > header h1 { margin: 0 0 8px; font-size: var(--text-display); font-weight: var(--weight-heavy); line-height: var(--leading-tight); letter-spacing: -0.01em; }
+  .system > header p { margin: 0; color: var(--ink-2); font-size: var(--text-large); line-height: var(--leading-loose); text-wrap: pretty; }
+  .system :is(.swatch, .types, .bars, .corner, td) > small, .system .types small, .system .bars small { color: var(--ink-3); font-size: var(--text-small); }
+  .layers { display: grid; gap: var(--space-4); width: 100%; margin: 0; padding: 0; list-style: none; }
+  .layers > li { display: flex; justify-content: space-between; padding: var(--space-12) var(--space-16); border-radius: var(--radius-card); background: var(--lifted); box-shadow: inset 0 0 0 1px var(--line); }
+  .layers span, td span { color: var(--ink-2); }
+  .must { display: grid; gap: var(--space-10); margin: 0; padding: 0; list-style: none; }
+  .must > li { display: flex; align-items: center; gap: var(--space-8); }
+  .must .icon { color: var(--ok); }
+  .steps-at { display: grid; gap: var(--space-10); margin: 0; padding-left: 20px; }
+  code { font-family: var(--mono); font-size: var(--text-small); }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: var(--space-10) var(--space-12) var(--space-10) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { width: 48px; }
+  td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
+  td b { display: block; font-weight: var(--weight-strong); }
+</style>
+
+<main class="system">
+  <header><h1>Governance</h1><p>How it stays one system while people and agents both change it. The library is this folder: a component’s page is its documentation, and Git has its history.</p></header>
+  <SystemPart name="The layers" about="Each is made only of the ones under it. A change in one is a change in all above it.">
+    <ol class="layers"><li><b>Patterns</b><span>components, Patterns</span></li><li><b>Primitives</b><span>components, Primitives</span></li><li><b>Foundations</b><span>styles.css</span></li></ol>
+  </SystemPart>
+  <SystemPart name="What a component has" about="Without these it isn’t done. The test finds what is missing.">
+    <ul class="must"><li><Icon name="check" />A sentence at its top: what it is for and what it can be given</li><li><Icon name="check" />An example of every state it can be in</li><li><Icon name="check" />A folder, which says its layer</li><li><Icon name="check" />Type, space and corners from the foundations</li></ul>
+  </SystemPart>
+  <SystemPart name="Adding one" about="Most of the time there is one already.">
+    <ol class="steps-at"><li>Look for one that does it. A new kind or state is better than a new component.</li><li>Is it only in one design? Then it can stay in that page.</li><li>Used twice, it becomes a component, with the four things above.</li><li>A new token only when two components need it, and never for one theme alone.</li><li>Run <code>bun test design</code>, and look at it light and dark.</li></ol>
+  </SystemPart>
+  <SystemPart name="Accessibility" about="WCAG 2.2 AA, and who sees to it. “In the app” can’t be tried in a design, so it is checked when it is built.">
+    <table><tbody><tr><td><small>1.1.1</small></td><td><b>Pictures have words</b><span>An icon that does something has a title, and the same as its name for a screen reader.</span></td><td><Badge tone="ok">In the test</Badge></td></tr><tr><td><small>1.4.1</small></td><td><b>Never by color alone</b><span>A status has its own shape, and an error is said in words.</span></td><td><Badge>By eye</Badge></td></tr><tr><td><small>1.4.3</small></td><td><b>Text can be read</b><span>4.5 to 1 on every layer, in every theme, light and dark.</span></td><td><Badge tone="ok">In the test</Badge></td></tr><tr><td><small>1.4.11</small></td><td><b>Controls can be seen</b><span>3 to 1 for the edge of what you type in or press, for what is chosen and for the focus ring.</span></td><td><Badge tone="ok">In the test</Badge></td></tr><tr><td><small>2.1.1</small></td><td><b>Everything works with the keys</b><span>Tab goes to each control, the arrows move inside a list, a menu and tabs.</span></td><td><Badge tone="accent">In the app</Badge></td></tr><tr><td><small>2.4.3</small></td><td><b>The focus goes where you expect</b><span>Into a dialog as it opens, and back to what opened it.</span></td><td><Badge tone="accent">In the app</Badge></td></tr><tr><td><small>2.4.7</small></td><td><b>The focus can be seen</b><span>A solid ring in the accent, outside the control or just inside its edge.</span></td><td><Badge tone="ok">In the test</Badge></td></tr><tr><td><small>2.5.8</small></td><td><b>Large enough to press</b><span>24 by 24 pixels at least, or that much room around it.</span></td><td><Badge>By eye</Badge></td></tr><tr><td><small>3.3.1</small></td><td><b>Errors say what is wrong</b><span>At the control, with how to put it right.</span></td><td><Badge>By eye</Badge></td></tr><tr><td><small>4.1.2</small></td><td><b>Controls say what they are</b><span>A role, a name and a state, such as on, mixed or open.</span></td><td><Badge>By eye</Badge></td></tr><tr><td><small>4.1.3</small></td><td><b>News is read out</b><span>Spinners, toasts and errors are announced without taking the focus.</span></td><td><Badge tone="accent">In the app</Badge></td></tr><tr><td><small>2.3.3</small></td><td><b>Less motion for who wants it</b><span>What moves fades in place, and what repeats stands still.</span></td><td><Badge tone="accent">In the app</Badge></td></tr></tbody></table>
+  </SystemPart>
+</main>
+</html>

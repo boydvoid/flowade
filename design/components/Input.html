@@ -1,23 +1,28 @@
-<!-- One line to type in. icon goes before it. state: bad when what was typed can't be used. -->
+<!-- One line to type in. icon goes before it. state: bad when what was typed can't be used, with why in the error of its Labeled. focus, to show it.
+     label says what it is to a screen reader, also when the name is beside it. -->
 <style>
   .input {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     width: 100%;
-    height: 30px;
-    padding: 0 10px;
-    border: 1px solid var(--line-strong);
+    height: var(--size-control);
+    padding: 0 var(--space-10);
+    border: 1px solid var(--line-control);
     border-radius: var(--radius-control);
     background: var(--surface);
     color: var(--ink-3);
   }
-  .input:focus-within {
+  .input:is(:focus-within, .focus) {
     border-color: var(--accent);
-    outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    outline: var(--focus-ring);
+    outline-offset: -1px;
   }
   .input.bad {
     border-color: var(--bad);
+  }
+  .input:has(input:disabled) {
+    opacity: 0.5;
   }
   .input input {
     flex: 1;
@@ -34,11 +39,13 @@
   }
 </style>
 
-<label class="input {state}"><Icon name="{icon}" /><input value="{value}" placeholder="{hint}" aria-label="{label}" disabled="{disabled}" /><slot></slot></label>
+<label class="input {state}"><Icon name="{icon}" /><input value="{value}" placeholder="{hint}" aria-label="{label}" aria-invalid="{invalid}" disabled="{disabled}" /><slot></slot></label>
 
 <examples>
   <example name="Empty" width="240"><Input hint="Untitled" label="Name" /></example>
   <example name="Filled" width="240"><Input value="Checkout" label="Name" /></example>
   <example name="Search" width="240"><Input icon="search" hint="Find a project" label="Find a project" /></example>
-  <example name="Can't be used" width="240"><Input state="bad" value="brand color!" label="Token name" /></example>
+  <example name="Can't be used" width="240"><Input state="bad" invalid="true" value="brand color!" label="Token name" /></example>
+  <example name="Focused" width="240"><Input state="focus" value="Checkout" label="Name" /></example>
+  <example name="Off" width="240"><Input disabled="true" value="Checkout" label="Name" /></example>
 </examples>

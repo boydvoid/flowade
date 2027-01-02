@@ -16,7 +16,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 104px;
     border-bottom: 1px solid var(--line);
     background: var(--sunken);
@@ -63,7 +63,7 @@
     display: block;
     overflow: hidden;
     color: var(--accent);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -76,15 +76,15 @@
     }
   }
   .design-card > div {
-    padding: 10px 14px;
+    padding: var(--space-10) var(--space-12);
   }
   .design-card strong {
     display: block;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .design-card small {
     color: var(--ink-2);
-    font-size: 0.94em;
+    font-size: var(--text-small);
   }
 </style>
 

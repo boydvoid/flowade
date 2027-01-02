@@ -3,9 +3,9 @@
   .changed-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 28px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
     color: var(--ink);
     white-space: nowrap;
@@ -29,8 +29,8 @@
   .changed-row > small {
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.88em;
+    gap: var(--space-4);
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
   }
   .changed-row .plus {
@@ -42,7 +42,7 @@
   }
   .changed-row > .talks {
     color: var(--warn);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .changed-row > .talks .icon {
     --size: 11px;

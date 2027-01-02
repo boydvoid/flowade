@@ -3,9 +3,9 @@
   .choice {
     display: grid;
     grid-template-columns: 20px 1fr;
-    gap: 0 10px;
+    gap: 0 var(--space-10);
     width: 100%;
-    padding: 6px 8px;
+    padding: var(--space-6) var(--space-8);
     border-radius: var(--radius-control);
   }
   .choice:hover,
@@ -18,10 +18,10 @@
     place-items: center;
     width: 20px;
     height: 20px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--line-control);
     border-radius: var(--radius-small);
     color: var(--ink-2);
-    font-size: 0.9em;
+    font-size: var(--text-small);
   }
   .choice .key .icon {
     --size: 12px;
@@ -39,8 +39,8 @@
   .choice strong {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 550;
+    gap: var(--space-8);
+    font-weight: var(--weight-medium);
     line-height: 20px;
   }
   .choice strong .badge:empty {
@@ -49,7 +49,7 @@
   .choice p {
     margin: 0;
     color: var(--ink-2);
-    line-height: 1.45;
+    line-height: var(--leading);
   }
 </style>
 

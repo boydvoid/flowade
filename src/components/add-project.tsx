@@ -42,7 +42,7 @@ export function useAddProject() {
   };
 }
 
-const FIELD = "h-8 min-w-0 rounded-control border border-line-strong bg-surface px-3 text-ink outline-none select-text focus:border-accent";
+const FIELD = "h-control min-w-0 rounded-control border border-line-control bg-surface px-3 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent";
 
 /** Asks for a repository's address, or the name of an empty project, and which folder to put it in. */
 export function MakeProjectSheet({ way, onAdded, onClose }: MakeProject & { onClose: () => void }) {

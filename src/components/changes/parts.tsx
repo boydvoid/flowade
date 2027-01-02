@@ -15,7 +15,7 @@ export function Tick({ on, label, size = 16, onChange }: { on: boolean | "mixed"
       title={label}
       onClick={() => onChange(on !== true)}
       style={{ width: size, height: size }}
-      className={`flex shrink-0 items-center justify-center rounded-[4px] border outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${on ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-lifted hover:border-ink-3"}`}
+      className={`reach relative flex shrink-0 items-center justify-center rounded-xs border disabled:opacity-50 ${on ? "border-accent bg-accent text-on-accent" : "border-line-control bg-lifted hover:border-ink-3"}`}
     >
       {on === "mixed" ? <Minus size={size - 5} strokeWidth={3} /> : on && <Check size={size - 5} strokeWidth={3} />}
     </button>
@@ -30,7 +30,7 @@ export function IconButton({ icon: Icon, title, onClick, size = 14, className = 
       aria-label={title}
       disabled={disabled}
       onClick={onClick}
-      className={`flex size-[26px] shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-40 ${className}`}
+      className={`flex size-[26px] shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40 ${className}`}
     >
       <Icon size={size} strokeWidth={1.75} />
     </button>
@@ -67,7 +67,7 @@ export function Trail({ stops, base, behind, merged }: { stops: { key: string; n
       {stops.map(({ key, name, is, count, on, onSelect }, i) => (
         <span key={key} className="flex shrink-0 items-center">
           {i > 0 && <span className="w-3.5 border-t-2 border-line-strong @max-[520px]:w-1.5" />}
-          <button type="button" title={name} aria-current={on || undefined} onClick={onSelect} className={`flex h-[30px] items-center gap-2 rounded-control pr-2.5 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 @max-[520px]:gap-1.5 @max-[520px]:px-1.5 ${on ? "bg-fill-strong font-semibold text-ink" : "text-ink-2 hover:bg-fill"}`}>
+          <button type="button" title={name} aria-current={on || undefined} onClick={onSelect} className={`flex h-[30px] items-center gap-2 rounded-control pr-2.5 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-accent @max-[520px]:gap-1.5 @max-[520px]:px-1.5 ${on ? "bg-fill-strong font-semibold text-ink" : "text-ink-2 hover:bg-fill"}`}>
             <i className={`size-2.5 rounded-full border-2 ${is ? DOTS[is] : "border-ink-3"}`} />
             {/* Without room, only the one that is open says its name. */}
             <span className={on ? "" : "@max-[400px]:sr-only"}>{name}</span>
@@ -167,4 +167,4 @@ export function Nothing({ icon: Icon, title, detail, children }: { icon?: Lucide
   );
 }
 
-export const FIELD = "w-full min-w-0 rounded-control border border-line-strong bg-lifted px-3 py-[6px] leading-[1.45] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent";
+export const FIELD = "w-full min-w-0 rounded-control border border-line-control bg-lifted px-3 py-[6px] leading-[1.45] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent focus:ring-1 focus:ring-accent";

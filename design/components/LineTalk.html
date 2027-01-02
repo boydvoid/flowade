@@ -7,23 +7,23 @@
     background: var(--surface);
   }
   .line-talk > .from {
-    padding: 7px 12px 0;
+    padding: var(--space-6) var(--space-12) 0;
     color: var(--ink-2);
-    font-size: 0.94em;
+    font-size: var(--text-small);
   }
   .line-talk > .from:empty {
     display: none;
   }
   .line-talk > .said {
     display: grid;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--space-10);
+    padding: var(--space-10) var(--space-12);
   }
   .line-talk > footer {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 0 8px 8px;
+    gap: var(--space-6);
+    padding: 0 var(--space-8) var(--space-8);
   }
   .line-talk > footer > .input {
     flex: 1;
@@ -39,9 +39,9 @@
   .line-talk > .done {
     display: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 30px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--ink-2);
   }
   .line-talk > .done .icon {

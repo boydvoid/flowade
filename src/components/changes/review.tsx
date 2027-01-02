@@ -254,7 +254,7 @@ function DiffFile({ file, sides, note, editing, taken, seen, picked, onPick, ask
   return (
     <section ref={ref} data-diff-file={file.path} className="border-b border-line bg-lifted">
       <h3 className="sticky top-0 z-2 m-0 flex h-9 items-center gap-2 border-b border-line bg-surface pr-2 pl-2.5 text-[1em] font-normal whitespace-nowrap">
-        <button type="button" title={closed ? "Open" : "Fold"} aria-expanded={!closed} onClick={() => setFolded(!closed)} className="flex size-[22px] shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-fill hover:text-ink">
+        <button type="button" title={closed ? "Open" : "Fold"} aria-expanded={!closed} onClick={() => setFolded(!closed)} className="reach relative flex size-[22px] shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-fill hover:text-ink">
           <ChevronRight size={14} strokeWidth={1.75} className={`transition-transform duration-150 motion-reduce:transition-none ${closed ? "" : "rotate-90"}`} />
         </button>
         {editing && <Tick on={taken?.on ?? false} label={`Commit ${file.path}`} onChange={(on) => editing.onFile(file.path, on)} />}
@@ -369,7 +369,7 @@ function Lines({ file, sides, editing, taken, picked, onPick, ask, onClose, unde
         {editing && taken && (
           <span className="diff-take" data-sides={sides || undefined}>
             {file.status !== "untracked" && (
-              <button type="button" title="Put back what was here" aria-label="Put back what was here" onClick={() => editing.onPutBack(file, block.index)} className="diff-undo flex size-5 items-center justify-center rounded-xs bg-lifted text-ink-2 hover:text-ink">
+              <button type="button" title="Put back what was here" aria-label="Put back what was here" onClick={() => editing.onPutBack(file, block.index)} className="reach diff-undo relative flex size-5 items-center justify-center rounded-xs bg-lifted text-ink-2 hover:text-ink">
                 <RotateCcw size={12} strokeWidth={1.75} />
               </button>
             )}

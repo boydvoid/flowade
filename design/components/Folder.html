@@ -3,12 +3,12 @@
   .folder > summary {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     height: 28px;
-    padding: 0 8px 0 calc(8px + var(--depth, 0) * 14px);
+    padding: 0 var(--space-8) 0 calc(var(--space-8) + var(--depth, 0) * 14px);
     border-radius: var(--radius-control);
     color: var(--ink-2);
-    font-size: 12.5px;
+    font-size: var(--text-small);
     list-style: none;
   }
   .folder > summary::-webkit-details-marker {
@@ -17,7 +17,7 @@
   .folder > summary .icon-chevron {
     --size: 12px;
     margin-left: -2px;
-    transition: rotate 0.15s;
+    transition: rotate var(--quick);
   }
   .folder[open] > summary .icon-chevron {
     rotate: 90deg;

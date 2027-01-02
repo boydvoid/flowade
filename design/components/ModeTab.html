@@ -3,11 +3,11 @@
   .mode-tab {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     position: relative;
     height: 34px;
-    padding: 0 14px 0 12px;
-    border-radius: 14px;
+    padding: 0 var(--space-12) 0 var(--space-12);
+    border-radius: var(--radius-large);
     color: var(--ink-2);
     white-space: nowrap;
   }
@@ -17,13 +17,13 @@
   }
   .mode-tab[aria-current] {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .mode-tab > .counts {
     display: flex;
-    gap: 5px;
-    font-size: 0.88em;
-    font-weight: 500;
+    gap: var(--space-4);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
     font-variant-numeric: tabular-nums;
   }
   .mode-tab > .counts:not(:has(:not(:empty))),

@@ -712,7 +712,7 @@ export function Composer({
         plain
           ? cn(
               "rounded-card border bg-lifted shadow-panel transition-colors duration-150",
-              over ? "border-dashed border-accent bg-accent-soft" : "border-line-strong focus-within:border-ink-3",
+              over ? "border-dashed border-accent bg-accent-soft" : "border-line-control focus-within:border-accent focus-within:ring-1 focus-within:ring-accent",
             )
           : cn("transition-[margin] duration-350 ease-[cubic-bezier(0.3,0.8,0.3,1)] motion-reduce:transition-none", voice === "listen" ? "mt-[62px]" : voice || OWN.includes(mood) ? (who ? "mt-[54px]" : "mt-9") : "mt-[66px]"),
       )}
@@ -728,7 +728,7 @@ export function Composer({
           aria-label={away ? "Show the message box" : "Hide the message box"}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => tucked.set(!away)}
-          className="absolute -top-[46px] left-[30px] flex h-12 w-16 items-end justify-center rounded-card outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="absolute -top-[46px] left-[30px] flex h-12 w-16 items-end justify-center rounded-card outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {plain && <Blob is={asShape(mood)} size={44} />}
         </button>

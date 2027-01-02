@@ -3,31 +3,31 @@
   .thread-cards {
     margin: 4px 0 16px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: var(--lifted);
     overflow: hidden;
   }
   .thread-cards > header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 36px;
-    padding: 0 6px 0 12px;
+    padding: 0 var(--space-6) 0 var(--space-12);
     border-bottom: 1px solid var(--line);
   }
   .thread-cards > header > .icon {
     color: var(--ink-3);
   }
   .thread-cards > header strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .thread-cards > header small {
     flex: 1;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .thread-cards > .thread-cards-in {
-    padding: 4px;
+    padding: var(--space-4);
   }
 </style>
 

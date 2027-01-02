@@ -4,9 +4,9 @@
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0 10px;
+    gap: 0 var(--space-10);
     min-height: 44px;
-    padding: 7px 10px 7px 14px;
+    padding: var(--space-6) var(--space-10) var(--space-6) var(--space-12);
     border-top: 1px solid var(--line);
   }
   .need:first-child {
@@ -43,7 +43,7 @@
     border: 2px dotted var(--ink-3);
   }
   .need strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .need .says {
     margin-left: 8px;
@@ -52,23 +52,23 @@
   .need > .acts {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     min-height: 30px;
   }
   .need > .more-of-it {
     grid-column: 2 / -1;
   }
   .need > .more-of-it:has(*) {
-    padding: 2px 0 6px;
+    padding: var(--space-2) 0 var(--space-6);
   }
   .need pre {
     margin: 0;
-    padding: 8px 12px;
+    padding: var(--space-8) var(--space-12);
     overflow: hidden;
     border-radius: var(--radius-control);
     background: var(--sunken);
     color: var(--ink);
-    font: 0.92em/1.6 var(--mono);
+    font: var(--text-small)/var(--leading-loose) var(--mono);
     white-space: pre-wrap;
     user-select: text;
   }

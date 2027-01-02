@@ -2,9 +2,9 @@
 <style>
   .choices-card {
     display: grid;
-    gap: 10px;
+    gap: var(--space-10);
     margin-top: 16px;
-    padding: 13px;
+    padding: var(--space-12);
     border: 1px solid var(--warn);
     border-radius: var(--radius-card);
     background: var(--lifted);
@@ -21,25 +21,25 @@
   .choices-card h3 {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 0;
     font-size: 1em;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .choices-card h3 small {
     margin-left: auto;
     color: var(--ink-3);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
   .choices-card .options {
     display: grid;
-    gap: 2px;
+    gap: var(--space-2);
     margin: 0 -4px;
   }
   .choices-card footer {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .choices-card footer span {
     flex: 1;

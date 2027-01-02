@@ -3,10 +3,10 @@
   .pull-places {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     flex: none;
     min-height: 46px;
-    padding: 7px 12px;
+    padding: var(--space-6) var(--space-12);
     border-bottom: 1px solid var(--line);
   }
   .pull-places > .input {
@@ -17,7 +17,7 @@
   .pull-places .segment small {
     margin-left: 5px;
     color: var(--warn);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .pull-places .segment small:empty {
     display: none;

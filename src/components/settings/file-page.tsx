@@ -58,7 +58,7 @@ export function FilePage() {
           event.preventDefault();
           document.execCommand("insertText", false, "  ");
         }}
-        className="field-sizing-content min-h-[420px] w-full resize-none rounded-card border border-line bg-sunken px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] whitespace-pre text-ink outline-none select-text [scrollbar-width:none] focus:border-line-strong aria-invalid:border-bad"
+        className="field-sizing-content min-h-[420px] w-full resize-none rounded-card border border-line-control bg-sunken px-4 py-3.5 font-mono text-[12.5px] leading-[1.6] whitespace-pre text-ink outline-none select-text [scrollbar-width:none] focus:border-accent focus:ring-1 focus:ring-accent aria-invalid:border-bad"
       />
       <div className="flex min-h-8 items-center gap-3">
         <p role="status" className={`m-0 min-w-0 flex-1 leading-[1.5] ${wrong ? "text-bad" : "text-ink-2"}`}>

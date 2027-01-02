@@ -157,7 +157,7 @@ export function ProjectPick({ projectId, onPick = () => {}, fixed = false, place
         // The keyboard stays in the search of the open menu.
         onMouseDown={(event) => open && event.preventDefault()}
         onClick={toggle}
-        className={`${REACH} flex h-[26px] max-w-full min-w-0 items-center gap-[7px] rounded-control pr-[7px] pl-1 font-semibold text-ink outline-none enabled:hover:bg-fill-strong focus-visible:ring-2 focus-visible:ring-accent/40 ${open ? "bg-fill-strong" : ""}`}
+        className={`${REACH} flex h-[26px] max-w-full min-w-0 items-center gap-[7px] rounded-control pr-[7px] pl-1 font-semibold text-ink outline-none enabled:hover:bg-fill-strong focus-visible:ring-2 focus-visible:ring-accent ${open ? "bg-fill-strong" : ""}`}
       >
         {project ? <ProjectTile project={project} /> : <Folder size={14} strokeWidth={1.75} className="ml-[3px] shrink-0 text-ink-3" />}
         <span className="max-w-[220px] min-w-0 truncate">{project ? projectName(project) : "Choose a project"}</span>

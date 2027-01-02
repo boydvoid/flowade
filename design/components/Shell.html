@@ -5,10 +5,10 @@
     align-content: start;
     height: 100%;
     margin: 0;
-    padding: 10px 12px;
+    padding: var(--space-10) var(--space-12);
     background: var(--term);
     color: var(--term-ink);
-    font: 12px/1.6 var(--mono);
+    font: var(--text-small)/var(--leading-loose) var(--mono);
     white-space: pre-wrap;
   }
   .shell.small {
@@ -16,7 +16,7 @@
     border-radius: var(--radius-control);
   }
   .shell b {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .shell .dim {
     color: var(--term-dim);

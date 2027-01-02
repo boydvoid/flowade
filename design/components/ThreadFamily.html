@@ -38,13 +38,19 @@
     border-radius: var(--radius-small);
     color: var(--ink-3);
   }
+  /* It is pressed a little outside what is drawn: 24 by 24 at least. */
+  .family-fold::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-small)) / 2));
+  }
   .family-fold:hover {
     background: var(--fill);
     color: var(--ink);
   }
   .family-fold .icon {
     --size: 11px;
-    transition: rotate 0.15s;
+    transition: rotate var(--quick);
   }
   .thread-family[data-open] > .family-fold .icon {
     rotate: 90deg;
@@ -60,18 +66,18 @@
   .family-count {
     flex: none;
     min-width: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-tile);
     background: var(--fill);
     color: var(--ink-2);
-    font-size: 11px;
+    font-size: var(--text-caption);
     line-height: 18px;
     text-align: center;
   }
   .family-count.asks {
     background: var(--warn-soft);
     color: var(--warn);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .thread-family[data-open] .family-count {
     display: none;

@@ -76,12 +76,12 @@
   }
   .no-body .alive {
     border: 1px solid var(--edge);
-    border-radius: 22px;
+    border-radius: var(--radius-sheet);
     background: var(--body);
   }
   .alive > .alive-on {
     position: relative;
-    padding: 19px 12px 11px 18px;
+    padding: var(--space-20) var(--space-12) var(--space-10) var(--space-16);
     color: var(--ink);
     cursor: text;
   }
@@ -99,7 +99,7 @@
   .alive .alive-with {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 2px 0 10px -4px;
   }
   .alive .alive-with:empty {
@@ -115,7 +115,7 @@
     margin: 0 0 12px;
     overflow: auto;
     outline: none;
-    line-height: 1.5;
+    line-height: var(--leading-loose);
     overflow-wrap: anywhere;
     scrollbar-width: none;
     white-space: pre-wrap;
@@ -138,7 +138,7 @@
   .alive .alive-under {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-4);
     margin-left: -6px;
     cursor: default;
   }
@@ -190,7 +190,7 @@
   .alive:is([data-is="listen"], [data-is="finish"]) .alive-voice {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: 1;
     height: 28px;
     color: var(--ink-2);
@@ -200,8 +200,8 @@
     display: block;
     margin: 0 0 8px;
     color: var(--ink-2);
-    font-size: 0.94em;
-    line-height: 1.5;
+    font-size: var(--text-small);
+    line-height: var(--leading-loose);
   }
   .alive .alive-no-mic button {
     padding: 0;

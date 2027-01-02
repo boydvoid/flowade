@@ -3,8 +3,8 @@
   .banner {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 11px 12px 11px 14px;
+    gap: var(--space-12);
+    padding: var(--space-10) var(--space-12) var(--space-10) var(--space-12);
     border-radius: var(--radius-card);
     background: var(--warn-soft);
   }
@@ -32,12 +32,12 @@
   .banner strong {
     display: block;
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .banner p {
     margin: 1px 0 0;
     color: color-mix(in srgb, var(--ink) 82%, transparent);
-    line-height: 1.45;
+    line-height: var(--leading);
   }
 </style>
 

@@ -25,7 +25,7 @@
     background: var(--space);
     transition: background 0.25s;
     color: var(--ink);
-    font-size: var(--text-size);
+    font-size: var(--text-body);
   }
   .modes-window[data-project="FlowADE"] { --project: var(--project-purple); }
   .modes-window[data-project="Shop"] { --project: var(--project-green); }
@@ -45,6 +45,7 @@
     --who: color-mix(in srgb, var(--project) 52%, #ffffff);
     --lifted: var(--term-raised);
     --line-strong: var(--term-line);
+    --line-control: var(--term-dim);
     --fill: #ffffff14;
     color: var(--term-ink);
   }
@@ -58,7 +59,7 @@
   .modes-window .lights {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     flex: none;
     height: 46px;
     margin-right: auto;
@@ -122,10 +123,10 @@
   .modes-window .list > header {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
     height: 46px;
-    padding: 0 8px 0 16px;
+    padding: 0 var(--space-8) 0 var(--space-16);
   }
   .modes-window .list .icon-button {
     color: var(--ink-2);
@@ -133,12 +134,12 @@
   .modes-window .new-thread {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--space-8);
     flex: none;
     height: 34px;
     margin: 4px 8px 6px;
-    padding: 0 10px;
-    border-radius: 12px;
+    padding: 0 var(--space-10);
+    border-radius: var(--radius-card);
     color: var(--ink-2);
   }
   .modes-window .new-thread:hover {
@@ -158,12 +159,12 @@
   .modes-window .computer-pick > button {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     width: 100%;
     height: 38px;
-    padding: 0 10px 0 8px;
-    border-radius: 12px;
-    font-weight: 600;
+    padding: 0 var(--space-10) 0 var(--space-8);
+    border-radius: var(--radius-card);
+    font-weight: var(--weight-strong);
   }
   .modes-window .computer-pick > button:is(:hover, [aria-expanded="true"]) {
     background: var(--fill);
@@ -190,8 +191,8 @@
   .modes-window .on-computer {
     display: none;
     align-items: center;
-    gap: 6px;
-    padding: 0 6px 0 10px;
+    gap: var(--space-6);
+    padding: 0 var(--space-6) 0 var(--space-10);
     color: var(--ink-2);
   }
   .modes-window[data-far] .on-computer {
@@ -215,21 +216,21 @@
   .modes-window .threads {
     flex: 1;
     min-height: 0;
-    padding: 6px 0 14px;
+    padding: var(--space-6) 0 var(--space-12);
     overflow: hidden auto;
     scrollbar-width: none;
   }
   .modes-window .project-group {
     margin: 0 0 4px 8px;
-    padding: 2px 0;
-    border-radius: 14px 0 0 14px;
+    padding: var(--space-2) 0;
+    border-radius: var(--radius-large) 0 0 var(--radius-large);
     transition: background 0.25s;
   }
   .modes-window .project-group > summary {
     position: static;
     height: 34px;
     margin-right: 8px;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: none;
   }
   .modes-window .project-group > summary:hover {
@@ -238,7 +239,7 @@
   .modes-window .project-group > summary > .icon-chevron {
     box-sizing: content-box;
     margin-left: -4px;
-    padding: 5px;
+    padding: var(--space-4);
     mask-clip: content-box;
     mask-origin: content-box;
     background-clip: content-box;
@@ -252,12 +253,12 @@
     place-items: center;
     min-width: 18px;
     height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-tile);
     background: var(--warn);
     color: var(--surface);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-heavy);
   }
   .modes-window .project-group > summary > .waiting::before {
     display: none;
@@ -268,7 +269,7 @@
   }
   /* The project you are in. */
   .modes-window .project-group[data-on] {
-    padding-bottom: 8px;
+    padding-bottom: var(--space-8);
     background: var(--lit);
   }
   .modes-window .project-group[data-on][open] {
@@ -278,8 +279,8 @@
     width: calc(100% - 8px);
     height: 32px;
     margin: 0 8px 0 0;
-    padding: 0 8px 0 9px;
-    border-radius: 12px;
+    padding: 0 var(--space-8) 0 var(--space-8);
+    border-radius: var(--radius-card);
     color: var(--ink);
   }
   .modes-window .threads .row:has(> .name[data-detail]) {
@@ -289,23 +290,23 @@
     color: var(--ink-2);
   }
   .modes-window .threads .kid {
-    padding-left: 28px;
+    padding-left: var(--space-24);
   }
   .modes-window .threads .row.current {
     position: relative;
     width: 100%;
     height: 36px;
     margin: 2px 0;
-    padding-right: 16px;
-    border-radius: 12px 0 0 12px;
-    font-weight: 600;
+    padding-right: var(--space-16);
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+    font-weight: var(--weight-strong);
   }
 
   .modes-window .list > footer {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
-    padding: 6px 8px 10px;
+    padding: var(--space-6) var(--space-8) var(--space-10);
   }
   .modes-window .list > footer .icon-button:nth-child(2) {
     margin-left: auto;
@@ -315,21 +316,21 @@
   .modes-window > .modes {
     display: flex;
     align-items: flex-end;
-    gap: 2px;
+    gap: var(--space-2);
     grid-area: 1 / 2;
     min-width: 0;
-    padding: 0 14px 0 22px;
+    padding: 0 var(--space-12) 0 var(--space-20);
   }
   .modes-window .modes > .mode-tab {
     height: 38px;
-    padding-bottom: 2px;
-    border-radius: 14px 14px 0 0;
+    padding-bottom: var(--space-2);
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
   }
   .modes-window .modes > .mode-tab:not([aria-current]) {
     height: 32px;
     margin-bottom: 4px;
     padding-bottom: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
   }
   .modes-window .modes > .mode-add {
     margin-bottom: 4px;
@@ -340,7 +341,7 @@
   .modes-window .mode-add > .icon-button {
     width: 32px;
     height: 32px;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     color: var(--ink-2);
   }
   .modes-window .mode-add > .menu {
@@ -360,10 +361,10 @@
   .modes-window .on-branch {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     height: 32px;
-    padding: 0 10px;
-    border-radius: 12px;
+    padding: 0 var(--space-10);
+    border-radius: var(--radius-card);
     color: var(--ink-2);
   }
   .modes-window .on-branch:is(:hover, [aria-expanded="true"]) {
@@ -389,7 +390,7 @@
     grid-area: 2 / 2;
     min-width: 0;
     margin: 0 var(--edge) var(--edge) 0;
-    border-radius: 18px;
+    border-radius: var(--radius-sheet);
     background: var(--body);
     overflow: clip;
   }
@@ -406,16 +407,16 @@
   .modes-window :is(.mode, .design-open) > .head {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: none;
     height: 48px;
-    padding: 0 14px 0 20px;
+    padding: 0 var(--space-12) 0 var(--space-20);
     color: var(--ink-2);
   }
   .modes-window :is(.mode, .design-open) > .head > .select {
     margin-left: -8px;
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .modes-window :is(.mode, .design-open) > .head > .gap-between {
     flex: 1;
@@ -452,11 +453,11 @@
     grid-template-columns: 212px minmax(0, 1fr);
     flex: 1;
     min-height: 0;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
   }
   /* The files and the text go on under the box, and their ends can be scrolled out from under it. */
   .modes-window .with-files > nav {
-    padding: 0 8px 100px;
+    padding: 0 var(--space-8) 100px;
     overflow: auto;
     scrollbar-width: none;
   }
@@ -464,7 +465,7 @@
     background: var(--fill-strong);
   }
   .modes-window .with-files > .text {
-    padding: 4px 0 100px;
+    padding: var(--space-4) 0 100px;
     overflow: auto;
     scrollbar-width: none;
   }
@@ -472,7 +473,7 @@
     flex: 1;
     width: min(680px, 100% - 60px);
     margin: 0 auto;
-    padding: 26px 0 100px;
+    padding: var(--space-24) 0 100px;
     overflow: auto;
     scrollbar-width: none;
   }
@@ -483,19 +484,19 @@
     margin: 0 12px 88px;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-large);
     container: piece / inline-size;
   }
   .modes-window .mode > .trail {
     height: 52px;
-    padding: 0 20px 0 12px;
+    padding: 0 var(--space-20) 0 var(--space-12);
     border: 0;
   }
   .modes-window .shell {
     flex: 1;
-    padding: 4px 22px 100px;
+    padding: var(--space-4) var(--space-20) 100px;
     background: none;
-    font-size: 12.5px;
+    font-size: var(--text-small);
   }
   .modes-window .site {
     flex: 1;
@@ -504,7 +505,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 16px;
+    border-radius: var(--radius-large);
     background: var(--sunken);
   }
 
@@ -517,7 +518,7 @@
     min-height: 0;
     width: min(720px, 100% - 56px);
     margin: 0 auto;
-    padding: 26px 0 188px;
+    padding: var(--space-24) 0 188px;
     overflow: auto;
     scrollbar-width: none;
   }
@@ -530,15 +531,15 @@
   .modes-window .hello strong {
     display: block;
     margin-bottom: 6px;
-    font-size: 26px;
-    font-weight: 650;
+    font-size: var(--text-display);
+    font-weight: var(--weight-heavy);
     letter-spacing: -0.02em;
   }
   .modes-window .hello p {
     margin: 0;
     color: var(--ink-2);
-    font-size: 1.1em;
-    line-height: 1.55;
+    font-size: var(--text-large);
+    line-height: var(--leading-loose);
   }
 
   /* The box is there in every mode. Outside the thread it is small until you write in it. */
@@ -567,12 +568,12 @@
   .modes-window .box > .last-said {
     display: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     width: fit-content;
     max-width: 100%;
     margin: 0 auto 44px;
-    padding: 6px 12px;
-    border-radius: 14px;
+    padding: var(--space-6) var(--space-12);
+    border-radius: var(--radius-large);
     background: color-mix(in srgb, var(--lifted) 88%, transparent);
     box-shadow: var(--floating);
     color: var(--ink-2);
@@ -597,7 +598,7 @@
     box-sizing: border-box;
     bottom: 12px;
     max-height: min(520px, 100% - 24px);
-    padding: 0 12px 12px;
+    padding: 0 var(--space-12) var(--space-12);
     border-radius: 26px;
     background: var(--body);
     box-shadow: 0 0 0 1px var(--line-strong), var(--floating);
@@ -620,11 +621,11 @@
   .modes-window .small-chat .which {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     min-width: 0;
     height: 28px;
     margin: 0 auto 0 -8px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
   }
   .modes-window .small-chat .which:is(:hover, [aria-expanded="true"]) {
@@ -648,13 +649,13 @@
   }
   .modes-window .small-chat > header strong {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .modes-window .small-talk {
     min-height: 0;
-    padding: 0 8px 4px;
+    padding: 0 var(--space-8) var(--space-4);
     overflow: auto;
     scrollbar-width: none;
   }
@@ -672,7 +673,7 @@
     left: 30px;
     width: 64px;
     height: 46px;
-    border-radius: 14px;
+    border-radius: var(--radius-large);
   }
   .modes-window:not([data-mode="thread"], [data-open]) .box-head {
     display: block;
@@ -714,7 +715,7 @@
     width: min(400px, 100% - 56px);
   }
   .modes-window:not([data-mode="thread"]):not([data-open]) .box .alive-on {
-    padding: 22px 18px 20px 20px;
+    padding: var(--space-20) var(--space-16) var(--space-20) var(--space-20);
   }
   .modes-window:not([data-mode="thread"]):not([data-open]) .box :is(.alive-under, .alive-with) {
     display: none;
@@ -741,17 +742,17 @@
   }
   .modes-window[data-list="hidden"] > .modes {
     grid-column: 1 / 3;
-    padding-left: 14px;
+    padding-left: var(--space-12);
   }
   .modes-window[data-list="hidden"] .modes > .show-list {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     margin-right: 10px;
   }
   .modes-window .show-list .lights {
     height: 24px;
-    padding: 0 6px 0 0;
+    padding: 0 var(--space-6) 0 0;
   }
 </style>
 

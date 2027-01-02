@@ -6,11 +6,19 @@ import { ease, spring } from "@/lib/motion";
 
 type ButtonVariant = "default" | "primary" | "ghost" | "danger";
 
+type ButtonSize = "small" | "control" | "large";
+
+const buttonSizes: Record<ButtonSize, string> = {
+  small: "h-small px-2 text-[12px]",
+  control: "h-control px-3 text-[13px]",
+  large: "h-large px-4 text-[13px]",
+};
+
 const buttonStyles: Record<ButtonVariant, string> = {
-  default: "border border-line-strong bg-lifted text-ink hover:bg-fill",
-  primary: "border border-accent bg-accent text-on-accent hover:brightness-110",
-  ghost: "border border-transparent text-ink-2 hover:bg-fill hover:text-ink",
-  danger: "border border-bad bg-bad text-on-accent hover:brightness-110",
+  default: "border border-line-control bg-lifted text-ink enabled:hover:bg-fill",
+  primary: "border border-accent bg-accent text-on-accent enabled:hover:brightness-110",
+  ghost: "border border-transparent text-ink-2 enabled:hover:bg-fill enabled:hover:text-ink",
+  danger: "border border-bad bg-bad text-surface enabled:hover:brightness-110",
 };
 
 /** A spinner sized for a button, shown while its action runs. */
@@ -81,7 +89,7 @@ export function ConfirmSheet({
         <div className="flex flex-col gap-1.5 p-5">
           <h2 className="m-0 text-[15px] font-semibold text-ink">{title}</h2>
           <div className="leading-[1.5] text-ink-2">{detail}</div>
-          {error && <p className="m-0 pt-1 text-[12.5px] text-bad select-text">{error}</p>}
+          {error && <p role="alert" className="m-0 pt-1 text-[12.5px] text-bad select-text">{error}</p>}
         </div>
         <div className="flex justify-end gap-2 border-t border-line bg-sunken px-5 py-3">
           {other && (
@@ -106,15 +114,16 @@ export function ConfirmSheet({
 
 export function Button({
   variant = "default",
+  size = "control",
   icon: Icon,
   className = "",
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; icon?: LucideIcon }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize; icon?: LucideIcon }) {
   return (
     <button
       type="button"
-      className={`inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-control px-3 text-[12px] font-medium disabled:opacity-50 ${buttonStyles[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-control font-medium disabled:opacity-50 ${buttonSizes[size]} ${buttonStyles[variant]} ${className}`}
       {...props}
     >
       {Icon && <Icon size={14} strokeWidth={1.75} />}
@@ -127,7 +136,7 @@ export type BadgeTone = "neutral" | "accent" | "ok" | "warn" | "bad";
 
 const badgeStyles: Record<BadgeTone, string> = {
   neutral: "bg-fill text-ink-2",
-  accent: "bg-accent-soft text-accent",
+  accent: "bg-accent-soft text-accent-ink",
   ok: "bg-ok-soft text-ok",
   warn: "bg-warn-soft text-warn",
   bad: "bg-bad-soft text-bad",

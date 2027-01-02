@@ -17,7 +17,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc && tsc -p host && tsc -p kit && tsc -p desktop",
-    "test": "bun test host src && bun scripts/check-desktop.ts",
+    "test": "bun test host src design && bun scripts/check-desktop.ts",
     "lint": "oxlint",
     "format": "oxfmt",
     "kit:build": "bun kit/build.ts",

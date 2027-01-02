@@ -3,28 +3,30 @@
   .page {
     max-width: 640px;
     margin: 0 auto;
-    padding: 40px 32px;
+    padding: 40px var(--space-32);
     color: var(--ink);
-    font-size: 1.12em;
-    line-height: 1.65;
+    --text-caption: 12px;
+    --text-small: 13px;
+    font-size: var(--text-large);
+    line-height: var(--leading-loose);
   }
   .page h1 {
     margin: 0 0 12px;
-    font-size: 2em;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: var(--text-display);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
     letter-spacing: -0.02em;
   }
   .page h2 {
     margin: 26px 0 6px;
-    font-size: 1.2em;
-    font-weight: 650;
+    font-size: var(--text-title);
+    font-weight: var(--weight-heavy);
   }
   .page :is(p, ul, table, blockquote, pre) {
     margin: 0 0 12px;
   }
   .page ul {
-    padding-left: 20px;
+    padding-left: var(--space-20);
   }
   .page li::marker {
     color: var(--ink-3);
@@ -36,7 +38,7 @@
   .page .todo li {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--space-8);
   }
   .page .todo .done {
     color: var(--ink-3);
@@ -45,33 +47,33 @@
   .page table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92em;
+    font-size: var(--text-small);
   }
   .page :is(th, td) {
-    padding: 5px 10px;
+    padding: var(--space-4) var(--space-10);
     border: 1px solid var(--line);
     text-align: left;
   }
   .page th {
     background: var(--sunken);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .page blockquote {
-    padding-left: 14px;
+    padding-left: var(--space-12);
     border-left: 2px solid var(--line-strong);
     color: var(--ink-2);
   }
   .page pre {
-    padding: 10px 14px;
+    padding: var(--space-10) var(--space-12);
     border: 1px solid var(--line);
     border-radius: var(--radius-control);
     background: var(--sunken);
-    font: 0.86em/1.6 var(--mono);
+    font: var(--text-caption)/var(--leading-loose) var(--mono);
   }
   /* What an agent just wrote. */
   .page .new {
     margin-inline: -12px;
-    padding: 1px 12px;
+    padding: 1px var(--space-12);
     border-radius: var(--radius-control);
     background: var(--accent-soft);
   }

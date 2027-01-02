@@ -7,17 +7,17 @@
   .tag-group > header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 32px;
-    padding: 0 4px 0 8px;
+    padding: 0 var(--space-4) 0 var(--space-8);
   }
   .tag-group > header strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .tag-group > header small {
     flex: 1;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .tag-group[data-own="true"] > header .icon-button {
     display: none;

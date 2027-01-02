@@ -1,0 +1,22 @@
+<!-- Several settings asked for together, in a Sheet or on a page: a Labeled for each, and the buttons at the end.
+     Names go over their control. What went wrong is said at the control it is about, and the first one of those gets the focus. Nothing that was typed is lost.
+     The main button is last, and says what it does. -->
+<style>
+  .form {
+    display: grid;
+    gap: var(--space-16);
+  }
+  .form > footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-8);
+  }
+</style>
+
+<form class="form" aria-label="{name}" onsubmit="return false"><slot></slot><footer><slot name="actions"></slot></footer></form>
+
+<examples>
+  <example name="Default" width="360"><Form name="New token"><Labeled name="Name" about="Letters, numbers and dashes."><Input value="brand-color" label="Name" /></Labeled><Labeled name="Used for"><TextArea hint="Such as: the main button" label="Used for" /></Labeled><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary">Add token</Button></Form></example>
+  <example name="Something is wrong" width="360"><Form name="New token"><Labeled name="Name" error="There is a token with this name already."><Input state="bad" invalid="true" value="accent" label="Name" /></Labeled><Labeled name="Used for"><TextArea value="The main button" label="Used for" /></Labeled><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary">Add token</Button></Form></example>
+  <example name="On its way" width="360"><Form name="New token"><Labeled name="Name"><Input disabled="true" value="brand-color" label="Name" /></Labeled><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary" disabled="true"><Spinner />Adding</Button></Form></example>
+</examples>

@@ -1,12 +1,12 @@
-<!-- Something open in a panel: a note, a design, a file, a page or changes. Never a thread, which the sidebar has. on="true" is the one in sight. Give it close="true" for its close button. count is how many it holds. -->
+<!-- Something open in a panel: a note, a design, a file, a page or changes. Never a thread, which the sidebar has. on="true" is the one in sight. Give it close="true" for its close button. count is how many it holds. The close mark is for the pointer: with the keys it is ⌘W. state: focus, to show it. -->
 <style>
   .tab {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     flex: none;
     height: 28px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     border-radius: var(--radius-control);
     color: var(--ink-2);
     white-space: nowrap;
@@ -14,14 +14,14 @@
   .tab:hover {
     background: var(--fill);
   }
-  .tab[aria-selected] {
+  .tab[aria-selected="true"] {
     background: var(--fill-strong);
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .tab small {
-    font-size: 0.9em;
-    font-weight: 400;
+    font-size: var(--text-small);
+    font-weight: var(--weight-regular);
   }
   .tab small:empty {
     display: none;
@@ -37,12 +37,17 @@
   .tab .icon- {
     display: none;
   }
+  .tab.focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
 </style>
 
-<button class="tab" role="tab" aria-selected="{on}"><Icon name="{icon}" /><slot></slot><small>{count}</small><span class="x" data-x="{close}" title="Close tab (⌘W)"><Icon name="close" /></span></button>
+<button class="tab {state}" role="tab" aria-selected="{on|false}"><Icon name="{icon}" /><slot></slot><small>{count}</small><span class="x" aria-hidden="true" data-x="{close}" title="Close tab (⌘W)"><Icon name="close" /></span></button>
 
 <examples>
   <example name="In sight" width="160"><Tab icon="note" on="true" close="true">Build plan</Tab></example>
   <example name="Behind" width="140"><Tab icon="design">Sidebar</Tab></example>
   <example name="With a count" width="120"><Tab count="11">Messages</Tab></example>
+  <example name="Focused" width="140"><Tab icon="design" state="focus">Sidebar</Tab></example>
 </examples>

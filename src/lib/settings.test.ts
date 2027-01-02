@@ -32,6 +32,7 @@ test("a project's colors are for the side they were picked for", () => {
   const css = ownStyles({ light: { accent: "#ff5500" } });
   expect(css).toContain("(prefers-color-scheme: light)");
   expect(css).toContain("--accent: #ff5500;");
+  expect(css).toContain("--accent-ink:");
   expect(css).not.toContain("dark");
 });
 

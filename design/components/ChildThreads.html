@@ -5,16 +5,16 @@
     z-index: 2;
     top: 0;
     flex: none;
-    padding: 5px 8px;
+    padding: var(--space-4) var(--space-8);
     border-bottom: 1px solid var(--line);
     background: var(--surface);
   }
   .child-threads > summary {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 30px;
-    padding: 0 3px 0 10px;
+    padding: 0 var(--space-2) 0 var(--space-10);
     border-radius: var(--radius-control);
     list-style: none;
   }
@@ -27,13 +27,13 @@
   .child-threads > summary > .icon {
     --size: 11px;
     color: var(--ink-3);
-    transition: rotate 0.15s;
+    transition: rotate var(--quick);
   }
   .child-threads[open] > summary > .icon {
     rotate: 90deg;
   }
   .child-threads > summary b {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .child-tally {
     flex: 1;
@@ -43,13 +43,13 @@
     white-space: nowrap;
   }
   .child-threads .row {
-    padding-left: 28px;
+    padding-left: var(--space-24);
     color: var(--ink);
   }
   .child-agent {
     flex: none;
     color: var(--ink-3);
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
 </style>
 

@@ -1,4 +1,4 @@
-<!-- On or off, at once. Set on="true" for on. -->
+<!-- On or off, at once. Set on="true" for on. What only counts after Save is a Checkbox. state: focus, to show it. -->
 <style>
   .switch-button {
     position: relative;
@@ -18,7 +18,7 @@
     height: 13px;
     border-radius: inherit;
     background: var(--ink-2);
-    transition: translate 0.15s;
+    transition: translate var(--quick);
   }
   .switch-button[aria-checked="true"] {
     border-color: var(--accent);
@@ -28,11 +28,26 @@
     background: var(--on-accent);
     translate: 13px 0;
   }
+  /* It is pressed a little outside what is drawn: 24 by 24 at least. */
+  .switch-button::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-small)) / 2));
+  }
+  .switch-button.focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .switch-button:disabled {
+    opacity: 0.5;
+  }
 </style>
 
-<button class="switch-button" role="switch" aria-checked="{on|false}" aria-label="{label}"></button>
+<button class="switch-button {state}" role="switch" aria-checked="{on|false}" aria-label="{label}" disabled="{disabled}"></button>
 
 <examples>
   <example name="Off" width="80"><Switch label="Local MCP server" /></example>
   <example name="On" width="80"><Switch on="true" label="Local MCP server" /></example>
+  <example name="Focused" width="80"><Switch on="true" state="focus" label="Local MCP server" /></example>
+  <example name="Can't be changed" width="110"><Switch disabled="true" label="Local MCP server" /></example>
 </examples>

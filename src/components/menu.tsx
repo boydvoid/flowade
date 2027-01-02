@@ -219,7 +219,7 @@ export function Menu({
                       !search && "enabled:hover:bg-fill",
                       (lit || (entry.checked && !search)) && "bg-fill",
                       entry.checked && search && !lit && "bg-fill/60",
-                      entry.tone === "accent" && "bg-accent-soft text-accent enabled:hover:bg-accent-soft",
+                      entry.tone === "accent" && "bg-accent-soft text-accent-ink enabled:hover:bg-accent-soft",
                     )}
                   >
                     {Icon && (

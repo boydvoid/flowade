@@ -12,7 +12,7 @@
     columns: 2;
     column-gap: 36px;
     min-width: 0;
-    padding: 8px 32px 110px 20px;
+    padding: var(--space-8) var(--space-32) 110px var(--space-20);
     overflow: hidden auto;
     scrollbar-width: none;
   }
@@ -24,25 +24,25 @@
   }
   .board-tags .tag-line[aria-checked="true"] {
     background: var(--fill-strong);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
   }
   .board-tag {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-16);
     flex: none;
     width: 300px;
-    padding: 12px 20px;
+    padding: var(--space-12) var(--space-20);
     border-left: 1px solid var(--line);
   }
   .board-tag .label {
     margin-bottom: 7px;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .board-tag .colors {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .board-tag .colors > button {
     width: 24px;
@@ -57,7 +57,7 @@
   .board-tag p {
     margin: 0;
     color: var(--ink-2);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .board-tag[data-own] .of-yours,
   .board-tag:not([data-own]) .of-flowade {

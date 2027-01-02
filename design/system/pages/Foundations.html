@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-theme="pure">
+<title>1. Foundations</title>
+<!-- The tokens, drawn with themselves. Change one in styles.css and it changes here. -->
+<style>
+  body { margin: 0; background: var(--surface); }
+  .system { max-width: 1080px; margin: 0 auto; padding: 56px var(--space-32); }
+  .system > header { max-width: 620px; padding-bottom: 40px; }
+  .system > header h1 { margin: 0 0 8px; font-size: var(--text-display); font-weight: var(--weight-heavy); line-height: var(--leading-tight); letter-spacing: -0.01em; }
+  .system > header p { margin: 0; color: var(--ink-2); font-size: var(--text-large); line-height: var(--leading-loose); text-wrap: pretty; }
+  .system :is(.swatch, .types, .bars, .corner, td) > small, .system .types small, .system .bars small { color: var(--ink-3); font-size: var(--text-small); }
+  .swatch { display: grid; align-self: start; gap: var(--space-2); width: 128px; }
+  .swatch > i { height: 64px; margin-bottom: 4px; border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--line); }
+  .swatch > b { font-weight: var(--weight-strong); }
+  .swatch.edge > i { background: var(--lifted); box-shadow: inset 0 0 0 1px var(--edge); }
+  .types, .bars { display: grid; gap: var(--space-12); width: 100%; }
+  .types > p { display: flex; align-items: baseline; justify-content: space-between; margin: 0; }
+  .bars { gap: var(--space-6); }
+  .bars > p { display: flex; align-items: center; gap: var(--space-12); margin: 0; }
+  .bars small { width: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+  .bars i { height: 12px; border-radius: var(--radius-small); background: var(--accent); }
+  .corner { display: grid; justify-items: center; gap: var(--space-6); }
+  .corner > i { width: 64px; height: 64px; border: 1px solid var(--line-strong); background: var(--lifted); }
+  .lift { display: grid; place-items: center; width: 160px; height: 80px; border-radius: var(--radius-card); background: var(--lifted); }
+  .track { position: relative; display: flex; align-items: flex-start; width: 220px; height: 64px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-card); background: var(--lifted); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+  .track > i { position: absolute; bottom: 10px; left: 12px; width: 16px; height: 16px; border-radius: var(--radius-small); background: var(--accent); transition: translate var(--quick); }
+  .track[data-moves="ease"] > i { transition: translate var(--ease-time) var(--ease); }
+  .track[data-moves="spring"] > i { transition: translate var(--spring-time) var(--spring); }
+  .track.there > i { translate: 180px 0; }
+</style>
+
+<main class="system">
+  <header><h1>Foundations</h1><p>The values everything is made from. They are in styles.css, and every part takes its colors, sizes and corners from there.</p></header>
+  <SystemPart name="Layers" about="Darkest at the bottom, in light and in dark. What lies on something is lighter than it.">
+    <div class="swatch"><i style="background: var(--chrome)"></i><b>chrome</b><small></small></div><div class="swatch"><i style="background: var(--sunken)"></i><b>sunken</b><small></small></div><div class="swatch"><i style="background: var(--surface)"></i><b>surface</b><small></small></div><div class="swatch"><i style="background: var(--lifted)"></i><b>lifted</b><small></small></div>
+  </SystemPart>
+  <SystemPart name="Ink" about="Three strengths. The number is the contrast on the layer where it is weakest, and 4.5 is the least.">
+    <div class="swatch"><i style="background: var(--ink)"></i><b>ink</b><small data-ink="ink"></small></div><div class="swatch"><i style="background: var(--ink-2)"></i><b>ink-2</b><small data-ink="ink-2"></small></div><div class="swatch"><i style="background: var(--ink-3)"></i><b>ink-3</b><small data-ink="ink-3"></small></div>
+  </SystemPart>
+  <SystemPart name="Lines" about="Line parts things, and line-strong goes around what floats. Line-control is for what you type in or press, and is at least 3 to 1.">
+    <div class="swatch edge" style="--edge: var(--line)"><i></i><b>line</b></div><div class="swatch edge" style="--edge: var(--line-strong)"><i></i><b>line-strong</b></div><div class="swatch edge" style="--edge: var(--line-control)"><i></i><b>line-control</b><small data-ink="line-control"></small></div>
+  </SystemPart>
+  <SystemPart name="Meaning" about="Accent is what you can do or have chosen. The others say how something stands, always with a word or a shape beside them.">
+    <div class="swatch"><i style="background: var(--accent)"></i><b>accent</b><small data-ink="accent"></small></div><div class="swatch"><i style="background: var(--ok)"></i><b>ok</b><small data-ink="ok"></small></div><div class="swatch"><i style="background: var(--warn)"></i><b>warn</b><small data-ink="warn"></small></div><div class="swatch"><i style="background: var(--bad)"></i><b>bad</b><small data-ink="bad"></small></div>
+  </SystemPart>
+  <SystemPart name="Type" about="Body is what everything starts from. One weight up is enough to stand out.">
+    <div class="types"><p><span style="font-size: var(--text-display); font-weight: var(--weight-heavy)">Review the plan before it starts</span><small>display · 28</small></p><p><span style="font-size: var(--text-heading); font-weight: var(--weight-heavy)">Review the plan before it starts</span><small>heading · 22</small></p><p><span style="font-size: var(--text-title); font-weight: var(--weight-heavy)">Review the plan before it starts</span><small>title · 17</small></p><p><span style="font-size: var(--text-large); font-weight: var(--weight-strong)">Review the plan before it starts</span><small>large · 15</small></p><p><span style="font-size: var(--text-body); font-weight: var(--weight-regular)">Review the plan before it starts</span><small>body · 13</small></p><p><span style="font-size: var(--text-small); font-weight: var(--weight-regular)">Review the plan before it starts</span><small>small · 12</small></p><p><span style="font-size: var(--text-caption); font-weight: var(--weight-regular)">Review the plan before it starts</span><small>caption · 11</small></p><p><span style="font-size: var(--text-micro); font-weight: var(--weight-strong)">Review the plan before it starts</span><small>micro · 10</small></p></div>
+  </SystemPart>
+  <SystemPart name="Space" about="Between things and inside them. Closer means it belongs together.">
+    <div class="bars"><p><small>2</small><i style="width: var(--space-2)"></i></p><p><small>4</small><i style="width: var(--space-4)"></i></p><p><small>6</small><i style="width: var(--space-6)"></i></p><p><small>8</small><i style="width: var(--space-8)"></i></p><p><small>10</small><i style="width: var(--space-10)"></i></p><p><small>12</small><i style="width: var(--space-12)"></i></p><p><small>16</small><i style="width: var(--space-16)"></i></p><p><small>20</small><i style="width: var(--space-20)"></i></p><p><small>24</small><i style="width: var(--space-24)"></i></p><p><small>32</small><i style="width: var(--space-32)"></i></p></div>
+  </SystemPart>
+  <SystemPart name="Size" about="How tall what you press is. Nothing to press is smaller than small, also when it is drawn smaller.">
+    <Button size="small">Small · 24</Button><Button>Control · 30</Button><Button size="large">Large · 36</Button>
+  </SystemPart>
+  <SystemPart name="Corners" about="Larger things have rounder corners. Something inside another is less round than it.">
+    <div class="corner"><i style="border-radius: var(--radius-small)"></i><small>small</small></div><div class="corner"><i style="border-radius: var(--radius-control)"></i><small>control</small></div><div class="corner"><i style="border-radius: var(--radius-tile)"></i><small>tile</small></div><div class="corner"><i style="border-radius: var(--radius-card)"></i><small>card</small></div><div class="corner"><i style="border-radius: var(--radius-large)"></i><small>large</small></div><div class="corner"><i style="border-radius: var(--radius-sheet)"></i><small>sheet</small></div><div class="corner"><i style="border-radius: var(--radius-round)"></i><small>round</small></div>
+  </SystemPart>
+  <SystemPart name="Elevation" about="Raised is on a panel. Floating is over the window, such as a menu or a sheet.">
+    <div class="lift" style="box-shadow: var(--raised)">Raised</div><div class="lift" style="box-shadow: var(--floating)">Floating</div>
+  </SystemPart>
+  <SystemPart name="Motion" about="Press a track. Quick answers the pointer, ease is for what appears, and the spring is for what changes place.">
+    <button class="track" data-moves="quick"><span>Quick · 140 ms</span><i></i></button><button class="track" data-moves="ease"><span>Ease · 180 ms</span><i></i></button><button class="track" data-moves="spring"><span>Spring · 360 ms</span><i></i></button>
+  </SystemPart>
+</main>
+<script>
+  for (const track of document.querySelectorAll(".track")) track.addEventListener("click", () => track.classList.toggle("there"));
+
+  // The contrast of each ink, measured in the theme you are looking at.
+  const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const probe = document.body.appendChild(document.createElement("i"));
+  const light = (name) => {
+    probe.style.color = `var(--${name})`;
+    pen.fillStyle = getComputedStyle(probe).color;
+    pen.fillRect(0, 0, 1, 1);
+    const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (one, other) => {
+    const [high, low] = [light(one), light(other)].sort((a, b) => b - a);
+    return (high + 0.05) / (low + 0.05);
+  };
+  for (const el of document.querySelectorAll("[data-ink]")) {
+    const least = Math.min(...["chrome", "sunken", "surface", "lifted"].map((layer) => contrast(el.dataset.ink, layer)));
+    el.textContent = `${(Math.floor(least * 10) / 10).toFixed(1)} to 1`;
+  }
+  probe.remove();
+</script>
+</html>

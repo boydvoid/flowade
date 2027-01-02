@@ -28,8 +28,8 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`flex h-[18px] w-[30px] shrink-0 items-center rounded-full p-[2px] transition-colors disabled:opacity-50 ${
-        on ? "justify-end bg-accent" : "justify-start bg-line-strong"
+      className={`reach relative flex h-[18px] w-[30px] shrink-0 items-center rounded-full p-[2px] transition-colors disabled:opacity-50 ${
+        on ? "justify-end bg-accent" : "justify-start bg-line-control"
       }`}
     >
       <span className="size-[14px] rounded-full bg-lifted shadow-[0_1px_2px_var(--shadow)]" />

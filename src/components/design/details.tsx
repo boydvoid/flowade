@@ -235,7 +235,7 @@ function ComponentLink({ root, name }: { root: string; name: string }) {
 }
 
 const field =
-  "h-7 w-full min-w-0 rounded-control border border-line-strong bg-surface px-2 text-[12.5px] text-ink outline-none select-text focus:border-accent";
+  "h-control w-full min-w-0 rounded-control border border-line-control bg-surface px-2 text-[12.5px] text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent";
 
 /** Saves on Return or on leaving the field. Esc, or a value that won't do, puts it back. */
 function Field({ value, parse, label }: { value: string; parse: (text: string) => boolean; label: string }) {

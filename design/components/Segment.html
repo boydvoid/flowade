@@ -1,34 +1,43 @@
-<!-- A choice in Segments. on="true" for the chosen one. -->
+<!-- A choice in Segments. on="true" for the chosen one. state: focus, to show it. -->
 <style>
   .segment {
     display: flex;
     align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 9px;
+    gap: var(--space-6);
+    height: var(--size-small);
+    padding: 0 var(--space-8);
     border-radius: max(0px, calc(var(--radius-control) - 2px));
     color: var(--ink-2);
     white-space: nowrap;
   }
-  .segment:hover {
+  .segment:hover:not(:disabled) {
     color: var(--ink);
   }
   .segment[aria-pressed="true"] {
     background: var(--lifted);
     box-shadow: var(--raised), 0 0 0 1px var(--line);
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .segment small {
     color: var(--ink-3);
-    font-size: 0.9em;
-    font-weight: 400;
+    font-size: var(--text-small);
+    font-weight: var(--weight-regular);
+  }
+  .segment.focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .segment:disabled {
+    opacity: 0.5;
   }
 </style>
 
-<button class="segment" aria-pressed="{on|false}" data-side="{side}"><slot></slot></button>
+<button class="segment {state}" aria-pressed="{on|false}" data-side="{side}" disabled="{disabled}"><slot></slot></button>
 
 <examples>
   <example name="Chosen" width="100"><Segment on="true">Light</Segment></example>
   <example name="Not chosen" width="100"><Segment>Dark</Segment></example>
+  <example name="Focused" width="100"><Segment state="focus">Dark</Segment></example>
+  <example name="Off" width="100"><Segment disabled="true">Dark</Segment></example>
 </examples>

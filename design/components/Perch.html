@@ -19,7 +19,7 @@
     height: var(--tall, 15px);
     translate: -50% 0;
     color: var(--ink);
-    font-size: var(--text-size);
+    font-size: var(--text-body);
     transition:
       width var(--spring-time) var(--spring),
       height var(--spring-time) var(--spring),
@@ -55,11 +55,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    border-radius: 11px;
-    font-size: 12px;
+    gap: var(--space-6);
+    border-radius: var(--radius-card);
+    font-size: var(--text-small);
     white-space: nowrap;
-    transition: opacity 0.14s;
+    transition: opacity var(--quick);
   }
   .perch-button::before {
     content: "";
@@ -77,12 +77,12 @@
   .perch-says {
     overflow: hidden;
     max-width: 100%;
-    padding: 0 11px;
+    padding: 0 var(--space-10);
     color: var(--ink);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
     line-height: 20px;
     text-overflow: ellipsis;
-    transition: opacity 0.14s;
+    transition: opacity var(--quick);
   }
   .perch:not([data-words]) .perch-says {
     opacity: 0;
@@ -102,23 +102,23 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.1s, visibility 0s 0.1s;
+    transition: opacity var(--quick), visibility 0s var(--quick);
   }
   .perch[data-open] > .perch-chat {
     visibility: visible;
     opacity: 1;
-    transition: opacity 0.2s 0.12s;
+    transition: opacity 0.2s var(--quick);
   }
   .perch-chat > header {
     display: flex;
     align-items: center;
     flex: none;
-    gap: 2px;
+    gap: var(--space-2);
     height: 44px;
-    padding: 4px 8px 0 8px;
+    padding: var(--space-4) var(--space-8) 0 var(--space-8);
   }
   .perch-chat > header .icon-button {
     width: 28px;
@@ -127,13 +127,13 @@
   .perch-thread {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     min-width: 0;
     height: 28px;
     margin-right: auto;
-    padding: 0 6px 0 8px;
+    padding: 0 var(--space-6) 0 var(--space-8);
     border-radius: var(--radius-control);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .perch-thread:hover {
     background: var(--fill);
@@ -154,11 +154,11 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 8px 16px 14px;
+    padding: var(--space-8) var(--space-16) var(--space-12);
     scrollbar-width: none;
   }
   .perch-list {
-    padding: 0 8px 12px;
+    padding: 0 var(--space-8) var(--space-12);
   }
   :is(.perch-list, .perch-new) .row {
     color: var(--ink);
@@ -167,17 +167,17 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 8px 8px 12px;
+    padding: var(--space-8) var(--space-8) var(--space-12);
   }
   .perch-new > strong {
     margin: 0 8px 2px;
-    font-size: 1.2em;
-    font-weight: 650;
+    font-size: var(--text-large);
+    font-weight: var(--weight-heavy);
   }
   .perch-new > p {
     margin: 0 8px 14px;
     color: var(--ink-2);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .perch[data-view="thread"] :is(.perch-list, .perch-new),
   .perch[data-view="new"] :is(.perch-talk, .perch-list),
@@ -186,7 +186,7 @@
   }
   .perch .perch-chat > footer {
     flex: none;
-    padding: 0 8px 8px;
+    padding: 0 var(--space-8) var(--space-8);
   }
   /* Where you write is the agent, in the color it has on the panel. */
   .perch .alive {

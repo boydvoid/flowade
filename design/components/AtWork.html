@@ -29,20 +29,20 @@
   .at-work[data-is="failed"] { --agent: var(--bad); }
   .at-work > figcaption {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     justify-content: space-between;
     margin-bottom: 10px;
-    padding-right: 30px;
+    padding-right: var(--space-32);
     color: var(--ink-2);
-    font-size: var(--text-size);
+    font-size: var(--text-body);
     white-space: nowrap;
   }
   .at-work > figcaption span {
     overflow: hidden;
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
-    transition: opacity 0.2s;
+    transition: opacity var(--ease-time);
   }
   .at-work > .worked-on {
     position: relative;
@@ -76,7 +76,7 @@
   .at-work .changing {
     position: absolute;
     border: 1.5px solid var(--agent);
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     /* A second line, so it shows on a design of any color. */
     box-shadow: 0 0 0 1px var(--surface);
     opacity: 0;
@@ -165,7 +165,7 @@
   /* Laying out: three blocks try places and make room for each other. */
   .at-work .block {
     border: 1.5px solid var(--over);
-    border-radius: 8px;
+    border-radius: var(--radius-tile);
     background: color-mix(in srgb, var(--over) 20%, transparent);
     scale: 0.9;
     transition: opacity 0.35s, scale 0.45s var(--spring, ease-out);
@@ -219,7 +219,7 @@
   .at-work .changing > span {
     position: absolute;
     inset: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     opacity: 0;
   }
   /* Drawing: it fills in from the left, behind a line that writes. */

@@ -8,38 +8,38 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    border-radius: 18px;
+    border-radius: var(--radius-sheet);
     background: var(--surface);
     color: var(--ink);
-    font-size: 13px;
+    font-size: var(--text-body);
   }
   .documents > header {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-4);
     flex: none;
     height: 44px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-bottom: 1px solid var(--line);
   }
   .documents > header strong {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    padding-left: 8px;
-    font-weight: 600;
+    padding-left: var(--space-8);
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .documents > header .version {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-4);
     height: 26px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: var(--text-small);
     white-space: nowrap;
   }
   .documents[data-is="list"] :is(.version, .more),
@@ -50,14 +50,14 @@
   }
   .documents > header > .select {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .documents > header > .gap-between {
     flex: 1;
   }
   .documents > header .beside {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
   }
   .documents:not([data-is="read"]) {
     border-radius: 0;
@@ -70,28 +70,28 @@
   .documents > div {
     flex: 1;
     min-height: 0;
-    padding: 26px 32px 40px;
+    padding: var(--space-24) var(--space-32) 40px;
     overflow: auto;
-    font-size: 14px;
-    line-height: 1.65;
+    font-size: var(--text-body);
+    line-height: var(--leading-loose);
   }
   .documents[data-is="list"] > div {
-    padding: 8px;
-    font-size: 13px;
-    line-height: 1.4;
+    padding: var(--space-8);
+    font-size: var(--text-body);
+    line-height: var(--leading);
   }
   .documents > div :is(h1, h2) {
     margin: 1.4em 0 0.5em;
-    font-weight: 650;
-    line-height: 1.25;
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
   }
-  .documents > div h1 { margin-top: 0; font-size: 24px; }
-  .documents > div h2 { font-size: 17px; }
+  .documents > div h1 { margin-top: 0; font-size: var(--text-heading); }
+  .documents > div h2 { font-size: var(--text-title); }
   .documents .one {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
+    gap: var(--space-10);
+    padding: var(--space-8) var(--space-10);
     border-radius: var(--radius-control);
   }
   .documents .one:hover {
@@ -104,7 +104,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

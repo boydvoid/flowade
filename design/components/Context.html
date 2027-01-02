@@ -2,8 +2,8 @@
 <style>
   .context {
     display: grid;
-    gap: 11px;
-    padding: 14px;
+    gap: var(--space-10);
+    padding: var(--space-12);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-card);
     background: var(--lifted);
@@ -16,7 +16,7 @@
   }
   .context header strong {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .context .full {
     display: flex;
@@ -32,7 +32,7 @@
   }
   .context ul {
     display: grid;
-    gap: 4px;
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     color: var(--ink-2);
@@ -41,7 +41,7 @@
   .context li {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
   }
   .context li::before {
     content: "";
@@ -52,15 +52,15 @@
   }
   .context li b {
     margin-left: auto;
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     font-variant-numeric: tabular-nums;
   }
   .context p {
     margin: 0;
-    padding-top: 11px;
+    padding-top: var(--space-10);
     border-top: 1px solid var(--line);
     color: var(--ink-2);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
 </style>
 

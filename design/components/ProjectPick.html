@@ -5,7 +5,7 @@
   .project-pick {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-2);
     position: relative;
     min-width: 0;
     margin-left: -4px;
@@ -13,13 +13,13 @@
   .pick-button {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     min-width: 0;
     height: 26px;
-    padding: 0 7px 0 4px;
+    padding: 0 var(--space-6) 0 var(--space-4);
     border-radius: var(--radius-control);
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .pick-button:not(:disabled):hover,
   .pick-button[aria-expanded="true"] {
@@ -35,7 +35,7 @@
     width: 18px;
     height: 18px;
     border-radius: min(5px, var(--radius-control));
-    font-size: 10px;
+    font-size: var(--text-micro);
   }
   .pick-button .icon-down {
     --size: 11px;
@@ -82,9 +82,9 @@
   .pick-find {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     height: 38px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     border-bottom: 1px solid var(--line);
     color: var(--ink-3);
   }
@@ -95,7 +95,7 @@
     outline: none;
   }
   .pick-options {
-    padding: 4px;
+    padding: var(--space-4);
   }
   .pick-options + .pick-options {
     border-top: 1px solid var(--line);
@@ -114,7 +114,7 @@
   }
   .pick-none {
     margin: 0;
-    padding: 9px 8px;
+    padding: var(--space-8) var(--space-8);
     color: var(--ink-2);
   }
   @media (prefers-reduced-motion: reduce) {

@@ -220,7 +220,7 @@ function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean
         onKeyDown={(event) => {
           if (!renaming && event.key === "Enter") openThread(thread.id);
         }}
-        className={`group/row relative flex h-7 shrink-0 cursor-default items-center gap-2 rounded-control px-2 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
+        className={`group/row relative flex h-7 shrink-0 cursor-default items-center gap-2 rounded-control px-2 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           current ? "text-ink" : "text-ink-2 hover:bg-fill data-[state=open]:bg-fill"
         }`}
       >
@@ -265,7 +265,7 @@ function ThreadRow({ thread, of = false, count }: { thread: Thread; of?: boolean
                   event.stopPropagation();
                   quick.run();
                 }}
-                className="hidden size-5 shrink-0 items-center justify-center rounded-xs text-ink-3 transition-colors group-hover/row:flex group-has-[[data-state=open]]/row:flex hover:bg-fill-strong hover:text-ink-2"
+                className="reach relative hidden size-5 shrink-0 items-center justify-center rounded-xs text-ink-3 transition-colors group-hover/row:flex group-has-[[data-state=open]]/row:flex hover:bg-fill-strong hover:text-ink-2"
               >
                 <quick.icon size={13} strokeWidth={2} />
               </button>
@@ -333,7 +333,7 @@ export function Finished() {
         type="button"
         aria-expanded={open}
         onClick={toggle}
-        className="flex h-7 shrink-0 items-center gap-1.5 rounded-control px-2 text-left text-[11.5px] font-semibold text-ink-3 transition-colors outline-none hover:bg-fill hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-accent/40"
+        className="flex h-7 shrink-0 items-center gap-1.5 rounded-control px-2 text-left text-[11.5px] font-semibold text-ink-3 transition-colors outline-none hover:bg-fill hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-accent"
       >
         <ChevronRight size={12} strokeWidth={2} className={`shrink-0 transition-transform duration-150 ${open ? "rotate-90" : ""}`} />
         <span className="flex-1">Finished threads</span>

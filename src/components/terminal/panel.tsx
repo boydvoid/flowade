@@ -129,7 +129,7 @@ function TabButton({ tab, active, onShow }: { tab: TerminalTab; active: boolean;
           event.stopPropagation();
           void closeShells(shells);
         }}
-        className={`flex size-5 shrink-0 items-center justify-center rounded-xs text-terminal-dim hover:text-terminal-ink ${
+        className={`reach relative flex size-5 shrink-0 items-center justify-center rounded-xs text-terminal-dim hover:text-terminal-ink ${
           active ? "" : "opacity-0 group-hover:opacity-100"
         }`}
       >

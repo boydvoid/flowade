@@ -1,0 +1,44 @@
+<!doctype html>
+<html data-theme="pure">
+<title>3. Patterns</title>
+<!-- The patterns that every part of FlowADE shares. -->
+<style>
+  body { margin: 0; background: var(--surface); }
+  .system { max-width: 1080px; margin: 0 auto; padding: 56px var(--space-32); }
+  .system > header { max-width: 620px; padding-bottom: 40px; }
+  .system > header h1 { margin: 0 0 8px; font-size: var(--text-display); font-weight: var(--weight-heavy); line-height: var(--leading-tight); letter-spacing: -0.01em; }
+  .system > header p { margin: 0; color: var(--ink-2); font-size: var(--text-large); line-height: var(--leading-loose); text-wrap: pretty; }
+  .system :is(.swatch, .types, .bars, .corner, td) > small, .system .types small, .system .bars small { color: var(--ink-3); font-size: var(--text-small); }
+  .form-at, .sheet-at { width: 420px; }
+  .full { width: 100%; }
+  .rule, .list-at, .menu-at { width: 248px; }
+</style>
+
+<main class="system">
+  <header><h1>Patterns</h1><p>Primitives put together for something people do: fill in, filter, find the way, decide. Each part of FlowADE then has its own patterns, in the folders beside these.</p></header>
+  <SystemPart name="Form" about="The name over the control. What went wrong is said where it went wrong, with how to put it right.">
+    <div class="form-at"><Form name="New token"><Labeled name="Name" error="Use letters, numbers and dashes, such as brand-color."><Input state="bad" invalid="true" value="brand color!" label="Name" /></Labeled><Labeled name="Used for"><TextArea value="The main button" label="Used for" /></Labeled><Button slot="actions">Cancel</Button><Button slot="actions" kind="primary">Add token</Button></Form></div>
+  </SystemPart>
+  <SystemPart name="Settings" about="What it is at the left, its control at the right. It counts at once, so there is no Save.">
+    <div class="full"><Setting name="Local MCP server" detail="Lets agents outside FlowADE read and change your notes."><Switch on="true" label="Local MCP server" /></Setting></div>
+  </SystemPart>
+  <SystemPart name="Filtering" about="A filter reads as a sentence. Tags of one type are either-or, and different filters all have to hold.">
+    <div class="rule"><TagRule type="Priority" tags="Urgent or High" /></div><div class="rule"><TagRule type="Status" how="is not" tags="Done" /></div><Button kind="quiet" size="small"><Icon name="plus" />Filter</Button>
+  </SystemPart>
+  <SystemPart name="List" about="A mark, a name and how long ago. Only what needs you is bold.">
+    <div class="list-at"><Row state="strong" time="2m"><Status slot="mark" is="needs-you" />Rename release script</Row><Row time="4m"><Status slot="mark" is="working" />Network pairing</Row><Row time="3h"><Status slot="mark" is="done" />Thread picker</Row></div>
+  </SystemPart>
+  <SystemPart name="Navigation" about="Across the top is where you are in a project. At the side is which list you see.">
+    <div style="display: flex"><ModeTab at="thread" name="Thread" icon="chat" on="true" key="⌘1" /><ModeTab at="design" name="Design" icon="design" new="true" key="⌘2" /><ModeTab at="code" name="Code" icon="code" key="⌘3" /></div><div class="list-at"><SideTabs at="design" /></div>
+  </SystemPart>
+  <SystemPart name="Dialog" about="Only to ask before something that can’t be undone, or for what is needed to go on. Escape cancels, and the focus goes back to where it was.">
+    <div class="sheet-at"><Sheet title="Delete “Rename release script”?"><p>The thread and its transcript are removed from this Mac. The files it changed stay as they are.</p><Button slot="actions">Cancel</Button><Button slot="actions" kind="danger">Delete</Button></Sheet></div>
+  </SystemPart>
+  <SystemPart name="Menu" about="What can be done with one thing. What deletes is last, after a line.">
+    <div class="menu-at"><Menu><MenuItem icon="pencil">Rename</MenuItem><MenuItem icon="columns" hint="⌘ click" state="active">Open in split</MenuItem><hr /><MenuItem icon="trash" kind="danger">Delete note</MenuItem></Menu></div>
+  </SystemPart>
+  <SystemPart name="Messages" about="A toast for what just happened, with a way back. A banner for what has to be fixed first, and it stays.">
+    <div><Toast action="Undo">Deleted “Sync pricing”</Toast></div><div class="full"><Banner tone="bad" title="Claude Code signed out during this turn" detail="Nothing is lost. Sign in again and the thread picks up from the last message."><Button kind="primary">Sign in</Button></Banner></div>
+  </SystemPart>
+</main>
+</html>

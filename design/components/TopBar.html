@@ -10,16 +10,16 @@
     --fill: var(--bar-fill);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: none;
     height: 46px;
-    padding: 0 12px 0 18px;
+    padding: 0 var(--space-12) 0 var(--space-16);
     background: var(--bar);
     color: var(--ink);
   }
   .bar .lights {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     margin-right: 14px;
   }
   .bar .lights i {
@@ -30,11 +30,11 @@
   .bar button {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     height: 28px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     border-radius: var(--radius-control);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     white-space: nowrap;
   }
   .bar button:hover,
@@ -42,8 +42,8 @@
     background: var(--fill);
   }
   .bar .switch {
-    padding: 0 8px 0 5px;
-    font-weight: 650;
+    padding: 0 var(--space-8) 0 var(--space-4);
+    font-weight: var(--weight-heavy);
   }
   .bar .switch .tile {
     width: 20px;
@@ -51,19 +51,19 @@
     border-radius: min(5px, var(--radius-control));
     background: var(--accent);
     color: var(--on-accent);
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .bar .switch b {
     display: grid;
     place-items: center;
     min-width: 16px;
     height: 16px;
-    padding: 0 4px;
-    border-radius: 8px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-tile);
     background: var(--bar-warn);
     color: var(--bar);
-    font-size: 10.5px;
-    font-weight: 650;
+    font-size: var(--text-micro);
+    font-weight: var(--weight-heavy);
   }
   .bar .switch b:empty {
     display: none;
@@ -74,11 +74,11 @@
   }
   .bar .views {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
   }
   .bar nav {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     margin-left: 4px;
   }
   .bar .place {
@@ -89,7 +89,7 @@
     color: var(--ink);
   }
   .bar .place b {
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .bar .threads {
     --accent: var(--bar-ink);
@@ -99,13 +99,13 @@
   }
   .bar .threads b {
     display: none;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .bar .find {
     width: 230px;
     background: var(--fill);
     color: color-mix(in srgb, var(--ink) 88%, var(--fill));
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
   .bar .find kbd {
     margin-left: auto;
@@ -120,7 +120,7 @@
   .bar .start {
     background: var(--accent);
     color: var(--on-accent);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .bar .start:hover {
     background: color-mix(in srgb, var(--accent) 88%, var(--on-accent));
@@ -148,17 +148,17 @@
   }
   @media (max-width: 980px) {
     .bar {
-      gap: 3px;
+      gap: var(--space-2);
     }
     .bar .lights {
       margin-right: 4px;
     }
     .bar .switch {
-      gap: 4px;
+      gap: var(--space-4);
       font-size: 0;
     }
     .bar .threads {
-      padding: 0 7px;
+      padding: 0 var(--space-6);
     }
     /* Also in Settings. */
     .bar .square[data-does="themes"] {
@@ -166,12 +166,12 @@
     }
     .bar .place {
       gap: 0;
-      padding: 0 7px;
+      padding: 0 var(--space-6);
       font-size: 0;
     }
     .bar .place b {
       margin-left: 6px;
-      font-size: 12px;
+      font-size: var(--text-small);
     }
     .bar nav {
       margin-left: 0;

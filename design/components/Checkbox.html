@@ -1,6 +1,7 @@
-<!-- One of several to include. on: true, or mixed when only some of what is under it are. -->
+<!-- One of several to include. on: true, or mixed when only some of what is under it are. state: focus, to show it. -->
 <style>
   .checkbox {
+    position: relative;
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -28,12 +29,27 @@
     height: 2px;
     background: currentColor;
   }
+  /* It is pressed a little outside what is drawn: 24 by 24 at least. */
+  .checkbox::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-small)) / 2));
+  }
+  .checkbox.focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .checkbox:disabled {
+    opacity: 0.5;
+  }
 </style>
 
-<button class="checkbox" role="checkbox" aria-checked="{on|false}" aria-label="{label}"><Icon name="check" /></button>
+<button class="checkbox {state}" role="checkbox" aria-checked="{on|false}" aria-label="{label}" disabled="{disabled}"><Icon name="check" /></button>
 
 <examples>
   <example name="Off" width="60"><Checkbox label="Include README.md" /></example>
   <example name="On" width="60"><Checkbox on="true" label="Include README.md" /></example>
   <example name="Some" width="60"><Checkbox on="mixed" label="Include all" /></example>
+  <example name="Focused" width="60"><Checkbox on="true" state="focus" label="Include README.md" /></example>
+  <example name="Can't be changed" width="110"><Checkbox on="true" disabled="true" label="Include README.md" /></example>
 </examples>

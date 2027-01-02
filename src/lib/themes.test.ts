@@ -30,6 +30,26 @@ test("every theme gives the same tokens, so nothing is left over from another", 
   for (const { id } of own) expect(tokens(id), id).toEqual(tokens("pure"));
 });
 
+// The app is colored as it was designed. Change a color there, and then here.
+test("every color is the one in design/styles.css", () => {
+  const colorsIn = (css: string, root: string) => {
+    const found = new Map<string, string>();
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, dark, theme = root, body] of plain.matchAll(/(@media \(prefers-color-scheme: dark\) \{\s*)?(?::root|:where\(:root, \[data-theme="classic"\]\)|\[data-theme="(\w+)"\])\s*\{([^}]*)\}/g))
+      for (const [, name, value] of body!.matchAll(/(--[\w-]+):\s*([^;]*#[^;]+);/g)) {
+        const sides = value!.match(/^light-dark\((\S+), (\S+)\)$/)?.slice(1) ?? [value!, value!];
+        const key = `${theme} ${name!.replace("--terminal", "--term")}`;
+        if (!dark) found.set(`${key} light`, sides[0]!);
+        found.set(`${key} dark`, sides[1]!);
+      }
+    return found;
+  };
+  const designed = colorsIn(readFileSync(new URL("../../design/styles.css", import.meta.url).pathname, "utf8"), "classic");
+  const app = colorsIn(read("app.css") + themes, "classic");
+  expect(designed.size).toBeGreaterThan(500);
+  expect([...app].filter(([key, color]) => designed.has(key) && designed.get(key) !== color).map(([key, color]) => `${key}: ${color}, designed ${designed.get(key)}`)).toEqual([]);
+});
+
 test("no other styles go by the theme", () => {
   for (const file of readdirSync(styles).filter((one) => one !== "themes.css")) expect(read(file).replaceAll('[data-theme="classic"]', ""), file).not.toContain("data-theme");
 });

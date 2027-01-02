@@ -5,32 +5,33 @@
   .tag {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: none;
     max-width: 100%;
     height: 22px;
-    padding: 0 9px 0 8px;
-    border-radius: 11px;
+    padding: 0 var(--space-8) 0 var(--space-8);
+    border-radius: var(--radius-card);
     background: color-mix(in srgb, var(--tag) 15%, transparent);
     color: light-dark(color-mix(in srgb, var(--tag) 62%, var(--ink)), color-mix(in srgb, var(--tag) 42%, var(--ink)));
-    font-size: 12px;
-    font-weight: 550;
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
     white-space: nowrap;
   }
   .tag.quiet {
-    gap: 5px;
+    gap: var(--space-4);
     height: 16px;
     padding: 0;
     background: none;
     color: var(--ink-2);
-    font-size: 11.5px;
-    font-weight: 400;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-regular);
   }
   .tag > .tag-name {
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .tag > .tag-off {
+    position: relative;
     display: none;
     place-items: center;
     width: 14px;
@@ -41,6 +42,12 @@
   .tag[data-remove="true"] > .tag-off {
     display: grid;
   }
+  /* It is pressed a little outside what is drawn: 24 by 24 at least. */
+  .tag > .tag-off::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-small)) / 2));
+  }
   .tag > .tag-off:hover {
     background: color-mix(in srgb, var(--tag) 30%, transparent);
   }
@@ -49,7 +56,7 @@
   }
 </style>
 
-<span class="tag {kind}" data-type="{type|Label}" data-tag="{name}" data-remove="{remove}" title="{type|Label}: {name}" style="--tag: var(--tag-{color|granite})"><TagMark><slot name="mark"></slot></TagMark><span class="tag-name">{name}</span><button class="tag-off" title="Take it off"><Icon name="close" /></button></span>
+<span class="tag {kind}" data-type="{type|Label}" data-tag="{name}" data-remove="{remove}" title="{type|Label}: {name}" style="--tag: var(--tag-{color|granite})"><TagMark><slot name="mark"></slot></TagMark><span class="tag-name">{name}</span><button class="tag-off" title="Take it off" aria-label="Take off {name}"><Icon name="close" /></button></span>
 
 <examples>
   <example name="A priority" width="120"><Tag type="Priority" name="Urgent" color="alpenglow" /></example>
