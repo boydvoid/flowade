@@ -85,7 +85,7 @@ function Pages({ pages, gone, nameOf, draw }: { pages: string[]; gone: boolean; 
       <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3.5 py-2.5 text-ink-2">
         <span className="mr-1">{pages.length ? `${gone ? "Was on" : "On"} ${pages.length === 1 ? "1 page" : `${pages.length} pages`}` : "Not on any page"}</span>
         {shown.map(({ page, name, group }) => (
-          <button key={page} type="button" aria-pressed={page === open} title={`${name} in ${group}`} onClick={() => setOpen(page === open ? null : page)} className={`h-6 max-w-[220px] truncate rounded-control border px-2 text-[12px] ${page === open ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-lifted text-ink hover:bg-fill"}`}>
+          <button key={page} type="button" aria-pressed={page === open} title={`${name} in ${group}`} onClick={() => setOpen(page === open ? null : page)} className={`h-6 max-w-[220px] truncate rounded-control border px-2 text-[12px] ${page === open ? "border-accent bg-accent text-on-accent" : "border-line-control bg-lifted text-ink hover:bg-fill"}`}>
             {name}
           </button>
         ))}

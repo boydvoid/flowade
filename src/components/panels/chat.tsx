@@ -178,7 +178,7 @@ const Chip = forwardRef<HTMLSpanElement, { described: Described; action: React.R
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
       transition={spring}
-      className="flex h-6 max-w-[240px] min-w-0 items-center gap-1.5 rounded-control bg-accent-soft px-2 text-[12px] text-accent"
+      className="flex h-6 max-w-[240px] min-w-0 items-center gap-1.5 rounded-control bg-accent-soft px-2 text-[12px] text-accent-ink"
     >
       <Icon size={12} strokeWidth={1.75} className="shrink-0" />
       <span className="min-w-0 truncate font-medium">{described.label}</span>

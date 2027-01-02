@@ -92,7 +92,7 @@ function AgentBar({ id, agent }: { id: string; agent: NonNullable<PageState["age
       <span className="min-w-0 flex-1 truncate" title={thread?.title}>
         {agent.held ? `You took over. ${agent.name} can't use the browser until you hand it back.` : `${agent.name} is using this page`}
       </span>
-      <Button className="!h-6" onClick={() => hold(!agent.held)}>
+      <Button size="small" onClick={() => hold(!agent.held)}>
         {agent.held ? "Hand back" : "Take over"}
       </Button>
     </div>
@@ -127,7 +127,7 @@ function Address({
   const [typed, setTyped] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
   return (
-    <div className="relative mx-1 flex h-[28px] min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-control border border-line bg-sunken px-2.5 focus-within:border-line-strong">
+    <div className="relative mx-1 flex h-control min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-control border border-line-control bg-sunken px-2.5 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
       {favicon && favicon !== broken ? (
         <img src={favicon} alt="" onError={() => setBroken(favicon)} className="size-3.5 shrink-0" />
       ) : (
@@ -223,7 +223,7 @@ function Find({ id, again, onClose }: { id: string; again: number; onClose: () =
           if (event.key === "Enter" && text) find(text, true, !event.shiftKey);
           else if (event.key === "Escape") close();
         }}
-        className="h-7 w-[220px] rounded-control border border-line bg-sunken px-2.5 text-[12.5px] text-ink outline-none select-text placeholder:text-ink-3 focus:border-line-strong"
+        className="h-control w-[220px] rounded-control border border-line-control bg-sunken px-2.5 text-[12.5px] text-ink outline-none select-text placeholder:text-ink-3 focus:border-accent focus:ring-1 focus:ring-accent"
       />
       <span className="min-w-[52px] px-1 text-[12px] text-ink-3 tabular-nums">{text && found ? `${found.at} of ${found.of}` : ""}</span>
       <Tool title="Previous (⇧↵)" icon={ChevronUp} disabled={!text} onClick={() => find(text, true, false)} />

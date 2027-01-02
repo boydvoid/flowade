@@ -1,22 +1,39 @@
-<!-- A quiet button that is only an icon. Its title says what it does. -->
+<!-- A quiet button that is only an icon. Its title says what it does, to the pointer and to a screen reader. state: hover or focus, to show it. -->
 <style>
   .icon-button {
+    position: relative;
     display: grid;
     place-items: center;
     flex: none;
-    width: 24px;
-    height: 24px;
+    width: var(--size-small);
+    height: var(--size-small);
     border-radius: var(--radius-small);
     color: var(--ink-3);
   }
-  .icon-button:hover {
+  /* Where it is drawn smaller, it is still pressed 24 by 24. */
+  .icon-button::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-small)) / 2));
+  }
+  .icon-button:is(:hover, .hover):not(:disabled) {
     background: var(--fill);
     color: var(--ink-2);
   }
+  .icon-button.focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .icon-button:disabled {
+    opacity: 0.5;
+  }
 </style>
 
-<button class="icon-button {class}" title="{title}" data-does="{does}"><Icon name="{icon}" /></button>
+<button class="icon-button {class} {state}" title="{title}" aria-label="{title}" disabled="{disabled}" data-does="{does}"><Icon name="{icon}" /></button>
 
 <examples>
   <example name="Default"><IconButton icon="plus" title="New thread" /></example>
+  <example name="Under the pointer" width="80"><IconButton icon="plus" title="New thread" state="hover" /></example>
+  <example name="Focused" width="80"><IconButton icon="plus" title="New thread" state="focus" /></example>
+  <example name="Off" width="80"><IconButton icon="plus" title="New thread" disabled="true" /></example>
 </examples>

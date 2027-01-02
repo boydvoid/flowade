@@ -31,7 +31,7 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    padding: 4px;
+    padding: var(--space-4);
     border-right: 1px solid var(--line);
   }
   .tag-type {
@@ -39,8 +39,8 @@
     align-items: center;
     flex: none;
     height: 28px;
-    padding: 0 8px;
-    border-radius: 6px;
+    padding: 0 var(--space-8);
+    border-radius: var(--radius-control);
     color: var(--ink-2);
   }
   .tag-type:hover {
@@ -49,7 +49,7 @@
   .tag-type[aria-current="true"] {
     background: var(--fill-strong);
     color: var(--ink);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
   }
   /* Something of it is chosen. */
   .tag-type[data-has]::after {
@@ -61,17 +61,17 @@
     background: var(--accent);
   }
   .tag-menu-tags {
-    padding: 4px;
+    padding: var(--space-4);
     overflow: hidden auto;
     scrollbar-width: none;
   }
   .tag-menu-tags > section > h3 {
     display: none;
     margin: 0;
-    padding: 7px 8px 3px;
+    padding: var(--space-6) var(--space-8) var(--space-2);
     color: var(--ink-3);
-    font-size: 11.5px;
-    font-weight: 500;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
   }
   .tag-menu[data-typed] .tag-menu-in {
     grid-template-columns: minmax(0, 1fr);

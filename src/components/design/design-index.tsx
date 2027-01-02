@@ -285,7 +285,7 @@ export function NewDesignSheet({ projectId, folder, onClose }: { projectId: stri
               autoFocus
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="h-8 rounded-control border border-line-strong bg-surface px-3 text-ink outline-none select-text focus:border-accent"
+              className="h-control rounded-control border border-line-control bg-surface px-3 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent"
             />
           </label>
           {project && roots.length === 0 && <p className="m-0 leading-[1.5] text-ink-3">This project has no folder yet. Add one in Projects first.</p>}

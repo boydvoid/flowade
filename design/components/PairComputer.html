@@ -1,13 +1,13 @@
 <!-- Letting a device or another computer open this one. step: scan or match. What it may do is chosen here, on the computer that is opened. On the other side it is PhonePair on an iPad or iPhone, and AddComputer on a computer. -->
 <style>
-  .pair-computer { display: grid; grid-template-columns: 214px minmax(0, 1fr); align-items: start; gap: 26px; }
+  .pair-computer { display: grid; grid-template-columns: 214px minmax(0, 1fr); align-items: start; gap: var(--space-24); }
   .pair-computer > * { min-width: 0; }
   .pair-computer[data-step="scan"] .same-code, .pair-computer[data-step="match"] :is(.fake-qr, .button) { display: none; }
   .sheet:has(.pair-computer[data-step="scan"]) > footer > .primary { display: none; }
   .pair-computer .fake-qr { width: 214px; box-shadow: 0 0 0 1px var(--line); }
   .pair-computer > div:first-child > .button { width: 100%; margin-top: 10px; }
-  .pair-computer .choices-of { display: grid; gap: 4px; }
-  .pair-computer .choices-of > strong { margin-bottom: 4px; color: var(--ink); font-weight: 600; }
+  .pair-computer .choices-of { display: grid; gap: var(--space-4); }
+  .pair-computer .choices-of > strong { margin-bottom: 4px; color: var(--ink); font-weight: var(--weight-strong); }
   .pair-computer .choice { width: 100%; color: var(--ink); }
 </style>
 

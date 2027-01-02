@@ -1,23 +1,24 @@
-<!-- Any value between two ends. at is in percent. -->
+<!-- Any value between two ends. at is in percent. The arrow keys move it. state: focus, to show it. -->
 <style>
   .slider {
     display: block;
     position: relative;
     flex: 1;
     min-width: 60px;
-    height: 16px;
+    height: var(--size-small);
+    margin-block: -4px;
   }
   .slider::before {
     content: "";
     position: absolute;
-    inset: 6px 0;
+    inset: 10px 0;
     border-radius: min(2px, var(--radius-small));
-    background: linear-gradient(90deg, var(--accent) var(--at), var(--line-strong) var(--at));
+    background: linear-gradient(90deg, var(--accent) var(--at), var(--line-control) var(--at));
   }
   .slider::after {
     content: "";
     position: absolute;
-    top: 1px;
+    top: 5px;
     left: var(--at);
     width: 14px;
     height: 14px;
@@ -26,10 +27,23 @@
     border-radius: min(7px, calc(var(--radius-control) * 4));
     background: var(--lifted);
   }
+  .slider:focus-visible,
+  .slider.focus {
+    outline: none;
+  }
+  .slider:is(:focus-visible, .focus)::after {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .slider[aria-disabled="true"] {
+    opacity: 0.5;
+  }
 </style>
 
-<span class="slider" role="slider" tabindex="0" aria-label="{label}" aria-valuenow="{at|50}" style="--at: {at|50}%"></span>
+<span class="slider {state}" role="slider" tabindex="0" aria-label="{label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{at|50}" aria-disabled="{disabled}" style="--at: {at|50}%"></span>
 
 <examples>
   <example name="Default" width="240"><Slider at="60" label="Corners" /></example>
+  <example name="Focused" width="240"><Slider at="60" state="focus" label="Corners" /></example>
+  <example name="Off" width="240"><Slider at="60" disabled="true" label="Corners" /></example>
 </examples>

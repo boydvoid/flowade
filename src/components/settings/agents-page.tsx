@@ -56,7 +56,7 @@ export function AgentsPage() {
                         type="button"
                         aria-current={p === agent || undefined}
                         onClick={() => setAt(p.id)}
-                        className="flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-left text-ink outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-accent/40 aria-[current]:bg-fill-strong aria-[current]:font-semibold"
+                        className="flex h-[34px] items-center gap-2.5 rounded-control px-2.5 text-left text-ink outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-accent aria-[current]:bg-fill-strong aria-[current]:font-semibold"
                       >
                         <span className="flex [&_.face]:!text-ink">
                           <Face is="done" character={characterOf(p.id, picked)} />
@@ -141,7 +141,7 @@ function Choice({ name, on, character, onPick }: { name: string; on: boolean; ch
       aria-label={name}
       aria-pressed={on}
       onClick={() => onPick(character)}
-      className={`grid h-[58px] place-items-center rounded-card outline-none focus-visible:ring-2 focus-visible:ring-accent/40 [&_.face-eyes]:!animate-none [&_.face]:!text-ink ${on ? "bg-lifted shadow-[0_0_0_2px_var(--accent)]" : "bg-fill hover:bg-fill-strong"}`}
+      className={`grid h-[58px] place-items-center rounded-card outline-none focus-visible:ring-2 focus-visible:ring-accent [&_.face-eyes]:!animate-none [&_.face]:!text-ink ${on ? "bg-lifted shadow-[0_0_0_2px_var(--accent)]" : "bg-fill hover:bg-fill-strong"}`}
     >
       <Face is="running" character={character} size={34} />
     </button>

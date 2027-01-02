@@ -7,20 +7,20 @@
     display: grid;
     gap: 1px;
     width: 224px;
-    padding: 4px;
+    padding: var(--space-4);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-card);
     background: var(--lifted);
     box-shadow: var(--floating);
     color: var(--ink);
-    font: var(--text-size)/1.35 var(--font);
+    font: var(--text-body)/var(--leading) var(--font);
   }
   .starter button {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--space-8);
     min-height: 30px;
-    padding: 4px 6px 4px 9px;
+    padding: var(--space-4) var(--space-6) var(--space-4) var(--space-8);
     border-radius: var(--radius-control);
     text-align: left;
   }
@@ -33,12 +33,12 @@
     min-width: 0;
   }
   .starter button b {
-    font-weight: 550;
+    font-weight: var(--weight-medium);
   }
   .starter small {
     overflow: hidden;
     color: var(--ink-2);
-    font-size: 0.9em;
+    font-size: var(--text-small);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -50,7 +50,7 @@
     border-radius: var(--radius-small);
     background: var(--fill);
     color: var(--ink-2);
-    font: 0.86em var(--mono);
+    font: var(--text-caption) var(--mono);
   }
   .starter button:hover,
   .starter button.hover {

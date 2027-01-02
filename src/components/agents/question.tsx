@@ -143,7 +143,7 @@ export function QuestionCard({ questions, onAnswer, bare = false }: Props) {
                   type(null);
                 }
               }}
-              className="h-7 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-2.5 text-ink outline-none select-text focus:border-ink-3"
+              className="h-control min-w-0 flex-1 rounded-control border border-line-control bg-surface px-2.5 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent"
             />
           </div>
         ) : (
@@ -204,7 +204,7 @@ function Key({ picked, children }: { picked: boolean; children: ReactNode }) {
   return (
     <span
       className={`mt-px flex size-5 shrink-0 items-center justify-center rounded-xs border text-[11.5px] ${
-        picked ? "border-accent bg-accent text-on-accent" : "border-line-strong text-ink-3"
+        picked ? "border-accent bg-accent text-on-accent" : "border-line-control text-ink-3"
       }`}
     >
       {picked ? <Check size={12} strokeWidth={2.5} /> : children}

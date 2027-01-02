@@ -18,15 +18,19 @@
   --sunken: light-dark(#ececee, #151518);
   --ink: light-dark(#1b1b1f, #ededf0);
   --ink-2: light-dark(#565660, #a2a2ad);
-  --ink-3: light-dark(#8a8a94, #797984);
+  --ink-3: light-dark(#63636b, #8e8e98);
   --line: light-dark(#1b1b1f1c, #ededf01a);
   --line-strong: light-dark(#c9c9cf, #404048);
+  /* The edge of what you type in or press, 3 to 1 on every layer. The other lines are quieter. */
+  --line-control: light-dark(#808082, #727275);
   /* See-through, so they show on every layer. */
   --fill: light-dark(#1b1b1f0d, #ededf00e);
   --fill-strong: light-dark(#1b1b1f1c, #ededf01b);
-  --accent: light-dark(#6550e0, #8e7ef5);
-  --ok: light-dark(#2b9a5d, #49be7b);
-  --warn: light-dark(#c17c0e, #dfa23b);
+  --accent: light-dark(#614dd7, #8f7ff5);
+  /* The accent as text. In dark a little toward the ink, so it can be read on accent-soft. */
+  --accent-ink: light-dark(#614dd7, #ada2f3);
+  --ok: light-dark(#207245, #49be7b);
+  --warn: light-dark(#8b590a, #dfa23b);
   --warn-soft: light-dark(#fbf0da, #33270f);
   --shadow: light-dark(#1b1b1f1a, #00000059);
   --shadow-soft: light-dark(#1b1b1f0d, #00000033);
@@ -47,17 +51,58 @@
   --tag-glacier: #3b78b5;
   --tag-heather: #7759b2;
 
+
+  /* ── Type. Body is what everything starts from. A phone and a written page give these other
+     values (Device and Page), so a component in them follows. ── */
+  --text-micro: 10px;
+  --text-caption: 11px;
+  --text-small: 12px;
+  --text-body: 13px;
+  --text-large: 15px;
+  --text-title: 17px;
+  --text-heading: 22px;
+  --text-display: 28px;
+  --weight-regular: 400;
+  --weight-medium: 550;
+  --weight-strong: 600;
+  --weight-heavy: 650;
+  --leading-tight: 1.25;
+  --leading: 1.45;
+  --leading-loose: 1.55;
+
+  /* ── Space, inside things and between them. The number is the pixels. ── */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* ── Size. How tall what you press is. Nothing to press is smaller than small. ── */
+  --size-small: 24px;
+  --size-control: 30px;
+  --size-large: 36px;
+
+  /* ── Corners. ── */
   --radius-small: 4px;
   --radius-control: 6px;
   --radius-tile: 8px;
   --radius-card: 10px;
+  --radius-panel: 10px;
+  --radius-large: 14px;
+  --radius-sheet: 20px;
+  --radius-round: 999px;
 
+  /* ── Elevation: on a panel, and over the window. ── */
   --raised: 0 1px 2px var(--shadow-soft);
   --floating: 0 8px 24px var(--shadow), 0 1px 2px var(--shadow-soft);
 
   /* For the new FlowADE (new-flowade/). The bar is the top of the window, and the band
      holds the threads as lanes, over the window when it is open. */
-  --accent-ink: var(--accent);
   --scrim: light-dark(#1b1b1f40, #00000080);
   /* The terminal is dark in both. */
   --term: light-dark(#17171b, #0e0e11);
@@ -70,11 +115,10 @@
   --term-red: #f0776e;
   --term-blue: #7dacf8;
   --mono: Menlo, "SF Mono", Consolas, monospace;
-  --text-size: 13px;
   --on-accent: light-dark(#ffffff, #14121f);
   --accent-soft: light-dark(#6550e01f, #8e7ef53d);
   --ok-soft: light-dark(#e4f4eb, #16301f);
-  --bad: light-dark(#c23a32, #ec6a61);
+  --bad: light-dark(#b6372f, #ec6a61);
   --bad-soft: light-dark(#fbe8e6, #391a18);
   --bar: var(--chrome);
   --bar-ink: var(--ink);
@@ -94,28 +138,28 @@
   --hue-4: #2f86c9;
   --hue-5: #74b2e0;
   --hue-6: #8f8f9b;
-  --radius-panel: 10px;
   --lane-height: 27px;
   --run-height: 8px;
   --run-radius: 4px;
   --fork-width: 3px;
   --panel-gap: 8px;
-  --focus-ring: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  --focus-offset: 0px;
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
 
   /* Motion, as in src/lib/motion.ts: the spring for what changes size or place, over
-     --spring-time, and the ease for what appears or fades. */
+     --spring-time, the ease for what appears or fades, and quick for what answers the pointer. */
   --spring: linear(0, 0.076, 0.231, 0.397, 0.545, 0.667, 0.761, 0.832, 0.883, 0.92, 0.946, 0.964, 0.976, 0.984, 0.989, 0.993, 0.996, 0.997, 1);
   --spring-time: 360ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-time: 180ms;
+  --quick: 140ms;
 }
 
 /* What every page starts from. */
 body {
   background: var(--chrome);
   color: var(--ink);
-  font: var(--text-size)/1.45 var(--font);
+  font: var(--text-body)/var(--leading) var(--font);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
@@ -156,16 +200,18 @@ input {
   --ink-3: light-dark(#605b78, #938cb2);
   --line: light-dark(#1b173021, #efecfb1a);
   --line-strong: light-dark(#c2bdd1, #433d66);
+  --line-control: light-dark(#7a7788, #757286);
   --fill: light-dark(#1b17300d, #efecfb0e);
   --fill-strong: light-dark(#1b17301c, #efecfb1b);
   --accent: light-dark(#5b45d6, #a897ff);
+  --accent-ink: light-dark(#5b45d6, #b8abfe);
   --on-accent: light-dark(#ffffff, #17122e);
   --accent-soft: light-dark(#5b45d61f, #a897ff3d);
-  --ok: light-dark(#1f724a, #62d39a);
+  --ok: light-dark(#1d6b46, #62d39a);
   --ok-soft: light-dark(#e2f4ea, #15332a);
-  --warn: light-dark(#905606, #ffb84d);
+  --warn: light-dark(#895206, #ffb84d);
   --warn-soft: light-dark(#fdf3dd, #36290f);
-  --bad: light-dark(#b8352e, #ff8278);
+  --bad: light-dark(#ad322b, #ff8278);
   --bad-soft: light-dark(#fbe8e6, #3d1d24);
   --bar: light-dark(#1f1840, #0d0a1b);
   --bar-ink: #f3f0ff;
@@ -207,16 +253,18 @@ input {
   --ink-3: light-dark(#596168, #8796ac);
   --line: light-dark(#10141823, #eef3fa1a);
   --line-strong: light-dark(#b9bfc5, #3a4b69);
+  --line-control: light-dark(#787b7e, #6d7684);
   --fill: light-dark(#1014180c, #eef3fa0e);
   --fill-strong: light-dark(#1014181b, #eef3fa1b);
   --accent: light-dark(#0a4fae, #6cb0ff);
+  --accent-ink: light-dark(#0a4fae, #87befe);
   --on-accent: light-dark(#ffffff, #06162b);
   --accent-soft: light-dark(#0a4fae1f, #6cb0ff3d);
-  --ok: light-dark(#00713a, #4fcb85);
+  --ok: light-dark(#007039, #4fcb85);
   --ok-soft: light-dark(#dff3e7, #103326);
-  --warn: light-dark(#945801, #ffc53d);
+  --warn: light-dark(#8b5301, #ffc53d);
   --warn-soft: light-dark(#fff2cf, #38300f);
-  --bad: light-dark(#c01f2b, #ff7a80);
+  --bad: light-dark(#bc1e2a, #ff7a80);
   --bad-soft: light-dark(#fde7e8, #431f2a);
   --bar: #000000;
   --bar-ink: #ffffff;
@@ -258,9 +306,11 @@ input {
   --ink-3: light-dark(#4a4e4c, #979c98);
   --line: light-dark(#1c1e1d24, #eff1ee1b);
   --line-strong: light-dark(#a3a7a3, #4a4f4d);
+  --line-control: light-dark(#676967, #797c7a);
   --fill: light-dark(#1c1e1d0e, #eff1ee0e);
   --fill-strong: light-dark(#1c1e1d1f, #eff1ee1c);
   --accent: light-dark(#1a3bb0, #ffc531);
+  --accent-ink: light-dark(#1a3bb0, #ffc531);
   --on-accent: light-dark(#ffffff, #201800);
   --accent-soft: light-dark(#1a3bb01f, #ffc5313d);
   --ok: light-dark(#1a5836, #63d08f);
@@ -305,12 +355,14 @@ input {
   --sunken: light-dark(#e3ecdf, #06180e);
   --ink: light-dark(#17251a, #b5f5c5);
   --ink-2: light-dark(#47594b, #79bd8b);
-  --ink-3: light-dark(#556759, #69a87a);
+  --ink-3: light-dark(#546658, #69a87a);
   --line: light-dark(#17251a3a, #b5f5c528);
   --line-strong: light-dark(#8aa58b, #2c5c3e);
+  --line-control: light-dark(#767e77, #577b61);
   --fill: light-dark(#17251a0d, #b5f5c50e);
   --fill-strong: light-dark(#17251a1d, #b5f5c51c);
   --accent: light-dark(#17653a, #7bf09b);
+  --accent-ink: light-dark(#17653a, #7bf09b);
   --on-accent: light-dark(#ffffff, #04140a);
   --accent-soft: light-dark(#17653a1f, #7bf09b3d);
   --ok: light-dark(#17653a, #7bf09b);
@@ -358,16 +410,18 @@ input {
   --ink-3: light-dark(#3f5e8f, #adc8eb);
   --line: light-dark(#123a783d, #f0f6ff2d);
   --line-strong: light-dark(#7f9fc7, #6d97cf);
+  --line-control: light-dark(#5e7aa4, #8ba5c9);
   --fill: light-dark(#123a780f, #f0f6ff14);
   --fill-strong: light-dark(#123a7821, #f0f6ff26);
   --accent: light-dark(#164fa8, #f0f6ff);
+  --accent-ink: light-dark(#164fa8, #f0f6ff);
   --on-accent: light-dark(#ffffff, #0f3a78);
-  --accent-soft: light-dark(#164fa81f, #f0f6ff3d);
-  --ok: light-dark(#0c6a5c, #a5f0d3);
+  --accent-soft: light-dark(#164fa81f, #f0f6ff32);
+  --ok: light-dark(#0c695b, #a5f0d3);
   --ok-soft: light-dark(#d3ebe6, #175c86);
-  --warn: light-dark(#93500a, #ffdf8a);
+  --warn: light-dark(#8d4d0a, #ffdf8a);
   --warn-soft: light-dark(#f7ecd6, #2f5583);
-  --bad: light-dark(#b02c3b, #ffc2bd);
+  --bad: light-dark(#ae2c3a, #ffc2bd);
   --bad-soft: light-dark(#f7dfe2, #44508a);
   --bar: light-dark(#d0d8e0, #022e6b);
   --bar-ink: light-dark(#123a78, #f0f6ff);
@@ -405,19 +459,21 @@ input {
   --sunken: light-dark(#e5e8eb, #181a53);
   --ink: light-dark(#1b2a78, #fff4fb);
   --ink-2: light-dark(#44508d, #bfc2ee);
-  --ink-3: light-dark(#535e96, #a5a9e0);
+  --ink-3: light-dark(#525d94, #a5a9e0);
   --line: light-dark(#1b2a782d, #fff4fb1d);
   --line-strong: light-dark(#1b2a78, #ff6fb9);
+  --line-control: light-dark(#1b2a78, #ff6fb9);
   --fill: light-dark(#1b2a780e, #fff4fb10);
   --fill-strong: light-dark(#1b2a781f, #fff4fb1e);
   --accent: light-dark(#1b2a78, #ff7dc0);
+  --accent-ink: light-dark(#1b2a78, #ffa7d5);
   --on-accent: light-dark(#ffffff, #17103d);
   --accent-soft: light-dark(#1b2a781f, #ff7dc03d);
   --ok: light-dark(#00695f, #63e6c4);
   --ok-soft: light-dark(#d0f0e8, #1b4a6b);
   --warn: light-dark(#b3105f, #ffe34a);
   --warn-soft: light-dark(#fff3a6, #3e3a5a);
-  --bad: light-dark(#c0143c, #ff9aa8);
+  --bad: light-dark(#be143b, #ff9aa8);
   --bad-soft: light-dark(#ffdfe7, #52275f);
   --bar: #ff6fb9;
   --bar-ink: light-dark(#17205c, #17103d);
@@ -459,16 +515,18 @@ input {
   --ink-3: light-dark(#466459, #8baea1);
   --line: light-dark(#17352d20, #e4f3ed1d);
   --line-strong: light-dark(#abc4ba, #3a5f55);
+  --line-control: light-dark(#677e77, #738882);
   --fill: light-dark(#17352d0e, #e4f3ed10);
   --fill-strong: light-dark(#17352d20, #e4f3ed1e);
   --accent: light-dark(#17695a, #8fdcc3);
+  --accent-ink: light-dark(#17695a, #a3e2cd);
   --on-accent: light-dark(#ffffff, #0b2a22);
   --accent-soft: light-dark(#17695a1f, #8fdcc33d);
-  --ok: light-dark(#226e3e, #93d99b);
+  --ok: light-dark(#216b3c, #93d99b);
   --ok-soft: light-dark(#dbf0de, #1e4430);
-  --warn: light-dark(#8e5202, #f7c56b);
+  --warn: light-dark(#8a5002, #f7c56b);
   --warn-soft: light-dark(#fdf0d3, #40361d);
-  --bad: light-dark(#a63c47, #ffa3ac);
+  --bad: light-dark(#a13a45, #ffa3ac);
   --bad-soft: light-dark(#fae3e5, #46292e);
   --bar: light-dark(#c8dcd5, #081c17);
   --bar-ink: light-dark(#17352d, #e4f3ed);
@@ -506,12 +564,14 @@ input {
   --sunken: light-dark(#e3e6e7, #191f22);
   --ink: light-dark(#1e272b, #ebe8e1);
   --ink-2: light-dark(#445157, #b0b5b3);
-  --ink-3: light-dark(#525f64, #979e9d);
+  --ink-3: light-dark(#525f64, #989f9e);
   --line: light-dark(#1e272b21, #ebe8e11d);
   --line-strong: light-dark(#b3bec3, #4a555a);
+  --line-control: light-dark(#71787b, #7e807f);
   --fill: light-dark(#1e272b0e, #ebe8e110);
   --fill-strong: light-dark(#1e272b1e, #ebe8e11e);
   --accent: light-dark(#7a1f3a, #eba3b6);
+  --accent-ink: light-dark(#7a1f3a, #ebbac4);
   --on-accent: light-dark(#ffffff, #2b0f19);
   --accent-soft: light-dark(#7a1f3a1f, #eba3b63d);
   --ok: light-dark(#2b6249, #93cdac);
@@ -559,9 +619,11 @@ input {
   --ink-3: light-dark(#3d3d3d, #c8c8c8);
   --line: light-dark(#000000, #ffffff);
   --line-strong: light-dark(#000000, #ffffff);
+  --line-control: light-dark(#000000, #ffffff);
   --fill: light-dark(#0000000b, #ffffff0c);
   --fill-strong: light-dark(#00000019, #ffffff18);
   --accent: light-dark(#0000b3, #ffe600);
+  --accent-ink: light-dark(#0000b3, #ffe600);
   --on-accent: light-dark(#ffffff, #000000);
   --accent-soft: light-dark(#0000b31f, #ffe6003d);
   --ok: light-dark(#004d1f, #7dffa8);
@@ -605,15 +667,17 @@ input {
   --sunken: light-dark(#ececec, #0e0e0e);
   --ink: light-dark(#000000, #ffffff);
   --ink-2: light-dark(#525252, #ababab);
-  --ink-3: light-dark(#656565, #8f8f8f);
+  --ink-3: light-dark(#646464, #8f8f8f);
   --line: light-dark(#00000020, #ffffff29);
   --line-strong: light-dark(#bdbdbd, #4a4a4a);
+  --line-control: light-dark(#808080, #707070);
   --fill: light-dark(#0000000b, #ffffff0c);
   --fill-strong: light-dark(#00000019, #ffffff18);
   --accent: light-dark(#000000, #ffffff);
+  --accent-ink: light-dark(#000000, #ffffff);
   --on-accent: light-dark(#ffffff, #000000);
   --accent-soft: light-dark(#0000001f, #ffffff3d);
-  --ok: light-dark(#157a42, #4fce85);
+  --ok: light-dark(#14733e, #4fce85);
   --ok-soft: light-dark(#e3f5ea, #0a2817);
   --warn: light-dark(#8f5600, #e8ae45);
   --warn-soft: light-dark(#fdf1d8, #2c2006);

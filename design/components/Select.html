@@ -1,26 +1,26 @@
-<!-- Shows what is chosen, and opens a Menu of the rest. kind: quiet has no edge, as under a message. -->
+<!-- Shows what is chosen, and opens a Menu of the rest. kind: quiet has no edge, as under a message. state: focus, to show it. -->
 <style>
   .select {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: none;
-    height: 30px;
-    padding: 0 8px 0 10px;
-    border: 1px solid var(--line-strong);
+    height: var(--size-control);
+    padding: 0 var(--space-8) 0 var(--space-10);
+    border: 1px solid var(--line-control);
     border-radius: var(--radius-control);
     background: var(--lifted);
     color: var(--ink);
     white-space: nowrap;
   }
   .select.quiet {
-    height: 24px;
-    padding: 0 6px;
+    height: var(--size-small);
+    padding: 0 var(--space-6);
     border: 0;
     background: none;
     color: var(--ink-2);
   }
-  .select:hover,
+  .select:hover:not(:disabled),
   .select[aria-expanded="true"] {
     background: var(--fill);
   }
@@ -33,15 +33,24 @@
   }
   .select b {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
+  }
+  .select.focus {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .select:disabled {
+    opacity: 0.5;
   }
 </style>
 
-<button class="select {kind}" title="{title}" aria-expanded="{open}"><slot></slot><Icon name="down" /></button>
+<button class="select {kind} {state}" title="{title}" aria-haspopup="menu" aria-expanded="{open|false}" disabled="{disabled}"><slot></slot><Icon name="down" /></button>
 
 <examples>
   <example name="Default" width="160"><Select>~/Github/flowade</Select></example>
   <example name="Quiet" width="140"><Select kind="quiet"><b>Claude</b> Opus 5.6</Select></example>
   <example name="Open" width="120"><Select kind="quiet" open="true">Can edit</Select></example>
   <example name="With an icon" width="120"><Select kind="quiet"><Icon name="branch" />main</Select></example>
+  <example name="Focused" width="160"><Select state="focus">~/Github/flowade</Select></example>
+  <example name="Off" width="160"><Select disabled="true">~/Github/flowade</Select></example>
 </examples>

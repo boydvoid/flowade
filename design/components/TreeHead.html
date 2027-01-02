@@ -3,32 +3,32 @@
   .tree-head {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-2);
     position: sticky;
     z-index: 1;
     top: 0;
     flex: none;
     height: 32px;
     margin-top: 6px;
-    padding: 2px 2px 0 8px;
+    padding: var(--space-2) var(--space-2) 0 var(--space-8);
     background: var(--chrome);
   }
   .tree-head > .fold {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: 1;
     min-width: 0;
     height: 24px;
     border-radius: var(--radius-small);
     color: var(--ink-2);
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-strong);
   }
   .tree-head > .fold small {
     color: var(--ink-3);
     font-size: 1em;
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     font-variant-numeric: tabular-nums;
   }
   .tree-head > .fold .icon {

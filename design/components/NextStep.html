@@ -2,18 +2,18 @@
 <style>
   .next-step {
     display: grid;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: var(--space-8);
+    padding: var(--space-10) var(--space-12);
     border-top: 1px solid var(--line);
     background: var(--surface);
   }
   .panel > footer.next-step {
-    padding: 10px 12px;
+    padding: var(--space-10) var(--space-12);
   }
   .next-step > .above {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .next-step > .above:not(:has(*)) {
     display: none;
@@ -21,12 +21,12 @@
   .next-step > .do {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
   }
   .next-step > .do > .about {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -34,7 +34,7 @@
     white-space: nowrap;
   }
   .next-step code {
-    font: 0.94em var(--mono);
+    font: var(--text-small) var(--mono);
   }
 </style>
 

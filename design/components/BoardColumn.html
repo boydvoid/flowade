@@ -6,35 +6,35 @@
     flex: 1 1 0;
     min-width: 236px;
     max-width: 340px;
-    border-radius: 14px;
+    border-radius: var(--radius-large);
   }
   .board-column > header {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     flex: none;
     height: 34px;
-    padding: 0 2px 0 6px;
+    padding: 0 var(--space-2) 0 var(--space-6);
   }
   .board-column > header strong {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .board-column > header small {
     flex: 1;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
   }
   .board-column > .board-cards {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     flex: 1;
     min-height: 60px;
-    padding: 2px;
+    padding: var(--space-2);
   }
   .board-column.dropping {
     background: var(--accent-soft);
@@ -45,7 +45,7 @@
     margin-bottom: 14px;
   }
   [data-view="list"] .board-column > header {
-    padding: 0 8px 0 12px;
+    padding: 0 var(--space-8) 0 var(--space-12);
   }
   [data-view="list"] .board-column > .board-cards {
     gap: 0;

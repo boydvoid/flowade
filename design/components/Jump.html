@@ -11,14 +11,14 @@
     justify-content: center;
     align-items: flex-start;
     /* Its head needs room over the box. */
-    padding: max(52px, 11vh) 24px 24px;
+    padding: max(52px, 11vh) var(--space-24) var(--space-24);
     background: var(--scrim);
     transition: opacity var(--ease-time) var(--ease), visibility 0s;
   }
   .jump-room.true:has(> .jump[data-closed]) {
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.16s var(--ease) 0.05s, visibility 0s 0.21s;
+    transition: opacity var(--quick) var(--ease) 0.05s, visibility 0s 0.21s;
   }
   .jump-room:not(.true) {
     padding-top: 44px;
@@ -33,7 +33,7 @@
     height: var(--tall, auto);
     margin: 0 auto;
     color: var(--ink);
-    font-size: var(--text-size);
+    font-size: var(--text-body);
     transition:
       width var(--spring-time) var(--spring),
       height var(--spring-time) var(--spring),
@@ -68,9 +68,9 @@
     display: flex;
     align-items: center;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
     height: 58px;
-    padding: 10px 16px 0 22px;
+    padding: var(--space-10) var(--space-16) 0 var(--space-20);
   }
   .jump-typed input {
     flex: 1;
@@ -78,7 +78,7 @@
     outline: none;
     color: var(--ink);
     caret-color: var(--accent);
-    font: 1.15em var(--font);
+    font: var(--text-large) var(--font);
     user-select: text;
   }
   .jump-typed input::placeholder {
@@ -89,8 +89,8 @@
     display: none;
     align-items: center;
     flex: none;
-    gap: 2px;
-    padding: 0 14px 8px;
+    gap: var(--space-2);
+    padding: 0 var(--space-12) var(--space-8);
   }
   .jump-kinds > .button {
     margin-left: auto;
@@ -114,16 +114,16 @@
     scrollbar-width: none;
   }
   .jump-rows {
-    padding: 6px 12px;
+    padding: var(--space-6) var(--space-12);
   }
   .jump-list [hidden] {
     display: none;
   }
   .jump-list .menu-label {
-    padding: 8px 10px 4px;
+    padding: var(--space-8) var(--space-10) var(--space-4);
   }
   .jump-list .result {
-    padding: 7px 10px;
+    padding: var(--space-6) var(--space-10);
   }
   .jump-list .result:hover {
     background: none;
@@ -133,7 +133,7 @@
   }
   .jump-list .result strong {
     overflow: hidden;
-    font-weight: 450;
+    font-weight: var(--weight-regular);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -143,11 +143,11 @@
   .jump mark {
     background: none;
     color: var(--accent-ink);
-    font-weight: 700;
+    font-weight: var(--weight-heavy);
   }
   .jump-none {
     margin: 0;
-    padding: 14px 10px;
+    padding: var(--space-12) var(--space-10);
     color: var(--ink-2);
   }
   /* A look at the row you are on: a hollow in the body. */
@@ -156,22 +156,22 @@
     flex: 1;
     min-width: 0;
     margin: 10px 12px 4px 0;
-    padding: 16px 18px;
+    padding: var(--space-16) var(--space-16);
     overflow: auto;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     background: var(--sunken);
     scrollbar-width: none;
   }
   .jump-peek > strong {
     display: block;
     margin-bottom: 8px;
-    font-size: 1.08em;
-    font-weight: 600;
+    font-size: var(--text-large);
+    font-weight: var(--weight-strong);
   }
   .jump-peek > p {
     margin: 12px 0 0;
     color: var(--ink-2);
-    line-height: 1.55;
+    line-height: var(--leading-loose);
   }
   .jump-more {
     display: none;
@@ -179,15 +179,15 @@
   .jump-foot {
     display: flex;
     flex: none;
-    gap: 16px;
-    padding: 8px 22px 14px;
+    gap: var(--space-16);
+    padding: var(--space-8) var(--space-20) var(--space-12);
     color: var(--ink-2);
-    font-size: 0.9em;
+    font-size: var(--text-small);
   }
   .jump-foot span {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .jump-foot .jump-next {
     display: none;
@@ -367,7 +367,7 @@ for (const el of document.querySelectorAll(".jump")) {
       const name = (tab.dataset.kind ??= tab.childNodes[1].textContent.trim());
       tab.querySelector("small").textContent = counts[name];
       if (name === kind) tab.setAttribute("aria-selected", "true");
-      else tab.removeAttribute("aria-selected");
+      else tab.setAttribute("aria-selected", "false");
     }
     rows = every(".result").filter((row) => !row.closest("[hidden]"));
     const none = finds && !rows.length;

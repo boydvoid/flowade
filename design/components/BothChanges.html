@@ -3,24 +3,24 @@
 <style>
   .both-changes { container: both / inline-size; }
   .modes-window .both-changes { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
-  .both-changes > .kinds-over { display: none; flex: none; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .both-changes > .kinds-over { display: none; flex: none; padding: var(--space-8) var(--space-10); border-bottom: 1px solid var(--line); }
   .both-changes[data-at="code"] > .designs,
   .both-changes[data-at="design"] > :is(.review, .no-code),
   .both-changes[data-done="code"] > .review,
   .both-changes:not([data-done="code"]) > .no-code { display: none; }
-  .both-changes nav > .change-kinds { padding: 8px 0 0; }
+  .both-changes nav > .change-kinds { padding: var(--space-8) 0 0; }
   .both-changes > .no-code { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--lifted); }
-  .both-changes > .no-code > .change-kinds { width: 206px; padding: 8px; }
+  .both-changes > .no-code > .change-kinds { width: 206px; padding: var(--space-8); }
   .both-changes > .no-code > .blank { margin: auto; }
   .both-changes > .designs { display: grid; grid-template-columns: 206px minmax(0, 1fr); flex: 1; min-height: 0; }
-  .both-changes > .designs > nav { padding: 0 8px 8px; overflow: auto; border-right: 1px solid var(--line); scrollbar-width: none; }
+  .both-changes > .designs > nav { padding: 0 var(--space-8) var(--space-8); overflow: auto; border-right: 1px solid var(--line); scrollbar-width: none; }
   .both-changes > .designs > div { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .both-changes .how { display: flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+  .both-changes .how { display: flex; align-items: center; gap: var(--space-8); flex: none; height: 38px; padding: 0 var(--space-8) 0 var(--space-12); border-bottom: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
   .both-changes .how > span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
   .both-changes .how .segments { padding: 1px; }
   .both-changes .pictures { flex: 1; min-height: 0; overflow: auto; background: var(--lifted); scrollbar-width: none; }
-  .both-changes .colors { display: flex; gap: 10px; }
-  .both-changes .colors > i { display: grid; place-items: center; width: 120px; height: 64px; border-radius: var(--radius-card); color: #ffffff; font: 12px var(--mono); }
+  .both-changes .colors { display: flex; gap: var(--space-10); }
+  .both-changes .colors > i { display: grid; place-items: center; width: 120px; height: 64px; border-radius: var(--radius-card); color: #ffffff; font: var(--text-small) var(--mono); }
   .both-changes > .step .left { color: var(--ink-3); }
   .both-changes[data-at="design"] > .step[data-for="code"],
   .both-changes[data-at="code"] > .step[data-for="design"],

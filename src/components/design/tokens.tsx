@@ -133,7 +133,7 @@ export function TokenRow({
   );
 }
 
-const field = "h-7 min-w-0 rounded-control border border-line-strong bg-surface px-2 font-mono text-[12px] text-ink outline-none select-text focus:border-accent";
+const field = "h-control min-w-0 rounded-control border border-line-control bg-surface px-2 font-mono text-[12px] text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent";
 
 /** Names a token. Return or leaving the field keeps it, Esc doesn't. */
 export function NameField({ value, taken, onDone }: { value: string; taken: string[]; onDone: (name: string | null) => void }) {
@@ -196,7 +196,7 @@ export function Swatch({ label, color, none = false, onPick }: { label: string; 
   // The file has caught up, or was changed by someone else.
   useEffect(() => setPicking(null), [color]);
   return (
-    <span className={`relative size-7 shrink-0 overflow-hidden rounded-control border border-line-strong focus-within:border-accent ${none ? "bg-surface" : "bg-white"}`} title={`Pick ${label}`}>
+    <span className={`relative size-7 shrink-0 overflow-hidden rounded-control border border-line-control focus-within:border-accent focus-within:ring-1 focus-within:ring-accent ${none ? "bg-surface" : "bg-white"}`} title={`Pick ${label}`}>
       <span className="absolute inset-0" style={{ background: picking ?? (none ? "linear-gradient(135deg, transparent 48%, var(--line-strong) 48% 52%, transparent 52%)" : color) }} />
       <input
         type="color"

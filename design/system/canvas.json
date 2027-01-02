@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "abd58b73-f637-4378-b47f-bc19a24ce29e",
+  "name": "Design system",
+  "frames": [
+    {
+      "id": "pages/Foundations.html",
+      "name": "1. Foundations",
+      "file": "pages/Foundations.html",
+      "x": 0,
+      "y": 0,
+      "width": 1180,
+      "height": 2165
+    },
+    {
+      "id": "pages/Primitives.html",
+      "name": "2. Primitives",
+      "file": "pages/Primitives.html",
+      "x": 1300,
+      "y": 0,
+      "width": 1180,
+      "height": 1900
+    },
+    {
+      "id": "pages/Patterns.html",
+      "name": "3. Patterns",
+      "file": "pages/Patterns.html",
+      "x": 2600,
+      "y": 0,
+      "width": 1180,
+      "height": 1715
+    },
+    {
+      "id": "pages/Governance.html",
+      "name": "4. Governance",
+      "file": "pages/Governance.html",
+      "x": 3900,
+      "y": 0,
+      "width": 1180,
+      "height": 1585
+    }
+  ]
+}

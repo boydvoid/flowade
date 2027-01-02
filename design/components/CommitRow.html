@@ -3,10 +3,10 @@
   .commit-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     width: 100%;
     min-height: 36px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     border-top: 1px solid var(--line);
     white-space: nowrap;
   }
@@ -26,7 +26,7 @@
   }
   .commit-row > :is(small, time, code) {
     color: var(--ink-2);
-    font-size: 0.94em;
+    font-size: var(--text-small);
   }
   .commit-row > code {
     font-family: var(--mono);

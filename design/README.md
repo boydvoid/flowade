@@ -8,6 +8,29 @@ FlowADE's own designs, as plain HTML and CSS. Open this repo as a project in Flo
 - `fonts/` and `three/` are what they load.
 - `resources/assets/logo/` has the logo and the app icons. `bun run icons` makes the files the app uses from them.
 
+## Design system
+
+`system/` shows it, in four pages, made of the components themselves. It has three layers, and each is made only of the ones under it:
+
+1. **Foundations** are the tokens in `styles.css`: color, type, space, size, corners, elevation and motion.
+2. **Primitives** are the smallest components, such as `Button`, `Input`, `Checkbox`, `Badge` and `Tooltip`. They use only foundations and other primitives.
+3. **Patterns** are components for something people do, such as `Form`, `TagRule`, `Sidebar` and `Sheet`, and then each part of FlowADE's own.
+
+The folders in `components/canvas.json` say which layer a component is in. The fourth page is how it is kept, with the WCAG 2.2 AA checklist. A component has:
+
+- a comment at its top, with what it is for and what it can be given
+- an example of each state it can be in, also focused, off and wrong
+- a folder under Primitives or Patterns
+- type, space and corners from `styles.css`. What draws a phone or someone's app has its own, and is listed in the test.
+
+`system.test.ts` checks these, that an icon button says what it does, and that text and the focus ring can be seen in every theme, light and dark. It runs with `bun run test`. Where a part only works by moving, the design moves. The app then fades it, or lets it stand still, for who asks their system for less motion.
+
+The edge of what you type in or press is `--line-control`, and every other line is `--line` or `--line-strong`. Text in the accent on `--accent-soft` is `--accent-ink`.
+
+In the app the tokens are in `src/styles/app.css` and `themes.css`, and `src/lib/themes.test.ts` checks that each color is the one here. `Button` is in `src/components/ui/index.tsx`.
+
+What lies from edge to edge in something that cuts off, such as a `MenuItem`, has its focus ring inside (`outline-offset: -2px`).
+
 ## New FlowADE
 
 FlowADE has one window, the one under [Modes](#modes). The other windows here came before it and are kept as designs only. Their parts, such as the thread, the canvas and the changes, are still in the app.

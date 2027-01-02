@@ -1,24 +1,28 @@
-<!-- A setting in a form: what it is, the control, and what to know about it. -->
+<!-- A setting in a form: what it is, the control, and what to know about it. error says what is wrong and how to put it right. The control is then state="bad". -->
 <style>
   .labeled {
     display: grid;
     justify-items: start;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .labeled > strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .labeled > p {
     margin: 0;
     color: var(--ink-2);
+  }
+  .labeled > .labeled-error {
+    color: var(--bad);
   }
   .labeled > p:empty {
     display: none;
   }
 </style>
 
-<div class="labeled"><strong>{name}</strong><slot></slot><p>{about}</p></div>
+<div class="labeled"><strong>{name}</strong><slot></slot><p class="labeled-error" role="alert">{error}</p><p>{about}</p></div>
 
 <examples>
   <example name="With a note" width="320"><Labeled name="Folders" about="New threads start in the first folder."><Input value="~/Github/flowade" label="Folder" /></Labeled></example>
+  <example name="Can't be used" width="320"><Labeled name="Token name" error="Use letters, numbers and dashes, such as brand-color."><Input state="bad" invalid="true" value="brand color!" label="Token name" /></Labeled></example>
 </examples>

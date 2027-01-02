@@ -3,15 +3,15 @@
   .waiting {
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr) auto;
-    gap: 0 10px;
-    padding: 13px 16px;
+    gap: 0 var(--space-10);
+    padding: var(--space-12) var(--space-16);
     border-bottom: 1px solid var(--line);
   }
   .waiting > .status {
     margin-top: 3px;
   }
   .waiting strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .waiting p {
     margin: 2px 0 0;
@@ -21,17 +21,17 @@
   }
   .waiting p code {
     color: var(--ink);
-    font: 0.92em var(--mono);
+    font: var(--text-small) var(--mono);
   }
   .waiting .from {
     margin-left: 8px;
     color: var(--ink-3);
-    font-size: 0.92em;
+    font-size: var(--text-small);
   }
   .waiting .acts {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .waiting .under-it {
     grid-column: 2 / -1;

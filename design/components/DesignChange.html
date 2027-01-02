@@ -2,16 +2,16 @@
      The words slot has text that changed, the on slot the pages a component changes with it, and the lines slot its Pairs, for whoever wants those. -->
 <style>
   .design-change { border-bottom: 1px solid var(--line); background: var(--lifted); }
-  .design-change > h3 { display: flex; align-items: center; gap: 8px; position: sticky; z-index: 2; top: 0; height: 40px; margin: 0; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); background: var(--surface); font: inherit; white-space: nowrap; }
+  .design-change > h3 { display: flex; align-items: center; gap: var(--space-8); position: sticky; z-index: 2; top: 0; height: 40px; margin: 0; padding: 0 var(--space-8) 0 var(--space-12); border-bottom: 1px solid var(--line); background: var(--surface); font: inherit; white-space: nowrap; }
   .design-change > h3 > .icon { color: var(--ink-3); }
-  .design-change > h3 b { color: var(--ink); font-weight: 600; }
+  .design-change > h3 b { color: var(--ink); font-weight: var(--weight-strong); }
   .design-change > h3 > span { flex: 1; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; }
-  .design-change > :is(.words, .on) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .design-change > :is(.words, .on) { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-6) var(--space-10); padding: var(--space-10) var(--space-12); border-top: 1px solid var(--line); color: var(--ink-2); }
   .design-change > :is(.words, .on, .lines):not(:has(*)) { display: none; }
-  .design-change .words :is(del, ins) { padding: 1px 6px; border-radius: var(--radius-small); color: var(--ink); }
+  .design-change .words :is(del, ins) { padding: 1px var(--space-6); border-radius: var(--radius-small); color: var(--ink); }
   .design-change .words del { background: var(--bad-soft); }
   .design-change .words ins { background: var(--ok-soft); text-decoration: none; }
-  .design-change > .lines { display: grid; padding: 6px 0; }
+  .design-change > .lines { display: grid; padding: var(--space-6) 0; }
   .both-changes:not([data-view="lines"]) .design-change > .lines,
   .both-changes[data-view="lines"] .design-change > :is(.before-after, .words, .on) { display: none; }
   .both-changes[data-reads] .design-change > h3 > .checkbox { display: none; }

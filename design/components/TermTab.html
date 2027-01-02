@@ -3,14 +3,14 @@
   .term-tab {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     height: 26px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
     color: var(--term-dim);
-    font-size: 0.94em;
+    font-size: var(--text-small);
   }
-  .term-tab[aria-selected] {
+  .term-tab[aria-selected="true"] {
     background: var(--term-raised);
     color: var(--term-ink);
   }
@@ -22,7 +22,7 @@
   }
 </style>
 
-<button class="term-tab" role="tab" aria-selected="{on}"><Icon name="terminal" /><slot></slot><i data-on="{busy}"></i></button>
+<button class="term-tab" role="tab" aria-selected="{on|false}"><Icon name="terminal" /><slot></slot><i data-on="{busy}"></i></button>
 
 <examples>
   <example name="Default" width="120"><div style="padding: 6px; background: var(--term)"><TermTab on="true" busy="true">bun</TermTab></div></example>

@@ -15,15 +15,15 @@
   .cards-board > .board-head {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: none;
     height: 52px;
-    padding: 0 14px 0 20px;
+    padding: 0 var(--space-12) 0 var(--space-20);
   }
   .board-head > .rules {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     flex: 1;
     min-width: 0;
     overflow: auto hidden;
@@ -32,11 +32,11 @@
   .board-head .filter-by {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     flex: none;
     height: 28px;
     margin-left: -8px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
     color: var(--ink-2);
   }
@@ -46,7 +46,7 @@
   }
   .board-head .clear {
     flex: none;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     color: var(--ink-2);
   }
   .board-head .clear:hover {
@@ -56,7 +56,7 @@
     flex: none;
     margin-right: 4px;
     color: var(--ink-3);
-    font-size: 12px;
+    font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
   }
   .board-head .icon-button {
@@ -78,7 +78,7 @@
     margin-top: 2px;
   }
   .cards-board[data-view="cards"]:not([data-by="Status"]) .board-card-title {
-    padding-left: 22px;
+    padding-left: var(--space-20);
   }
   .cards-board > .board-main {
     display: flex;
@@ -87,17 +87,17 @@
   }
   .cards-board .board-columns {
     display: flex;
-    gap: 14px;
+    gap: var(--space-12);
     flex: 1;
     min-width: 0;
-    padding: 0 18px 110px;
+    padding: 0 var(--space-16) 110px;
     overflow: auto;
     scrollbar-width: none;
   }
   .cards-board[data-view="list"] .board-columns {
     flex-direction: column;
     gap: 0;
-    padding: 0 8px 110px;
+    padding: 0 var(--space-8) 110px;
   }
   .cards-board[data-view="tags"] :is(.filter-by, .board-columns, .board-panel, .rules > *, .counted, .group-by),
   .cards-board:not([data-view="tags"]) .board-tags {
@@ -112,7 +112,7 @@
     display: block;
     margin: 6px auto;
     color: var(--ink);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
   }
   .cards-board > .blank {
     margin: auto;

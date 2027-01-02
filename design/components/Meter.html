@@ -3,9 +3,9 @@
   .meter {
     display: flex;
     align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 6px;
+    gap: var(--space-6);
+    height: var(--size-small);
+    padding: 0 var(--space-6);
     border-radius: var(--radius-small);
     color: var(--ink-2);
     font-variant-numeric: tabular-nums;
@@ -23,7 +23,7 @@
   }
 </style>
 
-<button class="meter" title="Context" style="--at: {at}%">{at}%</button>
+<button class="meter" title="Context" aria-label="Context, {at}% full" style="--at: {at}%">{at}%</button>
 
 <examples>
   <example name="Default" width="80"><Meter at="38" /></example>

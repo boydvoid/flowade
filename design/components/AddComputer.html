@@ -4,10 +4,10 @@
   .add-computer[data-step="find"] > [data-for="find"], .add-computer[data-step="match"] > [data-for="match"], .add-computer[data-step="wait"] > [data-for="wait"] { display: block; }
   .add-computer > [data-for] { display: none; }
   .add-computer .found { display: grid; margin: 0 -10px; }
-  .add-computer .found + .labeled { padding-top: 16px; border-top: 1px solid var(--line); }
+  .add-computer .found + .labeled { padding-top: var(--space-16); border-top: 1px solid var(--line); }
   .add-computer .labeled { justify-items: stretch; }
   .add-computer .same-code { margin: 6px auto 4px; }
-  .add-computer .waits-for { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  .add-computer .waits-for { display: flex; align-items: center; gap: var(--space-10); color: var(--ink); }
 </style>
 
 <div class="add-computer" data-step="{step|find}">

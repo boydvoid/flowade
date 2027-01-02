@@ -12,7 +12,7 @@
     --surface: var(--band);
     --fill: color-mix(in srgb, var(--band-ink) 12%, transparent);
     display: none;
-    padding: 6px 10px 12px;
+    padding: var(--space-6) var(--space-10) var(--space-12);
     border: 1px solid var(--band-line);
     border-radius: var(--radius-panel);
     box-shadow: var(--floating);
@@ -37,15 +37,15 @@
     align-items: center;
     height: 26px;
     color: var(--ink-2);
-    font-size: 0.88em;
+    font-size: var(--text-caption);
   }
   .band .hours > :first-child {
     display: flex;
     align-items: center;
-    padding-left: 10px;
+    padding-left: var(--space-10);
     color: var(--ink);
-    font-size: 1.14em;
-    font-weight: 650;
+    font-size: var(--text-large);
+    font-weight: var(--weight-heavy);
   }
   .band .scale {
     position: relative;
@@ -69,7 +69,7 @@
   }
   .band .scale .is-now {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .band .scale .is-now::after {
     background: var(--ink);
@@ -81,15 +81,15 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .band .show-finished {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-4);
     height: 22px;
-    padding: 0 7px;
+    padding: 0 var(--space-6);
     border-radius: var(--radius-small);
   }
   .band .show-finished:hover {
@@ -105,20 +105,20 @@
   .band .put-away {
     display: none;
     margin-top: 10px;
-    padding-top: 6px;
+    padding-top: var(--space-6);
     border-top: 1px solid var(--band-line);
   }
   .band.finished .put-away {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    column-gap: 12px;
+    column-gap: var(--space-12);
   }
   .band .put-away .row time {
     color: var(--ink-2);
   }
   .band .none {
     margin: 0;
-    padding: 18px 10px;
+    padding: var(--space-16) var(--space-10);
     color: var(--ink-2);
   }
   @media (max-width: 760px) {

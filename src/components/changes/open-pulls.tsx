@@ -72,7 +72,7 @@ export function AllPulls({ content }: { content: Content }) {
   return (
     <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
       <PullPlaces content={content}>
-        <label className="flex h-[26px] w-[230px] min-w-0 shrink items-center gap-1.5 rounded-control border border-line-strong bg-lifted px-2 focus-within:border-accent">
+        <label className="flex h-[26px] w-[230px] min-w-0 shrink items-center gap-1.5 rounded-control border border-line-control bg-lifted px-2 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
           <Search size={13} strokeWidth={1.75} className="shrink-0 text-ink-3" />
           <input value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.key === "Escape" && text && (event.stopPropagation(), setText(""))} aria-label="Find a pull request" placeholder="Name, person or project" className="w-full min-w-0 bg-transparent outline-none placeholder:text-ink-3" />
         </label>

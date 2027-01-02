@@ -6,16 +6,16 @@
     flex: none;
     width: 264px;
     height: 100%;
-    padding: 0 8px 8px;
+    padding: 0 var(--space-8) var(--space-8);
     background: var(--chrome);
   }
   .sidebar > header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 46px;
-    padding-left: 8px;
+    padding-left: var(--space-8);
   }
   .sidebar > header i {
     width: 12px;
@@ -28,13 +28,13 @@
   .sidebar > .project {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 34px;
     margin-bottom: 6px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .sidebar > .project:hover {
     background: var(--fill);
@@ -43,7 +43,7 @@
     width: 20px;
     height: 20px;
     border-radius: min(5px, var(--radius-control));
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .sidebar > .project .icon {
     margin-left: auto;
@@ -74,9 +74,9 @@
   }
   .sidebar > .tools {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
-    padding-top: 6px;
+    padding-top: var(--space-6);
   }
   .sidebar > .tools .icon-button {
     width: 28px;

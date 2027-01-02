@@ -17,7 +17,7 @@ const Prose = lazy(() => import("./agents/prose"));
 
 export const documentIcon = (format: Document["format"]): LucideIcon => (format === "html" ? Globe : FileText);
 
-const ICON = "flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40";
+const ICON = "flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent";
 
 export function DocumentsPanel() {
   const project = usePanels((s) => s.project);
@@ -150,7 +150,7 @@ function Reader({ document, shown }: { document: Document; shown: Shown }) {
               }))
             }
             trigger={
-              <button type="button" title="Its versions" className="flex h-[26px] shrink-0 items-center gap-1 rounded-control px-2 text-[12px] text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40 data-[state=open]:bg-fill">
+              <button type="button" title="Its versions" className="flex h-[26px] shrink-0 items-center gap-1 rounded-control px-2 text-[12px] text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent data-[state=open]:bg-fill">
                 Version {at}
                 <ChevronDown size={11} strokeWidth={1.75} />
               </button>

@@ -154,7 +154,7 @@ function Tree() {
 function TreeHead({ project, query, onQuery, onEnter }: { project: Project; query: string; onQuery: (text: string) => void; onEnter: () => void }) {
   return (
     <div className="flex h-11 shrink-0 items-center gap-0.5 pr-1 pl-2.5">
-      <label className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-control bg-fill px-2 text-ink-3 focus-within:ring-2 focus-within:ring-accent/40">
+      <label className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-control bg-fill px-2 text-ink-3 focus-within:ring-2 focus-within:ring-accent">
         <Search size={13} strokeWidth={1.75} className="shrink-0" />
         <input
           value={query}
@@ -218,7 +218,7 @@ function Page() {
   // These have a header of their own, or none.
   const bare = panel.content.kind === "settings" || panel.content.kind === "projects";
   const shut = (
-    <button type="button" title="Close (Esc)" aria-label="Close" onClick={() => close(panel.key)} className="flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40">
+    <button type="button" title="Close (Esc)" aria-label="Close" onClick={() => close(panel.key)} className="flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent">
       <X size={15} strokeWidth={1.75} />
     </button>
   );

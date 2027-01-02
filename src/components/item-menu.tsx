@@ -229,7 +229,7 @@ export function MoreButton({
           onClick={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
           className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-xs text-ink-3 transition-colors hover:bg-fill-strong hover:text-ink-2 data-[state=open]:bg-fill-strong data-[state=open]:text-ink-2",
+            "reach relative flex size-5 shrink-0 items-center justify-center rounded-xs text-ink-3 transition-colors hover:bg-fill-strong hover:text-ink-2 data-[state=open]:bg-fill-strong data-[state=open]:text-ink-2",
             className,
           )}
         >

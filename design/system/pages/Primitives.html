@@ -1,0 +1,56 @@
+<!doctype html>
+<html data-theme="pure">
+<title>2. Primitives</title>
+<!-- The primitives in use. Each has all its states with its component. -->
+<style>
+  body { margin: 0; background: var(--surface); }
+  .system { max-width: 1080px; margin: 0 auto; padding: 56px var(--space-32); }
+  .system > header { max-width: 620px; padding-bottom: 40px; }
+  .system > header h1 { margin: 0 0 8px; font-size: var(--text-display); font-weight: var(--weight-heavy); line-height: var(--leading-tight); letter-spacing: -0.01em; }
+  .system > header p { margin: 0; color: var(--ink-2); font-size: var(--text-large); line-height: var(--leading-loose); text-wrap: pretty; }
+  .system :is(.swatch, .types, .bars, .corner, td) > small, .system .types small, .system .bars small { color: var(--ink-3); font-size: var(--text-small); }
+  .field { display: flex; width: 240px; }
+  .field > * { flex: 1; }
+  .wide { width: 320px; }
+</style>
+
+<main class="system">
+  <header><h1>Primitives</h1><p>The smallest parts. Each does one thing, shows every state it can be in, and is made only of foundations and other primitives.</p></header>
+  <SystemPart name="Button" about="One primary in a place at most. Quiet is for what is seldom needed, danger for what can’t be undone.">
+    <Button kind="primary">Commit</Button><Button>Cancel</Button><Button kind="quiet">Deny</Button><Button kind="danger">Delete</Button><Button state="focus">Focused</Button><Button disabled="true">Off</Button><Button kind="primary" disabled="true"><Spinner />Adding</Button>
+  </SystemPart>
+  <SystemPart name="Icon button" about="For what everyone knows by its picture. Its title says it in words.">
+    <IconButton icon="plus" title="New thread" /><IconButton icon="search" title="Search" state="hover" /><IconButton icon="close" title="Close" state="focus" /><IconButton icon="trash" title="Delete" disabled="true" />
+  </SystemPart>
+  <SystemPart name="Input" about="One line, or several. Its edge says where you are and whether it can be used.">
+    <div class="field"><Input hint="Untitled" label="Name" /></div><div class="field"><Input state="focus" value="Checkout" label="Name" /></div><div class="field"><Input state="bad" invalid="true" value="brand color!" label="Token name" /></div><div class="field"><Input disabled="true" value="Checkout" label="Name" /></div><div class="wide"><TextArea hint="Such as: keep it dense, dates as 4 Mar" label="Notes for agents" /></div>
+  </SystemPart>
+  <SystemPart name="Checkbox and switch" about="A checkbox counts once you save or commit. A switch counts at once.">
+    <Checkbox label="One" /><Checkbox on="true" label="Two" /><Checkbox on="mixed" label="All" /><Checkbox on="true" state="focus" label="Three" /><Checkbox on="true" disabled="true" label="Four" /><Switch label="Off" /><Switch on="true" label="On" /><Switch on="true" state="focus" label="Focused" /><Switch disabled="true" label="Can’t be changed" />
+  </SystemPart>
+  <SystemPart name="Choosing one" about="Segments when there are two to four, and all fit. A select when there are more.">
+    <Segments label="Appearance"><Segment on="true">System</Segment><Segment>Light</Segment><Segment>Dark</Segment></Segments><Select>~/Github/flowade</Select><Select kind="quiet"><b>Claude</b> Opus 5.6</Select>
+  </SystemPart>
+  <SystemPart name="Slider" about="For a value you find by looking at what it does.">
+    <div class="field"><Slider at="60" label="Corners" /></div><div class="field"><Slider at="30" state="focus" label="Corners" /></div>
+  </SystemPart>
+  <SystemPart name="Tab" about="Something open in a panel.">
+    <Tab icon="note" on="true" close="true">Build plan</Tab><Tab icon="design">Sidebar</Tab><Tab count="11">Messages</Tab>
+  </SystemPart>
+  <SystemPart name="Badge, tag and chip" about="A badge only says something. A tag can be filtered by. A chip is something you added and can take away.">
+    <Badge>Not installed</Badge><Badge tone="ok">Connected</Badge><Badge tone="warn">Update needed</Badge><Badge tone="bad">Signed out</Badge><Tag type="Priority" name="Urgent" color="alpenglow" /><Tag name="Mobile" color="heather" remove="true" /><Chip name="Last 7 days">Last 7 days</Chip>
+  </SystemPart>
+  <SystemPart name="Where it stands" about="A shape for each, so it can be read without its color.">
+    <Status is="needs-you" /><Status is="working" /><Status is="idle" /><Status is="done" /><Status is="failed" /><CardStatus /><CardStatus is="todo" /><CardStatus is="progress" /><CardStatus is="done" />
+  </SystemPart>
+  <SystemPart name="Who and what" about="A project, a provider and an agent.">
+    <Tile>f</Tile><Tile color="green">s</Tile><Letters>Cl</Letters><Face agent="claude" is="working" /><Face agent="codex" is="working" /><Face agent="antigravity" is="working" />
+  </SystemPart>
+  <SystemPart name="On its way" about="A spinner for a moment, bones for something with a known shape, a meter for how full.">
+    <Spinner /><Meter at="38" /><div class="field"><Bones /></div>
+  </SystemPart>
+  <SystemPart name="Tooltip and key" about="After the pointer rests on something, with the key that does the same.">
+    <Tooltip key="⌘N">New thread</Tooltip><Kbd>⌘K</Kbd><Kbd>esc</Kbd>
+  </SystemPart>
+</main>
+</html>

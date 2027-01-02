@@ -1,13 +1,13 @@
 <!-- A changed page, component or style in the list of changed designs. It goes by its name, and not by its file. is: New or Gone, and nothing when it only changed. uses is how many pages a component or style is on. of is the DesignChange it goes to. state: current. -->
 <style>
-  .design-row { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: var(--radius-control); color: var(--ink); white-space: nowrap; }
+  .design-row { display: flex; align-items: center; gap: var(--space-8); height: 30px; padding: 0 var(--space-8); border-radius: var(--radius-control); color: var(--ink); white-space: nowrap; }
   .design-row:hover { background: var(--fill); }
   .design-row.current { background: var(--fill-strong); }
   .design-row > .checkbox { width: 14px; height: 14px; }
   .design-row > .icon { --size: 13px; color: var(--ink-3); }
   .design-row > button:not(.checkbox) { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; }
-  .design-row > small { color: var(--ink-2); font-size: 0.88em; }
-  .design-row > .is { color: var(--ok); font-weight: 600; }
+  .design-row > small { color: var(--ink-2); font-size: var(--text-caption); }
+  .design-row > .is { color: var(--ok); font-weight: var(--weight-strong); }
   .design-row > .is.Gone { color: var(--bad); }
   .design-row > small:empty { display: none; }
   .both-changes[data-reads] .design-row > .checkbox { display: none; }

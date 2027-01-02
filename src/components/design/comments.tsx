@@ -198,7 +198,7 @@ export function StartMenu({
           key={to}
           type="button"
           onClick={() => (to === "component" ? onGo() : onStart(to))}
-          className={`flex min-h-[30px] items-center gap-[9px] rounded-control py-1 pr-1.5 pl-[9px] text-left leading-[1.35] outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${i ? "hover:bg-fill-strong" : "bg-accent text-on-accent hover:opacity-90"}`}
+          className={`flex min-h-[30px] items-center gap-[9px] rounded-control py-1 pr-1.5 pl-[9px] text-left leading-[1.35] outline-none focus-visible:ring-2 focus-visible:ring-accent ${i ? "hover:bg-fill-strong" : "bg-accent text-on-accent hover:opacity-90"}`}
         >
           <Icon size={14} strokeWidth={1.75} className={`shrink-0 ${i ? "text-ink-3" : ""}`} />
           <span className="flex min-w-0 flex-1 flex-col">

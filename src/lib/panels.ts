@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { PERSONAL_PROJECT } from "@shared/protocol";
-import { emptyOf, inSight, placeOf, TOOLS, usePlaces, type Piece, type Place, type Tool } from "./places";
+import { emptyOf, inSight, PIECES, placeOf, TOOLS, usePlaces, type Piece, type Place, type Tool } from "./places";
 import type { SectionId } from "./sections";
 import { useTerminals, type TerminalTab } from "./terminals";
 
@@ -182,6 +182,21 @@ function withPage<T extends Layout>(layout: T, content: PanelContent, front = tr
     ...layout,
     panels: [...layout.panels, panel],
     panes: !has ? [...layout.panes, { id: "web", active: panel.key }] : front ? layout.panes.map((p) => (p.id === "web" ? { ...p, active: panel.key } : p)) : layout.panes,
+  };
+}
+
+/** What was saved, without what this build doesn't know. Another build can leave a kind of panel or a mode that is gone, and describing one would take the whole window down. */
+function known(saved: Partial<PanelsState>): Partial<PanelsState> {
+  const { panels = [], panes = [], focused = null, rooms = {}, chat } = saved;
+  const now = placed({ panels, panes, focused });
+  const open = (key: string) => now.panels.some((p) => p.key === key);
+  return {
+    ...saved,
+    ...now,
+    rooms: Object.fromEntries(
+      Object.entries(rooms).map(([id, room]) => [id, { ...room, ...placed(room), on: room.on.filter((tool) => TOOLS.includes(tool)), at: room.at && PIECES.includes(room.at) ? room.at : null }]),
+    ),
+    ...(chat && { chat: { ...chat, pinned: chat.pinned && open(chat.pinned) ? chat.pinned : null, extra: chat.extra.filter(open) } }),
   };
 }
 
@@ -416,6 +431,7 @@ export const usePanels = create<PanelsState>()(
           },
         } as PanelsState;
       },
+      merge: (saved, current) => ({ ...current, ...(saved ? known(saved) : {}) }),
       partialize: (state) => ({
         project: state.project,
         // Terminals end with the app.

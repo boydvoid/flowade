@@ -2,7 +2,7 @@
 <style>
   .ask {
     margin-top: 16px;
-    padding: 13px;
+    padding: var(--space-12);
     border: 1px solid var(--warn);
     border-radius: var(--radius-card);
     background: var(--warn-soft);
@@ -10,24 +10,24 @@
   .ask h3 {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 0;
     font-size: 1em;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .ask > p {
     margin: 6px 0 0;
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .ask > p:empty {
     display: none;
   }
   .ask pre {
     margin: 11px 0;
-    padding: 9px 11px;
+    padding: var(--space-8) var(--space-10);
     border-radius: var(--radius-control);
     background: var(--surface);
-    font: 0.94em/1.4 var(--mono);
+    font: var(--text-small)/var(--leading) var(--mono);
     white-space: pre-wrap;
   }
   .ask .diff {
@@ -38,7 +38,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: var(--space-6);
   }
   .ask .where {
     flex: 1;

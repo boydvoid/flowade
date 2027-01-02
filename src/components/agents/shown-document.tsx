@@ -22,7 +22,7 @@ export function ShownDocument({ item }: { item: ItemOf<"document"> }) {
         if (on) close(document!.projectId);
         else show(document!.projectId, { id: item.documentId, version: newest ? null : item.version });
       }}
-      className={`flex h-[42px] w-full items-center gap-2.5 rounded-card border bg-lifted px-[13px] text-left outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${on ? "border-accent" : "border-line hover:border-line-strong"}`}
+      className={`flex h-[42px] w-full items-center gap-2.5 rounded-card border bg-lifted px-[13px] text-left outline-none focus-visible:ring-2 focus-visible:ring-accent ${on ? "border-accent" : "border-line hover:border-line-strong"}`}
     >
       <Icon size={14} strokeWidth={1.75} className="shrink-0 text-accent" />
       <strong className="min-w-0 truncate font-semibold text-ink">{item.title}</strong>

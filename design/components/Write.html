@@ -4,8 +4,8 @@
 <style>
   .write {
     container-type: inline-size;
-    padding: 11px 10px 9px 14px;
-    border: 1px solid var(--line-strong);
+    padding: var(--space-10) var(--space-10) var(--space-8) var(--space-12);
+    border: 1px solid var(--line-control);
     border-radius: var(--radius-card);
     background: var(--lifted);
     box-shadow: var(--raised);
@@ -13,7 +13,7 @@
   .write .with {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 0 0 10px -4px;
   }
   .write .with:empty {
@@ -26,7 +26,7 @@
   .write p {
     margin: 0 0 12px;
     color: var(--ink);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .write p.hint {
     color: var(--ink-3);
@@ -37,7 +37,7 @@
   .write .under {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-4);
     margin-left: -6px;
   }
   .write .under .meter {
@@ -113,7 +113,7 @@
   .write:is([data-voice="listening"], [data-voice="finishing"]) .voice {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: 1;
     min-width: 0;
     height: 28px;
@@ -139,7 +139,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 2px;
+    gap: var(--space-2);
     flex: 1;
     min-width: 0;
     height: 20px;
@@ -168,7 +168,7 @@
     display: block;
     margin-bottom: 8px;
     color: var(--ink-2);
-    font-size: 0.94em;
+    font-size: var(--text-small);
   }
   .write .no-mic button {
     padding: 0;

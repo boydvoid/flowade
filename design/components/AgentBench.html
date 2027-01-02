@@ -9,7 +9,7 @@
     flex: 1;
     align-items: center;
     justify-content: center;
-    gap: 34px;
+    gap: var(--space-32);
     overflow: hidden;
     background: var(--sunken);
   }
@@ -32,40 +32,40 @@
     align-items: center;
     width: 186px;
     height: 330px;
-    padding: 84px 16px 16px;
-    border-radius: 22px;
+    padding: 84px var(--space-16) var(--space-16);
+    border-radius: var(--radius-sheet);
     background: #ffffff;
     color: #17171b;
     text-align: center;
   }
   .agent-bench .phone h3 {
     margin: 26px 0 6px;
-    font-size: 15px;
+    font-size: var(--text-large);
   }
   .agent-bench .phone p {
     margin: 0;
     color: #60606b;
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: var(--text-small);
+    line-height: var(--leading);
   }
   .agent-bench .phone .go {
     width: 100%;
     margin-top: auto;
-    padding: 9px;
-    border-radius: 10px;
+    padding: var(--space-8);
+    border-radius: var(--radius-card);
     background: #17171b;
     color: #ffffff;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--text-small);
+    font-weight: var(--weight-strong);
   }
   .agent-bench .phone .letters {
     display: flex;
-    gap: 4px;
-    font: 600 14px var(--mono);
+    gap: var(--space-4);
+    font: var(--weight-strong) var(--text-body) var(--mono);
   }
   .agent-bench .phone .letters b {
-    padding: 6px 5px;
-    border-radius: 5px;
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-small);
     background: #ececf0;
   }
   .agent-bench .phone .letters b:nth-child(4) {
@@ -83,12 +83,12 @@
   .agent-bench .lines {
     flex: 1;
     overflow: hidden;
-    padding: 14px 0;
+    padding: var(--space-12) 0;
   }
   .agent-bench .written {
     flex: 1;
     overflow: hidden;
-    padding: 4px 20px;
+    padding: var(--space-4) var(--space-20);
   }
   .agent-bench .shell {
     flex: 1;

@@ -245,7 +245,7 @@ function WaitingRow({ item }: { item: InboxItem }) {
               if (event.key === "Escape") setReplying(false);
             }}
             placeholder="Reply"
-            className="h-8 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-3 text-ink outline-none select-text focus:border-ink-3"
+            className="h-control min-w-0 flex-1 rounded-control border border-line-control bg-surface px-3 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent"
           />
           <Button variant="primary" disabled={busy || !reply.trim()} onClick={() => void send()}>
             Send

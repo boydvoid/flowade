@@ -13,10 +13,10 @@
   .board-panel > header {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
     height: 44px;
-    padding: 0 10px 0 20px;
+    padding: 0 var(--space-10) 0 var(--space-20);
     color: var(--ink-3);
     font-variant-numeric: tabular-nums;
   }
@@ -26,18 +26,18 @@
   .board-panel-in {
     flex: 1;
     min-height: 0;
-    padding: 0 20px 24px;
+    padding: 0 var(--space-20) var(--space-24);
     overflow: hidden auto;
     scrollbar-width: none;
   }
   .board-panel h2 {
     margin: 0 -6px 12px;
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-size: 17px;
-    font-weight: 650;
+    padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-control);
+    font-size: var(--text-title);
+    font-weight: var(--weight-heavy);
     letter-spacing: -0.01em;
-    line-height: 1.35;
+    line-height: var(--leading);
     text-wrap: pretty;
     outline: none;
   }
@@ -54,7 +54,7 @@
     grid-template-columns: 74px minmax(0, 1fr);
     align-items: start;
     min-height: 32px;
-    padding: 3px 0;
+    padding: var(--space-2) 0;
   }
   .board-fact > dt {
     color: var(--ink-3);
@@ -64,7 +64,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-4);
     min-height: 26px;
     margin: 0;
   }
@@ -81,9 +81,9 @@
   }
   .board-text {
     margin: 14px -6px 18px;
-    padding: 4px 6px;
-    border-radius: 6px;
-    line-height: 1.55;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-control);
+    line-height: var(--leading-loose);
     outline: none;
   }
   .board-text > p {
@@ -91,7 +91,7 @@
   }
   .board-text > ul {
     margin: 0 0 9px;
-    padding-left: 18px;
+    padding-left: var(--space-16);
   }
   .board-text:empty::before {
     content: "What should be done, and how you will know that it is";
@@ -100,30 +100,30 @@
   .board-text .waits {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     color: var(--bad);
   }
   .board-history {
-    padding-top: 14px;
+    padding-top: var(--space-12);
     border-top: 1px solid var(--line);
     color: var(--ink-2);
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .board-history > p {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 0 0 7px;
   }
   .board-history time {
     margin-left: auto;
     color: var(--ink-3);
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .board-panel > footer {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
-    padding: 12px 20px 16px;
+    padding: var(--space-12) var(--space-20) var(--space-16);
   }
   .board-panel > footer > .does {
     display: flex;

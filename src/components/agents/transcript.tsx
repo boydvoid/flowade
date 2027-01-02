@@ -494,7 +494,7 @@ function UserMessage({
         {about && about.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {about.map((name, i) => (
-              <span key={i} className="flex h-6 max-w-[240px] min-w-0 items-center gap-1.5 rounded-control bg-accent-soft px-2 text-[12px] font-medium text-accent">
+              <span key={i} className="flex h-6 max-w-[240px] min-w-0 items-center gap-1.5 rounded-control bg-accent-soft px-2 text-[12px] font-medium text-accent-ink">
                 <Component size={12} strokeWidth={1.75} className="shrink-0" />
                 <span className="truncate">{name}</span>
               </span>
@@ -602,7 +602,7 @@ function ToolRow({ item }: { item: ItemOf<"tool"> }) {
           title={`Open ${file.path}`}
           aria-label={`Open ${file.path}`}
           onClick={() => openFile(file)}
-          className="flex size-6 shrink-0 items-center justify-center rounded-control text-ink-3 opacity-0 outline-none group-hover/step:opacity-100 hover:bg-fill hover:text-ink focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="flex size-6 shrink-0 items-center justify-center rounded-control text-ink-3 opacity-0 outline-none group-hover/step:opacity-100 hover:bg-fill hover:text-ink focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent"
         >
           <FileCode size={13} strokeWidth={1.75} />
         </button>

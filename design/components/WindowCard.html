@@ -3,14 +3,14 @@
   .window-card {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--space-8);
     text-align: left;
   }
   .window-card .drawn {
     display: grid;
-    gap: 5px;
+    gap: var(--space-4);
     height: 128px;
-    padding: 7px;
+    padding: var(--space-6);
     border-radius: var(--radius-card);
     outline: 1px solid var(--line-strong);
     background: var(--chrome);
@@ -62,7 +62,7 @@
     width: 26px;
     height: 13px;
     border: 1px solid var(--line-strong);
-    border-radius: 13px 13px 5px 5px;
+    border-radius: var(--radius-large) var(--radius-large) var(--radius-small) var(--radius-small);
     background:
       radial-gradient(1.5px 2.5px at 8.5px 5.5px, var(--accent) 90%, transparent),
       radial-gradient(1.5px 2.5px at 15.5px 5.5px, var(--accent) 90%, transparent),
@@ -72,7 +72,7 @@
     display: flex;
     align-items: flex-end;
     height: 104px;
-    padding: 16px;
+    padding: var(--space-16);
     background: var(--surface);
   }
   .window-card:is(.character, .box) .drawn i:not(:nth-child(2)) {
@@ -87,7 +87,7 @@
     background: linear-gradient(var(--ink-3), var(--ink-3)) 12px 50% / 40% 3px no-repeat var(--lifted);
   }
   .window-card.character .drawn i {
-    border-radius: 14px;
+    border-radius: var(--radius-large);
   }
   .window-card.character .drawn i::before {
     content: "";
@@ -99,7 +99,7 @@
     margin-bottom: -1px;
     border: 1px solid var(--line-strong);
     border-bottom: 0;
-    border-radius: 21px 21px 0 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background:
       radial-gradient(3px 4.5px at 14px 11px, var(--accent) 90%, transparent),
       radial-gradient(3px 4.5px at 26px 11px, var(--accent) 90%, transparent),
@@ -108,14 +108,14 @@
   .window-card strong {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     min-height: 20px;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .window-card small {
     color: var(--ink-2);
-    font-size: 0.94em;
-    line-height: 1.45;
+    font-size: var(--text-small);
+    line-height: var(--leading);
   }
 </style>
 

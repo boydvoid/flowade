@@ -11,7 +11,7 @@
     margin-top: 0;
   }
   .trust-hooks > .asks {
-    padding: 16px;
+    padding: var(--space-16);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-card);
     background: var(--lifted);
@@ -23,12 +23,12 @@
   }
   .trust-hooks h3 {
     margin: 0;
-    font-size: 1.25em;
-    font-weight: 650;
+    font-size: var(--text-title);
+    font-weight: var(--weight-heavy);
   }
   .trust-hooks p {
     margin: 0;
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .trust-hooks h3 + p {
     margin: 4px 0 14px;
@@ -41,13 +41,13 @@
   .trust-hooks li {
     display: grid;
     grid-template-columns: 168px minmax(0, 1fr);
-    gap: 6px 16px;
-    padding: 12px 0;
+    gap: var(--space-6) var(--space-16);
+    padding: var(--space-12) 0;
     border-top: 1px solid var(--line);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .trust-hooks li strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .trust-hooks li :is(span, p) {
     color: var(--ink-2);
@@ -56,17 +56,17 @@
     color: var(--warn);
   }
   .trust-hooks code {
-    font: 0.92em/1.65 var(--mono);
+    font: var(--text-small)/var(--leading-loose) var(--mono);
     overflow-wrap: anywhere;
     user-select: text;
   }
   .trust-hooks .both {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 6px 12px;
+    gap: var(--space-6) var(--space-12);
   }
   .trust-hooks :is(del, ins) {
-    padding: 1px 3px;
+    padding: 1px var(--space-2);
     border-radius: var(--radius-small);
     /* A line through --check would hide its dashes. */
     text-decoration: none;
@@ -76,7 +76,7 @@
   .trust-hooks ins { background: var(--ok-soft); }
   .trust-hooks .and-project {
     margin-bottom: 12px;
-    padding-top: 12px;
+    padding-top: var(--space-12);
     border-top: 1px solid var(--line);
     color: var(--ink-2);
   }
@@ -87,7 +87,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 6px;
+    gap: var(--space-6);
     margin-top: 4px;
   }
   @container (width < 520px) {

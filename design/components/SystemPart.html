@@ -1,0 +1,33 @@
+<!-- One part of a page about the design system: its name and what it is for at the left, and the thing itself beside it. -->
+<style>
+  .system-part {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-32);
+    padding: var(--space-32) 0;
+    border-top: 1px solid var(--line);
+  }
+  .system-part h2 {
+    margin: 0 0 4px;
+    font-size: var(--text-large);
+    font-weight: var(--weight-heavy);
+  }
+  .system-part > header p {
+    margin: 0;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .system-part > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16) var(--space-20);
+    min-width: 0;
+  }
+</style>
+
+<section class="system-part"><header><h2>{name}</h2><p>{about}</p></header><div><slot></slot></div></section>
+
+<examples>
+  <example name="Default" width="720"><SystemPart name="Buttons" about="One primary in a place at most."><Button kind="primary">Commit</Button><Button>Cancel</Button></SystemPart></example>
+</examples>

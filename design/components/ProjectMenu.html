@@ -1,3 +1,4 @@
+<!-- Every project, to go to one or add one. It opens from the project in the top bar, and with ⌘O. -->
 <style>
   .project-menu {
     width: 360px;
@@ -10,9 +11,9 @@
   .project-menu .find {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     height: 40px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     border-bottom: 1px solid var(--line);
     color: var(--ink-3);
   }
@@ -26,13 +27,13 @@
     opacity: 1;
   }
   .project-menu kbd {
-    padding: 0 4px;
+    padding: 0 var(--space-4);
     border-radius: var(--radius-small);
     background: var(--fill);
-    font: 11px var(--font);
+    font: var(--text-caption) var(--font);
   }
   .project-menu .options {
-    padding: 6px;
+    padding: var(--space-6);
   }
   .project-menu .options + .options {
     border-top: 1px solid var(--line);
@@ -52,3 +53,7 @@
     <button class="option"><Icon name="folder-open" />Open a folder as a project…</button>
   </div>
 </div>
+
+<examples>
+  <example name="Default" width="400"><ProjectMenu /></example>
+</examples>

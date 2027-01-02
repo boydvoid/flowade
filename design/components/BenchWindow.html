@@ -10,21 +10,21 @@
     overflow: hidden;
     background: var(--chrome);
     color: var(--ink);
-    font-size: var(--text-size);
+    font-size: var(--text-body);
   }
   .bench-window > aside {
     display: flex;
     flex-direction: column;
     flex: none;
     width: 224px;
-    padding: 0 8px 8px;
+    padding: 0 var(--space-8) var(--space-8);
   }
   .bench-window > aside > header {
     display: flex;
     align-items: center;
     flex: none;
     height: 46px;
-    padding-left: 8px;
+    padding-left: var(--space-8);
   }
   .bench-window > aside > header .icon-button {
     margin-left: auto;
@@ -32,7 +32,7 @@
   .bench-window .lights {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
   }
   .bench-window .lights i {
     width: 12px;
@@ -42,18 +42,18 @@
   .bench-window .project {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 34px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .bench-window .project .tile {
     width: 20px;
     height: 20px;
     border-radius: min(5px, var(--radius-control));
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .bench-window .project .icon {
     margin-left: auto;
@@ -82,7 +82,7 @@
   }
   /* What is on the bench. */
   .bench-window .pull-row[data-picked] .name {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .bench-window .pull-row[data-picked] .icon {
     color: var(--accent-ink);
@@ -101,7 +101,7 @@
   }
   .bench-window .tools {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
   }
 
@@ -110,15 +110,15 @@
     flex-direction: column;
     flex: 1;
     min-width: 0;
-    padding: 0 8px 8px 0;
+    padding: 0 var(--space-8) var(--space-8) 0;
   }
   .bench-window .top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 46px;
-    padding-left: 6px;
+    padding-left: var(--space-6);
   }
   .bench-window .top > :is(.lights, .show-list) {
     display: none;
@@ -126,22 +126,22 @@
   .bench-window .rack {
     display: flex;
     flex: none;
-    gap: 4px;
+    gap: var(--space-4);
   }
   .bench-window .thread-name {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: 0 1 var(--chat);
     min-width: 0;
     margin-left: auto;
-    padding-left: 4px;
+    padding-left: var(--space-4);
   }
   .bench-window .title {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -171,13 +171,13 @@
     display: none;
   }
   .bench-window .talk {
-    padding: 18px 18px 6px;
+    padding: var(--space-16) var(--space-16) var(--space-6);
   }
   .bench-window .talk .event + .said-by {
     margin-top: 14px;
   }
   .bench-window .chat > footer {
-    padding-top: 8px;
+    padding-top: var(--space-8);
   }
 
   .bench-window:not([data-mine], [data-theirs]) .my-pulls {
@@ -196,7 +196,7 @@
     flex: 0 1 auto;
   }
   .bench-window[data-list="hidden"] > main {
-    padding-left: 8px;
+    padding-left: var(--space-8);
   }
   .bench-window[data-list="hidden"] .top > .lights {
     display: flex;

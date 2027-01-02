@@ -7,16 +7,16 @@
     flex: none;
     width: 264px;
     height: 100%;
-    padding: 0 8px 8px;
+    padding: 0 var(--space-8) var(--space-8);
     background: var(--chrome);
   }
   .projects-sidebar > header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 46px;
-    padding-left: 8px;
+    padding-left: var(--space-8);
   }
   .projects-sidebar > header i {
     width: 12px;
@@ -58,12 +58,12 @@
   .add-project {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     width: 100%;
     height: 32px;
     margin-top: 8px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
     color: var(--ink-2);
   }
@@ -77,9 +77,9 @@
   }
   .projects-sidebar .no-projects {
     display: none;
-    padding: 6px 8px 10px;
+    padding: var(--space-6) var(--space-8) var(--space-10);
     color: var(--ink-2);
-    line-height: 1.5;
+    line-height: var(--leading-loose);
   }
   .projects-sidebar[data-empty] .side-tabs i {
     display: none;
@@ -89,9 +89,9 @@
   }
   .projects-sidebar > .tools {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
-    padding-top: 6px;
+    padding-top: var(--space-6);
   }
   .projects-sidebar > .tools .icon-button {
     width: 28px;

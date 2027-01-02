@@ -100,7 +100,7 @@ function Well({ name, value, onChange }: { name: string; value: string; onChange
         type="color"
         value={shows}
         onChange={(event) => setPicked(event.target.value)}
-        className="size-7 shrink-0 overflow-hidden rounded-control border border-line-strong bg-transparent p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+        className="size-7 shrink-0 overflow-hidden rounded-control border border-line-control bg-transparent p-0 [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
       />
       <span className="flex min-w-0 flex-col">
         {name}

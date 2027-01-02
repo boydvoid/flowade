@@ -125,8 +125,8 @@ function Inspector({ at, known, count, onShow }: { at: Picked; known: Known; cou
       <p>{count ? `On ${count} ${count === 1 ? "card" : "cards"}` : "On no card yet"}</p>
       {!tag ? <p>What a card is without a tag of this type.</p> : type.kind === "thread" ? <p>This tag comes and goes with its thread.</p> : own && <p>FlowADE finds this one by its name, so only its color can change.</p>}
       <div className="flex gap-2">
-        <Button className="h-6 px-2.5" disabled={!count} onClick={onShow}>Show its cards</Button>
-        {tag && !own && <Button variant="ghost" className="h-6 px-2.5" onClick={drop}>Delete</Button>}
+        <Button size="small" disabled={!count} onClick={onShow}>Show its cards</Button>
+        {tag && !own && <Button variant="ghost" size="small" onClick={drop}>Delete</Button>}
       </div>
     </aside>
   );

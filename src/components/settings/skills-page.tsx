@@ -93,7 +93,7 @@ export function SkillsPage() {
           {text}
         </p>
       ))}
-      <label className="mt-5 flex h-9 items-center gap-2 rounded-control border border-line-strong bg-lifted px-3 focus-within:border-ink-3">
+      <label className="mt-5 flex h-9 items-center gap-2 rounded-control border border-line-control bg-lifted px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
         <Search size={14} strokeWidth={1.75} className="shrink-0 text-ink-3" />
         <input
           value={query}

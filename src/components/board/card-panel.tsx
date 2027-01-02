@@ -69,7 +69,7 @@ export function CardPanel({ card, known, starter, onTag, onClose }: { card: Card
       {(threadId || startable(board, card)) && (
         <footer>
           {startable(board, card) && <Start card={card} starter={starter} />}
-          {threadId && <Button icon={MessageSquare} className="h-8 flex-1" onClick={() => talkTo(threadId)}>Open the thread</Button>}
+          {threadId && <Button icon={MessageSquare} className="flex-1" onClick={() => talkTo(threadId)}>Open the thread</Button>}
         </footer>
       )}
     </aside>
@@ -182,7 +182,7 @@ function Start({ card, starter: { start, whereTo, starting } }: { card: Card; st
   const where = whereTo(card);
   const busy = starting.has(card.id);
   return (
-    <Button variant="primary" icon={busy ? undefined : Play} className="h-8 flex-1" disabled={!where || busy} title={where ?? "No agent is signed in"} onClick={() => start(card)}>
+    <Button variant="primary" icon={busy ? undefined : Play} className="flex-1" disabled={!where || busy} title={where ?? "No agent is signed in"} onClick={() => start(card)}>
       {busy && <Spinner />}
       Start this card
     </Button>

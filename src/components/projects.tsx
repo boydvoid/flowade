@@ -157,7 +157,7 @@ function FolderRow({ path, onRemove }: { path: string; onRemove: (() => void) | 
           type="button"
           title="Remove folder"
           onClick={onRemove}
-          className="flex size-5 items-center justify-center rounded-xs text-ink-3 hover:bg-fill"
+          className="reach relative flex size-5 items-center justify-center rounded-xs text-ink-3 hover:bg-fill"
         >
           <X size={12} strokeWidth={1.75} />
         </button>
@@ -272,7 +272,7 @@ export function ProjectSheet({
               autoFocus
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="h-8 rounded-control border border-line-strong bg-surface px-3 text-ink outline-none select-text focus:border-accent"
+              className="h-control rounded-control border border-line-control bg-surface px-3 text-ink outline-none select-text focus:border-accent focus:ring-1 focus:ring-accent"
             />
           </label>
           <div className="flex flex-col gap-1.5">
@@ -284,7 +284,7 @@ export function ProjectSheet({
                   type="button"
                   title={key}
                   onClick={() => setColor(key)}
-                  className={`flex size-[22px] items-center justify-center rounded-full ${color === key ? "ring-2 ring-offset-2 ring-offset-surface" : ""}`}
+                  className={`reach relative flex size-[22px] items-center justify-center rounded-full ${color === key ? "ring-2 ring-offset-2 ring-offset-surface" : ""}`}
                   style={{ ["--tw-ring-color" as string]: value }}
                 >
                   <span className="size-[14px] rounded-full" style={{ background: value }} />

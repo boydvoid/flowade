@@ -186,3 +186,16 @@ test("what the last version kept for each project stays", () => {
 test("nothing saved before is no trouble", () => {
   expect(migrate({}, 0)).toMatchObject({ panels: [], panes: [], focused: null, project: null, rooms: {} });
 });
+
+test("a panel or mode of another build is let go of when the window loads", async () => {
+  const gone = { key: "x", content: { kind: "documents" }, pane: "documents" };
+  const note = { key: "n", content: { kind: "note", id: "n" }, pane: "note" };
+  const layout = { panels: [note, gone], panes: [{ id: "note", active: "n" }, { id: "documents", active: "x" }], focused: "x" };
+  const room = { ...layout, threadId: "t", on: ["note", "documents"], at: "documents", terminal: { open: false, tabs: [], active: null } };
+  const { name: key, version } = usePanels.persist.getOptions();
+  store.set(key!, JSON.stringify({ version, state: { ...layout, project: "p", rooms: { q: room }, chat: { threadId: "t", pinned: "x", extra: ["n", "x"] } } }));
+  await usePanels.persist.rehydrate();
+  const kept = { panels: [note], panes: [{ id: "note", active: "n" }], focused: "n" };
+  expect(s()).toMatchObject({ ...kept, project: "p", chat: { threadId: "t", pinned: null, extra: ["n"] } });
+  expect(s().rooms.q).toEqual({ ...kept, threadId: "t", on: ["note"], at: null, terminal: { open: false, tabs: [], active: null } } as never);
+});

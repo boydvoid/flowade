@@ -56,7 +56,7 @@ export function Play({
               onFrame(f.id);
               setRun(run + 1);
             }}
-            className={`h-7 shrink-0 rounded-[8px] px-2.5 text-[12.5px] font-medium ${f.id === now.id ? "bg-accent-soft text-accent" : "text-ink-2 hover:bg-fill"}`}
+            className={`h-7 shrink-0 rounded-[8px] px-2.5 text-[12.5px] font-medium ${f.id === now.id ? "bg-accent-soft text-accent-ink" : "text-ink-2 hover:bg-fill"}`}
           >
             {f.name}
           </button>

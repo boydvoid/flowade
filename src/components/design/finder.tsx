@@ -72,7 +72,7 @@ export function DesignFinder({ projectId, content }: { projectId: string; conten
   return (
     <nav ref={nav} className="tree designs" aria-label="Designs" onKeyDown={onKey}>
       <div className="flex h-11 shrink-0 items-center gap-0.5 pr-1 pl-2.5">
-        <label className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-control bg-fill px-2 text-ink-3 focus-within:ring-2 focus-within:ring-accent/40">
+        <label className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-control bg-fill px-2 text-ink-3 focus-within:ring-2 focus-within:ring-accent">
           <Search size={13} strokeWidth={1.75} className="shrink-0" />
           <input
             ref={field}
@@ -83,7 +83,7 @@ export function DesignFinder({ projectId, content }: { projectId: string; conten
             className="h-full min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-3"
           />
         </label>
-        <button type="button" title="New design" aria-label="New design" onClick={() => newDesign(projectId)} className="flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent/40">
+        <button type="button" title="New design" aria-label="New design" onClick={() => newDesign(projectId)} className="flex size-7 shrink-0 items-center justify-center rounded-control text-ink-3 outline-none hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-accent">
           <Plus size={14} strokeWidth={1.75} />
         </button>
       </div>
@@ -113,7 +113,7 @@ function Lines({ projectId, content, at }: { projectId: string; content: PanelCo
     switch (row.kind) {
       case "part":
         return (
-          <button key={key} type="button" data-line aria-expanded={row.open} onClick={turn} className="group/part mt-2 flex h-7 w-full items-center gap-1.5 rounded-control px-2 text-left text-[11.5px] font-semibold text-ink-2 outline-none first:mt-0 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-inset">
+          <button key={key} type="button" data-line aria-expanded={row.open} onClick={turn} className="group/part mt-2 flex h-7 w-full items-center gap-1.5 rounded-control px-2 text-left text-[11.5px] font-semibold text-ink-2 outline-none first:mt-0 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset">
             <span className="truncate">{name}</span>
             <span className="font-normal text-ink-3 tabular-nums">{row.count}</span>
             <span data-twist className={`text-ink-3 transition-transform duration-150 ${row.open ? "rotate-90 opacity-0 group-hover/part:opacity-100" : ""}`}>
@@ -179,7 +179,7 @@ function Line({ name, depth, icon, note, open, current = false, entries, turn, o
       onClick={onPick}
       onKeyDown={(event) => event.target === event.currentTarget && (event.key === "Enter" || event.key === " ") && (event.preventDefault(), onPick())}
       style={{ paddingLeft: 4 + depth * 14 }}
-      className={`group/row flex h-[27px] w-full scroll-my-10 cursor-default items-center gap-1.5 rounded-control pr-2 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-inset ${
+      className={`group/row flex h-[27px] w-full scroll-my-10 cursor-default items-center gap-1.5 rounded-control pr-2 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${
         current ? "bg-fill-strong text-ink" : "text-ink-2 hover:bg-fill data-[state=open]:bg-fill"
       }`}
     >
@@ -210,7 +210,7 @@ function Found({ query, projectId, at }: { query: string; projectId: string; at:
       {plain.slice(0, BEFORE_MEANING).map(hit)}
       {all === query && rest.map(hit)}
       {all !== query && rest.length > 0 && (
-        <button type="button" data-line onClick={() => setAll(query)} className="flex h-7 w-full items-center rounded-control pl-[30px] text-left text-[12px] text-ink-2 outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-inset">
+        <button type="button" data-line onClick={() => setAll(query)} className="flex h-7 w-full items-center rounded-control pl-[30px] text-left text-[12px] text-ink-2 outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset">
           {rest.length} more
         </button>
       )}
@@ -238,7 +238,7 @@ function Hit({ hit, current }: { hit: DesignHit; current: boolean }) {
       data-line
       aria-current={current || undefined}
       onClick={() => openPlace(hit.canvasId, hit.of === "component", hit.frameId)}
-      className={`flex w-full items-start gap-2 rounded-control px-2 py-[5px] text-left text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-inset ${current ? "bg-fill-strong" : "hover:bg-fill"}`}
+      className={`flex w-full items-start gap-2 rounded-control px-2 py-[5px] text-left text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${current ? "bg-fill-strong" : "hover:bg-fill"}`}
     >
       <Icon {...ICON} className="mt-0.5 shrink-0 text-ink-3" />
       <span className="grid min-w-0 flex-1">

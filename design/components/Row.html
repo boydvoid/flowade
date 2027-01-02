@@ -5,14 +5,14 @@
   .row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     width: 100%;
     height: 28px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
     color: var(--ink-2);
-    font-size: 12.5px;
+    font-size: var(--text-small);
   }
   .row > .icon {
     color: var(--ink-3);
@@ -32,16 +32,16 @@
     display: block;
     overflow: hidden;
     color: var(--ink-3);
-    font-size: 11px;
-    font-weight: 400;
-    line-height: 1.3;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
     text-overflow: ellipsis;
   }
   .row time {
     flex: none;
     width: 28px;
     color: var(--ink-3);
-    font-size: 11px;
+    font-size: var(--text-caption);
     text-align: right;
   }
   .row:hover,
@@ -59,7 +59,7 @@
   /* Waiting on you, or unread. */
   .row.strong .name {
     color: var(--ink);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
   /* A dot where the other rows have a mark. */
   .row > .dot:first-child {
@@ -103,7 +103,7 @@
     flex: 1;
     min-width: 0;
     height: 22px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
     border-radius: var(--radius-small);
     background: var(--surface);

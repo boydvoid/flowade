@@ -2,9 +2,9 @@
      view: sides has both beside each other. over has one on the other, with a line to drag between them. -->
 <style>
   .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; position: relative; background: var(--line); }
-  .before-after > div { display: grid; justify-items: center; align-content: start; gap: 14px; min-width: 0; padding: 12px 16px 22px; background: var(--sunken); }
-  .before-after > div > span { justify-self: start; color: var(--ink-2); font-size: 0.94em; }
-  .before-after > .now > span { color: var(--ink); font-weight: 600; }
+  .before-after > div { display: grid; justify-items: center; align-content: start; gap: var(--space-12); min-width: 0; padding: var(--space-12) var(--space-16) var(--space-20); background: var(--sunken); }
+  .before-after > div > span { justify-self: start; color: var(--ink-2); font-size: var(--text-small); }
+  .before-after > .now > span { color: var(--ink); font-weight: var(--weight-strong); }
   .before-after:not(:has(> .was > :nth-child(2))) { grid-template-columns: 1fr; }
   .before-after:not(:has(> .was > :nth-child(2))) > :is(.was, input, hr) { display: none; }
   .before-after > :is(input, hr) { display: none; }

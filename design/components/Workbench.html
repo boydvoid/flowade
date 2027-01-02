@@ -12,7 +12,7 @@
     overflow: hidden;
     background: var(--chrome);
     color: var(--ink);
-    font-size: var(--text-size);
+    font-size: var(--text-body);
   }
 
   /* The threads, and what the project has. */
@@ -21,19 +21,19 @@
     flex-direction: column;
     flex: none;
     width: 224px;
-    padding: 0 8px 8px;
+    padding: 0 var(--space-8) var(--space-8);
   }
   .workbench > aside > header {
     display: flex;
     align-items: center;
     flex: none;
     height: 46px;
-    padding-left: 8px;
+    padding-left: var(--space-8);
   }
   .workbench .lights {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
   }
   .workbench .lights i {
     width: 12px;
@@ -46,12 +46,12 @@
   .workbench .project {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 34px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-radius: var(--radius-control);
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
     white-space: nowrap;
   }
   .workbench .project:hover {
@@ -61,7 +61,7 @@
     width: 20px;
     height: 20px;
     border-radius: min(5px, var(--radius-control));
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   .workbench .project .icon {
     margin-left: auto;
@@ -94,11 +94,11 @@
     color: var(--accent-ink);
   }
   .workbench .lists .out .name {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .workbench .tools {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
   }
   .workbench > aside .icon-button {
@@ -126,7 +126,7 @@
     color: var(--ink-2);
   }
   .workbench.no-list > main {
-    padding-left: 8px;
+    padding-left: var(--space-8);
   }
 
   /* One line over the bench and the chat: the tools at the left, the thread at the right, over its chat. */
@@ -135,48 +135,48 @@
     flex-direction: column;
     flex: 1;
     min-width: 0;
-    padding: 0 8px 8px 0;
+    padding: 0 var(--space-8) var(--space-8) 0;
   }
   .workbench .top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: none;
     height: 46px;
-    padding-left: 6px;
+    padding-left: var(--space-6);
   }
   .workbench .top .thread-name {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     flex: 0 1 var(--chat);
     min-width: 0;
     margin-left: auto;
-    padding-left: 4px;
+    padding-left: var(--space-4);
   }
   .workbench .top .title {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .workbench .top .rack {
     display: flex;
     flex: none;
-    gap: 4px;
+    gap: var(--space-4);
   }
   /* The chat can be put away while there is something on the bench. Its thread stays in the line over it. */
   .workbench .top .chat-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: var(--space-4);
     flex: none;
     min-width: 28px;
     height: 28px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     border-radius: var(--radius-control);
     color: var(--ink-2);
   }
@@ -188,7 +188,7 @@
   }
   .workbench .top .chat-button b {
     color: var(--warn);
-    font-size: 0.9em;
+    font-size: var(--text-small);
   }
   .workbench.clear .top .chat-button,
   .workbench:not(.no-chat) .top .chat-button b,
@@ -222,7 +222,7 @@
   .workbench .talk {
     max-width: 720px;
     margin: 0 auto;
-    padding: 18px 18px 6px;
+    padding: var(--space-16) var(--space-16) var(--space-6);
   }
   .workbench .talk[hidden] {
     display: none;
@@ -240,7 +240,7 @@
     width: 100%;
     max-width: 744px;
     margin: 0 auto;
-    padding-top: 8px;
+    padding-top: var(--space-8);
   }
   .workbench .chat-place > .edge {
     position: absolute;
@@ -338,11 +338,11 @@
 
   /* The same part, wherever it shows. */
   .workbench .names {
-    padding: 0 3px;
+    padding: 0 var(--space-2);
     border-radius: var(--radius-small);
     background: var(--accent-soft);
     color: var(--accent-ink);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
   }
   .workbench .names.same {
     background: var(--accent);
@@ -397,7 +397,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 32px;
+    gap: var(--space-32);
     min-width: 0;
     overflow: hidden;
     background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px) 0 0 / 22px 22px var(--sunken);
@@ -463,17 +463,17 @@
     align-items: center;
     width: 232px;
     height: 470px;
-    padding: 90px 20px 20px;
+    padding: 90px var(--space-20) var(--space-20);
     border-radius: 30px;
     background: #ffffff;
     box-shadow: 0 2px 10px #0000001f;
     color: #14181f;
-    font: 13px/1.45 system-ui, sans-serif;
+    font: var(--text-body)/var(--leading) system-ui, sans-serif;
     text-align: center;
   }
   .workbench .phone h3 {
     margin: 26px 0 8px;
-    font-size: 17px;
+    font-size: var(--text-title);
   }
   .workbench .phone p {
     margin: 0;
@@ -482,22 +482,22 @@
   .workbench .phone .go {
     width: 100%;
     margin-top: auto;
-    padding: 11px;
-    border-radius: 12px;
+    padding: var(--space-10);
+    border-radius: var(--radius-card);
     background: #14181f;
     color: #ffffff;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
   .workbench .phone .code {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
   }
   .workbench .phone .code b {
     width: 25px;
-    padding: 8px 0;
-    border-radius: 7px;
+    padding: var(--space-8) 0;
+    border-radius: var(--radius-control);
     background: #eef1f5;
-    font-size: 17px;
+    font-size: var(--text-title);
   }
   .workbench .phone .code b:nth-child(4) {
     margin-left: var(--between, 6px);
@@ -507,7 +507,7 @@
     width: 164px;
     height: 164px;
     margin-top: -36px;
-    border-radius: 24px;
+    border-radius: var(--radius-sheet);
     background: linear-gradient(#ffffff 0 0) 50% 50% / 60% 2px no-repeat, #14181f;
   }
   .workbench .phone .tick {
@@ -524,7 +524,7 @@
   }
   .workbench .lines {
     height: 100%;
-    padding: 10px 0;
+    padding: var(--space-10) 0;
     overflow: auto;
     background: var(--lifted);
   }
@@ -537,7 +537,7 @@
   }
   @container piece (max-width: 460px) {
     .workbench .written .page {
-      padding: 22px 20px;
+      padding: var(--space-20) var(--space-20);
       font-size: 1em;
     }
   }

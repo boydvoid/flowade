@@ -12,24 +12,24 @@
   .design-finder > header {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-2);
     flex: none;
     height: 44px;
-    padding: 0 4px 0 10px;
+    padding: 0 var(--space-4) 0 var(--space-10);
   }
   .design-finder > header .input {
     flex: 1;
     min-width: 0;
     height: 28px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     border-color: transparent;
     background: var(--fill);
-    font-size: 12.5px;
+    font-size: var(--text-small);
   }
   .design-finder > .rows-of {
     flex: 1;
     min-height: 0;
-    padding: 0 8px 128px;
+    padding: 0 var(--space-8) 128px;
     overflow: hidden auto;
     scrollbar-width: none;
   }
@@ -44,23 +44,23 @@
   .design-finder .hit {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--space-8);
     width: 100%;
-    padding: 5px 8px;
+    padding: var(--space-4) var(--space-8);
     border-radius: var(--radius-control);
-    font-size: 12.5px;
+    font-size: var(--text-small);
   }
   .design-finder .hit > .icon {
     margin-top: 2px;
     color: var(--ink-3);
   }
   .design-finder .hit strong {
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
   .design-finder .hit mark {
     background: none;
     color: inherit;
-    font-weight: 650;
+    font-weight: var(--weight-heavy);
   }
   .design-finder .hit:hover {
     background: var(--fill);
@@ -71,13 +71,13 @@
   .design-finder .part {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     height: 28px;
     margin: 6px 0 0;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     color: var(--ink-3);
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-strong);
   }
   .design-finder .part .spinner {
     width: 10px;
@@ -85,9 +85,9 @@
   }
   .design-finder .none {
     margin: 0;
-    padding: 6px 8px;
+    padding: var(--space-6) var(--space-8);
     color: var(--ink-3);
-    font-size: 12.5px;
+    font-size: var(--text-small);
   }
   .design-finder [hidden] {
     display: none;

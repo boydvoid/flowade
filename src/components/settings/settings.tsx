@@ -44,7 +44,7 @@ export function Settings({ tab }: { tab: SettingsTab }) {
       type="button"
       aria-current={id === tab || undefined}
       onClick={() => openSettings(id)}
-      className="flex h-8 min-w-0 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-ink outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-accent/40 aria-[current]:bg-fill-strong aria-[current]:font-semibold"
+      className="flex h-8 min-w-0 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-ink outline-none hover:bg-fill focus-visible:ring-2 focus-visible:ring-accent aria-[current]:bg-fill-strong aria-[current]:font-semibold"
     >
       <span className="flex w-[18px] shrink-0 justify-center text-ink-2">{icon}</span>
       <span className="min-w-0 truncate">{label}</span>

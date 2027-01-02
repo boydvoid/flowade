@@ -4,7 +4,7 @@
     display: grid;
     grid-template-columns: 78px 1fr;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     min-height: 28px;
     color: var(--ink);
   }
@@ -14,11 +14,11 @@
   .fact > span:last-child {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-6);
     min-width: 0;
   }
   .fact code {
-    font: 0.92em var(--mono);
+    font: var(--text-small) var(--mono);
   }
   .fact .input {
     height: 26px;

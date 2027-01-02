@@ -51,7 +51,7 @@ export function StylePanel({ hit, root, onTry, onSet }: Props) {
           aria-pressed={alone}
           title="Change only this element, and not the others with the same class"
           onClick={() => setAlone(!alone)}
-          className={`shrink-0 rounded-xs px-1.5 py-0.5 ${alone ? "bg-accent-soft text-accent" : "hover:bg-fill hover:text-ink-2"}`}
+          className={`shrink-0 rounded-xs px-1.5 py-0.5 ${alone ? "bg-accent-soft text-accent-ink" : "hover:bg-fill hover:text-ink-2"}`}
         >
           Only this
         </button>
@@ -194,7 +194,7 @@ function Segments({ label, value, options, onChange }: { label: string; value: s
 
 function Toggle({ title, on, onChange, children }: { title: string; on: boolean; onChange: (on: boolean) => void; children: ReactNode }) {
   return (
-    <button type="button" title={title} aria-label={title} aria-pressed={on} onClick={() => onChange(!on)} className={`flex size-7 shrink-0 items-center justify-center rounded-control ${on ? "bg-accent-soft text-accent" : "bg-fill text-ink-3 hover:text-ink-2"}`}>
+    <button type="button" title={title} aria-label={title} aria-pressed={on} onClick={() => onChange(!on)} className={`flex size-7 shrink-0 items-center justify-center rounded-control ${on ? "bg-accent-soft text-accent-ink" : "bg-fill text-ink-3 hover:text-ink-2"}`}>
       {children}
     </button>
   );
@@ -266,7 +266,7 @@ function Sizing({ side, styles, onSet }: { side: "width" | "height"; styles: Ele
   return <Choose label={`How the ${side} is set`} value={mode} options={[["fixed", "Fixed"], ["hug", "Hug"], ["fill", "Fill"]]} onChange={change} />;
 }
 
-const box = "flex h-7 min-w-0 flex-1 items-center rounded-control border border-line-strong bg-surface focus-within:border-accent";
+const box = "flex h-control min-w-0 flex-1 items-center rounded-control border border-line-control bg-surface focus-within:border-accent focus-within:ring-1 focus-within:ring-accent";
 const input = "h-full min-w-0 flex-1 bg-transparent px-1.5 text-[12px] text-ink outline-none select-text placeholder:text-ink-3";
 /** "var(--space-3)" reads as "space-3". */
 const shown = (value: string) => /^var\(--([\w-]+)\)$/.exec(value)?.[1] ?? value.replace(/^(-?[\d.]+)px$/, "$1");

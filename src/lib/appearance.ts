@@ -68,7 +68,9 @@ export function ownStyles({ light, dark }: Worn["colors"]): string {
   const rules = (own: OwnColors | undefined) => {
     if (!own) return "";
     const set = (Object.keys(COLORS) as ColorName[]).flatMap((name) => (own[name] ? [`${COLORS[name]}: ${own[name]};`] : []));
-    if (own.accent) set.push(`--accent-soft: color-mix(in srgb, ${own.accent} 16%, transparent);`, `--on-accent: ${readableOn(own.accent)};`);
+    // The rest of the theme was made for its own colors, so what depends on these follows them.
+    if (own.window || own.screen || own.text) set.push("--line-control: color-mix(in srgb, var(--ink) 55%, var(--surface));");
+    if (own.accent) set.push(`--accent-soft: color-mix(in srgb, ${own.accent} 16%, transparent);`, `--on-accent: ${readableOn(own.accent)};`, `--accent-ink: color-mix(in srgb, ${own.accent} 80%, var(--ink));`);
     // Twice, so it wins from the theme. Themes that are only shown in the window keep their colors.
     return set.length ? `:root:root { ${set.join(" ")} }` : "";
   };
