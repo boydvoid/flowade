@@ -77,7 +77,7 @@ test("an agent is in the place for what it does", () => {
 
 test("a document is beside what is on the screen, whatever its name looks like", () => {
   const design = afterThread(null, running)!;
-  const wrote = { ...tool("write", "v1.2 / plan.md"), title: "Wrote a document" } as Item;
+  const wrote = { ...tool("write", "v1.2 / plan.md"), title: "Wrote an artifact" } as Item;
   expect(afterItem(design, wrote, "/app")).toMatchObject({ is: "draw", at: design.at, file: null, page: null });
 });
 

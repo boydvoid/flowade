@@ -77,9 +77,9 @@ An agent can show an artifact in its thread whenever a chart, a diagram, a mocku
 
 The designs an agent drew are at the end of its answer, with small pictures of their pages (`components/ShownDesigns.html`). Pressing one opens Design at it. A design the agent links to is there too, and comes first. In the app it is `src/components/agents/shown-designs.tsx`, and which ones they are is in `src/lib/shown-designs.ts`.
 
-## Documents
+## Artifacts to keep
 
-What an agent writes to be read or kept, such as a plan, a report or a page, is a document, in Markdown or HTML. It opens in a panel beside the screen, whatever mode is on it (`components/Documents.html`), and leaves a line in the thread that opens it again (`components/ShownDocument.html`). A new one opens by itself beside the thread it was written in. The panel also lists all of the project's, from a button at the end of the modes. A change is asked for by writing, and earlier versions can be read and brought back. In the app it is `src/components/documents.tsx` and `src/components/agents/shown-document.tsx`.
+What an agent writes to be read or kept, such as a plan, a report or a page, is an artifact too, in Markdown or HTML. Artifacts is a mode, after Notes, with all of the project's and the one that is open. One can also be beside the thread, or whatever mode is on the screen (`components/Documents.html`): a new one opens there by itself in the thread it was written in, and the line it leaves in that thread (`components/ShownDocument.html`) opens it again. From there it can go to its mode. A change is asked for by writing, and earlier versions can be read and brought back. What the person writes is a note. In the code, and in the agents' tools such as `create_document`, these are documents, to tell them from the artifacts in a chat or a note, which are small apps. In the app it is `src/components/documents.tsx` and `src/components/agents/shown-document.tsx`.
 
 ## The character on every panel
 

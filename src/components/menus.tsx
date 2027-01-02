@@ -235,7 +235,7 @@ export function useDocumentMenu() {
   const failed = (failure: unknown) => toast(failure instanceof Error ? failure.message : String(failure));
   const read = async ({ id }: Document, version: number) => {
     const text = await hostCall("documents.get", { id, version });
-    if (!text) throw new Error("This document isn't there any more.");
+    if (!text) throw new Error("This artifact isn't there any more.");
     return text.body;
   };
   return (document: Document, version = document.version): MenuEntry[] => {
@@ -247,7 +247,7 @@ export function useDocumentMenu() {
       thread && { label: "Go to its thread", icon: MessageSquare, onSelect: () => openThread(thread.id) },
       "-",
       {
-        label: "Delete document",
+        label: "Delete artifact",
         icon: Trash2,
         danger: true,
         onSelect: () =>

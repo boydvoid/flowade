@@ -1,5 +1,5 @@
 <!-- The window with modes in place of panels: one has the whole screen, and the box to write in, which is the agent, stays in every one of them.
-     A project has its own threads, designs, files, notes and modes. Changing it changes everything, and each comes back as you left it.
+     A project has its own threads, designs, files, notes, artifacts and modes. Changing it changes everything, and each comes back as you left it.
      The projects are in the sidebar, each with its threads, and the one you are in is lit up to the screen. The thread and the mode you are in are joined to the screen itself.
      Pressing a project's name goes to it, as you left it, and its arrow folds it.
      project, thread and mode are where it begins. list="hidden" puts the sidebar away, writing="true" has the box open, box="hidden" puts it away until only the agent’s head shows, adding="true" shows the modes that can be added, and is="new" begins a new thread.
@@ -773,8 +773,8 @@
   </nav>
   <div class="modes" role="tablist" aria-label="Modes">
     <span class="show-list"><span class="lights"><i style="background: #ff5f57"></i><i style="background: #febc2e"></i><i style="background: #28c840"></i></span><IconButton icon="panel" does="show" title="Show the sidebar (⌘B)" /></span>
-    <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="board" name="Board" icon="board" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="{added|+128}" removed="{removed|−46}" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
-    <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="board">Board</MenuItem><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
+    <ModeTab at="thread" name="Thread" icon="chat" /><ModeTab at="board" name="Board" icon="board" /><ModeTab at="design" name="Design" icon="design" /><ModeTab at="code" name="Code" icon="code" /><ModeTab at="changes" name="Changes" icon="branch" added="{added|+128}" removed="{removed|−46}" /><ModeTab at="notes" name="Notes" icon="note" /><ModeTab at="artifacts" name="Artifacts" icon="scroll" /><ModeTab at="web" name="Web" icon="globe" /><ModeTab at="terminal" name="Terminal" icon="terminal" />
+    <div class="mode-add"><IconButton icon="plus" does="add" title="Add a mode to this project" /><Menu><MenuLabel>Add to this project</MenuLabel><MenuItem icon="board">Board</MenuItem><MenuItem icon="design">Design</MenuItem><MenuItem icon="code">Code</MenuItem><MenuItem icon="branch">Changes</MenuItem><MenuItem icon="note">Notes</MenuItem><MenuItem icon="scroll">Artifacts</MenuItem><MenuItem icon="globe">Web</MenuItem><MenuItem icon="terminal">Terminal</MenuItem></Menu></div>
     <div class="right"><span class="on-computer"><Icon name="desktop" /><span></span></span><button class="on-branch" title="Make a new branch"><Icon name="branch" /><span class="branch"></span></button><Fetch /><NewBranch value="rename-release-script" /></div>
   </div>
   <main class="stage">
@@ -793,6 +793,8 @@
     <div class="mode" data-mode="changes" data-of="FlowADE"><slot name="changes"><Trail><Stop on="true" is="here" count="4">Not committed</Stop><Stop>Commits</Stop><Stop>Pull request</Stop></Trail><div class="changes-in"><Review><ShipRows slot="files" /><ShipFiles /></Review></div></slot></div>
     <div class="mode" data-mode="notes" data-of="FlowADE"><div class="head"><Select kind="quiet" title="The notes of this project">Remote pairing</Select><span class="gap-between"></span><IconButton icon="history" title="Versions" /><IconButton icon="more" title="More" /></div><div class="written"><Page><h1>Remote pairing</h1><p>Pair a phone with a Mac without signing in on either.</p><h2>How it goes</h2><ul><li>The Mac shows a code for two minutes.</li><li>The phone reads it, and both show the same six characters.</li><li>You say they match.</li></ul></Page></div></div>
     <div class="mode" data-mode="notes" data-of="Field notes"><div class="head"><Select kind="quiet" title="The notes of this project">Beta feedback</Select><span class="gap-between"></span><IconButton icon="history" title="Versions" /><IconButton icon="more" title="More" /></div><div class="written"><Page><h1>Beta feedback</h1><p>What eleven people said after two weeks outside with it.</p><h2>Asked for most</h2><ul><li>Say how much is waiting to sync.</li><li>Keep photos for Wi-Fi.</li><li>A map that works with no signal at all.</li></ul></Page></div></div>
+    <div class="mode" data-mode="artifacts" data-of="FlowADE"><slot name="artifacts"><Documents is="mode" name="How sync should work" version="3"><h1>How sync should work</h1><p>Each device keeps its own copy and sends what changed. Nothing waits for the network.</p><h2>What is sent</h2><ul><li>Notes, as they are typed</li><li>Threads, once a turn is over</li><li>Settings, but not sign-ins</li></ul><h2>When two devices disagree</h2><p>Notes merge. For the rest, the last change wins and the other one is kept as a version.</p></Documents></slot></div>
+    <div class="mode" data-mode="artifacts" data-of="*"><Documents is="list"><Blank icon="scroll" title="No artifacts yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." /></Documents></div>
     <div class="mode" data-mode="web" data-of="*"><div class="head"><IconButton icon="back" title="Back" /><IconButton icon="forward" title="Forward" /><IconButton icon="reload" title="Load again" /><span>localhost:3000/checkout</span><span class="gap-between"></span><IconButton icon="external" title="Open in your browser" /></div><div class="site"><PhoneScreen name="" of="pay" /></div></div>
     <div class="mode" data-mode="terminal" data-of="*"><div class="head"><Select kind="quiet" title="The terminals of this project">bun run dev</Select><span class="gap-between"></span><IconButton icon="plus" title="New terminal" /></div><Shell><b>$ bun run dev</b><span class="green">  ready in 78 ms</span><span class="dim">  http://localhost:3000</span><span> </span><span class="dim">  21:40:02</span><span>  GET /checkout 200 in 14 ms</span><span class="dim">  21:40:09</span><span>  POST /pay 200 in 212 ms</span><span class="caret"></span></Shell></div>
     <div class="mode" data-mode="settings" data-of="*"><ModesSettings at="{settings|look}" /></div>
@@ -821,14 +823,14 @@ for (const el of document.querySelectorAll(".modes-window")) {
   const MOODS = { working: "think", "needs-you": "ask", done: "done", failed: "failed", idle: "rest" };
   /** What each project has, and where you were in it. */
   const PROJECTS = {
-    FlowADE: { modes: ["thread", "design", "code", "changes", "notes"], mode: "thread", thread: "Pairing on iPhone", news: ["design"], branch: "main" },
+    FlowADE: { modes: ["thread", "design", "code", "changes", "notes", "artifacts"], mode: "thread", thread: "Pairing on iPhone", news: ["design"], branch: "main" },
     Shop: { modes: ["thread", "design", "web", "terminal"], mode: "thread", thread: "Checkout on small screens", news: ["web"], branch: "checkout" },
     "Field notes": { modes: ["thread", "notes"], mode: "thread", thread: "Sync over cellular", news: [], branch: "main" },
     Talks: { modes: ["thread", "design", "notes"], mode: "thread", thread: "Slides for Friday", news: [], branch: "main" },
     Ledger: { modes: ["thread", "code", "changes", "terminal"], mode: "thread", thread: "Restore the backup", news: [], branch: "main" },
     "Nightly builds": { modes: ["thread", "code", "terminal"], mode: "thread", thread: "Find the slow test", news: [], branch: "main" },
   };
-  const LABELS = { thread: "Thread", board: "Board", design: "Design", code: "Code", changes: "Changes", notes: "Notes", web: "Web", terminal: "Terminal" };
+  const LABELS = { thread: "Thread", board: "Board", design: "Design", code: "Code", changes: "Changes", notes: "Notes", artifacts: "Artifacts", web: "Web", terminal: "Terminal" };
   if (el.dataset.withBoard) for (const its of Object.values(PROJECTS)) its.modes.splice(1, 0, "board");
   let name = el.dataset.project;
   const project = () => PROJECTS[name];
@@ -1187,5 +1189,6 @@ for (const el of document.querySelectorAll(".modes-window")) {
 <examples>
   <example name="In a thread" width="1440"><ModesWindow /></example>
   <example name="On another computer, with the computers open" width="1440"><ModesWindow computer="Mac Studio" computers="true" /></example>
+  <example name="Reading an artifact" width="1440"><ModesWindow mode="artifacts" /></example>
   <example name="Changing the thread from the small chat" width="1440"><ModesWindow mode="design" writing="true" switching="true" /></example>
 </examples>

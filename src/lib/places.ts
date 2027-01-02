@@ -1,5 +1,5 @@
 // Where things go in the window (design/components/ModesWindow.html): one place each for the board, a design, a file, the
-// changes, a note, a web page and the terminal, one at a time on the whole screen. `at` is the one that shows, or
+// changes, a note, a document, a web page and the terminal, one at a time on the whole screen. `at` is the one that shows, or
 // null for the thread. Here is which of them the project has. Each project has its own (Room in ./panels), and what
 // each one shows is in ./panels too, where a place is a pane with one of these ids.
 import { useMemo } from "react";
@@ -8,10 +8,10 @@ import type { PanelContent } from "./panels";
 import { useTerminals } from "./terminals";
 
 /** Where something goes. "page" is for Settings, the Inbox and the like, which have the screen to themselves until they are closed. */
-export type Place = "board" | "design" | "code" | "changes" | "note" | "web" | "page";
+export type Place = "board" | "design" | "code" | "changes" | "note" | "documents" | "web" | "page";
 /** The places that show what is in ./panels. */
 export type Tool = Exclude<Place, "page">;
-export const TOOLS: Tool[] = ["board", "design", "code", "changes", "note", "web"];
+export const TOOLS: Tool[] = ["board", "design", "code", "changes", "note", "documents", "web"];
 /** Every mode but the thread, from left to right. Whether the terminal is one is in ./terminals. */
 export type Piece = Tool | "terminal";
 export const PIECES: Piece[] = [...TOOLS, "terminal"];
@@ -33,6 +33,9 @@ export function placeOf(content: PanelContent): Place | null {
     case "notes":
     case "note":
       return "note";
+    case "documents":
+    case "document":
+      return "documents";
     case "browser":
       return "web";
     case "inbox":
@@ -52,6 +55,7 @@ export function emptyOf(tool: Tool): PanelContent {
   if (tool === "code") return { kind: "code" };
   if (tool === "changes") return { kind: "changes", threadId: null, root: null, file: null };
   if (tool === "note") return { kind: "notes" };
+  if (tool === "documents") return { kind: "documents" };
   return { kind: "browser", id: crypto.randomUUID(), url: "", title: "" };
 }
 

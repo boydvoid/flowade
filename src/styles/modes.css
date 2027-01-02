@@ -314,7 +314,7 @@
 }
 /* The small box is over the end of it. A design, and a file and the list of them, go on under the box. */
 .modes-window[data-mode="design"] { --over-box: 128px; }
-.modes-window[data-mode="code"] { --over-box: 100px; }
+.modes-window:is([data-mode="code"], [data-mode="documents"]) { --over-box: 100px; }
 /* What a file says of itself is at the end, clear of the box. */
 .modes-window[data-mode="code"] [data-file-foot] {
   justify-content: flex-end;
@@ -326,13 +326,13 @@
 /* A web page is drawn over everything, so there the agent has all the room its head can take. */
 .modes-window[data-mode="web"] .mode { padding-bottom: 128px; }
 /* With the box put away there is only the agent's head at the end of it. */
-.modes-window[data-box="hidden"]:is([data-mode="design"], [data-mode="code"]) { --over-box: 48px; }
+.modes-window[data-box="hidden"]:is([data-mode="design"], [data-mode="code"], [data-mode="documents"]) { --over-box: 48px; }
 .modes-window[data-box="hidden"]:is([data-mode="changes"], [data-mode="terminal"]) .mode { padding-bottom: 46px; }
 .modes-window[data-box="hidden"][data-mode="web"] .mode { padding-bottom: 72px; }
 .modes-window[data-mode="terminal"] :is(.mode section, .xterm, .xterm-viewport, .xterm-scrollable-element, .xterm-screen) { background: transparent !important; }
 /* It has its name in a menu (Name in stage.tsx), over where its header has it. */
 .modes-window [data-mode-name] { visibility: hidden; }
-.modes-window:is([data-mode="design"], [data-mode="note"]) [data-own-name] { visibility: hidden; }
+.modes-window:is([data-mode="design"], [data-mode="note"], [data-mode="documents"]) .mode [data-own-name] { visibility: hidden; }
 /* The Inbox has its name over it already, and the button that closes the projects is over the end of their header. */
 .modes-window .page [data-own-header] { display: none; }
 .modes-window .page[data-bare] header { padding-right: 46px; }
@@ -405,12 +405,14 @@
   [role="tab"] > button:hover { background: var(--fill-strong); color: var(--ink); }
 }
 
-/* ── The documents, beside the screen ── */
+/* ── A document, beside the screen ── */
 .modes-window[data-documents] {
   /* The screen keeps room for the thread. */
   grid-template-columns: 252px minmax(0, 1fr) clamp(300px, var(--documents-width), calc(100% - 632px));
 }
 .modes-window > .documents {
+  /* The box is over the screen, and not over this. */
+  --over-box: 0px;
   display: flex;
   flex-direction: column;
   grid-area: 2 / 3;
@@ -423,16 +425,6 @@
   /* The edge is beside it, in the gap, so it isn't clipped. */
   animation: mode-in var(--spring-time) var(--spring);
 
-  > header {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex: none;
-    height: 44px;
-    padding: 0 8px;
-    border-bottom: 1px solid var(--line);
-  }
-  > header > strong { flex: 1; min-width: 0; padding-left: 4px; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   iframe { border-radius: 0 0 max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8))) max(var(--corner-panel), min(18px, calc(var(--corner-panel) * 1.8))); }
 }
 .modes-window .documents-edge {
@@ -446,13 +438,6 @@
   &::after { content: ""; position: absolute; inset: 40% 3px; border-radius: 2px; background: var(--accent); opacity: 0; transition: opacity 0.15s; }
   &:is(:hover, :active, :focus-visible)::after { opacity: 1; }
 }
-.modes-window .documents-button {
-  flex: none;
-  margin: 0 0 6px 4px;
-
-  &[data-on] > button { background: var(--fill-strong); color: var(--ink); }
-}
-.modes-window .modes > :not(.branch) + .documents-button { margin-left: auto; }
 
 /* ── The box ── */
 [data-modes-box] {
@@ -593,7 +578,7 @@
   &[data-documents] { grid-template-columns: var(--edge) minmax(0, 1fr) clamp(300px, var(--documents-width), calc(100% - 390px)); }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1200px) {
   .modes-window .mode-tab:not([aria-selected="true"]) > span { display: none; }
   .modes-window .mode-tab:not([aria-selected="true"]) { padding: 0 11px; }
 }

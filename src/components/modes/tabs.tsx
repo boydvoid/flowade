@@ -6,7 +6,6 @@ import { ItemMenu } from "@/components/item-menu";
 import { Menu } from "@/components/menu";
 import { linesIn, short, useChanges, useChangesAt } from "@/lib/changes";
 import { ofKind } from "@/lib/design-changes";
-import { useDocumentsPanel, useShownDocument } from "@/lib/documents";
 import { goMode, useMode, useModes, useNews, type Mode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
 import { PIECES, usePlaces, type Piece } from "@/lib/places";
@@ -21,6 +20,7 @@ export const MODES: Record<Mode, { name: string; icon: LucideIcon }> = {
   code: { name: "Code", icon: Code },
   changes: { name: "Changes", icon: GitBranch },
   note: { name: "Notes", icon: FileText },
+  documents: { name: "Artifacts", icon: ScrollText },
   web: { name: "Web", icon: Globe },
   terminal: { name: "Terminal", icon: SquareTerminal },
 };
@@ -93,18 +93,6 @@ export function ModeTabs() {
           <FetchButtons thread={thread} />
         </div>
       )}
-      {project !== null && mode !== null && <DocumentsButton project={project} />}
     </div>
-  );
-}
-
-/** Opens what agents wrote for this project beside the screen, and closes it. */
-function DocumentsButton({ project }: { project: string }) {
-  const on = useShownDocument() !== undefined;
-  const { show, close } = useDocumentsPanel.getState();
-  return (
-    <span className="documents-button" data-on={on || undefined}>
-      <ToolButton title={on ? "Hide Documents" : "Documents"} icon={ScrollText} onClick={() => (on ? close(project) : show(project))} />
-    </span>
   );
 }

@@ -1,5 +1,6 @@
 // Run with `bun test src/lib`. Panels persist to localStorage, so the test supplies one.
 import { beforeEach, expect, test } from "bun:test";
+import { PERSONAL_PROJECT } from "@shared/protocol";
 import type { PanelContent } from "./panels";
 const store = new Map<string, string>();
 (globalThis as any).window = globalThis; (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
@@ -183,15 +184,35 @@ test("what the last version kept for each project stays", () => {
   expect(now.panes).toEqual([{ id: "design", active: "d" }]);
 });
 
+test("a project that was left before there were documents gets them, and a board when it had none", () => {
+  const room = (...on: string[]) => ({ panels: [], panes: [], focused: null, threadId: null, on, at: null, terminal: { open: false, tabs: [], active: null } });
+  const on = (version: number, rooms: object) => Object.values(migrate({ project: "p", rooms }, version).rooms).map((r) => r.on as string[]);
+  expect(on(9, { q: room("design"), [PERSONAL_PROJECT]: room("note") })).toEqual([["design", "board", "documents"], ["note", "documents"]]);
+  // A board that was taken away since stays away.
+  expect(on(10, { q: room("design") })).toEqual([["design", "documents"]]);
+});
+
+test("a document takes the place of the last one, and keeps the version that is asked for", () => {
+  s().open({ kind: "document", id: "a" });
+  s().open({ kind: "document", id: "b", version: 2 });
+  expect([inSight(places()), showing("documents"), all()]).toEqual(["documents", "document:b", ["document:b"]]);
+  s().open({ kind: "document", id: "b" });
+  expect(s().panels[0]!.content).toEqual({ kind: "document", id: "b" });
+  // Leaving the mode keeps it.
+  s().close();
+  places().go("documents");
+  expect(showing("documents")).toBe("document:b");
+});
+
 test("nothing saved before is no trouble", () => {
   expect(migrate({}, 0)).toMatchObject({ panels: [], panes: [], focused: null, project: null, rooms: {} });
 });
 
 test("a panel or mode of another build is let go of when the window loads", async () => {
-  const gone = { key: "x", content: { kind: "documents" }, pane: "documents" };
+  const gone = { key: "x", content: { kind: "unheard-of" }, pane: "unheard-of" };
   const note = { key: "n", content: { kind: "note", id: "n" }, pane: "note" };
-  const layout = { panels: [note, gone], panes: [{ id: "note", active: "n" }, { id: "documents", active: "x" }], focused: "x" };
-  const room = { ...layout, threadId: "t", on: ["note", "documents"], at: "documents", terminal: { open: false, tabs: [], active: null } };
+  const layout = { panels: [note, gone], panes: [{ id: "note", active: "n" }, { id: "unheard-of", active: "x" }], focused: "x" };
+  const room = { ...layout, threadId: "t", on: ["note", "unheard-of"], at: "unheard-of", terminal: { open: false, tabs: [], active: null } };
   const { name: key, version } = usePanels.persist.getOptions();
   store.set(key!, JSON.stringify({ version, state: { ...layout, project: "p", rooms: { q: room }, chat: { threadId: "t", pinned: "x", extra: ["n", "x"] } } }));
   await usePanels.persist.rehydrate();

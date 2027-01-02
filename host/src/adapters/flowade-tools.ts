@@ -102,13 +102,13 @@ export function describeFlowadeTool(tool: string, input: Record<string, unknown>
     case "show_artifact":
       return { kind: "other", title: "Made an artifact", target: text(input.title) };
     case "create_document":
-      return { kind: "write", title: "Wrote a document", target: text(input.title) };
+      return { kind: "write", title: "Wrote an artifact", target: text(input.title) };
     case "edit_document":
-      return { kind: "edit", title: "Changed a document", target: text(input.title) };
+      return { kind: "edit", title: "Changed an artifact", target: text(input.title) };
     case "read_document":
-      return { kind: "read", title: "Read a document", target: null };
+      return { kind: "read", title: "Read an artifact", target: null };
     case "list_documents":
-      return { kind: "read", title: "Listed documents", target: null };
+      return { kind: "read", title: "Listed artifacts", target: null };
     case "browser_tabs":
       return { kind: "fetch", title: "Listed browser tabs", target: null };
     case "browser_open":

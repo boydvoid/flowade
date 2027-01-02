@@ -1,5 +1,6 @@
-<!-- The documents agents wrote for a project, beside whatever mode is on the screen. A button at the end of the modes opens it, and so does a ShownDocument in the thread.
-     A document it opens at has its name, its version and what can be done with it over it. is="list" has all of the project's instead. Its left edge can be dragged. What it holds goes inside. -->
+<!-- An artifact an agent wrote to be read or kept, beside the thread or whatever mode is on the screen. A ShownDocument in the thread opens it, and a new one opens by itself.
+     Its name, its version and what can be done with it are over it, and it can go to the mode Artifacts, which has all of the project's and the whole screen. Its left edge can be dragged. What it holds goes inside.
+     is="mode" is that mode's screen, where the name is a menu of the others, and is="list" all of them there. Both are in ModesWindow. -->
 <style>
   .documents {
     display: flex;
@@ -25,7 +26,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    padding-left: var(--space-4);
+    padding-left: var(--space-8);
     font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -41,11 +42,30 @@
     font-size: var(--text-small);
     white-space: nowrap;
   }
-  .documents[data-is="list"] :is(.back, .version, .more) {
+  .documents[data-is="list"] :is(.version, .more),
+  .documents:not([data-is="read"]) .beside,
+  .documents:not([data-is="read"]) > header strong,
+  .documents[data-is="read"] > header > :is(.select, .gap-between) {
     display: none;
   }
-  .documents[data-is="list"] > header strong {
-    padding-left: var(--space-10);
+  .documents > header > .select {
+    color: var(--ink);
+    font-weight: var(--weight-strong);
+  }
+  .documents > header > .gap-between {
+    flex: 1;
+  }
+  .documents > header .beside {
+    display: flex;
+    gap: var(--space-4);
+  }
+  .documents:not([data-is="read"]) {
+    border-radius: 0;
+    background: none;
+  }
+  .documents[data-is="mode"] > div > * {
+    max-width: 696px;
+    margin-inline: auto;
   }
   .documents > div {
     flex: 1;
@@ -56,7 +76,7 @@
     line-height: var(--leading-loose);
   }
   .documents[data-is="list"] > div {
-    padding: var(--space-6);
+    padding: var(--space-8);
     font-size: var(--text-body);
     line-height: var(--leading);
   }
@@ -93,10 +113,10 @@
   }
 </style>
 
-<aside class="documents" data-is="{is|read}" aria-label="Documents"><header><span class="back"><IconButton icon="back" title="All documents" /></span><strong>{name|Documents}</strong><button class="version">Version {version|1}<Icon name="chevron" /></button><span class="more"><IconButton icon="more" title="More" /></span><IconButton icon="close" title="Close" /></header><div><slot></slot></div></aside>
+<aside class="documents" data-is="{is|read}" aria-label="Artifacts"><header><strong>{name}</strong><Select kind="quiet" title="The artifacts of this project">{name|All artifacts}</Select><span class="gap-between"></span><button class="version">Version {version|1}<Icon name="chevron" /></button><span class="more"><IconButton icon="more" title="More" /></span><span class="beside"><IconButton icon="maximize" title="Open in Artifacts" /><IconButton icon="close" title="Close" /></span></header><div><slot></slot></div></aside>
 
 <examples>
-  <example name="A document" width="520"><div style="height: 520px; padding: 12px; background: var(--chrome)"><Documents name="How sync should work" version="3"><h1>How sync should work</h1><p>Each device keeps its own copy and sends what changed. Nothing waits for the network.</p><h2>What is sent</h2><ul><li>Notes, as they are typed</li><li>Threads, once a turn is over</li><li>Settings, but not sign-ins</li></ul><h2>When two devices disagree</h2><p>Notes merge. For the rest, the last change wins and the other one is kept as a version.</p></Documents></div></example>
-  <example name="All of the project's" width="520"><div style="height: 320px; padding: 12px; background: var(--chrome)"><Documents is="list"><div class="one"><Icon name="file" /><b>How sync should work</b><small>2m</small></div><div class="one"><Icon name="globe" /><b>Release report</b><small>3h</small></div><div class="one"><Icon name="file" /><b>What the tests don’t cover</b><small>2d</small></div></Documents></div></example>
-  <example name="None yet" width="520"><div style="height: 320px; padding: 12px; background: var(--chrome)"><Documents is="list"><Blank icon="file" title="No documents yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." /></Documents></div></example>
+  <example name="Beside the thread" width="520"><div style="height: 520px; padding: 12px; background: var(--chrome)"><Documents name="How sync should work" version="3"><h1>How sync should work</h1><p>Each device keeps its own copy and sends what changed. Nothing waits for the network.</p><h2>What is sent</h2><ul><li>Notes, as they are typed</li><li>Threads, once a turn is over</li><li>Settings, but not sign-ins</li></ul><h2>When two devices disagree</h2><p>Notes merge. For the rest, the last change wins and the other one is kept as a version.</p></Documents></div></example>
+  <example name="All of the project's" width="520"><div style="height: 320px; padding: 12px; background: var(--surface)"><Documents is="list"><div class="one"><Icon name="file" /><b>How sync should work</b><small>2m</small></div><div class="one"><Icon name="globe" /><b>Release report</b><small>3h</small></div><div class="one"><Icon name="file" /><b>What the tests don’t cover</b><small>2d</small></div></Documents></div></example>
+  <example name="None yet" width="520"><div style="height: 320px; padding: 12px; background: var(--surface)"><Documents is="list"><Blank icon="scroll" title="No artifacts yet" detail="Ask an agent for a plan, a report or a page, and it is kept here." /></Documents></div></example>
 </examples>

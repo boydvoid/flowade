@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { DocumentsPanel } from "@/components/documents";
 import { useFolderSource } from "@/components/terminal/panel";
-import { useDocumentsPanel, useShownDocument } from "@/lib/documents";
+import { useDocumentBeside, useDocumentsPanel } from "@/lib/documents";
 import { useFollowNews, useMode } from "@/lib/modes";
 import { usePanels } from "@/lib/panels";
 import { usePlaces } from "@/lib/places";
@@ -19,7 +19,7 @@ export function ModesWindow() {
   const box = useWindow((s) => s.box);
   const mode = useMode();
   const project = usePanels((s) => s.project);
-  const documents = useShownDocument() !== undefined && mode !== null;
+  const documents = useDocumentBeside() !== undefined;
   const wide = useDocumentsPanel((s) => s.width);
   const color = projectColor(useProjects().data?.find((p) => p.id === project)?.color);
   useFollowNews();
